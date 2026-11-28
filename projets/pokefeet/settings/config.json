@@ -12,15 +12,8 @@
     "pokemonCount": 20,
     "roundSeconds": 120,
     "pointsPerSecond": 1.25,
-    "perfectWindowSeconds": 15,
     "hintPenaltySeconds": 10,
     "extraPenaltySeconds": 5,
     "leaderboardSize": 50
-  },
-  "privateMatch": {
-    "defaultPokemonCount": 10,
-    "maxPokemonCount": 50,
-    "durationHours": [1, 2, 4, 12, 24, 48, 72, 168],
-    "defaultDurationHours": 24
   }
 }

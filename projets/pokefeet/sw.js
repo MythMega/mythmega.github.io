@@ -10,7 +10,7 @@
  * Le cache est versionné : incrémenter CACHE_VERSION après une modification
  * importante des fichiers précachés pour forcer le renouvellement.
  */
-const CACHE_VERSION = 'pokefeet-v56';
+const CACHE_VERSION = 'pokefeet-v40';
 const CACHE_NAME = `${CACHE_VERSION}-shell`;
 const OFFLINE_URL = './offline.html';
 const BASE_URL = new URL('./', self.location.href);
@@ -143,7 +143,6 @@ const PRECACHE_URLS = [
   './js/features/shop/shop.js',
   './js/features/stats/stats.js',
   './js/features/weekly/weekly.js',
-  './js/features/match/custom-match.js',
   './js/features/match/weekly-match.js',
   './js/i18n/language-switcher.js',
   './js/i18n/setup.js',

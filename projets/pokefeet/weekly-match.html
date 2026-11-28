@@ -30,7 +30,6 @@
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/cosmetics.css" />
   <link rel="stylesheet" href="styles/text-shadow.css" />
-  <link rel="stylesheet" href="styles/game-controls.css" />
   <link rel="stylesheet" href="styles/match.css" />
 </head>
 <body>
@@ -86,7 +85,6 @@
                      placeholder="Tapez le nom FR ou EN" />
             </div>
             <button type="button" id="matchSubmit" data-tag="customizables-button" data-i18n="daily.submit">Valider</button>
-            <button type="button" id="matchSkip" class="secondary" data-i18n="daily.skip">Passer</button>
           </div>
           <ul id="matchHints" class="match-hints"></ul>
         </div>
@@ -110,12 +108,12 @@
           <p id="matchSaveStatus" class="match-status" aria-live="polite"></p>
           <div class="match-done-actions">
             <button type="button" id="matchResend" class="secondary" data-i18n="match.resend" hidden>Renvoyer les scores</button>
-            <button type="button" id="matchAgain" data-tag="customizables-button" data-i18n="match.replay">Rejouer</button>
+            <button type="button" id="matchAgain" data-i18n="match.replay">Rejouer</button>
           </div>
         </div>
       </div>
 
-      <div class="center-card match-stats-card" id="matchStatsCard">
+      <div class="center-card match-stats-card">
         <h3 data-i18n="match.yourStats">Vos statistiques Weekly Match</h3>
         <div class="match-result-grid">
           <div class="match-result">
@@ -137,7 +135,7 @@
         </div>
       </div>
 
-      <div class="center-card match-board-card" id="matchBoardCard">
+      <div class="center-card match-board-card">
         <div class="match-board-head">
           <h3 data-i18n="match.board">Scoreboard de la semaine</h3>
           <button type="button" id="matchRefresh" class="secondary" data-i18n="match.refresh">Actualiser le scoreboard</button>
@@ -180,12 +178,8 @@
   <script src="js/data/cloud-save.js"></script>
   <script src="js/data/cloud-profile.js"></script>
   <script src="js/data/cloud-match.js"></script>
-  <script src="js/ui/autocomplete.js"></script>
   <script src="js/ui/fx.js"></script>
-  <script src="js/ui/zoom.js"></script>
-  <script src="js/ui/rotate3d.js"></script>
   <script src="js/features/match/weekly-match.js"></script>
-  <script src="js/features/settings/cosmetics.js"></script>
   <script src="js/ui/whats-new.js"></script>
   <script src="js/pwa.js"></script>
 </body>

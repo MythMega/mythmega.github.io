@@ -6,7 +6,6 @@ const Daily = (function () {
   // config
   const COUNT = 5;
   const maxAttempts = 5; // 0..4 attempts allowed, 5th fail = complete fail
-  const cookieName = 'pk_daily_result_v2';
   const PASSWORD_HASH = '19768d6a62452099c450e0e7d1ba4be25597c2669dcab5fea88fe73ae74ca39e';
   const sha256hex = async (str) => {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -132,10 +131,6 @@ const Daily = (function () {
       n.style.opacity = 0;
       try { notif.removeChild(n); } catch (e) {}
     }, 1600);
-  }
-
-  function populateNamesList() {
-    // no-op : suggestions gérées dynamiquement via le dropdown custom
   }
 
   function closeDropdown() {
@@ -392,11 +387,6 @@ const Daily = (function () {
     toHide.forEach(el => { if (el) el.style.display = 'none'; });
   }
 
-  function showAttemptGauge() {
-    if (!attemptGaugeEl) return;
-    attemptGaugeEl.style.display = '';
-  }
-
   function clearDailyFailedDisplay() {
     if (!failedEl) return;
     failedEl.classList.add('hidden');
@@ -589,20 +579,6 @@ const Daily = (function () {
     }
     return lines.join('\n');
   }
-
-  // build emoji line helper (utile aussi pour history page)
-  function resultToEmojiLine(resArr) {
-    // pour chaque slot: win attempts==0 => 🟩, win attempts>0 => 🟧, fail => 🟥
-    return resArr.map(r => {
-      if (!r) return '🟥';
-      if (r.outcome === 'fail') return '🟥';
-      if (r.outcome === 'win') {
-        return (r.attempts === 0) ? '🟩' : '🟧';
-      }
-      return '🟥';
-    }).join('');
-  }
-
 
   // build emoji share text
   function buildShareText(resArr, dateStr, totalScore) {
@@ -1078,7 +1054,6 @@ const Daily = (function () {
     sessionDate = today; // lock the date for the whole session
     if (savedHistory && savedHistory[today]) {
       // already played today
-      populateNamesList();
       renderFinishedFromCookie(savedHistory[today], today);
       bindButtons(); // still allow copy
       return;
@@ -1108,7 +1083,6 @@ const Daily = (function () {
     score = 0;
     results = [];
     wrongGuessesPerSlot = Array.from({ length: COUNT }, () => []);
-    populateNamesList();
     // Sprites (pied + complet) chargés avant la première manche : les transitions
     // ne se jouent plus sur une image encore vide.
     if (typeof PokefeetPreload !== 'undefined') {

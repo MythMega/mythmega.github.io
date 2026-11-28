@@ -6,7 +6,6 @@ const Weekly = (function () {
   // config
   const COUNT = 10;
   const maxAttempts = 5;
-  const cookieName = 'pk_weekly_result_v1';
   const PASSWORD_HASH = '19768d6a62452099c450e0e7d1ba4be25597c2669dcab5fea88fe73ae74ca39e';
   const sha256hex = async (str) => {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -553,11 +552,6 @@ const Weekly = (function () {
     attemptGaugeEl.style.display = 'none';
   }
 
-  function showAttemptGauge() {
-    if (!attemptGaugeEl) return;
-    attemptGaugeEl.style.display = '';
-  }
-
   function clearWeeklyFailedDisplay() {
     if (!failedEl) return;
     failedEl.classList.add('hidden');
@@ -965,7 +959,6 @@ const Weekly = (function () {
     const thisWeek = getWeekSeedStr();
     sessionWeek = thisWeek;
     if (savedHistory && savedHistory[thisWeek]) {
-      populateNamesList();
       renderFinishedFromCookie(savedHistory[thisWeek], thisWeek);
       bindButtons();
       return;
@@ -987,7 +980,6 @@ const Weekly = (function () {
     score = 0;
     results = [];
     wrongGuessesPerSlot = Array.from({ length: COUNT }, () => []);
-    populateNamesList();
     // Sprites (pied + complet) chargés avant la première manche : les transitions
     // ne se jouent plus sur une image encore vide.
     if (typeof PokefeetPreload !== 'undefined') {
@@ -999,7 +991,6 @@ const Weekly = (function () {
     bindButtons();
   }
 
-  function populateNamesList() {}
 
   function bindButtons() {
     const retourBtn = document.getElementById('retourBtn');

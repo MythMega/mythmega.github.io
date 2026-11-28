@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#060c18" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="Pokefeet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pokefeet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <title>Pokefeet — Amis</title>
+  <meta name="description" content="Pokefeet Amis — Suivez vos amis, consultez leur niveau et leurs statistiques résumées." />
+  <meta name="keywords" content="Pokefeet, amis, profil, statistiques, niveau" />
+  <meta name="author" content="MythMega" />
+  <link rel="canonical" href="https://web.jmdev.fr/projets/pokefeet/amis.html" />
+  <link rel="alternate" href="https://web.jmdev.fr/projets/pokefeet/amis.html" hreflang="fr" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://web.jmdev.fr/projets/pokefeet/amis.html" />
+  <meta property="og:title" content="Pokefeet — Amis" />
+  <meta property="og:description" content="Suivez vos amis et comparez vos statistiques Pokefeet." />
+  <meta property="og:site_name" content="MythMega — jmdev" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Pokefeet — Amis" />
+  <meta name="twitter:description" content="Suivez vos amis et comparez vos statistiques Pokefeet." />
+  <link rel="icon" type="image/x-icon" href="./icon.png">
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/cosmetics.css" />
+  <link rel="stylesheet" href="styles/community.css" />
+  <link rel="stylesheet" href="styles/text-shadow.css" />
+</head>
+<body>
+  <script src="js/core/theme-boot.js"></script>
+  <main id="app">
+    <div class="deco n1"></div>
+    <div class="deco n2"></div>
+    <div class="deco n3"></div>
+    <div class="deco n4"></div>
+    <div class="deco-secondary n11"></div>
+    <div class="deco-secondary n12"></div>
+    <header>
+      <h1 data-i18n="friends.title">Amis</h1>
+      <i data-i18n="friends.subtitle">Suivez vos amis et consultez leur profil résumé</i>
+    </header>
+
+    <section class="game-area">
+      <div class="center-card friends-card">
+        <!-- Proposition d'envoyer son profil avant d'utiliser la page -->
+        <div id="friendsGate" class="friends-gate" hidden>
+          <h3 data-i18n="friends.needProfileTitle">Publiez votre profil pour ajouter des amis</h3>
+          <p class="dm-help" data-i18n="friends.needProfileText">
+            La page Amis compare votre profil en ligne à celui de vos amis. Envoyez d'abord votre profil :
+            seuls votre pseudo, votre niveau, votre photo de profil et vos compteurs de jeu sont transmis.
+          </p>
+          <div class="friends-add">
+            <input id="friendsPseudo" type="text" maxlength="30" autocomplete="off" data-i18n-attr="placeholder:friends.pseudoPlaceholder" placeholder="Votre pseudo..." />
+            <button type="button" id="friendsSendProfileBtn" data-tag="customizables-button" data-i18n="friends.sendProfile">Envoyer mon profil</button>
+          </div>
+          <div id="friendsGateStatus" class="dm-result" style="min-height:1.3em;"></div>
+          <p class="dm-help" data-i18n="friends.gateHint">Vous pouvez aussi le faire depuis Paramètres › Données › Sauvegarde en ligne.</p>
+        </div>
+
+        <div id="friendsMain" hidden>
+          <form id="addFriendForm" class="friends-add" autocomplete="off">
+            <input id="friendPseudo" type="text" maxlength="30" autocomplete="off" data-i18n-attr="placeholder:friends.addPlaceholder" placeholder="Pseudo d'un ami..." />
+            <button type="submit" id="addFriendBtn" data-tag="customizables-button" data-i18n="friends.add">Ajouter</button>
+          </form>
+          <div class="dm-help" data-i18n="friends.addDesc">La personne doit avoir envoyé son profil en ligne. Vous ne pouvez pas vous ajouter vous-même.</div>
+          <div id="friendsStatus" class="dm-result" style="min-height:1.3em;"></div>
+
+          <div class="friends-toolbar">
+            <span id="friendsCount" class="friends-count"></span>
+            <button type="button" id="sendProfileFriendsBtn" class="secondary" data-send-profile data-status="friendsStatus" data-pseudo-input="friendsPseudo" data-i18n="cloud.sendProfile">Envoyer mon profil</button>
+            <button type="button" id="refreshFriendsBtn" class="secondary" data-i18n="friends.refresh">Rafraîchir</button>
+          </div>
+
+          <div id="friendsGrid" class="friends-grid"></div>
+          <div id="friendsEmpty" class="friends-empty" hidden data-i18n="friends.empty">
+            Aucun ami pour le moment. Ajoutez quelqu'un avec son pseudo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="friendDetailModal" class="pk-modal" hidden>
+      <div class="pk-modal-box friend-detail-box" role="dialog" aria-modal="true" aria-labelledby="friendDetailTitle">
+        <button type="button" class="pk-modal-close" id="friendDetailClose" aria-label="Fermer">&times;</button>
+        <div id="friendDetailBody"></div>
+      </div>
+    </div>
+
+    <a href="./index.html"><button class="secondary" style="padding:10px 12px;margin-top:20px;display:block;margin-left:auto;margin-right:auto;" data-i18n="common.backHome">Retour à l'accueil</button></a>
+    <div id="notifications" aria-live="polite"></div>
+  </main>
+
+  <script src="js/core/preferences.js"></script>
+  <script src="js/ui/loader.js"></script>
+  <script src="js/i18n/translate.js"></script>
+  <script src="js/i18n/language-switcher.js"></script>
+  <script src="js/ui/footer.js"></script>
+  <script src="js/i18n/setup.js"></script>
+  <script src="js/data/account.js"></script>
+  <script src="js/data/migration.js"></script>
+  <script src="js/data/challenge-storage.js"></script>
+  <script src="js/data/data-files.js"></script>
+  <script src="js/features/settings/cosmetics.js"></script>
+  <script src="js/core/xp.js"></script>
+  <script src="js/data/pokemon-files.js"></script>
+  <script src="js/core/pokefav.js"></script>
+  <script src="js/core/wallet.js"></script>
+  <script src="js/core/profile-icons.js"></script>
+  <script src="js/data/data-manager.js"></script>
+  <script src="js/data/cloud-save.js"></script>
+  <script src="js/data/config.js"></script>
+  <script src="js/data/profile-summary.js"></script>
+  <script src="js/data/cloud-profile.js"></script>
+  <script src="js/features/profile/send-profile-button.js"></script>
+  <script src="js/ui/modal.js"></script>
+  <script src="js/features/friends/friends.js"></script>
+  <script src="js/ui/whats-new.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

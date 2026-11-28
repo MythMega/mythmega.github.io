@@ -21,6 +21,7 @@
 | `pk_best_streak` | meilleure série Marathon | entier |
 | `pk_cosmetic_bg` | fond équipé | identifiant |
 | `pk_cosmetic_btn` | bouton équipé | identifiant |
+| `pk_account_uuid` | identité du compte | UUID v4 |
 | `pk_pseudo` | pseudo affiché | texte encodé |
 | `pokefeet_language` | langue | `fr` / `en` |
 | `pk_daily_result_v2` | **legacy** : ancien historique Daily | JSON — plus lu par le code actuel |
@@ -34,18 +35,18 @@
 
 ### Fichier de sauvegarde
 
-Format `POKEFEET_SAVE v2` :
+Format `POKEFEET_SAVE v3` :
 
 ```text
-POKEFEET_SAVE v2
+POKEFEET_SAVE v3
 Exported: <ISO-8601>
 ---DATA---
-{"daily":{...},"weekly":{...},"best":42,"marathon":{"bestScore":42,"bestStreak":7},"challenges":{...}}
+{"account":{"uuid":"…"},"daily":{...},"weekly":{...},"best":42,"marathon":{...},"challenges":{...}}
 ---HASH---
 <fnv1a32>
 ```
 
-Le champ racine `best` est conservé pour les anciens fichiers. Le hash est FNV-1a 32 bits (non cryptographique) et sert à détecter une corruption accidentelle, pas à authentifier.
+Le champ `account.uuid` verrouille le fichier sur le compte qui l'a exporté : un fichier sans UUID reste accepté (ancienne sauvegarde) et adopté par le compte courant. Le champ racine `best` est conservé pour les anciens fichiers. Le hash est FNV-1a 32 bits (non cryptographique) et sert à détecter une corruption accidentelle, pas à authentifier.
 
 ---
 
@@ -75,6 +76,7 @@ Les tests de données ont été exécutés dans un navigateur local, puis les en
 4. **Toujours lire avant d'écrire** : une migration doit charger les données existantes, puis les réécrire ; elle ne doit pas recréer un store vide.
 5. **Conserver les anciens noms en lecture** : un cookie legacy peut être migré, jamais supprimé avant confirmation.
 6. **Tester avec deux profils** : base vide et base v4 déjà remplie.
+7. **Ne jamais réutiliser un UUID** : il identifie le compte en ligne et le fichier de sauvegarde ; le régénérer délie l'ancien compte (avertissement dans les paramètres).
 7. **Tester le multi-onglets** : une montée de version bloquée par un autre onglet doit afficher une erreur, pas vider la base.
 
 ---

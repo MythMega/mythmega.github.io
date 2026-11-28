@@ -29,10 +29,12 @@
   <link rel="icon" type="image/x-icon" href="./icon.png">
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/cosmetics.css" />
+  <link rel="stylesheet" href="styles/community.css" />
   <link rel="stylesheet" href="styles/text-shadow.css" />
   <script src="js/core/preferences.js"></script>
 </head>
 <body>
+  <script src="js/core/theme-boot.js"></script>
   <main id="app">
     <div class="deco n1"></div>
     <div class="deco n2"></div>
@@ -49,6 +51,7 @@
       <button class="dm-tab-btn active" data-tab="params" data-i18n="dataManagement.tabParams">Paramètres</button>
       <button class="dm-tab-btn" data-tab="profile" data-i18n="dataManagement.tabProfile">Profil</button>
       <button class="dm-tab-btn" data-tab="data" data-i18n="dataManagement.tabData">Données</button>
+      <button class="dm-tab-btn" data-tab="dev" data-i18n="dataManagement.tabDev">Développeur</button>
     </div>
 
     <section class="game-area d-flex flex-column align-items-center gap-3">
@@ -197,6 +200,19 @@
         </div>
         <div id="profileStatus" class="dm-result" style="color:var(--accent);min-height:1.3em;"></div>
         <div class="dm-help" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);" data-i18n="profile.info">Le pseudo est stocké dans un cookie et apparaîtra sur les partages.</div>
+        <div class="dm-row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px;">
+          <div class="dm-row-text">
+            <label class="dm-label" for="accountUuid" data-i18n="account.uuidLabel">Identifiant du compte (UUID)</label>
+            <div class="dm-help" data-i18n="account.uuidDesc">Cet identifiant lie ce compte à ses sauvegardes et à sa sauvegarde en ligne. Copiez-le pour le conserver : sans lui, un autre appareil ne peut pas récupérer ce compte.</div>
+            <input id="accountUuid" type="password" readonly autocomplete="off" spellcheck="false" style="width:100%;font-family:monospace;" />
+          </div>
+        </div>
+        <div class="dm-actions" style="justify-content:center;">
+          <button id="toggleUuidBtn" type="button" class="secondary" aria-pressed="false">Voir l'UUID</button>
+          <button id="copyUuidBtn" data-tag="customizables-button" data-i18n="account.copy">Copier l'UUID</button>
+          <button id="rerollUuidBtn" class="danger" data-i18n="account.reroll">Régénérer l'UUID</button>
+        </div>
+        <div id="accountStatus" class="dm-result" style="min-height:1.3em;"></div>
       </div>
 
       <!-- Onglet 3 : Données -->
@@ -213,6 +229,26 @@
         </div>
 
         <div id="importSummary" class="dm-result" style="margin-top:12px;"></div>
+        <hr class="dm-divider" />
+
+        <div class="dm-section">
+          <h4 style="margin:6px 0 8px 0;" data-i18n="cloud.title">Sauvegarde en ligne</h4>
+          <p class="info-below" style="margin-bottom:8px;" data-i18n="cloud.desc">Envoyez votre sauvegarde sur le serveur du jeu, puis récupérez-la sur un autre appareil. Le compte est identifié par l'UUID de l'onglet Profil.</p>
+          <div class="profile-field" style="margin-bottom:10px;">
+            <label for="cloudPseudo" data-i18n="cloud.pseudo">Pseudo du compte en ligne</label>
+            <input id="cloudPseudo" type="text" autocomplete="off" maxlength="30" data-i18n-attr="placeholder:cloud.pseudoPlaceholder" placeholder="Votre pseudo..." />
+          </div>
+          <div class="dm-actions">
+            <button id="cloudPushBtn" class="btn-export" data-tag="customizables-button" data-i18n="cloud.push">Envoyer ma sauvegarde</button>
+            <button id="cloudPullBtn" class="secondary" data-i18n="cloud.pull">Récupérer ma sauvegarde</button>
+          </div>
+          <div id="cloudStatus" class="dm-result" style="min-height:1.3em;"></div>
+          <div class="dm-actions" style="margin-top:10px;">
+            <button id="sendProfileBtn" class="secondary" data-i18n="cloud.sendProfile">Envoyer mon profil</button>
+          </div>
+          <div class="dm-help" data-i18n="cloud.profileDesc">Publie un résumé de vos statistiques (niveau, XP, photo de profil, compteurs Daily/Weekly/Marathon) pour que vos amis puissent le consulter. Aucune sauvegarde n'est envoyée par ce bouton.</div>
+          <div id="profileSyncStatus" class="dm-result" style="min-height:1.3em;"></div>
+        </div>
 
         <hr class="dm-divider" />
 
@@ -256,6 +292,31 @@
           <div id="deleteResult" class="dm-result"></div>
         </div>
       </div>
+
+      <!-- Onglet 4 : Développeur -->
+      <div id="dmPanelDev" class="dm-panel center-card" style="max-width:760px;">
+        <h3 class="dm-panel-title" data-i18n="dataManagement.dev">Développeur</h3>
+
+        <div class="dm-row">
+          <div class="dm-row-text">
+            <label class="dm-label" for="testDbToggle">
+              🧪 <span data-i18n="dev.testDb">Utiliser la base de données de test</span>
+            </label>
+            <div class="dm-help" data-i18n="dev.testDbDesc">Toutes les requêtes en ligne (sauvegardes, profil, amis) passent par la base de test du Worker. Le mot de passe est demandé à chaque activation et le choix n'est pas conservé après la fermeture de l'onglet.</div>
+            <div id="testDbPasswordBox" class="dev-password-box" hidden>
+              <input id="testDbPassword" type="password" autocomplete="off" data-i18n-attr="placeholder:dev.passwordPlaceholder" placeholder="Mot de passe" />
+              <button type="button" id="testDbConfirm" data-i18n="dev.confirm">Activer</button>
+              <button type="button" id="testDbCancel" class="secondary" data-i18n="dev.cancel">Annuler</button>
+            </div>
+            <div id="testDbStatus" class="dm-status" aria-live="polite"></div>
+          </div>
+          <label class="toggle-switch">
+            <input id="testDbToggle" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <p class="info-below" data-i18n="dev.warning">La base de test contient des données jetables : décochez la case pour revenir à la base de production.</p>
+      </div>
     </section>
 
     <button id="retourBtn" class="secondary" style="padding:10px 12px;margin-top:20px;display:block;margin-left:auto;margin-right:auto;" data-i18n="common.backHome">Retour à l'accueil</button>
@@ -266,6 +327,18 @@
       });
     </script>
 
+    <!-- Popup de conflit de pseudo : l'envoi reprend avec le pseudo choisi -->
+    <div id="pseudoConflictModal" class="cloud-modal" hidden>
+      <div class="cloud-modal-box" role="dialog" aria-modal="true" aria-labelledby="pseudoConflictTitle">
+        <h4 id="pseudoConflictTitle" data-i18n="cloud.conflictTitle">Pseudo déjà pris</h4>
+        <p class="dm-help" data-i18n="cloud.conflictText">Ce pseudo appartient à un autre compte en ligne. Choisissez un autre pseudo pour envoyer cette sauvegarde, ou annulez l'envoi.</p>
+        <input id="pseudoConflictInput" type="text" maxlength="30" autocomplete="off" data-i18n-attr="placeholder:cloud.conflictPlaceholder" placeholder="Nouveau pseudo..." />
+        <div class="dm-actions" style="justify-content:flex-end;margin-top:12px;">
+          <button id="pseudoConflictCancel" class="secondary" data-i18n="cloud.conflictCancel">Annuler l'envoi</button>
+          <button id="pseudoConflictRetry" data-tag="customizables-button" data-i18n="cloud.conflictRetry">Choisir ce pseudo</button>
+        </div>
+      </div>
+    </div>
     <div id="notifications" aria-live="polite"></div>
   </main>
 
@@ -422,6 +495,7 @@
   <script src="js/i18n/language-switcher.js"></script>
   <script src="js/ui/footer.js"></script>
   <script src="js/i18n/setup.js"></script>
+  <script src="js/data/account.js"></script>
   <script src="js/data/migration.js"></script>
   <script src="js/data/challenge-storage.js"></script>
   <script src="js/data/data-files.js"></script>
@@ -434,6 +508,13 @@
   <script src="js/data/dex.js"></script>
   <script src="js/data/daily-to-dex-import.js"></script>
   <script src="js/data/data-manager.js"></script>
+  <script src="js/data/cloud-save.js"></script>
+  <script src="js/core/profile-icons.js"></script>
+  <script src="js/core/pokefav.js"></script>
+  <script src="js/data/profile-summary.js"></script>
+  <script src="js/data/cloud-profile.js"></script>
+  <script src="js/ui/modal.js"></script>
+  <script src="js/features/settings/account-settings.js"></script>
   <script>
     // Initialize data management bindings
     document.addEventListener('DOMContentLoaded', function() {

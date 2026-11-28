@@ -54,17 +54,6 @@ const ChallengeStorage = (function () {
         });
     }
 
-    async function getChallengeCompletion(challengeId) {
-        const db = await getDB();
-        return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readonly');
-            const store = tx.objectStore(STORE_NAME);
-            const req = store.get(challengeId);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => reject(req.error);
-        });
-    }
-
     async function getAllCompletions() {
         const db = await getDB();
         return new Promise((resolve, reject) => {
@@ -101,7 +90,6 @@ const ChallengeStorage = (function () {
         putCompletion,
         markChallengeCompleted,
         isChallengeCompleted,
-        getChallengeCompletion,
         getAllCompletions
     };
 })();

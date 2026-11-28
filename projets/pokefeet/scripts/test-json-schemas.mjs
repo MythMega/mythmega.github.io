@@ -37,6 +37,7 @@ const REQUIREMENT_TYPES = new Set(['level', 'dexcount', 'trophy']);
 const REWARD_TYPES = new Set(['Experience', 'Cosmetic']);
 const REWARD_ITEM_TYPES = new Set(['Badge', 'Title', 'Currency', 'StreamdexCMD']);
 const COSMETIC_TYPES = new Set(['Background', 'Background-Buttons']);
+const PROFILE_UNLOCK_TYPES = new Set(['level', 'challenge', 'shop']);
 const CHANGELOG_TYPES = new Set(['Content', 'Fix', 'Quality Of Life', 'Feature']);
 const CHANGELOG_STAGES = new Set(['Release', 'Beta', 'Alpha']);
 const CREDIT_TYPES = new Set(['Coder', 'Artist', 'Data', 'Tester']);
@@ -49,6 +50,7 @@ const FAMILY_LABELS = {
   rewards: 'récompenses',
   challenges: 'défis',
   cosmetics: 'cosmétiques',
+  profileIcons: 'photos de profil',
   credits: 'crédits',
   changelog: 'changelog',
   version: 'versions de données',
@@ -60,6 +62,7 @@ const uniques = new Map();
 const familyStats = new Map();
 const monsIndexes = new Set();
 const trophyIds = new Set();
+const challengeIds = new Set();
 const cosmeticIds = new Set();
 const creditTranslations = { fr: new Map(), en: new Map() };
 
@@ -226,6 +229,7 @@ function identify(relative) {
   if (relative.startsWith('data/rewards/')) return { family: 'rewards' };
   if (relative.startsWith('data/bonus_challenges/')) return { family: 'challenges' };
   if (relative.startsWith('data/cosmetics/')) return { family: 'cosmetics' };
+  if (relative === 'data/profile_icons.json') return { family: 'profileIcons' };
   if (relative.startsWith('data/credits/')) return { family: 'credits' };
   return { family: 'unknown' };
 }
@@ -284,6 +288,9 @@ for (const file of files) {
   }
   if (file.family === 'cosmetics') {
     for (const entry of file.value) if (isObject(entry) && Number.isInteger(entry.ID)) cosmeticIds.add(entry.ID);
+  }
+  if (file.family === 'challenges') {
+    for (const entry of file.value) if (isObject(entry) && Number.isInteger(entry.ID)) challengeIds.add(entry.ID);
   }
 }
 
@@ -537,6 +544,37 @@ function validateCosmetics(file) {
   });
 }
 
+function validateProfileIcons(file) {
+  const ctx = { file: file.relative };
+  file.value.forEach((entry, index) => {
+    const at = entryLabel(entry, index, ['ID']);
+    if (!isObject(entry)) return report(ctx.file, at, '—', 'objet attendu');
+
+    checkText(ctx, entry, at, 'ID', { pattern: /^[a-z0-9][a-z0-9-]*$/i });
+    if (isText(entry.ID)) claimUnique('profileIcons', ctx, at, 'ID', entry.ID);
+    checkText(ctx, entry, at, 'NameFR');
+    checkText(ctx, entry, at, 'NameEn');
+    checkText(ctx, entry, at, 'path', { url: true });
+
+    // `Value` dépend du type : niveau à atteindre, ID de challenge à terminer
+    // ou prix en Pokédollars. Un challenge cité doit exister.
+    const conditions = checkArray(ctx, entry, at, 'UnlockConditions', { min: 0 });
+    if (!conditions) return;
+    conditions.forEach((condition, i) => {
+      const conditionAt = `${at} › UnlockConditions[${i}]`;
+      if (!isObject(condition)) return report(ctx.file, conditionAt, '—', 'objet attendu');
+      checkText(ctx, condition, conditionAt, 'Type', { choices: PROFILE_UNLOCK_TYPES });
+      checkInt(ctx, condition, conditionAt, 'Value', { min: 0 });
+      if (condition.Type === 'level' && Number.isInteger(condition.Value) && condition.Value < 1) {
+        report(ctx.file, conditionAt, 'Value', 'niveau minimum 1');
+      }
+      if (condition.Type === 'challenge' && Number.isInteger(condition.Value) && !challengeIds.has(condition.Value)) {
+        report(ctx.file, conditionAt, 'Value', `challenge inconnu ${condition.Value}`);
+      }
+    });
+  });
+}
+
 function validateCredits(file) {
   const ctx = { file: file.relative };
   const value = file.value;
@@ -657,6 +695,7 @@ const VALIDATORS = {
   rewards: validateRewards,
   challenges: validateChallenges,
   cosmetics: validateCosmetics,
+  profileIcons: validateProfileIcons,
   credits: validateCredits,
   changelog: validateChangelog,
   version: validateVersion

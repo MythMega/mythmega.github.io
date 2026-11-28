@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="styles/text-shadow.css" />
 </head>
 <body>
+  <script src="js/core/theme-boot.js"></script>
     <div class="container">
     <div class="deco n1"></div>
     <div class="deco n2"></div>
@@ -108,10 +109,12 @@
   <script src="js/i18n/language-switcher.js"></script>
   <script src="js/ui/footer.js"></script>
   <script src="js/i18n/setup.js"></script>
+  <script src="js/data/account.js"></script>
   <script src="js/data/migration.js"></script>
   <script src="js/data/challenge-storage.js"></script>
   <script src="js/core/pokemon.js"></script>
   <script src="js/data/pokemon-files.js"></script>
+  <script src="js/core/pokefav.js"></script>
   <script src="js/core/pokemon-versions.js"></script>
   <script src="js/data/config.js"></script>
   <script src="js/data/data-files.js"></script>
@@ -126,6 +129,7 @@
         console.log('[Init] Starting Dex init');
         if (typeof AppConfig !== 'undefined') await AppConfig.load();
         await Dex.init();
+        if (typeof PokefeetPokefav !== 'undefined') await PokefeetPokefav.load();
         const dexData = await Dex.getAllDexEntries();
         const progress = await Dex.getProgress();
         DexUI.updateProgress(progress.found, progress.total);

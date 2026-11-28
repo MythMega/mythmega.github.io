@@ -2,14 +2,13 @@
 
 ## 1. Page Paramètres (`settings.html`)
 
-La page regroupe quatre onglets :
+La page regroupe trois onglets :
 
 | Onglet | Panneau | Contenu |
 |---|---|---|
 | Paramètres | `#dmPanelParams` | mode rapide |
-| Personnalisations | `#dmPanelCustomize` | cosmétiques (fonds / boutons) |
-| Profil | `#dmPanelProfile` | pseudo |
-| Données | `#dmPanelData` | export, import, imports manuels, suppression |
+| Profil | `#dmPanelProfile` | pseudo, UUID du compte (copier / régénérer) |
+| Données | `#dmPanelData` | export, import, sauvegarde en ligne, imports manuels, suppression |
 
 Le compteur `#dmCountLabel` affiche le libellé de l'onglet actif.
 
@@ -19,7 +18,7 @@ Le compteur `#dmCountLabel` affiche le libellé de l'onglet actif.
 
 ### 2.1 Stockage
 
-Cookie `pk_pseudo`, 365 jours. Aucun compte, aucune synchronisation.
+Cookie `pk_pseudo`, 365 jours, et cookie `pk_account_uuid` (UUID v4, 3650 jours) qui identifie le compte et ses sauvegardes. La sauvegarde en ligne est facultative : elle n'envoie rien sans action du joueur.
 
 ### 2.2 Saisie
 
@@ -41,7 +40,67 @@ Dans `settings.html`, un script inline (et non `js/features/settings/profile.js`
 
 `custom-create-ui.js` préremplit le champ auteur avec le pseudo.
 
-### 2.4 `js/features/settings/profile.js` a été supprimé
+### 2.4 Photo de profil
+
+`data/profile_icons.json` décrit les icônes (`ID`, `NameFR`, `NameEn`, `path`)
+et leurs `UnlockConditions` :
+
+- `level` : `Value` est le niveau à atteindre ;
+- `challenge` : `Value` est l'ID du challenge bonus à terminer ;
+- `shop` : `Value` est le prix en Pokédollars (achat dans la Boutique).
+
+Une icône sans condition (`UnlockConditions: []`) est disponible d'entrée de
+jeu : c'est le cas de `default`, la photo de repli tant qu'aucune autre n'est
+choisie, et que l'on peut rééquiper à tout moment depuis la popup.
+
+`js/core/profile-icons.js` charge le catalogue, calcule le niveau via
+`PokefeetXP` et lit les challenges terminés. Il conserve :
+
+- `pk_profile_icon` : icône équipée (repli sur `default`, l'icône sans condition) ;
+- `pk_profile_icon_purchases` : achats `identifiant:prix`, lus par
+  `PokefeetWallet` pour déduire leur prix du solde et débloquer les icônes
+  `shop`.
+
+La popup de `profile.html` (`js/features/profile/avatar.js`) a deux onglets :
+**Mes photos** (les icônes verrouillées sont grisées avec leur condition) et
+**Boutique** (prix, achat, équipement automatique après achat). La photo
+équipée est affichée dans `#profileAvatar`. Un chemin d'image absent ou cassé
+retombe sur l'icône `default` (`PokefeetProfileIcons.defaultPath()`), jamais sur
+le logo du site.
+
+La Poké-Boutique a un filtre **Photos de profil** (`data-filter="ProfileIcon"`)
+qui vend les icônes dont la condition est `shop`.
+
+### 2.5 Pokémon favori
+
+Chaque fiche de `data/mons/` porte `Sprite` et `SpriteShiny` (URLs des sprites
+Pokémon). `js/core/pokefav.js` les indexe par `Index` de Pokédex et conserve le
+choix dans le cookie `pk_pokefav`, au format `index:shiny` (`25:0`, `25:1`).
+
+Le choix se fait dans la fiche du Pokédex (`js/features/dex/dex-ui.js`) : la
+forme normale est disponible dès la première rencontre (`count >= 1`), la forme
+chromatique à partir de cinq rencontres. Les deux boutons affichent le sprite et
+restent grisés, avec le compteur, tant que la condition n'est pas atteinte.
+
+`profile.html` et `amis.html` empilent la photo de profil et le sprite
+(`.avatar-stack`) : la photo occupe la gauche de la pile (`--avatar-ring`, 80 %
+de la largeur, centrée en hauteur, marge à droite) et le Pokémon vit dans une
+couche aux dimensions de ce cercle (`.avatar-stack-clip`), ancré en bas à droite
+et rogné par elle (`border-radius: 50 %` + `overflow: hidden`), les deux images
+en `image-rendering: pixelated`. Sa hauteur est posée en ligne par `pokefav.js` :
+`pokefavSpriteScale` du cercle pour le plus grand sprite (`pokefavMaxHeight`,
+80 px de haut), 0,7 par défaut, proportionnellement moins ensuite, sans
+descendre sous `pokefavMinScale` (0,45 : plancher de lisibilité des petits
+sprites, 39 px de source pour le favori le plus menu). `PokefeetPokefav.sizeSprite()`
+pose ce pourcentage à l'arrivée de l'image ; à `pokefavFrontRatio` et moins, la
+couche reçoit `.is-front` et le Pokémon passe devant la photo pour rester
+lisible. Ces cinq réglages (`profileRingWidth`, `pokefavSpriteScale`,
+`pokefavMinScale`, `pokefavMaxHeight`, `pokefavFrontRatio`) sont lus dans
+`settings/config.json` par `js/data/config.js`.
+Le favori est publié avec le profil
+(`idpokefav`, `pokefavshiny`) et exporté sous `profile.pokefav`.
+
+### 2.6 `js/features/settings/profile.js` a été supprimé
 
 L'ancien module de profil ne servait à rien : `ProfileInit()` retournait immédiatement, aucun `#pseudoInput` / `#savePseudoBtn` n'existe sur `profile.html`, et `COOKIE_NAME` n'était lu nulle part. Le fichier et sa balise `<script>` ont été retirés ; le pseudo s'affiche sur `profile.html` et se modifie dans `settings.html`.
 
@@ -109,14 +168,11 @@ Cookies :
 
 ### 4.5 UI
 
-Deux implémentations :
-
-- `settings.html` (inline) : onglets de catégories, sous-onglets par `Cat`, option « Défaut », cadenas, `sessionStorage` pour la catégorie active ;
-- `js/features/settings/cosmetics.js` : `renderCosmeticsUI()` — **jamais exposée ni appelée** (voir doc 16).
+L'UI vit dans `profile.html` (onglet Personnalisations) ; `js/features/settings/cosmetics.js` ne fournit plus que le chargement et l'application des classes. `renderCosmeticsUI()` a été supprimée (voir doc 16).
 
 ### 4.6 Limites
 
-- Les cosmétiques ne sont pas exportés dans la sauvegarde.
+- Les cosmétiques équipés ne sont pas exportés ; seuls les achats (`purchases`) le sont. Les photos de profil sont exportées avec l'icône équipée et les achats d'icônes (`profile`).
 - Un cosmétique débloqué n'est pas daté.
 - `MustHideIfUnobtained` n'est respecté que par l'UI inline, pas par `Cosmetics.isUnlocked`.
 - Les classes CSS doivent exister dans `styles/cosmetics.css` ; un `Value` inconnu n'a aucun effet visible.
@@ -138,6 +194,9 @@ Voir doc 04 pour le format et les règles de fusion. Résumé des actions de la 
 | `#clearWeeklyArea` | vide la zone |
 | `#deleteBestBtn` | supprime `pk_best` et `pk_best_streak` |
 | `#deleteDailyBtn` | vide `daily_results` |
+| `#accountUuid`, `#copyUuidBtn`, `#rerollUuidBtn` | affiche, copie et régénère l'UUID (avertissement : compte en ligne dé-lié, anciennes sauvegardes refusées) |
+| `#cloudPseudo`, `#cloudPushBtn`, `#cloudPullBtn` | envoi et récupération de la sauvegarde en ligne |
+| `#pseudoConflictModal` | popup de conflit de pseudo : autre pseudo ou annulation |
 
 ### 5.1 Règles d'import
 
@@ -167,7 +226,7 @@ Aucun bouton pour :
 
 | Problème | Détail |
 |---|---|
-| Duplication cosmétiques | inline dans `settings.html` + `Cosmetics.renderCosmeticsUI()` mort |
+| Identité liée au navigateur | l'UUID vit dans un cookie : cookies effacés = compte en ligne inaccessible, d'où le bouton de copie |
 | Textes non traduits | mode rapide, profil inline, `Niveau` |
 | Export incomplet | pseudo, cosmétiques, langue, mode rapide, Dex |
 | Hash non cryptographique | FNV-1a |
@@ -195,3 +254,5 @@ Aucun bouton pour :
 12. Suppression best score, Daily.
 13. Aperçu du payload.
 14. Deux onglets : vérifier la perte de données potentielles.
+15. UUID : affiché, copié, régénéré (avertissement), refus d'un fichier d'un autre UUID.
+16. Sauvegarde en ligne : envoi, récupération, conflit de pseudo (autre pseudo / annulation).

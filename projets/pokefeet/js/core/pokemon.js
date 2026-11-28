@@ -12,6 +12,8 @@ class Pokemon {
     this.FullImage = data.FullImage ?? data.FullImage ?? ""; // lien optionnel vers l'image complète
     this.EggGroups = data.EggGroups ?? data.Eggroups ?? null; // array ou null
     this.Category = data.Category ?? null; // string ou null
+    this.Sprite = data.Sprite ?? ""; // sprite normal (Pokémon favori)
+    this.SpriteShiny = data.SpriteShiny ?? ""; // sprite chromatique
     this.pokefeet_data_version = data.pokefeet_data_version ?? 1;
   }
 
@@ -50,9 +52,5 @@ const TypeIcons = (function () {
     }
   }
 
-  function getUrl(type) {
-    return (type && _data[type]) ? _data[type] : '';
-  }
-
-  return { load, getUrl };
+  return { load };
 })();

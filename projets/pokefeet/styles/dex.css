@@ -94,3 +94,48 @@
   .filter-section { padding: 12px; }
   .sort-section { padding: 10px 12px; }
 }
+
+/* Pokémon favori (fiche du Pokédex) */
+.dex-favorite {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dex-favorite h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-bright, #4ade80);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pokefav-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.pokefav-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.pokefav-choice:hover:not(:disabled) { border-color: rgba(34, 197, 94, 0.5); }
+.pokefav-choice.active { border-color: rgba(34, 197, 94, 0.75); background: rgba(34, 197, 94, 0.12); }
+.pokefav-choice.locked { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
+.pokefav-choice-sprite { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.pokefav-choice-label { font-size: 11px; font-weight: 700; }
+.pokefav-choice-hint { font-size: 10px; color: var(--muted, #94a3b8); }
+
+/* Retrait du Pokémon favori : même bouton `danger` que le reste du jeu, en
+   plus compact pour rester aligné sur les choix. */
+.pokefav-remove {
+  margin-top: 10px;
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+}

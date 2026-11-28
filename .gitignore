@@ -15,3 +15,6 @@ temp/
 projets/bulkut/.cloud-attachments/
 
 projets/pokefeet/.cloud-attachments/
+
+# Doc locale du backend de sauvegarde (lien du dépôt, non publié).
+projets/pokefeet/.docs/pokefeet-backend.local.md

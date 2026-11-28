@@ -2,5 +2,18 @@
   "historyChartDays": 60,
   "oldDailyPageSize": 30,
   "dexPageSize": 100,
-  "max3DRotate": 15
+  "max3DRotate": 15,
+  "profileRingWidth": 80,
+  "pokefavSpriteScale": 0.7,
+  "pokefavMinScale": 0.45,
+  "pokefavMaxHeight": 80,
+  "pokefavFrontRatio": 0.5,
+  "weeklyMatch": {
+    "pokemonCount": 20,
+    "roundSeconds": 120,
+    "pointsPerSecond": 1.25,
+    "hintPenaltySeconds": 10,
+    "extraPenaltySeconds": 5,
+    "leaderboardSize": 50
+  }
 }

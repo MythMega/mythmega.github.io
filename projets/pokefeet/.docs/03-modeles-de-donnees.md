@@ -291,16 +291,17 @@ Format du code : `1` + base64url(deflate-raw(JSON UTF-8)) ou `2` + base64url(JSO
 Format texte `js/data/data-manager.js` :
 
 ```text
-POKEFEET_SAVE v2
+POKEFEET_SAVE v3
 Exported: 2026-10-19T20:00:00.000Z
 ---DATA---
-{"daily":{...},"weekly":{...},"best":123,"marathon":{"bestScore":123,"bestStreak":7},"challenges":{...}}
+{"account":{"uuid":"…"},"daily":{...},"weekly":{...},"best":123,"marathon":{"bestScore":123,"bestStreak":7},"challenges":{...}}
 ---HASH---
 a1b2c3d4
 ```
 
 | Champ | Type | Contenu |
 |---|---|---|
+| `account` | `{ uuid }` | UUID du compte ; verrouille le fichier et l'accès en ligne |
 | `daily` | objet date → entrée | historique Daily |
 | `weekly` | objet lundi → entrée | historique Weekly |
 | `best` | number | compatibilité v1 (meilleur score Marathon) |
@@ -403,7 +404,7 @@ Arborescence imbriquée par namespace (`home`, `practice`, `daily`, `weekly`, `c
 2. **Dates en chaînes `YYYY-MM-DD`** : comparaisons lexicographiques, pas de `Date` sauf pour les calculs de semaine/streak.
 3. **Index Pokémon en chaînes** : toute nouvelle clé doit rester une chaîne pour éviter les doublons Dex.
 4. **Un seul enregistrement par date/clé** : `store.put` écrase.
-5. **Pas de version de schéma dans la sauvegarde** au-delà de `POKEFEET_SAVE v2`.
+5. **Pas de version de schéma dans la sauvegarde** au-delà de `POKEFEET_SAVE v3` et de `account.uuid`, seul champ dont dépend l'appartenance du fichier.
 6. **Pas de champ `updatedAt`** sur les historiques : la dernière écriture gagne silencieusement.
 
 Voir [04-persistance-et-migration.md](./04-persistance-et-migration.md) pour le détail des écritures.

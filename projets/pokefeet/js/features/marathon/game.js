@@ -29,7 +29,6 @@ const Game = (function () {
   let practiceGaugeEl = null;
   let practiceGaugeFill = null;
   let practiceGaugeLabel = null;
-  let gameActive = false;
 
   // session & stats
   const SESSION_KEY      = 'pk_practice_session';
@@ -125,7 +124,6 @@ const Game = (function () {
 
   // ── Victory screen (end of pool) ─────────────────────────
   function showVictoryScreen() {
-    gameActive = false;
     stopPreloadGrowth();
     markSessionFinished();
     const screen = document.getElementById('gameOverScreen');
@@ -271,7 +269,6 @@ const Game = (function () {
 
     updateProgressBar();
     next();
-    gameActive = true;
     bindUI();
     UI.enableSuivantBtn(false);
   }
@@ -660,7 +657,6 @@ const Game = (function () {
   }
 
   function showGameOverScreen(pokemon, wasAbandon) {
-    gameActive = false;
     stopPreloadGrowth();
     const screen = document.getElementById('gameOverScreen');
     if (!screen) return;

@@ -1,0 +1,606 @@
+/* community.css — photo de profil, popups et page Amis */
+
+/* ── Photo de profil (page Profil) ───────────────────────── */
+.profile-avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.profile-avatar {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  border-radius: 50%;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(34, 197, 94, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.profile-avatar-edit {
+  min-height: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted-light, #cbd5e1);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.profile-avatar-edit:hover {
+  background: var(--accent, #22c55e);
+  border-color: var(--accent, #22c55e);
+  color: #052018;
+}
+
+/* Les trois boutons restent côte à côte sur un écran large ; ils passent à
+   la ligne quand la place manque. */
+.profile-avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Popup générique ─────────────────────────────────────── */
+.pk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 8, 0.82);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.pk-modal[hidden] {
+  display: none !important;
+}
+
+.pk-modal-box {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 22px;
+  border-radius: 18px;
+  background: var(--card, #101827);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.pk-modal-box h4 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.pk-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  min-height: 0;
+  padding: 2px 6px;
+  border: none;
+  background: none;
+  color: var(--muted, #94a3b8);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pk-modal-close:hover {
+  color: #fff;
+}
+
+.pk-modal-text,
+.pk-modal-details {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.pk-modal-details {
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.pk-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pk-modal-actions button {
+  min-height: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── Popup de sélection de la photo de profil ────────────── */
+.avatar-modal-box {
+  width: min(720px, 100%);
+}
+
+.avatar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+.avatar-tab {
+  min-height: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: var(--muted, #94a3b8);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avatar-tab.active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: var(--accent-bright, #4ade80);
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.avatar-item,
+.avatar-shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.avatar-item:hover,
+.avatar-shop-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.avatar-item.selected {
+  border-color: rgba(34, 197, 94, 0.75);
+  background: rgba(34, 197, 94, 0.12);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+}
+
+.avatar-item.locked {
+  opacity: 0.45;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.avatar-item.locked:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.avatar-item img,
+.avatar-shop-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.avatar-item-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.avatar-item-hint {
+  font-size: 10px;
+  color: var(--muted, #94a3b8);
+  line-height: 1.3;
+}
+
+.avatar-item-check {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-bright, #4ade80);
+}
+
+/* Choix du Pokémon favori : sprite normal, nom, nombre obtenu et écusson shiny. */
+.pokefav-item .avatar-item-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pokefav-item .pokefav-shiny-badge {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* Choix normal / chromatique d'un Pokémon dont la shiny est débloquée. */
+.pokefav-shiny-box {
+  width: min(340px, 100%);
+  text-align: center;
+}
+
+.pokefav-choice-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.pokefav-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pokefav-choice-btn:hover {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.pokefav-choice-btn img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.avatar-shop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.avatar-shop-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.avatar-shop-owned {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-bright, #4ade80);
+}
+
+.avatar-buy-btn {
+  min-height: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: none;
+  background: var(--accent, #22c55e);
+  color: #052018;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.avatar-buy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.avatar-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--muted, #94a3b8);
+  font-size: 13px;
+}
+
+/* ── Page Amis ───────────────────────────────────────────── */
+.friends-card {
+  max-width: 860px;
+  width: 100%;
+  padding: 22px;
+  box-sizing: border-box;
+}
+
+.friends-gate h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--accent-bright, #4ade80);
+}
+
+.friends-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.friends-add input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.friends-add button {
+  flex: 0 0 auto;
+}
+
+.friends-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.friends-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.friend-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.friend-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.friend-avatar {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 50%;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.friend-name {
+  font-size: 13px;
+  font-weight: 800;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-level {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-bright, #4ade80);
+}
+
+.friend-xp {
+  font-size: 10px;
+  color: var(--muted, #94a3b8);
+}
+
+.friends-empty {
+  padding: 26px 12px;
+  text-align: center;
+  color: var(--muted, #94a3b8);
+  font-size: 13px;
+}
+
+.friend-detail-box {
+  width: min(560px, 100%);
+}
+
+.friend-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.friend-detail-head .avatar-stack { --avatar-size: 72px; }
+
+.friend-detail-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.friend-detail-titles h4 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.friend-detail-level {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--accent-bright, #4ade80);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.friend-detail-updated {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+}
+
+.friend-detail-stats {
+  display: grid;
+  gap: 10px;
+  max-height: min(46vh, 380px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.friend-stat-group {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.friend-stat-group h5 {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+}
+
+.friend-stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.friend-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.friend-stat-tile span {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted, #94a3b8);
+}
+
+.friend-stat-tile strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .avatar-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .friends-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+/* ── Photo de profil + Pokémon favori ───────────────────── */
+/* La photo occupe la gauche de la pile (`--avatar-ring`). Le sprite du Pokémon
+   vit dans une couche aux dimensions de ce cercle, ancré en bas à droite et
+   rogné par elle : sa hauteur vient de `pokefav.js` (en ligne), et la couche
+   porte `is-front` quand il passe devant la photo. */
+.avatar-stack {
+  position: relative;
+  display: inline-block;
+  width: var(--avatar-size, 60px);
+  height: var(--avatar-size, 60px);
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+
+/* Photo et couche de rognage occupent le même cercle, collé à gauche. */
+.avatar-stack-icon,
+.avatar-stack-clip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--avatar-ring, 80%);
+  height: var(--avatar-ring, 80%);
+  transform: translateY(-50%);
+}
+
+.avatar-stack-icon {
+  z-index: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.avatar-stack-clip {
+  z-index: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pokémon trop petit pour se lire derrière la photo : il passe devant. */
+.avatar-stack-clip.is-front { z-index: 2; }
+
+.avatar-stack-sprite {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  image-rendering: pixelated;
+}
+
+/* Sans Pokémon favori, l'image restée dans le HTML ne doit rien afficher. */
+.avatar-stack-sprite[hidden] { display: none; }
+
+.profile-avatar-stack { --avatar-size: 104px; }

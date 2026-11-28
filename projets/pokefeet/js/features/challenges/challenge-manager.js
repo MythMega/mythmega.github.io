@@ -243,11 +243,8 @@ const ChallengeManager = (function () {
         getCurrentPokemon,
         checkAnswer,
         completeChallenge,
-        reset,
         getAllChallenges: () => allChallenges,
         getCurrentChallenge: () => currentChallenge,
-        isGameActive: () => gameActive,
-        computeTotalXP: computeTotalXP,
         get currentIndex() { return currentIndex; },
         get currentFails() { return currentFails; },
         get allPokemons() { return allPokemons; }

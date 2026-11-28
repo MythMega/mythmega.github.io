@@ -29,6 +29,7 @@
   <link rel="icon" type="image/x-icon" href="./icon.png">
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/cosmetics.css" />
+  <link rel="stylesheet" href="styles/community.css" />
   <link rel="stylesheet" href="styles/text-shadow.css" />
   <style>
     /* .game-area est en display:flex : sans flex-basis les panneaux
@@ -459,6 +460,7 @@
   </style>
 </head>
 <body>
+  <script src="js/core/theme-boot.js"></script>
   <main id="app">
     <div class="deco n1"></div>
     <div class="deco n2"></div>
@@ -474,6 +476,20 @@
     </header>
 
     <div class="pseudo-banner">
+      <div class="profile-avatar-wrap">
+        <div class="avatar-stack profile-avatar-stack">
+          <div class="avatar-stack-clip">
+            <img id="profilePokefav" class="avatar-stack-sprite" alt="" hidden />
+          </div>
+          <img id="profileAvatar" class="profile-avatar avatar-stack-icon" alt="" />
+        </div>
+        <div class="profile-avatar-actions">
+          <button type="button" id="changeAvatarBtn" class="profile-avatar-edit" data-i18n="avatar.change">Changer dresseur</button>
+          <button type="button" id="changePokefavBtn" class="profile-avatar-edit" data-i18n="avatar.changePokefav">Changer Poké</button>
+          <button type="button" id="sendProfileBtn" class="profile-avatar-edit" data-send-profile data-status="sendProfileStatus" data-pseudo-text="statsPseudo" data-i18n="cloud.sendProfile">Envoyer mon profil</button>
+        </div>
+        <div id="sendProfileStatus" class="dm-result"></div>
+      </div>
       <div class="pseudo-name" id="statsPseudo">—</div>
       <div class="pseudo-label" id="statsPseudoLabel" data-i18n="stats.pseudoLabel">Joueur</div>
       <div id="profileBadges" class="profile-badges"></div>
@@ -674,6 +690,41 @@
       </div>
     </div>
 
+    <!-- Popup de sélection de la photo de profil -->
+    <div id="avatarModal" class="pk-modal" hidden>
+      <div class="pk-modal-box avatar-modal-box" role="dialog" aria-modal="true" aria-labelledby="avatarTitle">
+        <button type="button" class="pk-modal-close" id="avatarClose" aria-label="Fermer">&times;</button>
+        <h4 id="avatarTitle" data-i18n="avatar.title">Photo de profil</h4>
+        <div class="avatar-tabs">
+          <button type="button" class="avatar-tab active" data-avatar-tab="owned" data-i18n="avatar.ownedTab">Mes icônes</button>
+          <button type="button" class="avatar-tab" data-avatar-tab="level" data-i18n="avatar.levelTab">À débloquer (niveau)</button>
+          <button type="button" class="avatar-tab" data-avatar-tab="challenge" data-i18n="avatar.challengeTab">À débloquer (challenge)</button>
+          <button type="button" class="avatar-tab" data-avatar-tab="shop" data-i18n="avatar.shopTab">Boutique</button>
+        </div>
+        <div id="avatarGrid" class="avatar-grid"></div>
+        <div id="avatarStatus" class="dm-result" style="min-height:1.3em;"></div>
+      </div>
+    </div>
+
+    <!-- Popup de choix du Pokémon favori (Pokémon déjà rencontrés seulement) -->
+    <div id="pokefavModal" class="pk-modal" hidden>
+      <div class="pk-modal-box avatar-modal-box" role="dialog" aria-modal="true" aria-labelledby="pokefavTitle">
+        <button type="button" class="pk-modal-close" id="pokefavClose" aria-label="Fermer">&times;</button>
+        <h4 id="pokefavTitle" data-i18n="pokefav.pickTitle">Choisir un Pokémon</h4>
+        <div id="pokefavGrid" class="avatar-grid"></div>
+      </div>
+    </div>
+
+    <!-- Choix de la forme : seulement quand la chromatique est débloquée -->
+    <div id="pokefavShinyModal" class="pk-modal" hidden>
+      <div class="pk-modal-box pokefav-shiny-box" role="dialog" aria-modal="true" aria-labelledby="pokefavShinyTitle">
+        <h4 id="pokefavShinyTitle">—</h4>
+        <p data-i18n="pokefav.shinyChoice">Normal ou chromatique ?</p>
+        <div id="pokefavShinyChoices" class="pokefav-choice-row"></div>
+        <button type="button" class="secondary" id="pokefavShinyCancel" data-i18n="pokefav.cancel">Annuler</button>
+      </div>
+    </div>
+
     <a href="./index.html"><button id="retourBtn" class="secondary" style="padding:10px 12px;" data-i18n="common.backHome">Retour à l'accueil</button></a>
     <div id="notifications" aria-live="polite"></div>
   </main>
@@ -695,15 +746,25 @@
   <script src="js/i18n/language-switcher.js"></script>
   <script src="js/ui/footer.js"></script>
   <script src="js/i18n/setup.js"></script>
+  <script src="js/data/account.js"></script>
   <script src="js/data/migration.js"></script>
   <script src="js/core/pokemon-versions.js"></script>
   <script src="js/data/challenge-storage.js"></script>
   <script src="js/data/data-files.js"></script>
+  <script src="js/data/dex.js"></script>
   <script src="js/features/settings/cosmetics.js"></script>
+  <script src="js/data/config.js"></script>
+  <script src="js/data/cloud-save.js"></script>
+  <script src="js/data/profile-summary.js"></script>
+  <script src="js/data/cloud-profile.js"></script>
   <script src="js/data/pokemon-files.js"></script>
+  <script src="js/core/pokefav.js"></script>
   <script src="js/core/xp.js"></script>
   <script src="js/core/wallet.js"></script>
+  <script src="js/core/profile-icons.js"></script>
   <script src="js/ui/fx.js"></script>
+  <script src="js/features/profile/avatar.js"></script>
+  <script src="js/features/profile/send-profile-button.js"></script>
   <script src="js/features/shop/equip-prompt.js"></script>
   <script src="js/features/stats/stats.js"></script>
   <script>

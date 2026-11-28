@@ -1,5 +1,21 @@
 [
     {
+        "Version": { "Major": 7, "Minor": 0, "Patch": 0, "Stage": "Release" },
+        "Title": "Online, trainers & cloud saves",
+        "Date": "28/11/2026",
+        "Changelog": [
+            { "Type": "Feature", "Severity": 3, "Translation_FR": "Mode en ligne : ajoutez des amis et suivez leur progression", "Translation_EN": "Online mode: add friends and follow their progress" },
+            { "Type": "Feature", "Severity": 3, "Translation_FR": "Pokémon favoris : affichez votre Pokémon préféré sur votre profil", "Translation_EN": "Favorite Pokémon: show your favorite Pokémon on your profile" },
+            { "Type": "Feature", "Severity": 3, "Translation_FR": "Icône de dresseur : choisissez parmi une sélection d'icônes obtenues par niveau, challenge ou dans la boutique", "Translation_EN": "Trainer icon: pick from icons unlocked by level, challenge or in the shop" },
+            { "Type": "Feature", "Severity": 3, "Translation_FR": "Sauvegarde en ligne : envoyez votre sauvegarde et chargez-la depuis les serveurs", "Translation_EN": "Online save: upload your save and load it from the servers" },
+            { "Type": "Feature", "Severity": 3, "Translation_FR": "Weekly Match : affrontez les autres dresseurs, 120 secondes par Pokémon, avec un scoreboard public", "Translation_EN": "Weekly Match: take on other trainers, 120 seconds per Pokémon, with a public scoreboard" },
+            { "Type": "Feature", "Severity": 2, "Translation_FR": "Le meilleur score Marathon est compté à l'échelle 1:1 dans la monnaie obtenue", "Translation_EN": "The Marathon best score now counts 1:1 in the currency earned" },
+            { "Type": "Fix", "Severity": 1, "Translation_FR": "Correctifs sur les thèmes (en cours)", "Translation_EN": "Theme fixes (work in progress)" },
+            { "Type": "Fix", "Severity": 2, "Translation_FR": "Correction d'un bug qui rechargeait les thèmes à chaque changement de page", "Translation_EN": "Fixed a bug that reloaded themes on every page change" },
+            { "Type": "Feature", "Severity": 1, "Translation_FR": "Outil de gestion de sauvegarde : envoyez votre sauvegarde, ou envoyez-la en ligne avec votre pseudo, pour une correction éventuelle", "Translation_EN": "Save management tool: send your save file, or upload it online with your nickname, for a possible fix" }
+        ]
+    },
+    {
         "Version": { "Major": 6, "Minor": 1, "Patch": 0, "Stage": "Release" },
         "Title": "Trans Day Of Remembrance",
         "Date": "20/11/2026",

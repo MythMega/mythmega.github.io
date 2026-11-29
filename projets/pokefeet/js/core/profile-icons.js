@@ -121,15 +121,22 @@ const PokefeetProfileIcons = (function () {
     return icon.NameFR || icon.NameEn || icon.ID;
   }
 
+  // Un chemin qui finit par « / » désigne un dossier : le fichier porte alors
+  // le nom de l'icône (`./` = racine du site). Chaque icône de défi a ainsi sa
+  // propre image tout en gardant le même `path` dans le catalogue.
   function path(icon) {
-    return icon && icon.path ? icon.path : defaultPath();
+    const base = icon && icon.path ? icon.path : defaultPath();
+    if (!icon || !/\/$/.test(base)) return base;
+    return base + icon.ID + '.png';
   }
 
   // Repli des avatars (icône absente ou image cassée) : l'icône `default` du
   // catalogue, ou le logo du site si le catalogue n'a pas pu être chargé.
+  // On passe par `path()` pour que l'icône par défaut suive les mêmes règles
+  // (dossier terminé par « / ») que les autres.
   function defaultPath() {
     const icon = byId(DEFAULT_ID);
-    return icon && icon.path ? icon.path : './icon.png';
+    return (icon && icon.path) ? path(icon) : './icon.png';
   }
 
   function isShop(icon) {

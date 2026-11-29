@@ -569,7 +569,13 @@ function validateProfileIcons(file) {
     if (isText(entry.ID)) claimUnique('profileIcons', ctx, at, 'ID', entry.ID);
     checkText(ctx, entry, at, 'NameFR');
     checkText(ctx, entry, at, 'NameEn');
-    checkText(ctx, entry, at, 'path', { url: true });
+    checkText(ctx, entry, at, 'path', { urlOrLocal: true });
+    // Un `path` en dossier (`./`) n'est pas une image : le fichier réel porte
+    // l'ID de l'icône, exactement comme le résout `profile-icons.js`.
+    if (isText(entry.path) && entry.path.startsWith('./') && entry.path.endsWith('/') && isText(entry.ID)) {
+      const file = entry.path + entry.ID + '.png';
+      if (!assetExists(file)) report(ctx.file, at, 'path', `fichier introuvable « ${file} »`);
+    }
 
     // `Value` dépend du type : niveau à atteindre, ID de challenge à terminer
     // ou prix en Pokédollars. Un challenge cité doit exister.

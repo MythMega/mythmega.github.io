@@ -672,6 +672,534 @@
         ]
     },
     {
+        "ID": "challenge-pi-1",
+        "NameFR": "Poké Fiertés",
+        "NameEn": "Pridemons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 1
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-2",
+        "NameFR": "Quizz Découverte de Kanto",
+        "NameEn": "Kanto Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 2
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-3",
+        "NameFR": "Quizz Découverte de Johto",
+        "NameEn": "Johto Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 3
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-4",
+        "NameFR": "Quizz Découverte de Hoenn",
+        "NameEn": "Hoenn Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 4
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-5",
+        "NameFR": "Quizz Découverte de Sinnoh",
+        "NameEn": "Sinnoh Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 5
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-6",
+        "NameFR": "Quizz Venimeux",
+        "NameEn": "Poisonous Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 6
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-7",
+        "NameFR": "Quizz Rayon de soleil",
+        "NameEn": "Sunray Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 7
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-8",
+        "NameFR": "Quizz Clair de lune",
+        "NameEn": "Moonlight Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 8
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9",
+        "NameFR": "Quizz A la Piscine!",
+        "NameEn": "To The Pool! Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-10",
+        "NameFR": "1G - Pokémon Rouge",
+        "NameEn": "1G - Pokémon Red",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 10
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-11",
+        "NameFR": "1G - Pokémon Vert",
+        "NameEn": "1G - Pokémon Green",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 11
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-12",
+        "NameFR": "1G - Pokémon Jaune",
+        "NameEn": "1G - Pokémon Yellow",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 12
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-13",
+        "NameFR": "2G - Pokémon Or",
+        "NameEn": "2G - Pokémon Gold",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 13
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-14",
+        "NameFR": "2G - Pokémon Argent",
+        "NameEn": "2G - Pokémon Silver",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 14
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-15",
+        "NameFR": "2G - Pokémon Cristal",
+        "NameEn": "2G - Pokémon Crystal",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 15
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-16",
+        "NameFR": "3G - Pokémon Rubis",
+        "NameEn": "3G - Pokémon Ruby",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 16
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-17",
+        "NameFR": "3G - Pokémon Saphir",
+        "NameEn": "3G - Pokémon Sapphire",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 17
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-18",
+        "NameFR": "4G - Pokémon Diamant",
+        "NameEn": "4G - Pokémon Diamond",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 18
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-19",
+        "NameFR": "4G - Pokémon Perle",
+        "NameEn": "4G - Pokémon Pearl",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 19
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-20",
+        "NameFR": "5G - Pokémon Blanc",
+        "NameEn": "5G - Pokémon White",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 20
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-21",
+        "NameFR": "5G - Pokémon Noir",
+        "NameEn": "5G - Pokémon Black",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 21
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-22",
+        "NameFR": "Arachnophobie",
+        "NameEn": "Arachnophobia",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 22
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-23",
+        "NameFR": "Fantasmiaougorique",
+        "NameEn": "Meowstastic",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 23
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-24",
+        "NameFR": "Starter Pack",
+        "NameEn": "Starter Pack",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 24
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-25",
+        "NameFR": "Dieu",
+        "NameEn": "Dieu",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 25
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-26",
+        "NameFR": "Type Variable",
+        "NameEn": "Mega Changing Type",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 26
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-27",
+        "NameFR": "6G - Pokémon X",
+        "NameEn": "6G - Pokémon X",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 27
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-28",
+        "NameFR": "6G - Pokémon Y",
+        "NameEn": "6G - Pokémon Y",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 28
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-29",
+        "NameFR": "MEGA Z-A",
+        "NameEn": "MEGA Z-A",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 29
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-30",
+        "NameFR": "MEGA XY",
+        "NameEn": "MEGA XY",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 30
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-31",
+        "NameFR": "Mega-Evolutions Terrifiantes",
+        "NameEn": "Terrifying Mega-Evolutions",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 31
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-50",
+        "NameFR": "1G-OU meilleurs Pokémons",
+        "NameEn": "1G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 50
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-51",
+        "NameFR": "2G-OU meilleurs Pokémons",
+        "NameEn": "2G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 51
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-52",
+        "NameFR": "3G-OU meilleurs Pokémons",
+        "NameEn": "3G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 52
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-54",
+        "NameFR": "4G-OU meilleurs Pokémons",
+        "NameEn": "4G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 54
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-55",
+        "NameFR": "5G-OU meilleurs Pokémons",
+        "NameEn": "5G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 55
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-56",
+        "NameFR": "6G meilleure méga",
+        "NameEn": "6G best Mega",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 56
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-101",
+        "NameFR": "Selection JMDEV",
+        "NameEn": "JMDEV's Selection",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 101
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-102",
+        "NameFR": "Halloween 2026",
+        "NameEn": "Halloween 2026",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 102
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-103",
+        "NameFR": "TDOR",
+        "NameEn": "TDOR",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 103
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9001",
+        "NameFR": "La volière",
+        "NameEn": "Bird House",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9001
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9002",
+        "NameFR": "Les favoris d'intertet",
+        "NameEn": "\"intertet\" 's Favorites",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9002
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9003",
+        "NameFR": "Juste des pokémons cool ^^",
+        "NameEn": "Just cool pokémons ^^",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9003
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9004",
+        "NameFR": "Mes oignons (Je m'emmêle)",
+        "NameEn": "My own",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9004
+            }
+        ]
+    },
+    {
         "ID": "default",
         "NameFR": "Default",
         "NameEn": "Default",

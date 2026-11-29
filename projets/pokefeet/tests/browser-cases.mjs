@@ -35,6 +35,9 @@ import { SHOP_CASES } from './shop-cases.mjs';
 import { WHATS_NEW_CASES } from './whats-new-cases.mjs';
 import { CUSTOMIZE_CASES } from './customize-cases.mjs';
 import { WALLET_CASES } from './wallet-cases.mjs';
+import { MATCH_CASES } from './match-cases.mjs';
+import { FEATURE_CASES } from './features-cases.mjs';
+import { SAVE_EDITOR_CASES } from './save-editor-cases.mjs';
 
 const XP_SCALE_PAGE = {
   name: 'profil — barème d’XP cohérent avec la courbe',
@@ -380,5 +383,8 @@ export const BROWSER_CASES = [
   ...SHOP_CASES,
   ...WHATS_NEW_CASES,
   ...CUSTOMIZE_CASES,
-  ...WALLET_CASES
+  ...WALLET_CASES,
+  ...MATCH_CASES,
+  ...FEATURE_CASES,
+  ...SAVE_EDITOR_CASES
 ];

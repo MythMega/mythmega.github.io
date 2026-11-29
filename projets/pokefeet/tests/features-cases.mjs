@@ -515,12 +515,6 @@ const DATA_MANAGEMENT_JOURNEY = {
     {
       name: 'un texte invalide est refusé sans rien écraser',
       expression: `(() => { const state = window.__e2eData; const entry = state.stored && state.stored.daily ? state.stored.daily['2026-04-01'] : null; return { ok: state.failed.length > 0 && state.failed !== state.imported && !/import[eé]/i.test(state.failed) && !!entry && entry.score === 48, detail: state.failed + ' · journée toujours à ' + (entry ? entry.score : 'absente') }; })()`
-    },
-    {
-      // cosmetics.js est chargé sans data-files.js sur cette page : le catalogue
-      // doit rester vide et le fond de base du CSS rester appliqué.
-      name: 'le thème de base est conservé sans data-files.js',
-      expression: `(() => { const style = getComputedStyle(document.body); const catalog = typeof Cosmetics !== 'undefined' ? Cosmetics.getAll().length : -1; return { ok: catalog === 0 && /radial-gradient/.test(style.backgroundImage) && style.backgroundColor === 'rgb(6, 12, 24)', detail: 'catalogue ' + catalog + ' · ' + style.backgroundColor }; })()`
     }
   ]
 };

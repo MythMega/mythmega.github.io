@@ -2,7 +2,9 @@
 //
 // Même liste que le weekly (seed `match-<lundi>`), mais 20 Pokémon joués contre
 // la montre : la valeur d'un round est le temps restant multiplié par les points
-// par seconde. Les échecs révèlent les indices et coûtent du temps. Chaque round
+// par seconde, sauf dans la fenêtre parfaite (`perfectWindowSeconds`) : trouver
+// sans aucune erreur dans les premières secondes rapporte la totalité des points.
+// Les échecs révèlent les indices et coûtent du temps. Chaque round
 // est envoyé au Worker, et le scoreboard de la semaine est visible avant de
 // commencer comme après le match.
 (function () {
@@ -17,6 +19,7 @@
     pokemonCount: 20,
     roundSeconds: 120,
     pointsPerSecond: 1.25,
+    perfectWindowSeconds: 15,
     hintPenaltySeconds: 10,
     extraPenaltySeconds: 5,
     leaderboardSize: 50
@@ -178,6 +181,13 @@
     node.classList.toggle('is-error', Boolean(isError));
   }
 
+  // Pendant une partie, les statistiques et le scoreboard de la semaine
+  // laissent la place au jeu ; ils reviennent dès que le match est terminé.
+  function setSidePanels(visible) {
+    if ($('matchStatsCard')) $('matchStatsCard').hidden = !visible;
+    if ($('matchBoardCard')) $('matchBoardCard').hidden = !visible;
+  }
+
   function setSaveStatus(message, isError) {
     const node = $('matchSaveStatus');
     if (!node) return;
@@ -212,6 +222,21 @@
     return Math.max(0, (deadline - Date.now()) / 1000);
   }
 
+  // Fenêtre parfaite : trouver le Pokémon dans les premières secondes, sans un
+  // seul essai raté, rapporte la totalité des points du round (le maximum).
+  function perfectWindow() {
+    const total = Math.max(1, Number(config().roundSeconds) || FALLBACK_CONFIG.roundSeconds);
+    const value = Number(config().perfectWindowSeconds);
+    if (!Number.isFinite(value) || value < 0) return Math.min(FALLBACK_CONFIG.perfectWindowSeconds, total);
+    return Math.min(value, total);
+  }
+
+  function inPerfectWindow(left) {
+    if (wrongGuesses.length) return false;
+    const total = Math.max(1, Number(config().roundSeconds) || FALLBACK_CONFIG.roundSeconds);
+    return left >= total - perfectWindow();
+  }
+
   function updateScore() {
     if ($('matchScore')) $('matchScore').textContent = formatScore(totalScore());
   }
@@ -222,8 +247,10 @@
     if ($('matchTimer')) $('matchTimer').textContent = String(Math.ceil(left));
     if ($('matchTimerFill')) $('matchTimerFill').style.width = Math.max(0, Math.min(100, left / total * 100)) + '%';
     if ($('matchPotential')) {
-      $('matchPotential').textContent = '+' +
-        formatScore(left * (Number(config().pointsPerSecond) || 0)) + ' ' + T('daily.pointsReward', 'points');
+      const pointsPerSecond = Number(config().pointsPerSecond) || 0;
+      const points = inPerfectWindow(left) ? total * pointsPerSecond : left * pointsPerSecond;
+      $('matchPotential').textContent = '+' + formatScore(points) + ' ' +
+        T('daily.pointsReward', 'points');
     }
   }
 
@@ -355,7 +382,10 @@
     clearInterval(timerId);
     timerId = null;
     const left = found ? remainingSeconds() : 0;
-    const score = found ? round2(left * (Number(config().pointsPerSecond) || 0)) : 0;
+    const total = Math.max(1, Number(config().roundSeconds) || FALLBACK_CONFIG.roundSeconds);
+    const pointsPerSecond = Number(config().pointsPerSecond) || 0;
+    const perfect = found && inPerfectWindow(left);
+    const score = found ? round2((perfect ? total : left) * pointsPerSecond) : 0;
     const pokemon = list[index];
     const result = {
       index: index,
@@ -375,6 +405,16 @@
       index++;
       startRound();
     }, 1500);
+  }
+
+  // Passer le Pokémon courant : il compte comme non trouvé, zéro point, et le
+  // round suivant démarre (même règle qu'en daily).
+  function skipRound() {
+    if (busy || finished || !started) return;
+    const message = T('daily.confirmSkip', 'Es-tu sûr de vouloir passer ce Pokémon ?');
+    if (typeof confirm === 'function' && !confirm(message)) return;
+    notify(T('daily.skipRevealed', 'Passé — Pokémon révélé'), 'hint');
+    endRound(false);
   }
 
   function submitGuess() {
@@ -457,6 +497,7 @@
     recordStats(foundCount, total, bestRound);
     if ($('matchGame')) $('matchGame').hidden = true;
     if ($('matchDone')) $('matchDone').hidden = false;
+    setSidePanels(true);
     if ($('matchTotal')) $('matchTotal').textContent = formatScore(total);
     if ($('matchFound')) {
       $('matchFound').textContent = T('match.foundOf', '{found}/{count} trouvés')
@@ -488,6 +529,7 @@
     if ($('matchLobby')) $('matchLobby').hidden = true;
     if ($('matchDone')) $('matchDone').hidden = true;
     if ($('matchGame')) $('matchGame').hidden = false;
+    setSidePanels(false);
     renderDots();
     updateScore();
     startRound();
@@ -595,15 +637,7 @@
   // ── Initialisation ─────────────────────────────────────────
   function bind() {
     if ($('matchSubmit')) $('matchSubmit').addEventListener('click', submitGuess);
-    const input = $('matchInput');
-    if (input) {
-      input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          submitGuess();
-        }
-      });
-    }
+    if ($('matchSkip')) $('matchSkip').addEventListener('click', skipRound);
     if ($('matchStart')) $('matchStart').addEventListener('click', start);
     if ($('matchRefresh')) $('matchRefresh').addEventListener('click', loadBoard);
     if ($('matchGateRetry')) $('matchGateRetry').addEventListener('click', function () {
@@ -615,6 +649,14 @@
       flushScores();
     });
     if ($('matchAgain')) $('matchAgain').addEventListener('click', start);
+    if (typeof PokefeetAutocomplete !== 'undefined') {
+      PokefeetAutocomplete.attach({
+        input: $('matchInput'),
+        getPokemons: function () { return pokemons; },
+        onPick: submitGuess,
+        onSubmit: submitGuess
+      });
+    }
   }
 
   async function init() {

@@ -19,7 +19,19 @@ const Cosmetics = (function () {
     }
 
   // --- Load cosmetics data ---
+  // data-files.js n'est pas chargé par toutes les pages (data_management.html
+  // par exemple). Sans lui il n'y a aucun cosmétique à appliquer : on garde le
+  // thème de base du CSS et on n'essaie pas d'appeler DataFiles, ce qui
+  // produisait une erreur console sur ces pages.
+  function dataFilesAvailable() {
+    return typeof DataFiles !== 'undefined';
+  }
+
   async function loadCosmeticsData() {
+    if (!dataFilesAvailable()) {
+      cosmeticsData = [];
+      return;
+    }
     try {
       cosmeticsData = await DataFiles.load('cosmetics');
       console.log('[Cosmetics] Loaded', cosmeticsData.length, 'cosmetics');
@@ -36,6 +48,7 @@ const Cosmetics = (function () {
             if (typeof ChallengeStorage === 'undefined' || !ChallengeStorage.getAllCompletions) {
                 return;
             }
+            if (!dataFilesAvailable()) return;
             var completions = await ChallengeStorage.getAllCompletions();
             var allChallenges = await DataFiles.load('challenges');
 

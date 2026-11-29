@@ -19,9 +19,18 @@ const AppConfig = (function () {
       pokemonCount: 20,
       roundSeconds: 120,
       pointsPerSecond: 1.25,
+      perfectWindowSeconds: 15,
       hintPenaltySeconds: 10,
       extraPenaltySeconds: 5,
       leaderboardSize: 50
+    }),
+    // Match privé : valeurs proposées à la création. `durationHours` est la
+    // liste exacte des crans du curseur (1 h à 7 jours).
+    privateMatch: Object.freeze({
+      defaultPokemonCount: 10,
+      maxPokemonCount: 50,
+      durationHours: Object.freeze([1, 2, 4, 12, 24, 48, 72, 168]),
+      defaultDurationHours: 24
     })
   });
 
@@ -46,8 +55,18 @@ const AppConfig = (function () {
     return parsed;
   }
 
+  // Crans du curseur de durée : entiers d'heures entre 1 h et 7 jours.
+  function durationList(value) {
+    if (!Array.isArray(value)) return DEFAULTS.privateMatch.durationHours.slice();
+    const list = value.filter(function (hours) {
+      return Number.isInteger(hours) && hours >= 1 && hours <= 168;
+    });
+    return list.length ? list : DEFAULTS.privateMatch.durationHours.slice();
+  }
+
   function normalize(raw) {
     const match = raw.weeklyMatch || {};
+    const custom = raw.privateMatch || {};
     return {
       historyChartDays: positiveInteger(raw.historyChartDays, DEFAULTS.historyChartDays, 3650),
       oldDailyPageSize: positiveInteger(raw.oldDailyPageSize, DEFAULTS.oldDailyPageSize, 500),
@@ -62,9 +81,16 @@ const AppConfig = (function () {
         pokemonCount: positiveInteger(match.pokemonCount, DEFAULTS.weeklyMatch.pokemonCount, 100),
         roundSeconds: boundedInteger(match.roundSeconds, DEFAULTS.weeklyMatch.roundSeconds, 5, 600),
         pointsPerSecond: boundedNumber(match.pointsPerSecond, DEFAULTS.weeklyMatch.pointsPerSecond, 0.1, 100),
+        perfectWindowSeconds: boundedNumber(match.perfectWindowSeconds, DEFAULTS.weeklyMatch.perfectWindowSeconds, 0, 600),
         hintPenaltySeconds: boundedNumber(match.hintPenaltySeconds, DEFAULTS.weeklyMatch.hintPenaltySeconds, 0, 600),
         extraPenaltySeconds: boundedNumber(match.extraPenaltySeconds, DEFAULTS.weeklyMatch.extraPenaltySeconds, 0, 600),
         leaderboardSize: positiveInteger(match.leaderboardSize, DEFAULTS.weeklyMatch.leaderboardSize, 100)
+      },
+      privateMatch: {
+        defaultPokemonCount: positiveInteger(custom.defaultPokemonCount, DEFAULTS.privateMatch.defaultPokemonCount, 50),
+        maxPokemonCount: positiveInteger(custom.maxPokemonCount, DEFAULTS.privateMatch.maxPokemonCount, 50),
+        durationHours: durationList(custom.durationHours),
+        defaultDurationHours: positiveInteger(custom.defaultDurationHours, DEFAULTS.privateMatch.defaultDurationHours, 168)
       }
     };
   }

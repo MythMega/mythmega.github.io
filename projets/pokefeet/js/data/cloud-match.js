@@ -6,6 +6,7 @@
 // pas été envoyé.
 const PokefeetCloudMatch = (function () {
   const PATH = '/matches/weekly';
+  const CUSTOM_PATH = '/matches/custom';
 
   function baseUrl() {
     return (typeof PokefeetCloud !== 'undefined')
@@ -70,8 +71,54 @@ const PokefeetCloudMatch = (function () {
     return call(PATH + query, { method: 'GET' });
   }
 
+  // ── Match privé ────────────────────────────────────────────
+  // Crée un match : { mode, hours } plus `pokemons` (mode défini) ou `pool` et
+  // `count` (mode aléatoire : la liste est tirée par le Worker).
+  async function createPrivate(match) {
+    const uuid = accountUuid();
+    if (!uuid) return { ok: false, code: 'no_account', error: 'Compte local indisponible.' };
+    return call(CUSTOM_PATH, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ uuid: uuid }, match))
+    });
+  }
+
+  // Match et scoreboard : { code, mode, pokemon_count, ends_at, ended, entries, you }.
+  async function getPrivate(code) {
+    const uuid = accountUuid();
+    const query = uuid ? '?uuid=' + encodeURIComponent(uuid) : '';
+    return call(CUSTOM_PATH + '/' + encodeURIComponent(code) + query, { method: 'GET' });
+  }
+
+  // Liste du match, dévoilée au démarrage d'une partie : { pokemons, pokemon_count }.
+  async function startPrivate(code) {
+    const uuid = accountUuid();
+    if (!uuid) return { ok: false, code: 'no_account', error: 'Compte local indisponible.' };
+    return call(CUSTOM_PATH + '/' + encodeURIComponent(code) + '/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uuid: uuid })
+    });
+  }
+
+  // Résultat d'une partie : { score, found }, enregistré une fois par joueur.
+  async function savePrivateResult(code, result) {
+    const uuid = accountUuid();
+    if (!uuid) return { ok: false, code: 'no_account', error: 'Compte local indisponible.' };
+    return call(CUSTOM_PATH + '/' + encodeURIComponent(code), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uuid: uuid, score: result.score, found: result.found })
+    });
+  }
+
   return {
     saveRound: saveRound,
-    leaderboard: leaderboard
+    leaderboard: leaderboard,
+    createPrivate: createPrivate,
+    getPrivate: getPrivate,
+    startPrivate: startPrivate,
+    savePrivateResult: savePrivateResult
   };
 })();

@@ -24,6 +24,7 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import Toast from '../components/Toast.js';
 import tradeIndicators from '../components/TradeIndicators.js';
 import socialManager, {
@@ -237,6 +238,8 @@ export class TradeView {
     this.animationTimer = null;
     this.refreshTimer = null;
     this.bindings = [];
+    /** @type {Function|null} Subscription to the Ender Eye balance published by `TradeManager`. */
+    this.eyesUnsubscribe = null;
 
     this.assertMarkup();
   }
@@ -395,7 +398,37 @@ export class TradeView {
       }
     });
 
+    // The Ender Eye stock also moves OUTSIDE this tab: a pearl spent from the inventory dialog, which
+    // opens over the trade screen, publishes the new balance. The cached snapshot kept the old one,
+    // so a price the new balance covers stayed refused (the card greyed out, the dialog naming the
+    // missing eyes) until the page was reloaded.
+    this.eyesUnsubscribe = eventBus.on(EVENTS.TRADES_UPDATED, (payload) =>
+      this.handleEyesUpdated(payload)
+    );
+
     this.log('Ready.');
+  }
+
+  /**
+   * Takes a new Ender Eye balance without reloading the tab.
+   *
+   * @param {{balance?: number}} payload - Balance carried by `TRADES_UPDATED`.
+   * @returns {void}
+   */
+  handleEyesUpdated(payload) {
+    const balance = payload?.balance;
+    if (!Number.isInteger(balance) || balance < 0) return;
+    if (this.view.enderEyes === balance) return;
+    this.view.enderEyes = balance;
+    // The lists are built from `this.view`: a hidden tab repaints nothing, it reads the new balance
+    // page by page when it is shown again.
+    if (!this.isActive) return;
+    this.eyesElement.textContent = `${balance} / ${TRADE_MAX_ENDER_EYES}`;
+    // The chooser is the only place the balance greys a card out or writes a reason under a price.
+    if (!this.newModal.hidden) {
+      void this.renderNewTradeCards();
+      this.updateNewCost();
+    }
   }
 
   /**
@@ -2152,6 +2185,10 @@ export class TradeView {
   destroy() {
     this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
     this.bindings = [];
+    if (this.eyesUnsubscribe) {
+      this.eyesUnsubscribe();
+      this.eyesUnsubscribe = null;
+    }
     if (this.refreshTimer !== null) {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = null;

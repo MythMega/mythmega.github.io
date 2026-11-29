@@ -92,6 +92,17 @@ function assetExists(value) {
   return target.startsWith(ROOT + path.sep) && fs.existsSync(target);
 }
 
+// Chemin local d'un fichier ou d'un dossier (un `path` en « ./…/ » désigne un
+// dossier où chaque icône a son propre fichier). Contrairement à `assetExists`,
+// le chemin doit exister et rester dans le projet.
+function localPathExists(value) {
+  if (!isText(value) || !value.startsWith('./')) return false;
+  const target = path.resolve(ROOT, value);
+  if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return false;
+  if (!fs.existsSync(target)) return false;
+  return value.endsWith('/') ? fs.statSync(target).isDirectory() : fs.statSync(target).isFile();
+}
+
 function isIsoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
@@ -146,6 +157,10 @@ function checkText(ctx, entry, at, field, options = {}) {
   }
   if (options.url && !isHttpUrl(value)) {
     report(ctx.file, at, field, `URL http(s) attendue « ${value} »`);
+  }
+  // Chemin d'image local relatif au site : il doit exister sur le disque.
+  if (options.urlOrLocal && !isHttpUrl(value) && !localPathExists(value)) {
+    report(ctx.file, at, field, `URL http(s) ou chemin local existant « ./… » attendu (reçu ${describe(value)})`);
   }
   if (options.date === 'iso' && !isIsoDate(value)) {
     report(ctx.file, at, field, `date inexistante ou mal formée « ${value} »`);
@@ -554,7 +569,13 @@ function validateProfileIcons(file) {
     if (isText(entry.ID)) claimUnique('profileIcons', ctx, at, 'ID', entry.ID);
     checkText(ctx, entry, at, 'NameFR');
     checkText(ctx, entry, at, 'NameEn');
-    checkText(ctx, entry, at, 'path', { url: true });
+    checkText(ctx, entry, at, 'path', { urlOrLocal: true });
+    // Un `path` en dossier (`./`) n'est pas une image : le fichier réel porte
+    // l'ID de l'icône, exactement comme le résout `profile-icons.js`.
+    if (isText(entry.path) && entry.path.startsWith('./') && entry.path.endsWith('/') && isText(entry.ID)) {
+      const file = entry.path + entry.ID + '.png';
+      if (!assetExists(file)) report(ctx.file, at, 'path', `fichier introuvable « ${file} »`);
+    }
 
     // `Value` dépend du type : niveau à atteindre, ID de challenge à terminer
     // ou prix en Pokédollars. Un challenge cité doit exister.

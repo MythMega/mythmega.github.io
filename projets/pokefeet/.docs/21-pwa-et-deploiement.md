@@ -245,8 +245,9 @@ ignore `orientation` et certaines propriétés du manifeste.
 
 - Pas de tests automatisés de la PWA dans le dépôt ; les vérifications Chrome
   ci-dessus sont manuelles et reproductibles via DevTools.
-- Les captures d'écran sont des captures réelles de l'accueil, pas encore des
-  visuels marketing de gameplay.
+- Les captures d'écran sont des captures réelles de l'accueil (serveur local),
+  avec le logo de l'identité en filigrane ; ce ne sont pas encore des visuels
+  marketing de gameplay.
 - Le mode `window-controls-overlay` n'est pas supporté par tous les navigateurs ;
   le repli `standalone` est utilisé.
 - Les images Pokémon ne sont pas toutes disponibles hors ligne (cache à la

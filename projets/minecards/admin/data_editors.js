@@ -3,7 +3,8 @@
  *
  * Two views of the same file:
  *   - FORM, generated from the schema the server sends (one control per field, per family), so a
- *     typo in a cross-reference becomes a dropdown instead of a broken save;
+ *     typo in a cross-reference becomes a searchable picker (with the image of the referenced card,
+ *     extension, trophy or icon) instead of a broken save;
  *   - JSON, the file itself with line numbers, completion (`Ctrl+Espace`), smart search and the
  *     same validation.
  *
@@ -20,8 +21,20 @@ const API_ROOT = '/api';
 /** How many completion items are shown at once. */
 const COMPLETION_LIMIT = 80;
 
-/** How many card matches a card picker offers at once. */
-const CARD_MATCH_LIMIT = 12;
+/** How many matches a reference picker offers at once. */
+const REFERENCE_MATCH_LIMIT = 12;
+
+/** Field types that name another element: searchable picker, and the image of that element. */
+const REFERENCE_TYPES = new Set([
+  'cardIndex',
+  'cardKey',
+  'cardKeyOrSet',
+  'setId',
+  'trophyName',
+  'iconName',
+  'titleId',
+  'asset',
+]);
 
 /** Everything the page knows, in one object so no module-level mutable binding is needed. */
 const state = {
@@ -354,53 +367,246 @@ function cardNameList(value) {
 }
 
 /**
- * Labels a card index or collection key with its names, for the picker and its suggestions.
+ * Normalises text for a picker search: accents and case are ignored.
  *
- * @param {string} value - Index or collection key.
- * @returns {string} The value followed by its names, or the value alone.
+ * @param {unknown} value - Text to normalise.
+ * @returns {string} Lowercase, accent-free text.
  */
-function cardLabel(value) {
-  const names = cardNameList(value);
-  return names.length === 0 ? String(value) : `${value} · ${names.join(' / ')}`;
+function normalizeSearch(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 /**
- * Lists the cards matching a query, by index, by key or by French/English name.
+ * Labels a referenced value with the name the file does not have to repeat.
+ *
+ * @param {unknown} value - Card index, collection key, set id, trophy name, icon name or asset.
+ * @returns {string} The value followed by its names, or the value alone.
+ */
+function referenceLabel(value) {
+  const text = String(value);
+  const names = cardNameList(text);
+  if (names.length > 0) return `${text} · ${names.join(' / ')}`;
+  const set = state.suggestions.setNames?.[text];
+  return typeof set === 'string' && set !== '' ? `${text} · ${set}` : text;
+}
+
+/**
+ * Builds the text a picker search compares its query with.
+ *
+ * @param {unknown} value - Referenced value.
+ * @returns {string} Normalised text carrying the value and its names.
+ */
+function referenceHaystack(value) {
+  return normalizeSearch(`${String(value)} ${referenceLabel(value)}`);
+}
+
+/**
+ * Builds a URL the page can load from an asset path of the data files.
+ *
+ * Paths are written for the game root (`./assets/...`) and the page lives in `admin/`, so a local
+ * path is served from `../`. A card path carries a `<lang>` placeholder, replaced by `language`.
+ *
+ * @param {unknown} path - Path as written in a data file, or an absolute URL.
+ * @param {'fr'|'en'} [language='en'] - Language of a card illustration.
+ * @returns {string} The URL, or an empty string.
+ */
+function assetUrl(path, language = 'en') {
+  const text = String(path ?? '').trim().replaceAll('<lang>', language);
+  if (text === '') return '';
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(text)) return text.replaceAll(' ', '%20');
+  return `../${text.replace(/^\.?\//, '')}`.replaceAll(' ', '%20');
+}
+
+/**
+ * Turns image sources into URLs the page can load.
+ *
+ * @param {unknown[]} sources - URLs or data-file paths.
+ * @returns {string[]} The usable URLs, in order.
+ */
+function imageUrls(sources) {
+  return sources.map((source) => assetUrl(source)).filter((source) => source !== '');
+}
+
+/**
+ * Reads the illustration path of a card index or collection key.
+ *
+ * `cardImages` holds the path of every collection key, because the layout is part of the file name:
+ * a card index reuses the path of its first printing, found among `cardKeys`.
+ *
+ * @param {unknown} value - Card index (`SERIE-A1 / W001`) or collection key.
+ * @returns {string} The path as written in the data file, or an empty string.
+ */
+function cardImagePath(value) {
+  const text = String(value ?? '').trim();
+  if (text === '') return '';
+  const images = state.suggestions.cardImages ?? {};
+  if (typeof images[text] === 'string') return images[text];
+  const prefix = `${cardIdentity(text)}_`;
+  const key = (state.suggestions.cardKeys ?? []).find((candidate) => candidate.startsWith(prefix));
+  return key && typeof images[key] === 'string' ? images[key] : '';
+}
+
+/**
+ * Builds the illustration URLs of a card, English printing first.
+ *
+ * @param {unknown} value - Card index or collection key.
+ * @returns {string[]} The English URL, then the French one when the path carries `<lang>`.
+ */
+function cardImageUrls(value) {
+  const path = cardImagePath(value);
+  if (path === '') return [];
+  if (!path.includes('<lang>')) return imageUrls([path]);
+  return imageUrls([path.replaceAll('<lang>', 'en'), path.replaceAll('<lang>', 'fr')]);
+}
+
+/**
+ * Lists the image URLs of a referenced value, English printing first.
+ *
+ * @param {object} spec - Field spec.
+ * @param {unknown} value - Referenced value.
+ * @returns {string[]} The URLs, best first, or an empty array when the value has no image.
+ */
+function referenceImages(spec, value) {
+  const text = value === null || value === undefined ? '' : String(value).trim();
+  if (text === '') return [];
+  const suggestions = state.suggestions;
+  const list = (path) => (typeof path === 'string' ? imageUrls([path]) : []);
+  switch (spec?.type) {
+    case 'cardIndex':
+    case 'cardKey':
+      return cardImageUrls(text);
+    case 'cardKeyOrSet': {
+      const card = cardImageUrls(text);
+      return card.length > 0 ? card : list(suggestions.setImages?.[text]);
+    }
+    case 'setId':
+      return list(suggestions.setImages?.[text]);
+    case 'trophyName': {
+      const bySet = suggestions.trophyImages ?? {};
+      const own = state.current?.setId ? bySet[state.current.setId] : null;
+      return list(own?.[text] ?? Object.values(bySet).map((entry) => entry?.[text]).find(Boolean));
+    }
+    case 'iconName':
+      return list(suggestions.iconImages?.[text]);
+    case 'currency':
+      return list(suggestions.currencyImages?.[text]);
+    case 'asset':
+      return imageUrls([text]);
+    default:
+      return [];
+  }
+}
+
+/**
+ * Describes a referenced value for the alternative text of its image.
+ *
+ * @param {unknown} value - Referenced value.
+ * @returns {string} The English card name when there is one, the set name, or the value.
+ */
+function referenceAlt(value) {
+  const text = String(value ?? '');
+  const names = cardNameList(text);
+  if (names.length > 1) return names[1];
+  if (names.length === 1) return names[0];
+  const set = state.suggestions.setNames?.[text];
+  return typeof set === 'string' && set !== '' ? set : text;
+}
+
+/**
+ * Builds an image that falls back to the next source when one is missing.
+ *
+ * @param {string[]} sources - URLs, best first.
+ * @param {string} alt - Alternative text.
+ * @param {string} className - Classes of the `<img>`.
+ * @returns {HTMLImageElement|null} The image, or null when there is no source.
+ */
+function previewImage(sources, alt, className) {
+  if (sources.length === 0) return null;
+  const image = document.createElement('img');
+  image.className = className;
+  image.alt = alt;
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  let index = 0;
+  image.src = sources[index];
+  image.addEventListener('error', () => {
+    index += 1;
+    if (index < sources.length) image.src = sources[index];
+    else image.remove();
+  });
+  return image;
+}
+
+/**
+ * Explains what a reference field accepts, under its input.
+ *
+ * @param {object} spec - Field spec.
+ * @returns {string} The hint for an empty or unknown value.
+ */
+function referenceHint(spec) {
+  switch (spec.type) {
+    case 'cardIndex':
+      return 'Index ou nom français/anglais, au choix.';
+    case 'cardKey':
+      return 'Carte (<Index>_<layout>) ou nom français/anglais, au choix.';
+    case 'cardKeyOrSet':
+      return 'Carte ou extension, par identifiant ou par nom.';
+    case 'setId':
+      return 'Identifiant de l’extension (A1, A2…).';
+    case 'trophyName':
+      return 'Nom d’un trophée de collection de cette extension.';
+    case 'iconName':
+      return 'Nom d’une icône de profil.';
+    case 'titleId':
+      return 'Identifiant d’un titre.';
+    case 'asset':
+      return 'Chemin de l’image, écrit comme dans les données.';
+    default:
+      return '';
+  }
+}
+
+/**
+ * Lists the values matching a query, by identifier, by name or by set name.
  *
  * Every word of the query must appear in the value or in its names, so "laine blanche" and
  * "white wool" both find `SERIE-A1 / W001`. With no query, the first values are offered.
  *
- * @param {object} spec - Card field spec.
+ * @param {object} spec - Reference field spec.
  * @param {string} query - Typed text.
- * @returns {string[]} Up to `CARD_MATCH_LIMIT` matching values.
+ * @returns {string[]} Up to `REFERENCE_MATCH_LIMIT` matching values.
  */
-function cardMatches(spec, query) {
+function referenceMatches(spec, query) {
   const candidates = suggestionValues(spec);
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return candidates.slice(0, CARD_MATCH_LIMIT);
+  const tokens = normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return candidates.slice(0, REFERENCE_MATCH_LIMIT);
   return candidates
     .filter((value) => {
-      const haystack = `${value} ${cardNameList(value).join(' ')}`.toLowerCase();
+      const haystack = referenceHaystack(value);
       return tokens.every((token) => haystack.includes(token));
     })
-    .slice(0, CARD_MATCH_LIMIT);
+    .slice(0, REFERENCE_MATCH_LIMIT);
 }
 
 /**
- * Builds the picker of a field that must name a card.
+ * Builds the picker of a field that names another element.
  *
- * The value written into the file is always the index (or the collection key); the names are only
- * a way to find it. Typing filters the suggestions, clicking or pressing Enter takes one, and
- * leaving the field on an exact French or English name binds the field to the matching index.
+ * The value written into the file is always the identifier (card index, collection key, set id…);
+ * the names are only a way to find it. Typing filters the suggestions, clicking or pressing Enter
+ * takes one, and leaving the field on an exact name binds the field to the matching value. The
+ * image of the value (English printing when both exist) is shown under the input.
  *
  * @param {unknown} value - Current value.
- * @param {object} spec - Field spec (`cardIndex`, `cardKey` or `cardKeyOrSet`).
+ * @param {object} spec - Field spec (`cardIndex`, `setId`, `trophyName`, `asset`…).
  * @param {(next: string) => void} write - Applies the chosen value.
  * @returns {HTMLElement} The picker.
  */
-function cardControl(value, spec, write) {
+function referenceControl(value, spec, write) {
   const wrapper = document.createElement('div');
-  wrapper.className = 'data-editor__card';
+  wrapper.className = 'data-editor__reference';
 
   const input = document.createElement('input');
   input.className = 'field__input data-editor__input';
@@ -410,17 +616,36 @@ function cardControl(value, spec, write) {
   input.value = value === null || value === undefined ? '' : String(value);
 
   const hint = document.createElement('span');
-  hint.className = 'data-editor__card-hint';
+  hint.className = 'data-editor__reference-hint';
+
+  const preview = document.createElement('div');
+  preview.className = 'data-editor__reference-preview';
+  if (spec.type === 'cardIndex' || spec.type === 'cardKey' || spec.type === 'cardKeyOrSet') {
+    preview.classList.add('data-editor__reference-preview--card');
+  }
 
   const matches = document.createElement('ul');
-  matches.className = 'data-editor__card-matches';
+  matches.className = 'data-editor__reference-matches';
   matches.hidden = true;
 
   /** Paints the names of the current value under the field. */
   const paintHint = () => {
     const names = cardNameList(input.value);
-    hint.textContent =
-      names.length === 0 ? 'Index ou nom français/anglais, au choix.' : names.join(' / ');
+    const set = state.suggestions.setNames?.[input.value.trim()];
+    if (names.length > 0) hint.textContent = names.join(' / ');
+    else if (typeof set === 'string' && set !== '') hint.textContent = set;
+    else hint.textContent = referenceHint(spec);
+  };
+
+  /** Paints the image of the current value under the field. */
+  const paintPreview = () => {
+    preview.textContent = '';
+    const image = previewImage(
+      referenceImages(spec, input.value),
+      referenceAlt(input.value),
+      'data-editor__reference-image'
+    );
+    if (image) preview.appendChild(image);
   };
 
   /** Writes one value and closes the suggestions. */
@@ -429,19 +654,29 @@ function cardControl(value, spec, write) {
     matches.hidden = true;
     write(next);
     paintHint();
+    paintPreview();
   };
 
-  /** Fills the suggestion list from the current text. */
+  /** Fills the suggestion list from the current text, with the image of each candidate. */
   const search = () => {
-    const found = cardMatches(spec, input.value);
+    const found = referenceMatches(spec, input.value);
     matches.textContent = '';
     matches.hidden = found.length === 0;
     found.forEach((candidate) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'data-editor__card-match';
-      button.textContent = cardLabel(candidate);
+      button.className = 'data-editor__reference-match';
+      const image = previewImage(
+        referenceImages(spec, candidate),
+        referenceAlt(candidate),
+        'data-editor__reference-thumb'
+      );
+      if (image) button.appendChild(image);
+      const label = document.createElement('span');
+      label.className = 'data-editor__reference-match-text';
+      label.textContent = referenceLabel(candidate);
+      button.appendChild(label);
       // `mousedown` runs before the blur of the input: the click keeps the focus on the field.
       button.addEventListener('mousedown', (event) => {
         event.preventDefault();
@@ -453,26 +688,37 @@ function cardControl(value, spec, write) {
     });
   };
 
-  /** Binds a typed name to its index (or key) when the field is left on it. */
+  /** Binds a typed name to its identifier when the field is left on it. */
   const resolveName = () => {
     const typed = input.value.trim();
-    if (typed === '' || suggestionValues(spec).includes(typed)) return;
-    const needle = typed.toLowerCase();
-    const exact = suggestionValues(spec).find((candidate) =>
-      cardNameList(candidate).some((name) => name.toLowerCase() === needle)
+    if (typed === '') return;
+    const candidates = suggestionValues(spec);
+    if (candidates.includes(typed)) return;
+    const needle = normalizeSearch(typed);
+    const exact = candidates.find((candidate) =>
+      [String(candidate), ...cardNameList(candidate), state.suggestions.setNames?.[candidate] ?? '']
+        .some((name) => normalizeSearch(name) === needle)
     );
+    // An asset path is a full path, not a name: a partial path must stay as typed (the user may be
+    // writing a new file name), while a partial card, trophy, set or icon name completes.
     const prefix =
       exact ??
-      suggestionValues(spec).find((candidate) =>
-        cardNameList(candidate).some((name) => name.toLowerCase().startsWith(needle))
-      );
+      (spec.type === 'asset'
+        ? undefined
+        : candidates.find((candidate) =>
+            normalizeSearch(referenceLabel(candidate)).startsWith(needle)
+          ));
     if (prefix) commit(prefix);
-    else paintHint();
+    else {
+      paintHint();
+      paintPreview();
+    }
   };
 
   input.addEventListener('input', () => {
     write(input.value);
     paintHint();
+    paintPreview();
     search();
   });
   input.addEventListener('focus', search);
@@ -486,14 +732,15 @@ function cardControl(value, spec, write) {
       return;
     }
     if (event.key !== 'Enter') return;
-    const first = cardMatches(spec, input.value)[0];
+    const first = referenceMatches(spec, input.value)[0];
     if (!first) return;
     event.preventDefault();
     commit(first);
   });
 
   paintHint();
-  wrapper.append(input, hint, matches);
+  paintPreview();
+  wrapper.append(input, hint, preview, matches);
   return wrapper;
 }
 
@@ -515,8 +762,8 @@ function scalarControl(value, spec, path) {
     commitForm();
   };
 
-  if (spec.type === 'cardIndex' || spec.type === 'cardKey' || spec.type === 'cardKeyOrSet') {
-    return cardControl(value, spec, write);
+  if (REFERENCE_TYPES.has(spec.type)) {
+    return referenceControl(value, spec, write);
   }
 
   if (spec.type === 'boolean') {
@@ -557,7 +804,26 @@ function scalarControl(value, spec, path) {
       if (select.value === '') remove();
       else write(select.value);
     });
-    return select;
+    if (spec.source !== 'currencies') return select;
+
+    // A currency is a reference too: its texture tells the currencies apart at a glance.
+    const preview = document.createElement('div');
+    preview.className = 'data-editor__reference-preview data-editor__reference-preview--small';
+    const paint = () => {
+      preview.textContent = '';
+      const image = previewImage(
+        referenceImages({ type: 'currency' }, select.value),
+        select.value,
+        'data-editor__reference-image'
+      );
+      if (image) preview.appendChild(image);
+    };
+    select.addEventListener('change', paint);
+    paint();
+    const row = document.createElement('div');
+    row.className = 'data-editor__inline';
+    row.append(select, preview);
+    return row;
   }
 
   if (spec.type === 'integer' || spec.type === 'number') {
@@ -779,7 +1045,9 @@ function buildArray(value, spec, path) {
     const title = document.createElement('span');
     title.className = 'data-editor__item-title';
     const key = itemSpec.titleKey ? entry?.[itemSpec.titleKey] : null;
-    title.textContent = `#${index + 1}${key === undefined || key === null ? '' : ` · ${key}`}`;
+    const reference = typeof entry === 'string' && entry !== '' ? referenceLabel(entry) : null;
+    const suffix = key ?? reference;
+    title.textContent = `#${index + 1}${suffix === undefined || suffix === null ? '' : ` · ${suffix}`}`;
     const actions = document.createElement('div');
     actions.className = 'data-editor__item-actions';
 
@@ -816,6 +1084,14 @@ function buildArray(value, spec, path) {
       commitForm();
     });
 
+    if (typeof entry === 'string') {
+      const thumb = previewImage(
+        referenceImages(itemSpec, entry),
+        referenceAlt(entry),
+        'data-editor__reference-thumb'
+      );
+      if (thumb) head.appendChild(thumb);
+    }
     head.append(title, actions);
     const body = document.createElement('div');
     body.className = 'data-editor__item-body';

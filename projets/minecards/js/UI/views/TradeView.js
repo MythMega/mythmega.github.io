@@ -149,6 +149,8 @@ export class TradeView {
     this.cardSearch = modalQuery('[data-trade-cards-search]');
     this.cardSort = modalQuery('[data-trade-cards-sort]');
     this.cardEmpty = modalQuery('[data-trade-cards-empty]');
+    this.missingButton = modalQuery('[data-trade-missing]');
+    this.proposalMissingButton = modalQuery('[data-trade-proposal-missing]');
     this.newError = modalQuery('[data-trade-new-error]');
     this.newConfirm = modalQuery('[data-trade-new-confirm]');
     this.newCost = modalQuery('[data-trade-new-cost]');
@@ -227,6 +229,11 @@ export class TradeView {
     this.cardGroups = { wished: [], blocked: [], rest: [], untradable: [] };
     /** Heading that introduces the greyed block, or null when there is none. */
     this.cardHeading = null;
+    /** Collection keys the partner owns, or null until their online save was read. */
+    this.partnerCards = null;
+    /** Partner UUID those keys belong to, so a late answer never paints another player. */
+    this.missingFor = '';
+    this.missingBusy = false;
     this.proposalTrade = null;
     this.proposalCardKey = '';
     this.pendingConfirm = null;
@@ -283,8 +290,10 @@ export class TradeView {
       ['[data-trade-cards-search]', this.cardSearch],
       ['[data-trade-cards-sort]', this.cardSort],
       ['[data-trade-cards-empty]', this.cardEmpty],
+      ['[data-trade-missing]', this.missingButton],
       ['[data-trade-new-confirm]', this.newConfirm],
       ['[data-trade-proposal-modal]', this.proposalModal],
+      ['[data-trade-proposal-missing]', this.proposalMissingButton],
       ['[data-trade-proposal-cards]', this.proposalCards],
       ['[data-trade-proposal-confirm]', this.proposalConfirm],
       ['[data-trade-confirm-modal]', this.confirmModal],
@@ -328,6 +337,7 @@ export class TradeView {
       if (event.target === this.partnerModal) this.closePartnerPicker();
     });
     this.listen(this.cardList, 'click', (event) => this.selectCard(event, 'new'));
+    this.listen(this.missingButton, 'click', () => void this.showMissingCards('new'));
     this.listen(this.cardSearch, 'input', () => {
       this.cardQuery = this.cardSearch.value;
       this.applyCardFilter();
@@ -350,6 +360,7 @@ export class TradeView {
       void this.submitProposal();
     });
     this.listen(this.proposalCards, 'click', (event) => this.selectCard(event, 'proposal'));
+    this.listen(this.proposalMissingButton, 'click', () => void this.showMissingCards('proposal'));
     this.proposalCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeProposal());
     });
@@ -972,6 +983,7 @@ export class TradeView {
     this.newConfirm.disabled = false;
     this.cardList.textContent = '';
     this.newCost.textContent = '';
+    this.resetMissingCards();
     this.newModal.hidden = false;
 
     try {
@@ -993,6 +1005,7 @@ export class TradeView {
       this.partnerUuid = '';
       this.partnerWishlist = new Set();
       this.partnerButton.disabled = this.partners.length === 0;
+      this.resetMissingCards();
       this.updatePartnerDisplay();
       // Promo cards and the extensions closed in `settings/cardsets.json` are already out; rarity 6
       // stays in, its price table decides whether the friendship is high enough.
@@ -1047,7 +1060,11 @@ export class TradeView {
 
     for (const entry of wishedEntries) {
       this.cardGroups.wished.push({
-        button: await this.buildSelectableCard(entry, { wished: true, stars: this.partnerStars }),
+        button: await this.buildSelectableCard(entry, {
+          wished: true,
+          stars: this.partnerStars,
+          missing: this.isMissingForPartner(entry, 'new'),
+        }),
         entry,
         haystack: cardHaystack(entry),
       });
@@ -1060,7 +1077,10 @@ export class TradeView {
     }
     for (const entry of otherEntries) {
       this.cardGroups.rest.push({
-        button: await this.buildSelectableCard(entry, { stars: this.partnerStars }),
+        button: await this.buildSelectableCard(entry, {
+          stars: this.partnerStars,
+          missing: this.isMissingForPartner(entry, 'new'),
+        }),
         entry,
         haystack: cardHaystack(entry),
       });
@@ -1085,11 +1105,12 @@ export class TradeView {
    * Builds one selectable card of a trade dialog.
    *
    * @param {object} entry - Owned collection entry.
-   * @param {{wished?: boolean, stars?: number}} [options] - `wished` marks a card the other player
-   *   asked for, `stars` is the friendship level whose discount applies to the Sparks.
+   * @param {{wished?: boolean, stars?: number, missing?: boolean}} [options] - `wished` marks a
+   *   card the other player asked for, `stars` is the friendship level whose discount applies to
+   *   the Sparks, `missing` draws the aura of a card the partner does not own.
    * @returns {Promise<HTMLElement>} The button.
    */
-  async buildSelectableCard(entry, { wished = false, stars = 0 } = {}) {
+  async buildSelectableCard(entry, { wished = false, stars = 0, missing = false } = {}) {
     const cost = getTradeCost(entry.rarity, stars);
     const tile = await this.buildCardTile(
       {
@@ -1108,6 +1129,7 @@ export class TradeView {
     button.dataset.tradeCard = entry.key;
     button.dataset.rarity = String(entry.rarity);
     button.setAttribute('aria-pressed', 'false');
+    if (missing) button.classList.add('is-missing');
     button.appendChild(tile);
     if (wished) {
       button.classList.add('is-wished');
@@ -1472,6 +1494,7 @@ export class TradeView {
     this.cardSearch.value = '';
     this.partnerUuid = '';
     this.partnerStars = 0;
+    this.resetMissingCards();
     this.updatePartnerDisplay();
     this.newError.hidden = true;
     this.newError.textContent = '';
@@ -1619,6 +1642,7 @@ export class TradeView {
     if (!row) return;
     this.partnerUuid = row.dataset.tradePartnerUuid || '';
     this.partnerWishlist = new Set(this.wishlists.get(this.partnerUuid) ?? []);
+    this.resetMissingCards();
     this.updatePartnerDisplay();
     this.closePartnerPicker();
     // The cards come back re-ordered, the partner's wishes first: choosing a partner is what makes
@@ -1642,6 +1666,7 @@ export class TradeView {
     this.partnerCount.textContent = partner
       ? i18n.t('trade.partner.trades', { count: partner.trades })
       : '';
+    this.missingButton.disabled = partner === null;
     const progress = partner === null ? null : this.friendProgress(partner.uuid);
     this.partnerStars = progress?.stars ?? 0;
     if (this.partnerStarsElement) {
@@ -1677,6 +1702,7 @@ export class TradeView {
     this.proposalConfirm.disabled = false;
     this.proposalCost.textContent = '';
     this.proposalCards.textContent = '';
+    this.resetMissingCards();
     this.proposalModal.hidden = false;
 
     try {
@@ -1732,6 +1758,7 @@ export class TradeView {
               await this.buildSelectableCard(entry, {
                 wished: wishedByInitiator.has(entry.key),
                 stars: this.proposalStars,
+                missing: this.isMissingForPartner(entry, 'proposal'),
               })
             );
           }
@@ -1835,6 +1862,144 @@ export class TradeView {
     this.proposalStars = 0;
     this.proposalError.hidden = true;
     this.proposalError.textContent = '';
+    this.resetMissingCards();
+  }
+
+  /**
+   * Reads which cards of this account the partner is missing, from their online save.
+   *
+   * The aura paints the cards of the OPEN dialog: every tradable card in the new-trade dialog, and
+   * only the exchange rarity in a proposal (the list already contains that rarity alone). A
+   * player who never uploaded a save has no readable collection, so the button explains it instead
+   * of drawing an aura over the whole list.
+   *
+   * @param {'new'|'proposal'} dialog - Dialog whose partner should be read.
+   * @returns {Promise<void>} Resolves once the aura is painted (or the reason shown).
+   */
+  async showMissingCards(dialog) {
+    if (this.missingBusy) return;
+    const partnerUuid = this.missingPartnerUuid(dialog);
+    if (partnerUuid === '') {
+      Toast.info('trade.missing.choosePartner');
+      return;
+    }
+    const button = dialog === 'new' ? this.missingButton : this.proposalMissingButton;
+    this.missingBusy = true;
+    button.disabled = true;
+    button.textContent = i18n.t('trade.missing.loading');
+    const rarity = dialog === 'proposal' ? this.proposalTrade?.rarity ?? null : null;
+    const stillCurrent = () => this.missingPartnerUuid(dialog) === partnerUuid;
+    try {
+      const result = await tradeManager.getPartnerCards(partnerUuid, { rarity });
+      if (!stillCurrent()) return;
+      if (!result.exists) {
+        this.resetMissingCards();
+        Toast.error('trade.missing.noSave');
+        return;
+      }
+      this.partnerCards = new Set(result.cards);
+      this.missingFor = partnerUuid;
+      this.paintMissingCards(dialog);
+      const count = this.countMissingCards(dialog);
+      if (count === 0) Toast.info('trade.missing.none');
+      else Toast.success('trade.missing.found', { params: { count } });
+    } catch (error) {
+      console.warn('[TradeView] The partner collection could not be read.', error);
+      if (stillCurrent()) {
+        Toast.error(
+          error?.status === 422 ? 'trade.missing.invalidSave' : getTradeErrorMessageKey(error)
+        );
+      }
+    } finally {
+      this.missingBusy = false;
+      if (stillCurrent()) {
+        button.disabled = false;
+        button.textContent = i18n.t('trade.missing.show');
+      }
+    }
+  }
+
+  /**
+   * Reads the UUID of the partner of one dialog.
+   *
+   * @param {'new'|'proposal'} dialog - Dialog to read.
+   * @returns {string} The UUID, or an empty string when nobody is chosen.
+   */
+  missingPartnerUuid(dialog) {
+    return dialog === 'new'
+      ? this.partnerUuid
+      : this.proposalTrade?.initiator?.uuid ?? '';
+  }
+
+  /**
+   * Tells whether one card should carry the missing aura in a dialog.
+   *
+   * @param {object} entry - Collection entry being drawn.
+   * @param {'new'|'proposal'} dialog - Dialog being drawn.
+   * @returns {boolean} True when the partner has no copy of that exact card.
+   */
+  isMissingForPartner(entry, dialog) {
+    if (this.partnerCards === null || this.missingFor === '') return false;
+    if (this.missingPartnerUuid(dialog) !== this.missingFor) return false;
+    if (
+      dialog === 'proposal' &&
+      Number.isInteger(this.proposalTrade?.rarity) &&
+      entry.rarity !== this.proposalTrade.rarity
+    ) {
+      return false;
+    }
+    return !this.partnerCards.has(entry.key);
+  }
+
+  /**
+   * Adds or removes the missing aura on the cards already painted in one dialog.
+   *
+   * @param {'new'|'proposal'} dialog - Dialog to repaint.
+   * @returns {void}
+   */
+  paintMissingCards(dialog) {
+    const host = dialog === 'new' ? this.cardList : this.proposalCards;
+    host.querySelectorAll('[data-trade-card]').forEach((button) => {
+      button.classList.toggle(
+        'is-missing',
+        this.partnerCards !== null && !this.partnerCards.has(button.dataset.tradeCard)
+      );
+    });
+  }
+
+  /**
+   * Counts the cards of one dialog that the partner does not own.
+   *
+   * @param {'new'|'proposal'} dialog - Dialog to count.
+   * @returns {number} The number of auras currently drawn.
+   */
+  countMissingCards(dialog) {
+    const host = dialog === 'new' ? this.cardList : this.proposalCards;
+    if (this.partnerCards === null) return 0;
+    return [...host.querySelectorAll('[data-trade-card]')].filter(
+      (button) => !this.partnerCards.has(button.dataset.tradeCard)
+    ).length;
+  }
+
+  /**
+   * Forgets the partner collection and restores both missing-cards buttons.
+   *
+   * @returns {void}
+   */
+  resetMissingCards() {
+    this.partnerCards = null;
+    this.missingFor = '';
+    [this.cardList, this.proposalCards].forEach((host) => {
+      host?.querySelectorAll('.is-missing').forEach((tile) => tile.classList.remove('is-missing'));
+    });
+    if (this.missingButton) {
+      this.missingButton.textContent = i18n.t('trade.missing.show');
+      this.missingButton.disabled = this.partnerUuid === '';
+    }
+    if (this.proposalMissingButton) {
+      this.proposalMissingButton.textContent = i18n.t('trade.missing.show');
+      this.proposalMissingButton.disabled = this.proposalTrade === null;
+    }
   }
 
   /**

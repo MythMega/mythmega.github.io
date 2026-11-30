@@ -75,7 +75,11 @@ import soundManager, {
   SOUND_VOLUME_LEVELS,
   UI_SOUNDS,
 } from '../../utils/SoundManager.js';
-import accountManager, { DEFAULT_MINE_SPEED, MINE_SPEEDS } from '../../business/AccountManager.js';
+import accountManager, {
+  AUTOSAVE_ACTION_IDS,
+  DEFAULT_MINE_SPEED,
+  MINE_SPEEDS,
+} from '../../business/AccountManager.js';
 import dateSyncManager from '../../business/DateSyncManager.js';
 import { saveFile, getSaveErrorMessageKey, SAVE_EXTENSION } from '../../classes/SaveFile.js';
 import giftManager, {
@@ -112,6 +116,7 @@ import socialManager, { getSocialErrorMessageKey } from '../../business/SocialMa
 import tradeManager from '../../business/TradeManager.js';
 import boosterManager from '../../business/BoosterManager.js';
 import wishlistManager from '../../business/WishlistManager.js';
+import autosaveManager from '../../business/AutosaveManager.js';
 import saveSyncManager, {
   formatSyncTimestamp,
   getSaveSyncErrorMessageKey,
@@ -124,7 +129,7 @@ export const SETTINGS_VIEW_NAME = 'settings';
  * Note kinds the game has a label for. Anything else keeps the word of the changelog file: a new
  * kind of note must never need a release of the game to be readable.
  */
-const CHANGELOG_TYPES = ['feature', 'fix', 'qol'];
+const CHANGELOG_TYPES = ['feature', 'fix', 'qol', 'info'];
 
 /**
  * Card drawn in the small preview of the "Card render" picker.
@@ -138,7 +143,7 @@ const CARD_RENDER_SAMPLE = Object.freeze({
   index: 'SERIE-A1 / 001',
   rarity: 5,
   style: 'classic',
-  background: 'assets/img/card_back.png',
+  background: 'assets/img/card_back.webp',
   underlay: '',
   getName: () => i18n.t('settings.cardRender.sampleName'),
   getDescription: () => i18n.t('settings.cardRender.sampleDescription'),
@@ -231,6 +236,10 @@ export class SettingsView {
     this.wishlistClearList = query('[data-settings-wishlist-clear-list]');
     this.wishlistClearConfirm = query('[data-settings-wishlist-clear-confirm]');
     this.wishlistClearCancel = query('[data-settings-wishlist-clear-cancel]');
+    this.autosaveToggle = query('[data-settings-autosave]');
+    this.autosaveStateElement = query('[data-settings-autosave-state]');
+    this.autosaveTriggersPanel = query('[data-settings-autosave-triggers]');
+    this.autosaveTriggerList = query('[data-settings-autosave-trigger-list]');
     this.notificationToggles = {
       collection: query('[data-settings-notification-collection]'),
       experience: query('[data-settings-notification-experience]'),
@@ -417,6 +426,10 @@ export class SettingsView {
     this.wishlistAutoRemoveGain = true;
     /** @type {boolean} Remove a card received in a trade without the post-trade dialog. */
     this.wishlistAutoRemoveTrade = false;
+    /** @type {boolean} Upload the online save after an action that gains a card. */
+    this.autosave = true;
+    /** @type {Record<string, boolean>} Which actions trigger that upload (developer options). */
+    this.autosaveTriggers = Object.fromEntries(AUTOSAVE_ACTION_IDS.map((id) => [id, true]));
     /** @type {string|null} UUID of the current account (read-only display). */
     this.uuid = null;
     /** @type {string} Secret code of the social publication (empty before the first one). */
@@ -645,6 +658,7 @@ export class SettingsView {
     await this.renderCardGenerateControls();
     await this.renderQuestTutorial();
     await this.renderWishlistOptions();
+    await this.renderAutosaveOptions();
     this.syncSoundToggle();
     this.renderSoundCategories();
     await this.syncDevToggle();
@@ -1830,7 +1844,7 @@ export class SettingsView {
     if (active === CARD_RENDER_MODE.IMAGES) {
       const image = document.createElement('img');
       image.className = 'settings__card-render-image';
-      image.src = 'assets/img/card_back.png';
+      image.src = 'assets/img/card_back.webp';
       image.alt = '';
       image.setAttribute('aria-hidden', 'true');
       stage.appendChild(image);
@@ -2909,6 +2923,7 @@ export class SettingsView {
     this.syncRenderPanelVisibility();
     this.syncAdvancedDevToggle();
     this.syncCardSourcePanelVisibility();
+    this.syncAutosaveOptions();
     this.syncAuthCodeEditor();
     this.syncCardSourceButtons();
     this.syncAnimatedLayersLabel();
@@ -2965,6 +2980,7 @@ export class SettingsView {
     this.syncRenderPanelVisibility();
     this.syncAdvancedDevPanelVisibility();
     this.syncCardSourcePanelVisibility();
+    this.syncAutosaveOptions();
     this.syncAuthCodeEditor();
     this.buildCardRenderButtons();
   }
@@ -3684,6 +3700,150 @@ export class SettingsView {
   }
 
   /**
+   * Reads the two autosave preferences and paints their switches.
+   *
+   * The manager receives the values here instead of reading the account itself: the settings
+   * screen already owns them, and a switch must affect the next action, not the next reload.
+   *
+   * @returns {Promise<void>} Resolves once the switches are painted.
+   */
+  async renderAutosaveOptions() {
+    try {
+      const settings = await accountManager.getSettings();
+      this.autosave = settings.autosave !== false;
+      this.autosaveTriggers = Object.fromEntries(
+        AUTOSAVE_ACTION_IDS.map((id) => [id, settings.autosaveTriggers?.[id] !== false])
+      );
+    } catch (error) {
+      console.warn('[SettingsView] The autosave options could not be read.', error);
+      this.autosave = true;
+      this.autosaveTriggers = Object.fromEntries(AUTOSAVE_ACTION_IDS.map((id) => [id, true]));
+    }
+    this.renderAutosaveTriggerList();
+    this.syncAutosaveOptions();
+    autosaveManager.applySettings({
+      autosave: this.autosave,
+      autosaveTriggers: this.autosaveTriggers,
+    });
+  }
+
+  /**
+   * Builds the developer-only list of actions that trigger an automatic upload.
+   *
+   * @returns {void}
+   */
+  renderAutosaveTriggerList() {
+    if (!this.autosaveTriggerList) return;
+    this.autosaveTriggerList.textContent = '';
+    AUTOSAVE_ACTION_IDS.forEach((id) => {
+      const row = document.createElement('div');
+      row.className = 'settings__toggle';
+      const label = document.createElement('span');
+      label.className = 'settings__toggle-label';
+      label.textContent = i18n.t(`settings.autosave.trigger.${id}`);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'switch';
+      button.dataset.settingsAutosaveTrigger = id;
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', 'true');
+      button.setAttribute('aria-label', label.textContent);
+      const track = document.createElement('span');
+      track.className = 'switch__track';
+      track.setAttribute('aria-hidden', 'true');
+      const thumb = document.createElement('span');
+      thumb.className = 'switch__thumb';
+      track.appendChild(thumb);
+      const state = document.createElement('span');
+      state.className = 'switch__state';
+      button.append(track, state);
+
+      row.append(label, button);
+      this.autosaveTriggerList.appendChild(row);
+    });
+  }
+
+  /**
+   * Reflects the autosave switches, and hides the per-action list outside developer mode.
+   *
+   * @returns {void}
+   */
+  syncAutosaveOptions() {
+    if (this.autosaveToggle) {
+      this.autosaveToggle.setAttribute('aria-checked', this.autosave ? 'true' : 'false');
+    }
+    if (this.autosaveStateElement) {
+      this.autosaveStateElement.textContent = i18n.t(
+        this.autosave ? 'settings.dev.on' : 'settings.dev.off'
+      );
+    }
+    if (this.autosaveTriggersPanel) {
+      this.autosaveTriggersPanel.hidden = !this.devMode;
+    }
+    this.autosaveTriggerList
+      ?.querySelectorAll('[data-settings-autosave-trigger]')
+      .forEach((button) => {
+        const enabled = this.autosaveTriggers[button.dataset.settingsAutosaveTrigger] !== false;
+        button.setAttribute('aria-checked', enabled ? 'true' : 'false');
+        button.querySelector('.switch__state').textContent = i18n.t(
+          enabled ? 'settings.dev.on' : 'settings.dev.off'
+        );
+      });
+  }
+
+  /**
+   * Flips the automatic upload and persists it.
+   *
+   * @returns {Promise<void>} Resolves once the flow finished (success or failure).
+   */
+  async handleAutosaveToggle() {
+    if (this.isBusy) return;
+    const previous = this.autosave;
+    const next = !previous;
+    this.autosave = next;
+    this.syncAutosaveOptions();
+    this.setFeedback(null);
+
+    try {
+      const settings = await accountManager.updateSettings({ autosave: next });
+      autosaveManager.applySettings(settings);
+      this.log(`Autosave ${next ? 'enabled' : 'disabled'} and saved.`);
+    } catch (error) {
+      console.error('[SettingsView] The autosave preference could not be saved.', error);
+      this.autosave = previous;
+      this.syncAutosaveOptions();
+      this.setFeedback('settings.autosave.error', 'error');
+    }
+  }
+
+  /**
+   * Flips one source of the automatic upload and persists it.
+   *
+   * @param {string} id - One of `AUTOSAVE_ACTION_IDS`.
+   * @returns {Promise<void>} Resolves once the flow finished (success or failure).
+   */
+  async handleAutosaveTriggerToggle(id) {
+    if (this.isBusy || !AUTOSAVE_ACTION_IDS.includes(id)) return;
+    const previous = this.autosaveTriggers;
+    const next = { ...previous, [id]: previous[id] === false };
+    this.autosaveTriggers = next;
+    this.syncAutosaveOptions();
+    this.setFeedback(null);
+
+    try {
+      const settings = await accountManager.updateSettings({ autosaveTriggers: next });
+      autosaveManager.applySettings(settings);
+      this.log(`Autosave trigger "${id}" ${next[id] ? 'enabled' : 'disabled'} and saved.`);
+    } catch (error) {
+      console.error('[SettingsView] The autosave trigger could not be saved.', error);
+      this.autosaveTriggers = previous;
+      this.syncAutosaveOptions();
+      this.setFeedback('settings.autosave.error', 'error');
+    }
+  }
+
+  /**
    * Fills the two wishlist switches from the stored preferences.
    *
    * The defaults mirror `AccountManager`: the "no dialog" flows (booster, purchase, pick) remove
@@ -3992,6 +4152,13 @@ export class SettingsView {
     this.listen(this.wishlistClearButton, 'click', () => void this.openWishlistClearConfirm());
     this.listen(this.wishlistClearCancel, 'click', () => this.closeWishlistClearConfirm());
     this.listen(this.wishlistClearConfirm, 'click', () => void this.confirmWishlistClear());
+    this.listen(this.autosaveToggle, 'click', () => void this.handleAutosaveToggle());
+    this.listen(this.autosaveTriggerList, 'click', (event) => {
+      const button = event.target instanceof Element
+        ? event.target.closest('[data-settings-autosave-trigger]')
+        : null;
+      if (button) void this.handleAutosaveTriggerToggle(button.dataset.settingsAutosaveTrigger);
+    });
     this.listen(this.changelogAnnounceToggle, 'click', () => void this.handleChangelogAnnounceToggle());
     this.listen(this.copyButton, 'click', () => this.handleCopyUuid());
     this.listen(this.authCodeCopyButton, 'click', () => void this.handleCopyAuthCode());
@@ -5172,7 +5339,8 @@ export class SettingsView {
     void this.renderThemeSelector().catch((error) => {
       console.error('[SettingsView] The theme list could not be re-rendered.', error);
     });
-    this.  renderSoundCategories();
+    this.renderSoundCategories();
+    this.renderAutosaveTriggerList();
     this.renderOnlineStatus();
     this.syncSoundToggle();
     void this.syncDevToggle();

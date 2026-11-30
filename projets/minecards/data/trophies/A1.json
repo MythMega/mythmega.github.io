@@ -18,7 +18,7 @@
                     ]
                 },
                 "Experience": null,
-                "Icon": "./assets/img/trophy/A1/custom/DiamondSteve.png"
+                "Icon": "./assets/img/trophy/A1/custom/DiamondSteve.webp"
             },
             {
                 "Name": "Quinte Flush Royale",
@@ -64,7 +64,7 @@
                     ]
                 },
                 "Experience": null,
-                "Icon": "./assets/img/trophy/A1/custom/GenesisAnimal.png"
+                "Icon": "./assets/img/trophy/A1/custom/GenesisAnimal.webp"
             },
             {
                 "Name": "Genesis Mobs",
@@ -81,7 +81,7 @@
                     ]
                 },
                 "Experience": null,
-                "Icon": "./assets/img/trophy/A1/custom/GenesisMobs.png"
+                "Icon": "./assets/img/trophy/A1/custom/GenesisMobs.webp"
             },
             {
                 "Name": "Diamond Stuff",
@@ -99,7 +99,7 @@
                     ]
                 },
                 "Experience": null,
-                "Icon": "./assets/img/trophy/A1/custom/DiamondStuff.png"
+                "Icon": "./assets/img/trophy/A1/custom/DiamondStuff.webp"
             }
         ]
 

@@ -1183,7 +1183,8 @@ export class MineBlockView {
         const element = document.createElement('img');
         element.className = 'mineblock__burst-item';
         element.dataset.kind = reward.kind;
-        element.src = reward.texture;
+        // A card reward carries the `<lang>` placeholder of the catalogue: it is resolved here.
+        element.src = i18n.resolveImagePath(reward.texture);
         element.alt = '';
         element.decoding = 'async';
         element.style.setProperty('--burst-x', `${Math.round(Math.cos(angle) * distance)}px`);
@@ -1650,7 +1651,7 @@ export class MineBlockView {
 
     const icon = document.createElement('img');
     icon.className = 'mineblock__spark-icon';
-    icon.src = offer.item.texture;
+    icon.src = i18n.resolveImagePath(offer.item.texture);
     icon.alt = '';
     icon.decoding = 'async';
     icon.addEventListener('error', () => {

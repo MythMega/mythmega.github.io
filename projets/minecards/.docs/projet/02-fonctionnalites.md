@@ -676,7 +676,7 @@ Vue : `js/UI/views/SettingsView.js`. Panneaux :
   « Effets »), avec son prix en ligne supplémentaire. `resolveRewards()` porte cette image dans le
   champ `texture` de chaque récompense ; une image introuvable laisse simplement le nom.
 - **La patrouille** : sans set ouvert, le bouton reste cliquable mais grisé, et le dialogue affiche
-  `assets/img/patrol.png` avec le compte à rebours du prochain set, sans révéler son contenu.
+  `assets/img/patrol.webp` avec le compte à rebours du prochain set, sans révéler son contenu.
 - **Les monnaies** : `data/illager_shop/illager_currencies.json` décrit chaque monnaie (nom,
   texture, `ExpirationDate`, `ConversionRate`). Le solde vit dans
   `user_state["illagerShop"].balances`. Un code (`RewardType: "Currency"`, `ItemId`) ou une

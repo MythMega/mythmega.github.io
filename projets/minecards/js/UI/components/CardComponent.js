@@ -5,7 +5,7 @@
  *
  * RESPONSIBILITIES
  *   - render a face-down card whose back shows the shared card-back illustration
- *     (`assets/img/card_back.png`, fixed whatever the booster);
+ *     (`assets/img/card_back.webp`, fixed whatever the booster);
  *   - flip it with a CSS 3D animation when the player taps it (rarities 4 and 5 add an animated
  *     glow coming from the theme variables, and the foil reflection of
  *     `css/components/card-shine.css`: a diagonal weave for a super rare, a travelling bloom over an
@@ -48,7 +48,7 @@ export { SHINE_MODIFIER_BY_RARITY, SHINE_GLEAM_CLASS, getShineClasses, applyShin
  * A single image is used for all boosters; `css/components/card-reveal.css` only supplies a
  * themed fallback colour if the file is missing.
  */
-const CARD_BACK_IMAGE = 'assets/img/card_back.png';
+const CARD_BACK_IMAGE = 'assets/img/card_back.webp';
 
 export class CardComponent {
   /**

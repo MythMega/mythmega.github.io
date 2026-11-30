@@ -234,6 +234,10 @@ export class TradeView {
     /** Partner UUID those keys belong to, so a late answer never paints another player. */
     this.missingFor = '';
     this.missingBusy = false;
+    /** Collections already read in this dialog, per partner (`null` when the player has no save). */
+    this.missingCache = new Map();
+    /** In-flight reads, keyed by partner and rarity, so two clicks share one request. */
+    this.missingPending = new Map();
     this.proposalTrade = null;
     this.proposalCardKey = '';
     this.pendingConfirm = null;
@@ -458,15 +462,15 @@ export class TradeView {
   /**
    * Shows the tab and loads the trades when the data is not fresh anymore.
    *
-   * @returns {void}
+   * @returns {Promise<void>} Resolves once the tab is painted (or the cached one is shown).
    */
-  activate() {
+  async activate() {
     this.isActive = true;
     if (Date.now() - this.loadedAt < TRADE_VIEW_CACHE_MS) {
       this.render();
       return;
     }
-    void this.reload();
+    await this.reload();
   }
 
   /**
@@ -964,9 +968,12 @@ export class TradeView {
   /**
    * Opens the new-trade dialog with the friends and the tradable cards.
    *
+   * @param {object} [options] - Open options.
+   * @param {string} [options.partnerUuid=''] - Followed player to select at once (the friend dialog).
+   *   Ignored when the player is not in the picker (no published card, no longer followed).
    * @returns {Promise<void>} Resolves once the dialog is filled.
    */
-  async openNewTrade() {
+  async openNewTrade({ partnerUuid = '' } = {}) {
     if (this.isBusy) return;
     const blocker = await this.getTradeBlocker();
     if (blocker) {
@@ -1002,8 +1009,13 @@ export class TradeView {
       this.wishlists = new Map(Object.entries(wishlists ?? {}));
       this.friends = cards.filter((card) => card && typeof card.uuid === 'string');
       this.partners = this.buildPartners(this.friends, partnerCounts);
-      this.partnerUuid = '';
-      this.partnerWishlist = new Set();
+      // The partner named by the caller is only preselected when the picker actually lists them:
+      // a friend without a published card has no row, so the dialog keeps its placeholder instead
+      // of showing a partner whose collection and wishes can never be read.
+      this.partnerUuid = this.partners.some((partner) => partner.uuid === partnerUuid)
+        ? partnerUuid
+        : '';
+      this.partnerWishlist = new Set(this.wishlists.get(this.partnerUuid) ?? []);
       this.partnerButton.disabled = this.partners.length === 0;
       this.resetMissingCards();
       this.updatePartnerDisplay();
@@ -1018,6 +1030,7 @@ export class TradeView {
       }
 
       await this.renderNewTradeCards();
+      if (this.partnerUuid !== '') void this.loadPartnerCards();
       this.partnerButton.focus();
     } catch (error) {
       console.error('[TradeView] The new-trade dialog could not be filled.', error);
@@ -1494,7 +1507,11 @@ export class TradeView {
     this.cardSearch.value = '';
     this.partnerUuid = '';
     this.partnerStars = 0;
+    this.partnerWishlist = new Set();
     this.resetMissingCards();
+    // The cached collections belong to ONE opening of the dialog: closing it drops them.
+    this.missingCache.clear();
+    this.missingPending.clear();
     this.updatePartnerDisplay();
     this.newError.hidden = true;
     this.newError.textContent = '';
@@ -1648,6 +1665,9 @@ export class TradeView {
     // The cards come back re-ordered, the partner's wishes first: choosing a partner is what makes
     // their wishlist relevant, so the list follows the choice.
     await this.renderNewTradeCards();
+    // Choosing the partner is the moment their missing cards become useful: the read starts now,
+    // silently, and a partner picked again later reuses the cached answer (see `missingCache`).
+    void this.loadPartnerCards();
   }
 
   /**
@@ -1890,10 +1910,12 @@ export class TradeView {
     const rarity = dialog === 'proposal' ? this.proposalTrade?.rarity ?? null : null;
     const stillCurrent = () => this.missingPartnerUuid(dialog) === partnerUuid;
     try {
-      const result = await tradeManager.getPartnerCards(partnerUuid, { rarity });
+      const result = await this.readPartnerCards(partnerUuid, { rarity });
       if (!stillCurrent()) return;
       if (!result.exists) {
-        this.resetMissingCards();
+        this.partnerCards = null;
+        this.missingFor = '';
+        this.paintMissingCards(dialog);
         Toast.error('trade.missing.noSave');
         return;
       }
@@ -1929,6 +1951,68 @@ export class TradeView {
     return dialog === 'new'
       ? this.partnerUuid
       : this.proposalTrade?.initiator?.uuid ?? '';
+  }
+
+  /**
+   * Reads the cards of one partner, once per partner and dialog opening.
+   *
+   * The automatic read of `selectPartner()` and the explicit button share this cache, so a partner
+   * picked again does not ask the worker twice. The rarity filter of a proposal is its own read:
+   * the filtered answer must never replace the full collection of the new-trade dialog.
+   *
+   * @param {string} partnerUuid - Player to read.
+   * @param {{rarity?: number|null}} [options] - `rarity` narrows the answer to one rarity.
+   * @returns {Promise<{exists: boolean, cards: string[]}>} The partner collection.
+   */
+  async readPartnerCards(partnerUuid, { rarity = null } = {}) {
+    if (rarity === null && this.missingCache.has(partnerUuid)) {
+      const cached = this.missingCache.get(partnerUuid);
+      return cached === null
+        ? { exists: false, cards: [] }
+        : { exists: true, cards: [...cached] };
+    }
+
+    const key = `${partnerUuid}:${rarity ?? 'all'}`;
+    let pending = this.missingPending.get(key);
+    if (!pending) {
+      pending = tradeManager
+        .getPartnerCards(partnerUuid, { rarity })
+        .then((result) => {
+          // A late answer arriving after the dialog closed must not repopulate the cache: the
+          // collections only live as long as one opening (see `closeNewTrade()`).
+          if (rarity === null && !this.newModal.hidden) {
+            this.missingCache.set(partnerUuid, result.exists ? new Set(result.cards) : null);
+          }
+          return result;
+        })
+        .finally(() => {
+          if (this.missingPending.get(key) === pending) this.missingPending.delete(key);
+        });
+      this.missingPending.set(key, pending);
+    }
+    return pending;
+  }
+
+  /**
+   * Reads the selected partner in the background and paints the aura, without any toast.
+   *
+   * Failures stay silent: selecting a player must not turn into an error message. The button of
+   * the dialog still performs the read with feedback when the player clicks it.
+   *
+   * @returns {Promise<void>} Resolves once the auras are painted (or the read failed).
+   */
+  async loadPartnerCards() {
+    const uuid = this.partnerUuid;
+    if (uuid === '' || this.newModal.hidden) return;
+    try {
+      const result = await this.readPartnerCards(uuid);
+      if (this.partnerUuid !== uuid || this.newModal.hidden) return;
+      this.partnerCards = result.exists ? new Set(result.cards) : null;
+      this.missingFor = result.exists ? uuid : '';
+      this.paintMissingCards('new');
+    } catch (error) {
+      console.warn('[TradeView] The partner collection could not be read in the background.', error);
+    }
   }
 
   /**

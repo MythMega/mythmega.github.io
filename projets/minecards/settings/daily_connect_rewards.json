@@ -382,5 +382,203 @@
                 }
             }
         ]
+    },
+    {
+        "_comment": "Snowy Present: mode defined du 1er au 25 décembre 2026, chaque case est un jour du calendrier et les récompenses à venir restent cachées. Le 24 et le 25 donnent les deux cartes promo de l'extension A2.",
+        "ID": "dailyconnectreward_3",
+        "RewardListName": "Snowy Present",
+        "Mode": "defined",
+        "HiddenBeforeUnlock": true,
+        "Dates": {
+            "Start": "01-12-2026",
+            "End": "25-12-2026"
+        },
+        "Days": [
+            {
+                "Day": 1,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 25
+                }
+            },
+            {
+                "Day": 2,
+                "Reward": {
+                    "Type": "Stone Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 3,
+                "Reward": {
+                    "Type": "Golden Pickaxe",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 4,
+                "_comment": "Avant le 5 décembre : le booster reste un A1.",
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1,
+                    "Data": "A1"
+                }
+            },
+            {
+                "Day": 5,
+                "Reward": {
+                    "Type": "Sculk Dust",
+                    "Qte": 8
+                }
+            },
+            {
+                "Day": 6,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 40
+                }
+            },
+            {
+                "Day": 7,
+                "Reward": {
+                    "Type": "Ender Pearl",
+                    "Qte": 2
+                }
+            },
+            {
+                "Day": 8,
+                "Reward": {
+                    "Type": "Bundle",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 9,
+                "Reward": {
+                    "Type": "Glowstone Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 10,
+                "_comment": "À partir du 5 décembre : les boosters passent à l'extension A2.",
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1,
+                    "Data": "A2"
+                }
+            },
+            {
+                "Day": 11,
+                "Reward": {
+                    "Type": "Void Dust",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 12,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 60
+                }
+            },
+            {
+                "Day": 13,
+                "Reward": {
+                    "Type": "Stone Dust",
+                    "Qte": 20
+                }
+            },
+            {
+                "Day": 14,
+                "Reward": {
+                    "Type": "Golden Pickaxe",
+                    "Qte": 2
+                }
+            },
+            {
+                "Day": 15,
+                "Reward": {
+                    "Type": "Bundle",
+                    "Qte": 2
+                }
+            },
+            {
+                "Day": 16,
+                "Reward": {
+                    "Type": "Ender Pearl",
+                    "Qte": 3
+                }
+            },
+            {
+                "Day": 17,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1,
+                    "Data": "A2"
+                }
+            },
+            {
+                "Day": 18,
+                "Reward": {
+                    "Type": "Sculk Dust",
+                    "Qte": 12
+                }
+            },
+            {
+                "Day": 19,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 80
+                }
+            },
+            {
+                "Day": 20,
+                "Reward": {
+                    "Type": "Glowstone Dust",
+                    "Qte": 15
+                }
+            },
+            {
+                "Day": 21,
+                "Reward": {
+                    "Type": "Void Dust",
+                    "Qte": 8
+                }
+            },
+            {
+                "Day": 22,
+                "Reward": {
+                    "Type": "Bundle",
+                    "Qte": 3
+                }
+            },
+            {
+                "Day": 23,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1,
+                    "Data": "A2"
+                }
+            },
+            {
+                "Day": 24,
+                "_comment": "Carte promo A2 de Noël (ajoutée au catalogue avec l'extension).",
+                "Reward": {
+                    "Type": "Card",
+                    "Qte": 1,
+                    "CardID": "PROMO-A2 / D01"
+                }
+            },
+            {
+                "Day": 25,
+                "_comment": "Seconde carte promo A2 de Noël.",
+                "Reward": {
+                    "Type": "Card",
+                    "Qte": 1,
+                    "CardID": "PROMO-A2 / D02"
+                }
+            }
+        ]
     }
 ]

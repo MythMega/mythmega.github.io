@@ -52,8 +52,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="MineCards">
 
-  <!-- Icons: small PNGs generated from the card back. The 32/48 px favicon replaces the 546 KB
-       `card_back.png` that used to be served as an icon on every visit. -->
+  <!-- Icons: small PNGs generated from the card back. The 32/48 px favicon replaces the card
+       back artwork that used to be served as an icon on every visit. -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
@@ -283,6 +283,7 @@
   <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
+  <link rel="stylesheet" href="css/components/level-reward.css?v=dd08ed3262">
   <link rel="stylesheet" href="css/components/card-roulette.css?v=a22e30bd46">
   <link rel="stylesheet" href="css/components/error-popup.css?v=6639af2fdc">
   <link rel="stylesheet" href="css/components/image-loader.css?v=40c1405fc5">
@@ -1866,7 +1867,7 @@
             </section>
             <!-- The patrol: nobody is here today. The next set is never revealed, only counted down. -->
             <div class="illager-shop__patrol" data-illager-patrol hidden>
-              <img class="illager-shop__patrol-image" src="assets/img/patrol.png" alt="" aria-hidden="true" decoding="async">
+              <img class="illager-shop__patrol-image" src="assets/img/patrol.webp" alt="" aria-hidden="true" decoding="async">
               <p class="illager-shop__patrol-text" data-i18n="mineblock.illager.patrol">Les Illagers sont partis en patrouille. Ils installent leur étal bientôt.</p>
               <p class="illager-shop__patrol-timer" data-illager-patrol-row hidden>
                 <span class="illager-shop__patrol-label" data-i18n="mineblock.illager.patrolTimer">Prochain étal dans</span>
@@ -2564,6 +2565,25 @@
               <button type="button" class="btn btn--ghost" data-settings-online-download data-i18n="save.sync.download">Recharger une sauvegarde en ligne</button>
             </div>
             <p class="settings__help" data-settings-online-status role="status" hidden></p>
+
+            <!-- Automatic online save: after a card is gained (purchase, booster, trade, pick,
+                 reward or code), `AutosaveManager` sends the same `.save` file the button above
+                 sends. Only for an account that already has an online save, and only when the
+                 switch is on (on by default). The per-action list below is a developer option. -->
+            <h4 class="settings__subtitle" data-i18n="settings.autosave.title">Sauvegarde automatique</h4>
+            <div class="settings__toggle">
+              <span class="settings__toggle-label" data-i18n="settings.autosave.label">Envoyer ma sauvegarde après chaque carte reçue</span>
+              <button type="button" class="switch" data-settings-autosave role="switch" aria-checked="true" data-i18n-aria-label="settings.autosave.label">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                <span class="switch__state" data-settings-autosave-state></span>
+              </button>
+            </div>
+            <p class="settings__help" data-i18n="settings.autosave.help">Un achat, une fin d'ouverture de booster, un échange, un pick ou une récompense envoie automatiquement votre sauvegarde en ligne, si votre compte en possède déjà une.</p>
+            <div class="settings__dev" data-settings-autosave-triggers hidden>
+              <h4 class="settings__subtitle" data-i18n="settings.autosave.triggersTitle">Actions qui déclenchent l'envoi</h4>
+              <p class="settings__help" data-i18n="settings.autosave.triggersHelp">Options développeur : chaque action s'active séparément.</p>
+              <div class="settings__toggles" data-settings-autosave-trigger-list></div>
+            </div>
           </section>
         </div>
 
@@ -2915,6 +2935,7 @@
             <p class="social__detail-meta" data-social-detail-meta></p>
           </div>
           <div class="modal__actions social__detail-actions">
+            <button type="button" class="btn btn--ghost" data-social-detail-trade data-i18n="social.detail.trade">Proposer un échange</button>
             <button type="button" class="btn btn--ghost" data-social-detail-wishlist hidden></button>
             <button type="button" class="btn btn--primary" data-social-detail-like data-i18n="social.like.action">Liker (+1)</button>
             <button type="button" class="btn btn--danger" data-social-detail-unfollow data-i18n="social.detail.unfollow">Ne plus suivre</button>
@@ -3726,6 +3747,16 @@
           <span class="app-menu__badge" data-menu-daily-rewards-dot hidden aria-hidden="true"></span>
         </button>
       </li>
+      <!-- The one-shot rewards of the player level: the stage board of `settings/level_up_reward.json`,
+           right under the daily connection, which it shares its claim gesture with. -->
+      <li>
+        <button type="button" class="app-menu__item" data-menu-level-rewards aria-haspopup="dialog"
+          data-i18n-title="level.title" title="Récompenses de niveau">
+          <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z"/></svg>
+          <span data-i18n="level.title">Récompenses de niveau</span>
+          <span class="app-menu__badge" data-menu-level-rewards-dot hidden aria-hidden="true"></span>
+        </button>
+      </li>
       <li>
         <button type="button" class="app-menu__item" data-nav-target="profile">
           <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
@@ -3743,7 +3774,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=97e6694fab"></script>
+  <script type="module" src="js/app.js?v=fd61de5c21"></script>
 
 </body>
 </html>

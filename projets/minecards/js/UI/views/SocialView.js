@@ -97,6 +97,7 @@ export class SocialView {
     this.detailFavorites = query('[data-social-detail-favorites]');
     this.detailBinder = query('[data-social-detail-binder]');
     this.detailWishlistButton = query('[data-social-detail-wishlist]');
+    this.detailTrade = query('[data-social-detail-trade]');
     /** @type {Array<{key: string, card: object|null, quantity: number}>} Wishlist of the opened friend. */
     this.detailWishlistEntries = [];
     this.detailCloseButtons = this.root.querySelectorAll('[data-social-detail-close]');
@@ -353,6 +354,7 @@ export class SocialView {
     });
 
     this.listen(this.detailWishlistButton, 'click', () => this.openDetailWishlist());
+    this.listen(this.detailTrade, 'click', () => void this.startTradeWithFriend());
     this.listen(this.detailFavorites, 'click', (event) => {
       if (!(event.target instanceof Element)) return;
       const card = event.target.closest('[data-social-favorite-card]');
@@ -454,9 +456,10 @@ export class SocialView {
    * Shows one internal tab (Follow List for now).
    *
    * @param {string} name - `data-social-tab` value.
-   * @returns {void}
+   * @returns {Promise<void>} Resolves once the trade tab finished its own loading, when it is the
+   *   one being shown.
    */
-  showTab(name) {
+  async showTab(name) {
     if (typeof name !== 'string') return;
     this.tabs.forEach((tab) => {
       const active = tab.dataset.socialTab === name;
@@ -470,7 +473,9 @@ export class SocialView {
     this.activeTab = name;
     // The trade tab owns its own loading: switching to it must not perform a Follow List read.
     if (this.tradeView) {
-      if (name === 'trade') this.tradeView.activate();
+      // `activate()` loads the tab asynchronously: awaiting it lets a caller open the trade dialog
+      // once the view is no longer busy (see `startTradeWithFriend()`).
+      if (name === 'trade') await this.tradeView.activate();
       else this.tradeView.deactivate();
     }
   }
@@ -1016,6 +1021,22 @@ export class SocialView {
   }
 
   /**
+   * Opens the trade dialog from the card of a followed player, with them already selected.
+   *
+   * The trade dialog lives in the `trade` tab of this very panel: leaving the friend dialog without
+   * switching tabs first would let `deactivate()` close the trade dialog on the next navigation.
+   *
+   * @returns {Promise<void>} Resolves once the trade dialog is open (or refused by its own guard).
+   */
+  async startTradeWithFriend() {
+    const uuid = this.openFriendUuid;
+    if (uuid === '') return;
+    this.closeFriend();
+    await this.showTab('trade');
+    await this.tradeView?.openNewTrade({ partnerUuid: uuid });
+  }
+
+  /**
    * Closes the card dialog.
    *
    * @returns {void}
@@ -1136,7 +1157,7 @@ export class SocialView {
       } else {
         const fallback = document.createElement('img');
         fallback.className = 'trade__card-image is-missing';
-        fallback.src = i18n.resolveImagePath('assets/img/card_back.png');
+        fallback.src = i18n.resolveImagePath('assets/img/card_back.webp');
         fallback.alt = key;
         fallback.loading = 'lazy';
         fallback.decoding = 'async';
@@ -1414,7 +1435,7 @@ export class SocialView {
       } else {
         const fallback = document.createElement('img');
         fallback.className = 'social__favorite-image is-missing';
-        fallback.src = i18n.resolveImagePath('assets/img/card_back.png');
+        fallback.src = i18n.resolveImagePath('assets/img/card_back.webp');
         fallback.alt = key;
         fallback.loading = 'lazy';
         fallback.decoding = 'async';

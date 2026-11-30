@@ -1284,5 +1284,79 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 16,
+        "Version": "1.0.15",
+        "Titles": {
+            "Fr": "Chill & Cheer Update",
+            "En": "Chill & Cheer Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Snowy Present : une nouvelle grille de récompenses de connexion du 1er au 25 décembre, avec des cadeaux cachés qui se révèlent jour après jour et deux cartes promo A2 les 24 et 25.",
+                    "En": "Snowy Present: a new daily connection reward board from December 1 to 25, with hidden gifts revealed day after day and two A2 promo cards on the 24th and 25th."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Sauvegarde automatique : après un achat, une ouverture de booster, un échange, un pick ou une récompense, votre sauvegarde en ligne est envoyée toute seule si votre compte en possède déjà une. Désactivable dans les paramètres.",
+                    "En": "Automatic save: after a purchase, a booster opening, a trade, a pick or a reward, your online save is sent on its own if your account already has one. Can be turned off in the settings."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Récompenses de niveau : chaque niveau atteint débloque sa récompense, à récupérer une seule fois depuis le menu, sous les récompenses de connexion. Le plateau descend niveau après niveau, avec ses paliers à icône.",
+                    "En": "Level rewards: every level reached unlocks its reward, to be claimed once from the menu, under the daily rewards. The board digs down level after level, with its milestone tiers."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Depuis la carte d'un ami, le bouton « Proposer un échange » ouvre directement l'échange avec lui déjà sélectionné.",
+                    "En": "From a friend's card, the 'Propose a trade' button opens the trade with them already selected."
+                }
+            },
+            {
+                "Type": "QoL",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Cartes manquantes d'un partenaire : halo plus doux, lecture lancée dès la sélection de l'ami et gardée en mémoire tant que la fenêtre d'échange reste ouverte.",
+                    "En": "Partner's missing cards: softer glow, the read starts as soon as the friend is selected and stays cached while the trade dialog is open."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Chargement plus rapide : l'écran d'accueil environ 40% plus rapide à charger.",
+                    "En": "Faster loading: the home screen is now 40% faster to load."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Bugfix variés.",
+                    "En": "Various bug fixes."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

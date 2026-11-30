@@ -113,7 +113,7 @@ repository is checked on disk.
 | `html/nesting` | an element a page opens and never closes in order: a missing `</div>` is repaired silently by the browser, and the panels it swallows simply render empty |
 | `assets/references` | a quoted asset path that does not exist (error in code, warning in a settings or data file: the screen falls back) |
 | `sw/precache` | a file listed in `PRECACHE_URLS` of `sw.js` that is absent |
-| `assets/trophy-medals` | a medal the trophy catalogue looks for and does not find (warning: `TrophyDetail` falls back to `default.png`) |
+| `assets/trophy-medals` | a medal the trophy catalogue looks for and does not find (warning: `TrophyDetail` falls back to `default.webp`) |
 
 ## Layout
 

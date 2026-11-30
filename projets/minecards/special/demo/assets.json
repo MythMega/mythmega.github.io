@@ -19,7 +19,7 @@
   "media": {
     "pick": "assets/img/minepick.png",
     "sparks": "assets/img/sparks.png",
-    "cardBack": "assets/img/card_back.png",
+    "cardBack": "assets/img/card_back.webp",
     "blocks": {
       "stone": "assets/img/blocks/stone.webp",
       "deepslate": "assets/img/blocks/deepslate.webp",
@@ -49,7 +49,7 @@
     "hearts": "assets/img/Heart.webp",
     "boosterModel": "assets/boostermodel.glb",
     "questMap": "assets/img/illager_quest.webp",
-    "merchant": "assets/img/patrol.png",
+    "merchant": "assets/img/patrol.webp",
     "merchantFace": "assets/img/illager_shop.webp"
   },
   "phaseCards": [

@@ -1680,7 +1680,14 @@ export default [
             return;
           }
           if (!index.has(reward.CardID.trim())) {
-            fail(`${label}: CardID ${JSON.stringify(reward.CardID)} is not an Index any catalogue declares`);
+            // A promo card can be announced before its catalogue entry ships (the promo file is
+            // filled when the artwork is ready). The runtime keeps that day unavailable until the
+            // card exists, so this is a warning, not a broken chapter.
+            const severity = /^PROMO-/i.test(reward.CardID.trim()) ? 'warning' : undefined;
+            fail(
+              `${label}: CardID ${JSON.stringify(reward.CardID)} is not an Index any catalogue declares`,
+              severity
+            );
           }
           return;
         }

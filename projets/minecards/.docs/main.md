@@ -894,7 +894,7 @@ taux de conversion) et `data/illager_shop/illager_shop.json` (les sets d'offres)
 entre les deux jours de son `Availabilities`, bornes incluses, lues sur l'horloge UTC de confiance :
 c'est le même étal pour tout le monde, et il se ferme tout seul.
 
-Quand aucun set n'est ouvert, le bouton reste **cliquable mais grisé** : `assets/img/patrol.png`
+Quand aucun set n'est ouvert, le bouton reste **cliquable mais grisé** : `assets/img/patrol.webp`
 dit que les Illagers sont partis en patrouille, avec le compte à rebours du prochain set et sans
 révéler son contenu. Un set a une monnaie (`CurrencyUsed`) ; `TradeSet` liste des offres
 `{ Price, Rewards, Repeatable }` où `Rewards` accepte `Sparks`, `Ultima`, `Card` (un chemin

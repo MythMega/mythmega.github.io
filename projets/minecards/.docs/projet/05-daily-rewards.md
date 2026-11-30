@@ -231,7 +231,7 @@ palette, pas un glyphe d'une seule encre, et elle se lit sur le tableau clair co
 Une case `Card` affiche l'**illustration de la carte** (Full Art si l'index est imprimé
 deux fois) dans le format portrait de la carte, pas dans un carré de pictogramme ; si l'`Index` ne
 correspond à aucune carte du catalogue, `iconOf()` retombe sur le dos de carte commun
-(`assets/img/card_back.png`) : la case dit toujours qu'il s'agit d'une carte, et le claim reste
+(`assets/img/card_back.webp`) : la case dit toujours qu'il s'agit d'une carte, et le claim reste
 bloqué par `unavailable`.
 
 **Aperçu d'une carte** : quand le jour affiché sous le tableau donne une carte, son aperçu montre

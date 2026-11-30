@@ -106,7 +106,7 @@ export const BOOSTER_REWARD_TEXTURE = 'assets/img/booster.png';
  * reads as "no reward". The claim stays blocked (`unavailable`), so this is a missing picture, never
  * a missing rule.
  */
-export const CARD_REWARD_FALLBACK_TEXTURE = 'assets/img/card_back.png';
+export const CARD_REWARD_FALLBACK_TEXTURE = 'assets/img/card_back.webp';
 
 /** Kinds a day of a chapter can grant. */
 export const DAILY_REWARD_KINDS = Object.freeze({

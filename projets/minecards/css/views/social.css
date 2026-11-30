@@ -875,17 +875,21 @@
   box-shadow: 0 0 0 2px var(--color-accent);
 }
 
-/* Aura of a card the partner does not own (the "missing cards" action). An outline keeps the
-   selection border readable, and the pulse stops with `prefers-reduced-motion`. */
+/* Glow of a card the partner does not own (the "missing cards" action). A soft halo that follows
+   the silhouette of the card instead of an outline, so the selection border stays readable, and
+   the pulse stops with `prefers-reduced-motion` (the halo itself stays). */
 .trade__card-button.is-missing {
-  outline: 3px solid color-mix(in srgb, var(--color-success) 75%, transparent);
-  outline-offset: 2px;
-  animation: trade-missing-pulse 2.4s ease-in-out infinite;
+  filter:
+    drop-shadow(0 0 3px color-mix(in srgb, var(--color-success) 85%, transparent))
+    drop-shadow(0 0 11px color-mix(in srgb, var(--color-success) 55%, transparent));
+  animation: trade-missing-glow 2.4s ease-in-out infinite;
 }
 
-@keyframes trade-missing-pulse {
+@keyframes trade-missing-glow {
   50% {
-    outline-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+    filter:
+      drop-shadow(0 0 2px color-mix(in srgb, var(--color-success) 55%, transparent))
+      drop-shadow(0 0 5px color-mix(in srgb, var(--color-success) 25%, transparent));
   }
 }
 

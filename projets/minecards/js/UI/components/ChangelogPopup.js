@@ -15,7 +15,7 @@
 import i18n from '../../utils/I18n.js';
 
 /** Kinds of note the game can translate; anything else falls back to the label of the file. */
-const CHANGELOG_TYPES = ['feature', 'fix', 'qol'];
+const CHANGELOG_TYPES = ['feature', 'fix', 'qol', 'info'];
 
 export class ChangelogPopup {
   constructor() {

@@ -79,6 +79,7 @@ import { miningManager } from './business/MiningManager.js';
 import gameNotifier from './UI/components/GameNotifier.js';
 import autoClaimPopup from './UI/components/AutoClaimPopup.js';
 import dailyRewardPopup from './UI/components/DailyRewardPopup.js';
+import levelRewardPopup from './UI/components/LevelRewardPopup.js';
 import setAnnouncementPopup from './UI/components/SetAnnouncementPopup.js';
 import changelogPopup from './UI/components/ChangelogPopup.js';
 import currencyExpiryPopup from './UI/components/CurrencyExpiryPopup.js';
@@ -86,6 +87,8 @@ import illagerShopManager from './business/IllagerShopManager.js';
 import illagerQuestManager, { ILLAGER_QUEST_TYPES } from './business/IllagerQuestManager.js';
 import autoClaimManager from './business/AutoClaimManager.js';
 import dailyRewardManager from './business/DailyRewardManager.js';
+import levelRewardManager from './business/LevelRewardManager.js';
+import autosaveManager from './business/AutosaveManager.js';
 import changelogManager from './business/ChangelogManager.js';
 import socialManager from './business/SocialManager.js';
 import tradeManager, { TRADE_MAX_ENDER_EYES } from './business/TradeManager.js';
@@ -172,6 +175,12 @@ export const DAILY_REWARDS_SELECTORS = Object.freeze({
   DOT: '[data-header-daily-rewards-dot]',
   MENU_BUTTON: '[data-menu-daily-rewards]',
   MENU_DOT: '[data-menu-daily-rewards-dot]',
+});
+
+/** Selectors of the level reward entry of the floating menu and of its "something to claim" dot. */
+export const LEVEL_REWARDS_SELECTORS = Object.freeze({
+  MENU_BUTTON: '[data-menu-level-rewards]',
+  MENU_DOT: '[data-menu-level-rewards-dot]',
 });
 
 /**
@@ -624,6 +633,8 @@ export class App {
     // and are applied here so the very first opening already obeys them.
     notificationCenter.setDurationSeconds(settings.notificationDuration);
     notificationCenter.setEnabledTypes(settings.notificationTypes);
+    // Automatic online save: the stored switches are applied before the first card can be gained.
+    autosaveManager.applySettings(settings);
 
     // The profile and the trophies are part of the saved state: both entries are created here, so
     // an export made before the player ever opened the profile page still carries them.
@@ -660,6 +671,9 @@ export class App {
     // already displayed.
     this.bindHeader();
     this.bindHeaderIdentity();
+    // The trusted clock is a network round trip to a third party: it runs BESIDE the header
+    // refreshes below and is awaited by the first step that reads a date, not by the binding.
+    const timeSync = this.startTimeSync();
     await this.refreshHeaderSparks();
     await this.refreshHeaderEnderEyes();
     void this.refreshHeaderLikes();
@@ -667,33 +681,48 @@ export class App {
     this.bindHeaderCompaction();
     this.bindInventory();
     this.bindDailyRewards();
+    this.bindLevelRewards();
     this.bindViewLifecycle();
     this.startViewHelp();
     this.startInfoHints();
-    await this.startTimeSync();
+    // Every step below reads a date (a released extension, a daily chapter): the clock is trusted
+    // before they run, as it was before, but the wait overlapped the header refreshes.
+    await timeSync;
     // The quests listen to the events of the other features: they must be attached before the
     // first screen lets the player act, not when the quests dialog is first opened.
     illagerQuestManager.start();
-    await this.refreshDailyRewardBadge();
-    await this.startOpeningView();
-    await this.startCollectionView();
-    await this.startProgressionView();
-    await this.startProfileView();
-    await this.startStatsView();
-    await this.startTrophiesView();
-    await this.startTitlesView();
-    await this.startMinePickView();
+    autosaveManager.start();
+    // The two dots of the menu are a decoration: their files (the daily chapter, the changelog)
+    // are read beside the boot and light the dot when they arrive, never before the player can act.
+    void this.refreshDailyRewardBadge();
+    void this.refreshLevelRewardBadge();
+    // The views read their own data (extension catalogues, shop, cosmetics) and each await was a
+    // network round trip taken one after the other. Views that share nothing are wired together:
+    // the catalogues they have in common are fetched once, and the last one no longer waits for
+    // every `await` before it.
+    await Promise.all([
+      this.startOpeningView(),
+      this.startCollectionView(),
+      this.startProgressionView(),
+      this.startProfileView(),
+      this.startStatsView(),
+      this.startTrophiesView(),
+      this.startTitlesView(),
+      this.startMinePickView(),
+    ]);
     // The conversion of the expired currencies runs BEFORE the mine view reads the shop: it is what
     // captures what the player lost while away, so the popup of the boot can name it.
     await this.collectExpiredCurrencies();
-    await this.startMineBlockView();
-    await this.startCraftView();
-    await this.startSettingsView();
-    await this.startRedeemView();
-    await this.startGiftsView();
-    await this.startInfoView();
-    await this.startSocialView();
-    await this.startShopView();
+    await Promise.all([
+      this.startMineBlockView(),
+      this.startCraftView(),
+      this.startSettingsView(),
+      this.startRedeemView(),
+      this.startGiftsView(),
+      this.startInfoView(),
+      this.startSocialView(),
+      this.startShopView(),
+    ]);
     // The deep link is handled LAST: the account exists, the views are ready and the trusted clock
     // is initialized, which is exactly what `?Redeem=` needs (step 10).
     await this.handlePendingRedeem();
@@ -706,7 +735,7 @@ export class App {
     // first thing the player looks at, and a ring filled from a guess would be a lie for the whole
     // session. The boot overlay is still on screen, so this paints nothing visible late.
     await this.refreshHeaderIdentity();
-    await this.refreshChangelogBadge();
+    void this.refreshChangelogBadge();
     // The titles are derived from that very evaluation (a level, an unlocked trophy) and have to be
     // seeded BEFORE the notifications are armed, for the same reason.
     await this.startTitles();
@@ -2405,6 +2434,53 @@ export class App {
     eventBus.on(EVENTS.REVEAL_FINISHED, () => this.scheduleDailyRewardOffer());
     eventBus.on(EVENTS.ACCOUNT_REMOVED, () => void this.refreshDailyRewardBadge());
     eventBus.on(EVENTS.SAVE_IMPORTED, () => void this.refreshDailyRewardBadge());
+  }
+
+  /**
+   * Wires the "Level Reward" entry of the floating menu.
+   *
+   * The entry is the only surface of the feature: it opens the board of the stages, and the dot
+   * says that a reached level still has something to claim. A level-up only happens through
+   * `EXPERIENCE_UPDATED`, so the dot follows that event instead of polling.
+   *
+   * @returns {void}
+   */
+  bindLevelRewards() {
+    if (this.levelRewardsBound) return;
+    const button = document.querySelector(LEVEL_REWARDS_SELECTORS.MENU_BUTTON);
+    if (!button) {
+      console.warn('[App] The level reward entry is missing from index.html.');
+      return;
+    }
+    this.levelRewardsBound = true;
+    button.addEventListener('click', () => {
+      this.appMenu?.setOpen(false);
+      void levelRewardPopup.open();
+    });
+    eventBus.on(EVENTS.LEVEL_REWARDS_UPDATED, () => void this.refreshLevelRewardBadge());
+    eventBus.on(EVENTS.EXPERIENCE_UPDATED, (payload) =>
+      void this.refreshLevelRewardBadge(payload?.level?.level)
+    );
+    eventBus.on(EVENTS.ACCOUNT_REMOVED, () => void this.refreshLevelRewardBadge());
+    eventBus.on(EVENTS.SAVE_IMPORTED, () => void this.refreshLevelRewardBadge());
+  }
+
+  /**
+   * Lights the dot of the level reward entry when a reached level can be claimed.
+   *
+   * @param {number|null} [level=null] - Level carried by an `EXPERIENCE_UPDATED` event.
+   * @returns {Promise<void>} Resolves once the menu is refreshed.
+   */
+  async refreshLevelRewardBadge(level = null) {
+    const dot = document.querySelector(LEVEL_REWARDS_SELECTORS.MENU_DOT);
+    if (!dot) return;
+    let claimable = false;
+    try {
+      claimable = await levelRewardManager.hasClaimable(level);
+    } catch (error) {
+      console.warn('[App] The level rewards could not be checked.', error);
+    }
+    dot.hidden = !claimable;
   }
 
   /**

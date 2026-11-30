@@ -44,7 +44,7 @@ const BOOSTER_DIRECTORY = 'data/boosters';
 const MODEL_PATH = 'assets/boostermodel.glb';
 
 /** Shared card-back illustration (the same file the game uses). */
-const CARD_BACK_IMAGE = 'assets/img/card_back.png';
+const CARD_BACK_IMAGE = 'assets/img/card_back.webp';
 
 /** Overlay configuration file, relative to `overlay.html`. */
 const CONFIG_PATH = 'settings/overlay.json';

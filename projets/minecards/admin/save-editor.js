@@ -227,10 +227,10 @@ async function fetchJson(path) {
  * Resolves an asset path read from a catalogue for the `admin/` page.
  *
  * @param {string|null|undefined} value - Catalogue path.
- * @param {string} [fallback='assets/img/card_back.png'] - Used when the value is empty.
+ * @param {string} [fallback='assets/img/card_back.webp'] - Used when the value is empty.
  * @returns {string} A URL usable by an `<img>`.
  */
-function resolveAsset(value, fallback = 'assets/img/card_back.png') {
+function resolveAsset(value, fallback = 'assets/img/card_back.webp') {
   const raw = typeof value === 'string' && value.trim() !== '' ? value.trim() : fallback;
   const localized = raw.replaceAll('<lang>', 'fr');
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(localized)) return localized;
@@ -700,10 +700,10 @@ function setLabel(setId) {
  * @param {string|null|undefined} source - Image path.
  * @param {string} alt - Alternative text.
  * @param {string} [className=''] - CSS class.
- * @param {string} [fallback='assets/img/card_back.png'] - Used when the source is missing.
+ * @param {string} [fallback='assets/img/card_back.webp'] - Used when the source is missing.
  * @returns {HTMLImageElement} The image.
  */
-function image(source, alt, className = '', fallback = 'assets/img/card_back.png') {
+function image(source, alt, className = '', fallback = 'assets/img/card_back.webp') {
   const element = h('img', {
     src: resolveAsset(source, fallback),
     alt,
@@ -970,8 +970,8 @@ function renderOverview() {
     metricTile('Boosters restants', Number(quota.dailyRemaining) || 0, 'assets/img/booster.png'),
     metricTile('Picks restants', Number(minePick.remaining) || 0, 'assets/img/minepick.png'),
     metricTile('Blocs minés', Number(mining.totalMined) || 0, 'assets/img/blocks/stone.webp'),
-    metricTile('Cartes distinctes', rows.length, 'assets/img/card_back.png'),
-    metricTile('Classeurs', binderRows().length, 'assets/img/card_back.png'),
+    metricTile('Cartes distinctes', rows.length, 'assets/img/card_back.webp'),
+    metricTile('Classeurs', binderRows().length, 'assets/img/card_back.webp'),
     metricTile('Connexions', Number(stats.daysConnected) || 0, 'assets/img/daily_boosters.png')
   )));
 
@@ -1019,7 +1019,7 @@ function collectionCard(row) {
     rarity: 0,
     name: row.cardId || row.key,
     index: row.cardId || row.key,
-    path: 'assets/img/card_back.png',
+    path: 'assets/img/card_back.webp',
   };
 }
 
@@ -2224,7 +2224,7 @@ function renderPurchases() {
       `${PURCHASE_PREFIX.FEATURED_SLOT}${slot}`,
       `Trophée mis en avant n°${slot}`,
       `${Number(price) || 0} Sparks`,
-      { icon: 'assets/img/trophy/Global/quest/bronze.png' }
+      { icon: 'assets/img/trophy/Global/quest/bronze.webp' }
     ));
   });
   root.append(section('Emplacements du profil', slots));

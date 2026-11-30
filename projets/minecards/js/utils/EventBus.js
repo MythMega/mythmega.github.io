@@ -196,6 +196,9 @@ export const EVENTS = Object.freeze({
    * `DailyRewardManager` after a claim (the state is already persisted): the daily reward popup and
    * the header badge repaint from it, and the popup ignores a chapter it is not showing. */
   DAILY_REWARDS_UPDATED: 'DAILY_REWARDS_UPDATED',
+  /** Payload: `{ stepId }`. Emitted by `LevelRewardManager` once a step of the level rewards is
+   * claimed and persisted: the popup repaints the step and the menu badge follows. */
+  LEVEL_REWARDS_UPDATED: 'LEVEL_REWARDS_UPDATED',
   /** Payload: `{ id, priceSparks, balance }`. Emitted by FeatureManager once a feature is bought
    * and persisted: the screens that lock something behind it unlock it (the profile card switch
    * stops showing a price). The Sparks themselves go through `SPARKS_UPDATED`, like every other

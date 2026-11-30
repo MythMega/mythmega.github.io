@@ -159,7 +159,7 @@ export const DEFAULT_FEATURE_SETTINGS = Object.freeze({
 export const DEFAULT_PROFILE_CARD_SETTINGS = Object.freeze({
   rarityThresholds: Object.freeze({ 1: 0, 2: 5, 3: 15, 4: 30, 5: 50, 6: 150 }),
   showRarityBeforeUnlock: Object.freeze({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }),
-  defaultArtPath: 'assets/img/card_back.png',
+  defaultArtPath: 'assets/img/card_back.webp',
   seriesDigits: 4,
 });
 

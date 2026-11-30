@@ -72,8 +72,8 @@ export const TROPHY_REQUIREMENT_TYPES = Object.freeze({ CARD_LIST: 'cardlist' })
  * Directory of the trophy medals.
  *
  * Three layouts, one per trophy family:
- *   - recurring per-extension tiers: `assets/img/trophy/<setId>/<family>/<rarity>.png`;
- *   - account-wide tiers: `assets/img/trophy/Global/<counter>/<rarity>.png`, the `<counter>` being
+ *   - recurring per-extension tiers: `assets/img/trophy/<setId>/<family>/<rarity>.webp`;
+ *   - account-wide tiers: `assets/img/trophy/Global/<counter>/<rarity>.webp`, the `<counter>` being
  *     the key of `settings/global_trophy.json` (`totalCards`, `boosters`, `differentCards`,
  *     `miningAllBlock`, `minepickTotalPicks`), the two families split one folder deeper
  *     (`Global/miningEachBlock/<block>/…`, `Global/minepickSpecificPicks/<cardRarity>/…`) adding
@@ -95,7 +95,7 @@ export const TROPHY_ICON_FOLDERS = Object.freeze({
 });
 
 /** Medal displayed when a trophy ships no image of its own (or when its image cannot be loaded). */
-export const DEFAULT_TROPHY_ICON = `${TROPHY_ICON_DIRECTORY}/default.png`;
+export const DEFAULT_TROPHY_ICON = `${TROPHY_ICON_DIRECTORY}/default.webp`;
 
 /**
  * Builds the medal path of a recurring tier.
@@ -106,7 +106,7 @@ export const DEFAULT_TROPHY_ICON = `${TROPHY_ICON_DIRECTORY}/default.png`;
  * @returns {string} The path, relative to the application root.
  */
 export function buildTrophyIconPath(setId, family, rarity) {
-  return `${TROPHY_ICON_DIRECTORY}/${setId}/${family}/${rarity}.png`;
+  return `${TROPHY_ICON_DIRECTORY}/${setId}/${family}/${rarity}.webp`;
 }
 
 /**
@@ -117,7 +117,7 @@ export function buildTrophyIconPath(setId, family, rarity) {
  * @returns {string} The path, relative to the application root.
  */
 export function buildGlobalTrophyIconPath(statKey, rarity) {
-  return `${TROPHY_ICON_DIRECTORY}/${TROPHY_ICON_FOLDERS.GLOBAL}/${statKey}/${rarity}.png`;
+  return `${TROPHY_ICON_DIRECTORY}/${TROPHY_ICON_FOLDERS.GLOBAL}/${statKey}/${rarity}.webp`;
 }
 
 /**
@@ -132,7 +132,7 @@ export function buildGlobalTrophyIconPath(statKey, rarity) {
  * @returns {string} The path, relative to the application root.
  */
 export function buildGlobalFamilyIconPath(family, rarity) {
-  return `${TROPHY_ICON_DIRECTORY}/${TROPHY_ICON_FOLDERS.GLOBAL}/${family}/${rarity}.png`;
+  return `${TROPHY_ICON_DIRECTORY}/${TROPHY_ICON_FOLDERS.GLOBAL}/${family}/${rarity}.webp`;
 }
 
 /**

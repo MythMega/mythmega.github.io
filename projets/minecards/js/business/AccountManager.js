@@ -93,6 +93,9 @@ export const USER_STATE_KEYS = Object.freeze({
   // Published with the trainer card, so a followed player can see it and favour them in a trade.
   WISHLIST: 'wishlist',
   TROPHIES: 'trophies',
+  // Steps of the level rewards already claimed (see `LevelRewardManager`): the ids only, since the
+  // level itself is derived from the trophies.
+  LEVEL_REWARDS: 'levelRewards',
   // Daily state, statistics and history of the Mine Pick (see `MinePickManager`).
   MINE_PICK: 'minePick',
   // Daily allowance, resources and statistics of the Mine (see `MiningManager`).
@@ -254,6 +257,26 @@ export function buildDefaultGiftSync() {
     lastCheckAt: null,
   };
 }
+
+/**
+ * Actions that can trigger an automatic online save (see `AutosaveManager`).
+ *
+ * The ids are stored in `settings.autosaveTriggers`, one boolean each, so the advanced developer
+ * options can silence a single source without turning the autosave off.
+ */
+export const AUTOSAVE_ACTIONS = Object.freeze({
+  PURCHASE: 'purchase',
+  BOOSTER: 'booster',
+  TRADER: 'trader',
+  ILLAGER: 'illager',
+  DAILY_REWARD: 'dailyreward',
+  CODE: 'redeem',
+  TRADE: 'trade',
+  MINE_PICK: 'minepick',
+});
+
+/** Every autosave trigger, in the order the developer options list them. */
+export const AUTOSAVE_ACTION_IDS = Object.freeze(Object.values(AUTOSAVE_ACTIONS));
 
 export class AccountManager {
   /**
@@ -498,6 +521,11 @@ export class AccountManager {
       // of it, so the post-trade dialog asks instead (see `WishlistManager`).
       wishlistAutoRemoveGain: overrides.wishlistAutoRemoveGain !== false,
       wishlistAutoRemoveTrade: overrides.wishlistAutoRemoveTrade === true,
+      // The automatic upload of the online backup after a card is gained is ON by default: the
+      // player already asked for an online save, and losing the last action between two manual
+      // uploads is the whole problem it solves (see `AutosaveManager`). Every trigger starts on.
+      autosave: overrides.autosave !== false,
+      autosaveTriggers: AccountManager.normalizeAutosaveTriggers(overrides.autosaveTriggers),
       mineSpeed,
       devMode: overrides.devMode === true,
       // The source of the card faces is a developer choice (`generate` draws the card from its
@@ -542,6 +570,24 @@ export class AccountManager {
       // it is an experiment on the shipped texture placement, so it starts OFF.
       boosterTextureRewamp: overrides.boosterTextureRewamp === true,
     };
+  }
+
+  /**
+   * Normalizes the per-action switches of the automatic upload.
+   *
+   * Every declared action is a boolean; a missing or unreadable one starts ON, which is the
+   * documented default. An unknown key is dropped instead of being carried in the save forever.
+   *
+   * @param {unknown} value - Raw `settings.autosaveTriggers` value.
+   * @returns {Record<string, boolean>} One boolean per action of `AUTOSAVE_ACTIONS`.
+   */
+  static normalizeAutosaveTriggers(value) {
+    const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    const triggers = {};
+    AUTOSAVE_ACTION_IDS.forEach((id) => {
+      triggers[id] = source[id] !== false;
+    });
+    return triggers;
   }
 
   /**
@@ -993,6 +1039,12 @@ export class AccountManager {
         typeof stored.wishlistAutoRemoveTrade === 'boolean'
           ? stored.wishlistAutoRemoveTrade
           : defaults.wishlistAutoRemoveTrade,
+      // Only an explicit `false` turns the automatic upload off, so a save written before the
+      // option existed keeps the enabled default.
+      autosave: typeof stored.autosave === 'boolean' ? stored.autosave : defaults.autosave,
+      autosaveTriggers: AccountManager.normalizeAutosaveTriggers(
+        stored.autosaveTriggers ?? defaults.autosaveTriggers
+      ),
       // A speed that disappeared from the game (or a hand-edited save) falls back to the historical
       // pace instead of leaving the mine without a beat.
       mineSpeed: AccountManager.sanitizeMineSpeed(stored.mineSpeed ?? defaults.mineSpeed),
@@ -1436,6 +1488,28 @@ export class AccountManager {
         );
       }
       merged[key] = partialSettings[key];
+    }
+
+    if (Object.prototype.hasOwnProperty.call(partialSettings, 'autosave')) {
+      const { autosave } = partialSettings;
+      if (typeof autosave !== 'boolean') {
+        throw new TypeError(`settings.autosave must be a boolean (received: ${JSON.stringify(autosave)}).`);
+      }
+      merged.autosave = autosave;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(partialSettings, 'autosaveTriggers')) {
+      const { autosaveTriggers } = partialSettings;
+      if (
+        !autosaveTriggers ||
+        typeof autosaveTriggers !== 'object' ||
+        Array.isArray(autosaveTriggers)
+      ) {
+        throw new TypeError(
+          `settings.autosaveTriggers must be a plain object (received: ${JSON.stringify(autosaveTriggers)}).`
+        );
+      }
+      merged.autosaveTriggers = AccountManager.normalizeAutosaveTriggers(autosaveTriggers);
     }
 
     if (Object.prototype.hasOwnProperty.call(partialSettings, 'mineSpeed')) {

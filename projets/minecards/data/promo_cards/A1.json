@@ -79,6 +79,19 @@
     "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/01-serie-a/TDOR_full.png",
     "Layout": "fullart",
     "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A1-Promo/<lang>/PROMO-A1 _ E02_fullart.webp"
+  },
+  {
+    "Index": "PROMO-A1 / L01",
+    "Name_FR": "Cookie",
+    "Name_EN": "Cookie",
+    "Desc_FR": "Les cookies (ou biscuits) sont des aliments qui s'obtiennent facilement mais qui ne restaurent pas beaucoup de faim ou de saturation.",
+    "Desc_EN": "Cookies are food items that can be obtained in large quantities, but do not restore hunger or saturation significantly.",
+    "Rarity": 2,
+    "Style": "Press Start 2P (Pixel)",
+    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/01-serie-a/cookie_full.png",
+    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/01-serie-a/cookie_full.png",
+    "Layout": "fullart",
+    "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A1-Promo/<lang>/PROMO-A1 _ L01_fullart.png"
   }
   ]
 }

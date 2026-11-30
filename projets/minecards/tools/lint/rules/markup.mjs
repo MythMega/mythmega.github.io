@@ -405,7 +405,7 @@ export default [
      */
     run(context) {
       listExpectedMedals(context).forEach(({ settings, line, folder, rarities }) => {
-        const missing = rarities.filter((rarity) => !context.exists(`${folder}/${rarity}.png`));
+        const missing = rarities.filter((rarity) => !context.exists(`${folder}/${rarity}.webp`));
         if (missing.length === 0) return;
         context.report({
           file: settings,
@@ -413,7 +413,7 @@ export default [
           column: 1,
           message:
             `${folder}: ${missing.length} missing medal(s) (${missing.join(', ')}). ` +
-            'Missing medals fall back to assets/img/trophy/default.png.'
+            'Missing medals fall back to assets/img/trophy/default.webp.'
         });
       });
     }

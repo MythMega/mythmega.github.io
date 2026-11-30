@@ -47,6 +47,11 @@ export const IGNORED_DIRECTORIES = new Set([
 ]);
 
 /**
+ * Files never inspected, even though their extension is linted.
+ */
+export const IGNORED_FILES = new Set([]);
+
+/**
  * Extensions the linter has a rule for. Anything else is ignored, not silently broken.
  *
  * Markdown is deliberately absent: two trailing spaces at the end of a line ARE a forced line break
@@ -127,7 +132,9 @@ export function listFiles() {
       }
       if (!entry.isFile()) return;
       if (!LINTED_EXTENSIONS.has(path.extname(entry.name))) return;
-      found.push(toRelative(path.join(absoluteDirectory, entry.name)));
+      const relativePath = toRelative(path.join(absoluteDirectory, entry.name));
+      if (IGNORED_FILES.has(relativePath)) return;
+      found.push(relativePath);
     });
   };
   walk(PROJECT_ROOT);

@@ -86,7 +86,7 @@
   background-color: var(--color-surface-alt);
   /* The faces of the strip come from the asset repository: while one loads, the tile shows the
      shared card back rather than an empty box, so a slow connection still reads as a wheel. */
-  background-image: url("../../assets/img/card_back.png");
+  background-image: url("../../assets/img/card_back.webp");
   background-position: center;
   background-size: cover;
   box-shadow: var(--shadow-sm);

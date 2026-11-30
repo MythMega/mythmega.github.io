@@ -124,7 +124,7 @@
   backface-visibility: hidden;
 }
 
-/* The back shows the shared illustration (`assets/img/card_back.png`, see `CardComponent`).
+/* The back shows the shared illustration (`assets/img/card_back.webp`, see `CardComponent`).
    It is a fixed image like the card itself, so `cover` fills the frame without cropping.
    The themed surface colour stays as a fallback if the file cannot be loaded. */
 .card-reveal__face--back {

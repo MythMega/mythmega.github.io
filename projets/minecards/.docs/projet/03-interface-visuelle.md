@@ -76,7 +76,7 @@ posant `data-theme` sur `<html>` **et** `<body>` (les deux sélecteurs doivent r
   résumé, statistiques, Mine Pick, trophées, overlay).
 - **Illustrations** : `cards/` (374 Mo), organisées par langue (`/fr/`, `/en/`) ; le chemin est
   résolu par la langue active.
-- **Dos de carte** : `assets/img/card_back.png`, partagé jeu/overlay.
+- **Dos de carte** : `assets/img/card_back.webp`, partagé jeu/overlay.
 - **Halo de rareté (léger)** : liseré violet fin pour une **super rare** (3), or fin pour une
   **légendaire** (4), halo orange un peu plus large pour une **mythique** (5)
   (`css/components/card-shine.css`, classes `card-glow--super-rare/legendary/mythic`, posées par

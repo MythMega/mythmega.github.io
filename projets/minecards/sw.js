@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v223';
+const VERSION = 'v225';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -143,6 +143,7 @@ const PRECACHE_URLS = [
   './css/components/toast.css',
   './css/components/auto-claim.css',
   './css/components/daily-reward.css',
+  './css/components/level-reward.css',
   './css/components/card-roulette.css',
   './css/components/error-popup.css',
   './css/components/image-loader.css',
@@ -183,6 +184,7 @@ const PRECACHE_URLS = [
   './js/utils/ConsoleGate.js',
   './js/utils/ImagePreloader.js',
   './js/UI/components/DailyRewardPopup.js',
+  './js/UI/components/LevelRewardPopup.js',
   './js/UI/components/GameNotifier.js',
   './js/UI/components/InfoHint.js',
   './js/UI/components/InstallPrompt.js',
@@ -217,12 +219,14 @@ const PRECACHE_URLS = [
   './js/UI/views/TrophiesView.js',
   './js/business/AccountManager.js',
   './js/business/AutoClaimManager.js',
+  './js/business/AutosaveManager.js',
   './js/business/BinderManager.js',
   './js/business/BoosterManager.js',
   './js/business/ChangelogManager.js',
   './js/business/CollectionManager.js',
   './js/business/ColorManager.js',
   './js/business/DailyRewardManager.js',
+  './js/business/LevelRewardManager.js',
   './js/business/DateSyncManager.js',
   './js/business/GachaEngine.js',
   './js/business/FeatureManager.js',
@@ -292,6 +296,7 @@ const PRECACHE_URLS = [
   './settings/i18n/en.json',
   './settings/codes.json',
   './settings/daily_connect_rewards.json',
+  './settings/level_up_reward.json',
   './settings/defaultRarity.json',
   './settings/mining.json',
   './settings/crafts.json',
@@ -318,7 +323,7 @@ const PRECACHE_URLS = [
      loop cannot do without, where a missing file is not a missing decoration: the shared card back
      (drawn on every face-down card), the 3D booster model and the (small) opening and interface
      sounds. */
-  './assets/img/card_back.png',
+  './assets/img/card_back.webp',
   /* The counters of the header, in BOTH inks: they sit on screen from the first paint and the active
      theme decides which half of each pair is drawn (`js/utils/ThemeIcons.js`). Precache only the
      black file and a player on `dark` would open the app offline with four empty counters. */

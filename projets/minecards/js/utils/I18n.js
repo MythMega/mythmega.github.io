@@ -211,10 +211,7 @@ export class I18n {
     }
 
     await this.loadTranslations(requested);
-    await this.loadTranslations(this.defaultLang).catch((error) => {
-      // The fallback dictionary is optional: a missing default file must not block a switch.
-      console.warn('[I18n] Default language file is unavailable, fallback disabled.', error);
-    });
+    this.scheduleFallbackLoad();
 
     const previousLang = this.lang;
     this.lang = requested;
@@ -224,6 +221,28 @@ export class I18n {
 
     eventBus.emit(EVENTS.LANG_CHANGED, { lang: this.lang, previousLang });
     return this.lang;
+  }
+
+  /**
+   * Loads the default dictionary beside the boot rather than before it.
+   *
+   * It is only the fallback of `t()` for a key the active language lacks, and both files are kept
+   * at the same keys, so nothing on the first screen needs it: fetching it here would add a whole
+   * translation file (more than 100 kB) to the time the player waits for the app.
+   *
+   * @returns {void}
+   */
+  scheduleFallbackLoad() {
+    if (this.defaultLang === this.lang || this.translations.has(this.defaultLang)) return;
+    const load = () => {
+      void this.loadTranslations(this.defaultLang).catch((error) => {
+        // The fallback dictionary is optional: a missing default file must not block a switch.
+        console.warn('[I18n] Default language file is unavailable, fallback disabled.', error);
+      });
+    };
+    // Deliberately after the first screen: an idle callback fires between the awaits of the boot
+    // itself, where the file would compete with the requests the player is waiting for.
+    setTimeout(load, 2000);
   }
 
   /**

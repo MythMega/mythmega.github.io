@@ -1,0 +1,195 @@
+{
+  "bossName": "\u00C9oko",
+  "bossSprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Chimecho_normal.gif",
+  "bossSpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Chimecho_shiny.gif",
+  "bossRarity": "COMMON",
+  "shiny": false,
+  "pvMax": 60000,
+  "date": "2026-11-30 21:56:12",
+  "durationSec": 1398,
+  "players": [
+    {
+      "platform": "twitch",
+      "pseudo": "MythMega",
+      "damage": 37769,
+      "countAtk": 4,
+      "baseDmg": 9388,
+      "level": 16,
+      "raidCount": 385,
+      "luck": 1.0057787
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "sansanhijab",
+      "damage": 15000,
+      "countAtk": 1,
+      "baseDmg": 46546,
+      "level": 20,
+      "raidCount": 1195,
+      "luck": 0.32226184
+    },
+    {
+      "platform": "youtube",
+      "pseudo": "Les_Ombres_Florales",
+      "damage": 8892,
+      "countAtk": 3,
+      "baseDmg": 2078,
+      "level": 13,
+      "raidCount": 113,
+      "luck": 1.4263715
+    }
+  ],
+  "platformDmg": [
+    {
+      "platform": "youtube",
+      "damage": 8892
+    },
+    {
+      "platform": "twitch",
+      "damage": 52769
+    }
+  ],
+  "funFacts": [
+    {
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    }
+  ],
+  "attackLog": [
+    {
+      "at": "2026-11-30 21:59:49",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 2078,
+      "pvAfter": 57922,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:11:22",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 4312,
+      "pvAfter": 53610,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:11:55",
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "damages": 15000,
+      "pvAfter": 38610,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:14:06",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 2502,
+      "pvAfter": 36108,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:19:29",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9388,
+      "pvAfter": 26720,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:19:29",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9512,
+      "pvAfter": 17208,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:19:30",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9414,
+      "pvAfter": 7794,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-30 22:19:30",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9455,
+      "pvAfter": 0,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    }
+  ]
+}

@@ -363,57 +363,61 @@
     }).join('');
   }
 
+  // --- Développeur : cible d'API (auto, prod, test, local) ---
   function initDev() {
-    const toggle = $('testDbToggle');
-    if (!toggle || typeof PokefeetCloud === 'undefined' || !PokefeetCloud.setUseTestDb) return;
+    const select = $('apiTargetSelect');
+    if (!select || typeof PokefeetCloud === 'undefined' || !PokefeetCloud.setApiTarget) return;
 
     const box = $('testDbPasswordBox');
     const input = $('testDbPassword');
     const confirmBtn = $('testDbConfirm');
     const cancelBtn = $('testDbCancel');
-    const status = $('testDbStatus');
+    const status = $('apiTargetStatus');
+    const promptStatus = $('testDbStatus');
 
-    function setDevStatus(message, color) {
-      if (!status) return;
-      status.textContent = message || '';
-      status.style.color = color || 'var(--muted)';
+    function setStatus(node, message, color) {
+      if (!node) return;
+      node.textContent = message || '';
+      node.style.color = color || 'var(--muted)';
     }
 
-    // Reflète l'état réel du client : la case ne mémorise jamais un accord.
+    // Le menu reflète la cible réellement appliquée, jamais un choix interrompu.
     function sync() {
-      const active = PokefeetCloud.usingTestDb();
-      toggle.checked = active;
-      setDevStatus(
-        active
-          ? T('dev.testDbOn', 'Base de test active : toutes les requêtes en ligne passent par elle.')
-          : T('dev.testDbOff', 'Base de production active.'),
-        active ? '#f59e0b' : 'var(--muted)'
+      select.value = PokefeetCloud.getApiTarget();
+      const test = PokefeetCloud.usingTestDb();
+      setStatus(
+        status,
+        T(test ? 'dev.apiActiveTest' : 'dev.apiActive',
+          test ? 'API active : {url} · base de test' : 'API active : {url}')
+          .replace('{url}', PokefeetCloud.apiUrl()),
+        test ? '#f87171' : PokefeetCloud.usingLocalServer() ? '#f59e0b' : 'var(--muted)'
       );
     }
 
     function closePrompt() {
       if (box) box.hidden = true;
       if (input) input.value = '';
+      setStatus(promptStatus, '');
     }
 
+    // La base de test reste protégée : le menu revient sur le choix appliqué
+    // tant que le mot de passe n'a pas été vérifié.
     function openPrompt() {
+      select.value = PokefeetCloud.getApiTarget();
       if (box) box.hidden = false;
       if (input) {
         input.value = '';
         input.focus();
       }
-      setDevStatus(T('dev.passwordPrompt', 'Saisissez le mot de passe du mode développeur.'), 'var(--muted)');
+      setStatus(promptStatus, T('dev.passwordPrompt', 'Saisissez le mot de passe du mode développeur.'), 'var(--muted)');
     }
 
-    // Cocher la case ne suffit jamais : le mot de passe est exigé à chaque fois,
-    // et la case n'est cochée qu'après vérification.
-    toggle.addEventListener('change', function () {
-      if (toggle.checked) {
-        toggle.checked = false;
+    select.addEventListener('change', function () {
+      if (select.value === 'test') {
         openPrompt();
         return;
       }
-      PokefeetCloud.setUseTestDb(false);
+      PokefeetCloud.setApiTarget(select.value);
       closePrompt();
       sync();
     });
@@ -428,7 +432,7 @@
     async function confirm() {
       const value = input ? input.value : '';
       if (!value) {
-        setDevStatus(T('dev.passwordRequired', 'Saisissez le mot de passe.'), '#f59e0b');
+        setStatus(promptStatus, T('dev.passwordRequired', 'Saisissez le mot de passe.'), '#f59e0b');
         return;
       }
       let hash = '';
@@ -438,14 +442,14 @@
         hash = '';
       }
       if (hash !== DEV_PASSWORD_HASH) {
-        setDevStatus(T('dev.passwordWrong', 'Mot de passe incorrect.'), '#f87171');
+        setStatus(promptStatus, T('dev.passwordWrong', 'Mot de passe incorrect.'), '#f87171');
         if (input) {
           input.value = '';
           input.focus();
         }
         return;
       }
-      PokefeetCloud.setUseTestDb(true);
+      PokefeetCloud.setApiTarget('test');
       closePrompt();
       sync();
     }

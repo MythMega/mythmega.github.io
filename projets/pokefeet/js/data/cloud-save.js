@@ -9,25 +9,63 @@ const PokefeetCloud = (function () {
   // En développement, le jeu servi depuis cette machine parle au Worker de
   // `wrangler dev` (port 8787) au lieu du Worker déployé.
   const LOCAL_URL = 'http://127.0.0.1:8787';
-  const API_URL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)
-    ? LOCAL_URL
-    : REMOTE_URL;
-  // Base de test (Paramètres › Développeur). Le choix ne vit que dans l'onglet
-  // courant : aucun état de validation n'est enregistré, et le mot de passe est
-  // redemandé à chaque activation.
-  const TEST_DB_KEY = 'pk_test_db';
+  // Cible choisie dans Paramètres › Développeur : 'auto' (défaut, selon l'hôte),
+  // 'prod' (Worker déployé), 'test' (Worker déployé + base de test) ou 'local'
+  // (`wrangler dev`, port 8787). `auto`, `prod` et `local` sont conservés sur
+  // l'appareil ; `test` ne vit que dans l'onglet, comme avant.
+  const API_TARGET_KEY = 'pk_api_target';
+  const API_TEST_KEY = 'pk_api_target_test';
 
   // Même plafond que `MAX_SAVE_BYTES` dans `src/saveService.ts` du Worker.
   const MAX_SAVE_BYTES = 1000000;
 
-  function baseUrl() {
-    return API_URL.replace(/\/+$/, '');
+  function getApiTarget() {
+    try {
+      if (window.sessionStorage.getItem(API_TEST_KEY) === '1') return 'test';
+    } catch (e) {
+      // Stockage de session indisponible : le choix persistant s'applique.
+    }
+    try {
+      const value = window.localStorage.getItem(API_TARGET_KEY);
+      // Ancien réglage 'remote' : devenu 'prod'.
+      if (value === 'remote') return 'prod';
+      return (value === 'prod' || value === 'local') ? value : 'auto';
+    } catch (e) {
+      return 'auto';
+    }
   }
 
-  // Vrai quand le jeu tourne en local : l'API attendue est alors le Worker de
-  // `wrangler dev` (port 8787), pas celui qui est déployé.
+  function setApiTarget(value) {
+    try {
+      if (value === 'test') {
+        window.sessionStorage.setItem(API_TEST_KEY, '1');
+        return;
+      }
+      window.sessionStorage.removeItem(API_TEST_KEY);
+      if (value === 'prod' || value === 'local') {
+        window.localStorage.setItem(API_TARGET_KEY, value);
+      } else {
+        window.localStorage.removeItem(API_TARGET_KEY);
+      }
+    } catch (e) {
+      // Stockage indisponible : le comportement automatique reste utilisé.
+    }
+  }
+
+  // URL effective du Worker, relue à chaque requête pour que le réglage
+  // développeur s'applique sans recharger la page.
+  function apiUrl() {
+    const target = getApiTarget();
+    if (target === 'local') return LOCAL_URL;
+    if (target === 'prod' || target === 'test') return REMOTE_URL;
+    return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)
+      ? LOCAL_URL
+      : REMOTE_URL;
+  }
+
+  // Vrai quand l'API active est le Worker de `wrangler dev` (port 8787).
   function usingLocalServer() {
-    return API_URL === LOCAL_URL;
+    return apiUrl() === LOCAL_URL;
   }
 
   // Message d'erreur réseau. Sans le Worker local, le navigateur ne livre que
@@ -40,21 +78,10 @@ const PokefeetCloud = (function () {
     return (typeof Translator !== 'undefined') ? Translator.get(key, fallback) : fallback;
   }
 
+  // Base de test : c'est le Worker qui la choisit, sur l'en-tête
+  // `X-Pokefeet-Env`, dès que la cible sélectionnée est 'test'.
   function usingTestDb() {
-    try {
-      return window.sessionStorage.getItem(TEST_DB_KEY) === '1';
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function setUseTestDb(enabled) {
-    try {
-      if (enabled) window.sessionStorage.setItem(TEST_DB_KEY, '1');
-      else window.sessionStorage.removeItem(TEST_DB_KEY);
-    } catch (e) {
-      // Stockage indisponible : la base de production reste utilisée.
-    }
+    return getApiTarget() === 'test';
   }
 
   // En-têtes communs à toutes les requêtes du Worker. `X-Pokefeet-Env: test`
@@ -95,7 +122,7 @@ const PokefeetCloud = (function () {
 
     let response;
     try {
-      response = await fetch(baseUrl() + '/saves', {
+      response = await fetch(apiUrl() + '/saves', {
         method: 'POST',
         headers: headers({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ uuid: PokefeetAccount.get(), pseudo: pseudo, save: save })
@@ -128,7 +155,7 @@ const PokefeetCloud = (function () {
 
     let response;
     try {
-      response = await fetch(baseUrl() + '/saves?uuid=' + encodeURIComponent(PokefeetAccount.get()), {
+      response = await fetch(apiUrl() + '/saves?uuid=' + encodeURIComponent(PokefeetAccount.get()), {
         headers: headers()
       });
     } catch (e) {
@@ -165,10 +192,11 @@ const PokefeetCloud = (function () {
     pull: pull,
     headers: headers,
     usingTestDb: usingTestDb,
-    setUseTestDb: setUseTestDb,
     usingLocalServer: usingLocalServer,
     networkError: networkError,
-    API_URL: API_URL,
+    apiUrl: apiUrl,
+    getApiTarget: getApiTarget,
+    setApiTarget: setApiTarget,
     MAX_SAVE_BYTES: MAX_SAVE_BYTES
   };
 })();

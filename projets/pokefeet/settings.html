@@ -299,23 +299,27 @@
 
         <div class="dm-row">
           <div class="dm-row-text">
-            <label class="dm-label" for="testDbToggle">
-              🧪 <span data-i18n="dev.testDb">Utiliser la base de données de test</span>
+            <label class="dm-label" for="apiTargetSelect">
+              🌐 <span data-i18n="dev.apiTarget">Worker d'API utilisé</span>
             </label>
-            <div class="dm-help" data-i18n="dev.testDbDesc">Toutes les requêtes en ligne (sauvegardes, profil, amis) passent par la base de test du Worker. Le mot de passe est demandé à chaque activation et le choix n'est pas conservé après la fermeture de l'onglet.</div>
+            <div class="dm-help" data-i18n="dev.apiTargetDesc">Automatique : Worker local quand le jeu est servi depuis 127.0.0.1, Worker déployé sinon. « Base de test » utilise le Worker déployé avec la base jetable, après le mot de passe développeur. Le choix est conservé sur cet appareil.</div>
             <div id="testDbPasswordBox" class="dev-password-box" hidden>
               <input id="testDbPassword" type="password" autocomplete="off" data-i18n-attr="placeholder:dev.passwordPlaceholder" placeholder="Mot de passe" />
               <button type="button" id="testDbConfirm" data-i18n="dev.confirm">Activer</button>
               <button type="button" id="testDbCancel" class="secondary" data-i18n="dev.cancel">Annuler</button>
             </div>
+            <div id="apiTargetStatus" class="dm-status" aria-live="polite"></div>
             <div id="testDbStatus" class="dm-status" aria-live="polite"></div>
           </div>
-          <label class="toggle-switch">
-            <input id="testDbToggle" type="checkbox" />
-            <span class="toggle-slider"></span>
-          </label>
+          <select id="apiTargetSelect">
+            <option value="auto" data-i18n="dev.apiAuto">Automatique</option>
+            <option value="prod" data-i18n="dev.apiProd">Worker déployé (prod)</option>
+            <option value="test" data-i18n="dev.apiTest">Worker déployé (base de test)</option>
+            <option value="local" data-i18n="dev.apiLocal">Worker local (127.0.0.1:8787)</option>
+          </select>
         </div>
-        <p class="info-below" data-i18n="dev.warning">La base de test contient des données jetables : décochez la case pour revenir à la base de production.</p>
+
+        <p class="info-below" data-i18n="dev.warning">La base de test contient des données jetables : choisissez « Automatique » ou « prod » pour revenir à la base de production.</p>
       </div>
     </section>
 

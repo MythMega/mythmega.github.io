@@ -770,6 +770,7 @@
     "createButton": "Create the match",
     "creating": "Creating the match…",
     "createError": "Could not create the match: {msg}",
+    "createBlockedTitle": "Can't create a match",
     "noPokemon": "Pokémon unavailable.",
     "back": "Back",
     "codeTitle": "Your match is created",
@@ -879,7 +880,13 @@
     "passwordPrompt": "Enter the developer password.",
     "passwordRequired": "Enter the password.",
     "passwordWrong": "Wrong password.",
-    "testDbOn": "Test database active: every online request goes through it.",
-    "testDbOff": "Production database active."
+    "apiTarget": "API Worker in use",
+    "apiTargetDesc": "Automatic: local Worker when the game is served from 127.0.0.1, deployed Worker otherwise. The test database asks for the developer password and only lasts for the current tab.",
+    "apiAuto": "Automatic",
+    "apiProd": "Deployed Worker (prod)",
+    "apiTest": "Deployed Worker (test database)",
+    "apiLocal": "Local Worker (127.0.0.1:8787)",
+    "apiActive": "Active API: {url}",
+    "apiActiveTest": "Active API: {url} · test database"
   }
 }

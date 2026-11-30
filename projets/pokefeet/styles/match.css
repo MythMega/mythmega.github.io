@@ -387,6 +387,51 @@
   padding: 8px 14px;
 }
 
+/* Le bouton « Créer le match » inactif laisse passer le clic vers son
+   conteneur : c'est lui qui ouvre la popup expliquant la raison. */
+.cm-create-wrap {
+  display: inline-flex;
+}
+
+#cmCreateBtn[disabled] {
+  pointer-events: none;
+}
+
+.cm-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.cm-popup-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+
+.cm-popup-title {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.cm-popup-text {
+  margin: 0 0 20px;
+  color: var(--muted-light);
+  line-height: 1.5;
+}
+
 .cm-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(22px, 5vw, 32px);

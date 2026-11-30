@@ -93,6 +93,10 @@ export const EVENTS = Object.freeze({
   /** Payload: `{ uuid }`. Emitted by `SocialManager` once a player is stored in the Follow List:
    * the `AddFriend` quest counts a successful follow (never a follow that failed the check). */
   FOLLOW_ADDED: 'FOLLOW_ADDED',
+  /** Payload: `null`. Emitted by `SocialManager.deleteOnlineData()`: the Follow List drops the
+   * players of the erased account. The friendship XP is local and kept on purpose, so refollowing
+   * after a republication finds the same stars. */
+  SOCIAL_RESET: 'SOCIAL_RESET',
   /** Payload: `{ tradeId }`. Emitted by `TradeManager` when a refresh observes a trade that just
    * reached `completed`, once per trade: the `TradeComplete` quest counts it. */
   TRADE_COMPLETED: 'TRADE_COMPLETED',

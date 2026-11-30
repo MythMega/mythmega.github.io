@@ -6,7 +6,7 @@
 const PokefeetCloudProfile = (function () {
   function baseUrl() {
     return (typeof PokefeetCloud !== 'undefined')
-      ? PokefeetCloud.API_URL.replace(/\/+$/, '')
+      ? PokefeetCloud.apiUrl()
       : '';
   }
 

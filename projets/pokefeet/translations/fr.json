@@ -770,6 +770,7 @@
     "createButton": "Créer le match",
     "creating": "Création du match…",
     "createError": "Création impossible : {msg}",
+    "createBlockedTitle": "Création impossible",
     "noPokemon": "Pokémon indisponibles.",
     "back": "Retour",
     "codeTitle": "Votre match est créé",
@@ -870,16 +871,20 @@
     "remove": "Retirer le favori"
   },
   "dev": {
-    "testDb": "Utiliser la base de données de test",
-    "testDbDesc": "Toutes les requêtes en ligne (sauvegardes, profil, amis) passent par la base de test du Worker. Le mot de passe est demandé à chaque activation et le choix n'est pas conservé après la fermeture de l'onglet.",
-    "warning": "La base de test contient des données jetables : décochez la case pour revenir à la base de production.",
+    "warning": "La base de test contient des données jetables : choisissez « Automatique » ou « prod » pour revenir à la base de production.",
     "passwordPlaceholder": "Mot de passe",
     "confirm": "Activer",
     "cancel": "Annuler",
     "passwordPrompt": "Saisissez le mot de passe du mode développeur.",
     "passwordRequired": "Saisissez le mot de passe.",
     "passwordWrong": "Mot de passe incorrect.",
-    "testDbOn": "Base de test active : toutes les requêtes en ligne passent par elle.",
-    "testDbOff": "Base de production active."
+    "apiTarget": "Worker d'API utilisé",
+    "apiTargetDesc": "Automatique : Worker local quand le jeu est servi depuis 127.0.0.1, Worker déployé sinon. La base de test demande le mot de passe développeur et ne vaut que pour l'onglet en cours.",
+    "apiAuto": "Automatique",
+    "apiProd": "Worker déployé (prod)",
+    "apiTest": "Worker déployé (base de test)",
+    "apiLocal": "Worker local (127.0.0.1:8787)",
+    "apiActive": "API active : {url}",
+    "apiActiveTest": "API active : {url} · base de test"
   }
 }

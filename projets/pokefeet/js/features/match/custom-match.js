@@ -39,6 +39,8 @@
   let code = '';             // code du match courant
   let picker = [];           // identifiants choisis pour un match défini
   let profileOk = false;
+  let profileIssue = '';     // 'missing' | 'network' | 'unsupported'
+  let creating = false;      // création en cours : bouton grisé volontairement
   let nickname = '';
 
   // Partie en cours
@@ -178,6 +180,67 @@
     }, 1600);
   }
 
+  // ── Création impossible : expliquer au clic ────────────────
+  // Un bouton `disabled` n'émet aucun événement : le bouton inactif est en
+  // `pointer-events: none` (styles/match.css) et c'est son conteneur qui reçoit
+  // le clic, ce qui permet d'afficher la raison au lieu de ne rien faire.
+  function createBlockedReason() {
+    if (profileOk || creating) return '';
+    if (profileIssue === 'network') {
+      return (typeof PokefeetCloud !== 'undefined' && PokefeetCloud.networkError)
+        ? PokefeetCloud.networkError()
+        : T('match.serverError', 'Serveur injoignable.');
+    }
+    return T('customMatch.needProfile',
+      'Envoyez votre profil en ligne (depuis votre profil) pour créer ou jouer un match privé.');
+  }
+
+  let blockedPopup = null;
+
+  function closeBlockedPopup() {
+    if (!blockedPopup) return;
+    blockedPopup.remove();
+    blockedPopup = null;
+  }
+
+  function showCreateBlocked(message) {
+    if (blockedPopup || !message) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'cm-popup-backdrop';
+
+    const popup = document.createElement('div');
+    popup.className = 'cm-popup-card';
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'true');
+    popup.setAttribute('aria-labelledby', 'cmBlockedTitle');
+
+    const title = document.createElement('h2');
+    title.id = 'cmBlockedTitle';
+    title.className = 'cm-popup-title';
+    title.textContent = T('customMatch.createBlockedTitle', 'Création impossible');
+
+    const text = document.createElement('p');
+    text.className = 'cm-popup-text';
+    text.textContent = message;
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = T('common.close', 'Fermer');
+    close.addEventListener('click', closeBlockedPopup);
+
+    popup.appendChild(title);
+    popup.appendChild(text);
+    popup.appendChild(close);
+    backdrop.appendChild(popup);
+    backdrop.addEventListener('click', function (event) {
+      if (event.target === backdrop) closeBlockedPopup();
+    });
+    document.body.appendChild(backdrop);
+    blockedPopup = backdrop;
+    close.focus();
+  }
+
   function setText(id, message, isError) {
     const node = $(id);
     if (!node) return;
@@ -194,12 +257,14 @@
   async function checkProfile() {
     if (typeof PokefeetCloudProfile === 'undefined') {
       profileOk = false;
+      profileIssue = 'unsupported';
       updateProfileUi();
       return;
     }
     const own = await PokefeetCloudProfile.getOwn();
     if (!own.ok && own.code === 'network') {
       profileOk = false;
+      profileIssue = 'network';
       setText('cmGate', (typeof PokefeetCloud !== 'undefined' && PokefeetCloud.networkError)
         ? PokefeetCloud.networkError()
         : T('match.serverError', 'Serveur injoignable.'), true);
@@ -207,6 +272,7 @@
       return;
     }
     profileOk = Boolean(own.ok && own.exists);
+    profileIssue = profileOk ? '' : 'missing';
     nickname = (own.ok && own.pseudo) || '';
     updateProfileUi();
   }
@@ -420,9 +486,11 @@
     }
 
     const button = $('cmCreateBtn');
+    creating = true;
     if (button) button.disabled = true;
     setText('cmCreateStatus', T('customMatch.creating', 'Création du match…'));
     const response = await PokefeetCloudMatch.createPrivate(payload);
+    creating = false;
     if (button) button.disabled = !profileOk;
     if (!response.ok) {
       setText('cmCreateStatus', T('customMatch.createError', 'Création impossible : {msg}')
@@ -920,6 +988,14 @@
       });
     }
     if ($('cmCreateBtn')) $('cmCreateBtn').addEventListener('click', createMatch);
+    // Bouton inactif : le clic est capté par le conteneur, qui donne la raison.
+    const createBtn = $('cmCreateBtn');
+    if (createBtn && createBtn.parentElement) {
+      createBtn.parentElement.addEventListener('click', function () {
+        if (!createBtn.disabled) return;
+        showCreateBlocked(createBlockedReason());
+      });
+    }
     if ($('cmCopyCode')) {
       $('cmCopyCode').addEventListener('click', function () {
         copy(code).then(function () {

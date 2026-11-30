@@ -1242,5 +1242,47 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 15,
+        "Version": "1.0.14",
+        "Titles": {
+            "Fr": "Easy-Trader Update",
+            "En": "Easy-Trader Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Possibilité de voir rapidement quelles cartes la personne avec laquelle tu échanges n'a pas.",
+                    "En": "Bility to see what cards your friend are missing."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Possibilité de supprimer ses données en ligne, définitivement.",
+                    "En": "Ability to delete all online data."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Bugfix variés.",
+                    "En": "Various bug fixes."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

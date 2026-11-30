@@ -574,13 +574,15 @@ def collect_card_catalogues():
     """Reads every card catalogue once.
 
     Returns:
-        tuple[list[str], list[str], dict[str, dict[str, str]]]: The sorted card indexes, the sorted
-        collection keys (`<Index>_<layout>`) and the French/English name of every index, so the
-        page can search a card field by name as well as by index.
+        tuple[list[str], list[str], dict[str, dict[str, str]], dict[str, str]]: The sorted card
+        indexes, the sorted collection keys (`<Index>_<layout>`), the French/English name of every
+        index, and the illustration path of every collection key (the page resolves the language
+        and the URL), so the page can search a card by name and show its picture.
     """
     indexes = set()
     keys = set()
     names = {}
+    images = {}
     for rel_dir in ("data/boosters", "data/promo_cards"):
         for path in json_files(rel_dir):
             root = read_json(path.relative_to(PROJECT_ROOT).as_posix(), {}) or {}
@@ -598,8 +600,10 @@ def collect_card_catalogues():
                     continue
                 index = index.strip()
                 indexes.add(index)
+                layout_key = None
                 if isinstance(layout, str) and layout.strip() != "":
-                    keys.add(f"{card_identity(index)}_{layout.strip()}")
+                    layout_key = f"{card_identity(index)}_{layout.strip()}"
+                    keys.add(layout_key)
                 if index not in names:
                     fr = card.get("Name_FR") or card.get("Name")
                     en = card.get("Name_EN") or card.get("Name")
@@ -607,7 +611,13 @@ def collect_card_catalogues():
                         "fr": fr.strip() if isinstance(fr, str) else "",
                         "en": en.strip() if isinstance(en, str) else "",
                     }
-    return sorted(indexes), sorted(keys), names
+                illustration = card.get("Path")
+                if not isinstance(illustration, str) or illustration.strip() == "":
+                    continue
+                # The layout is part of the file name, so the key carries the path; a card index
+                # reuses the path of its first printing, found from `cardKeys` by the page.
+                images.setdefault(layout_key or index, illustration.strip())
+    return sorted(indexes), sorted(keys), names, images
 
 
 def collect_trophy_names():
@@ -631,6 +641,93 @@ def collect_trophy_names():
             if isinstance(trophy, dict) and isinstance(trophy.get("Name"), str)
         )
     return names
+
+
+def collect_set_info():
+    """Reads the name and the icon of every extension that has a booster catalogue.
+
+    Returns:
+        tuple[dict[str, str], dict[str, str]]: Set id to its name, and set id to its icon path.
+    """
+    names = {}
+    images = {}
+    for path in json_files("data/boosters"):
+        root = read_json(path.relative_to(PROJECT_ROOT).as_posix(), {}) or {}
+        if not isinstance(root, dict):
+            continue
+        name = root.get("Name")
+        if isinstance(name, str) and name.strip() != "":
+            names[path.stem] = name.strip()
+        icon = root.get("BoosterIcon") or root.get("BoosterTexture")
+        if isinstance(icon, str) and icon.strip() != "":
+            images[path.stem] = icon.strip()
+    return names, images
+
+
+def collect_trophy_images():
+    """Reads the icon of every collection trophy, grouped by extension.
+
+    Returns:
+        dict[str, dict[str, str]]: Set id to `{trophy name: icon path}`.
+    """
+    images = {}
+    for path in json_files("data/trophies"):
+        root = read_json(path.relative_to(PROJECT_ROOT).as_posix(), {}) or {}
+        trophies = root.get("TrophyList") if isinstance(root, dict) else None
+        if not isinstance(trophies, list):
+            continue
+        by_name = {}
+        for trophy in trophies:
+            if not isinstance(trophy, dict):
+                continue
+            name = trophy.get("Name")
+            icon = trophy.get("Icon")
+            if not isinstance(name, str) or not isinstance(icon, str):
+                continue
+            if name.strip() != "" and icon.strip() != "":
+                by_name[name.strip()] = icon.strip()
+        if by_name:
+            images[path.stem] = by_name
+    return images
+
+
+def collect_icon_images():
+    """Reads the file of every profile icon the game declares.
+
+    Returns:
+        dict[str, str]: Icon name to its file path.
+    """
+    icons = read_json("data/icon.json", []) or []
+    images = {}
+    for icon in icons:
+        if not isinstance(icon, dict) or not isinstance(icon.get("name"), str):
+            continue
+        file = icon.get("file")
+        if isinstance(file, str) and file.strip() != "":
+            images[icon["name"].strip()] = file.strip()
+    return images
+
+
+def collect_currency_images():
+    """Reads the texture of every Illager currency.
+
+    Returns:
+        dict[str, str]: Currency id to its texture path.
+    """
+    currencies = read_json("data/illager_shop/illager_currencies.json", []) or []
+    if not isinstance(currencies, list):
+        return {}
+    images = {}
+    for currency in currencies:
+        if not isinstance(currency, dict):
+            continue
+        identifier = currency.get("ID")
+        texture = currency.get("Texture")
+        if not isinstance(identifier, str) or not isinstance(texture, str):
+            continue
+        if identifier.strip() != "" and texture.strip() != "":
+            images[identifier.strip()] = texture.strip()
+    return images
 
 
 def collect_title_ids():
@@ -737,12 +834,14 @@ def collect_booster_sets():
 
 
 def collect_suggestions():
-    """Builds every list the page completes with.
+    """Builds every list and image map the page searches and previews with.
 
     Returns:
-        dict: Languages, ids, card indexes/keys, assets and the per-extension trophy names.
+        dict: Languages, ids, cards (indexes, keys, names, illustrations), extensions (names,
+        icons), trophies, profile icons, currencies and assets.
     """
-    card_indexes, card_keys, card_names = collect_card_catalogues()
+    card_indexes, card_keys, card_names, card_images = collect_card_catalogues()
+    set_names, set_images = collect_set_info()
     icons = read_json("data/icon.json", []) or []
     icon_names = sorted(
         icon["name"].strip()
@@ -759,6 +858,12 @@ def collect_suggestions():
         "cardIndexes": card_indexes,
         "cardKeys": card_keys,
         "cardNames": card_names,
+        "cardImages": card_images,
+        "setNames": set_names,
+        "setImages": set_images,
+        "trophyImages": collect_trophy_images(),
+        "iconImages": collect_icon_images(),
+        "currencyImages": collect_currency_images(),
         "boosterSets": collect_booster_sets(),
         "resources": collect_resources(),
         "assetPaths": collect_asset_paths(),

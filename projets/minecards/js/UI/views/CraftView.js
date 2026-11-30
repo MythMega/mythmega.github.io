@@ -9,20 +9,24 @@
  * THE INTERFACE
  * The screen imitates the crafting table of Minecraft: the 3 x 3 grid on the left, the arrow and
  * the result slot on its right, then the row of the inventory under both. The hotbar holds the
- * resources the recipes actually use and the items already crafted (the Ender Pearls), with their
- * count in the bottom-right corner of the icon: a resource no recipe ever asks for is left out, since
- * it could not be placed anywhere. The count is CLAMPED to 64 for the drawing only: a stock of 120
- * dusts reads as 64, but all 120 are usable.
+ * resources the recipes actually use, then the items already crafted, with their count in the
+ * bottom-right corner of the icon: a resource no recipe ever asks for is left out, since it could
+ * not be placed anywhere. The two crafted items keep FIXED slots at the end of the row (the Ender
+ * Pearl 8th, the Golden Pickaxe 9th) and leave their slot empty when the player owns none, so the
+ * row never shifts. No recipe asks for those two items: their slots only SHOW the stock (a plain
+ * slot, not a button), they are never picked like a resource. The count is CLAMPED to 64 for the
+ * drawing only: a stock of 120 dusts reads as 64, but all 120 are usable.
  *
  * HOW A PLAYER CRAFTS
- * One tap on a hotbar item selects it, the next taps on the grid place one unit per slot, and a tap
- * on an occupied slot puts the unit back. As soon as the grid matches a recipe, its result appears
+ * One tap on a hotbar resource selects it, the next taps on the grid place one unit per slot, and a
+ * tap on an occupied slot puts the unit back. As soon as the grid matches a recipe, its result appears
  * in the result slot and a tap on it commits the craft. A recipe is matched on the bounding box of
  * what was placed, so it works anywhere in the 3 x 3 table. The book can also fill the grid for the
  * player: one "Place" button per recipe lays its ingredients out when the stock has them all.
  *
  * The book is the Knowledge Book button above the table: it lists every recipe with its grid, the
- * item it gives and how to make it.
+ * item it gives, WHAT THAT ITEM IS (the descriptions are item descriptions, never the recipe again:
+ * the grid and the ingredient line already say how to make it) and its ingredients.
  */
 
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
@@ -42,6 +46,9 @@ import craftManager, {
 
 /** View name, matching `data-view="craft"` in `index.html`. */
 export const CRAFT_VIEW_NAME = 'craft';
+
+/** Slots of the hotbar left to the resources: the last two belong to the crafted items. */
+const CRAFT_HOTBAR_RESOURCE_SLOTS = CRAFT_GRID_SLOTS - 2;
 
 export class CraftView {
   /**
@@ -75,8 +82,9 @@ export class CraftView {
     this.ingredientIds = new Set();
     /** @type {Array<{id: string, grid: Array<string|null>, result: object}>} Recipes of the book. */
     this.recipes = [];
-    /** @type {{resources: Record<string, number>, pearls: number}} Stock read from the save. */
-    this.stock = { resources: {}, pearls: 0 };
+    /** @type {{resources: Record<string, number>, pearls: number, goldenPickaxes: number}}
+     *   Stock read from the save. */
+    this.stock = { resources: {}, pearls: 0, goldenPickaxes: 0 };
     /** @type {object|null} Recipe the current grid satisfies. */
     this.matched = null;
 
@@ -208,6 +216,12 @@ export class CraftView {
         if (this.isActive) void this.refresh();
       })
     );
+    // The Golden Pickaxe has its own hotbar slot: a pickaxe gained or spent must show up at once.
+    this.unsubscribers.push(
+      eventBus.on(EVENTS.GOLDEN_PICKAXES_UPDATED, () => {
+        if (this.isActive) void this.refresh();
+      })
+    );
     this.unsubscribers.push(
       eventBus.on(EVENTS.LANG_CHANGED, () => {
         if (this.isActive) this.renderAll();
@@ -252,6 +266,7 @@ export class CraftView {
       this.stock = {
         resources: state?.resources ?? {},
         pearls: inventory?.[PEARL_ITEM_ID] ?? 0,
+        goldenPickaxes: inventory?.[GOLDEN_PICKAXE_ITEM_ID] ?? 0,
       };
       this.renderAll();
     } catch (error) {
@@ -282,18 +297,20 @@ export class CraftView {
   /**
    * Returns the stock of one item, ignoring what the table already holds.
    *
-   * @param {string} id - Resource slug or `pearl`.
+   * @param {string} id - Resource slug, `pearl` or `golden_pickaxe`.
    * @returns {number} How many units are owned.
    */
   stockOf(id) {
-    const base = id === PEARL_ITEM_ID ? this.stock.pearls : this.stock.resources?.[id] ?? 0;
+    if (id === PEARL_ITEM_ID) return this.stock.pearls;
+    if (id === GOLDEN_PICKAXE_ITEM_ID) return this.stock.goldenPickaxes;
+    const base = this.stock.resources?.[id] ?? 0;
     return Number.isInteger(base) ? base : 0;
   }
 
   /**
    * Returns the stock of one item, minus what the table already holds.
    *
-   * @param {string} id - Resource slug or `pearl`.
+   * @param {string} id - Resource slug, `pearl` or `golden_pickaxe`.
    * @returns {number} How many units can still be placed.
    */
   available(id) {
@@ -373,7 +390,35 @@ export class CraftView {
   }
 
   /**
-   * Repaints the inventory hotbar: the resources the recipes use, then the crafted pearls.
+   * The two items with a fixed slot at the end of the hotbar, or null when the player owns none.
+   *
+   * @returns {Array<string|null>} The Ender Pearl, then the Golden Pickaxe.
+   */
+  itemSlotIds() {
+    return [PEARL_ITEM_ID, GOLDEN_PICKAXE_ITEM_ID].map((id) => (this.available(id) > 0 ? id : null));
+  }
+
+  /**
+   * Builds the slot of a crafted item: the icon and the count, in a slot that cannot be picked.
+   *
+   * @param {string} id - `pearl` or `golden_pickaxe`.
+   * @param {number} count - Units owned.
+   * @returns {HTMLSpanElement} The slot.
+   */
+  buildItemSlot(id, count) {
+    const slot = document.createElement('span');
+    slot.className = 'craft__slot';
+    // The label is the only text of the slot (the icon and the badge are hidden from screen
+    // readers), so the element carries it as a picture of the stock.
+    slot.setAttribute('role', 'img');
+    slot.setAttribute('aria-label', i18n.t('craft.hotbar.slot', { item: this.itemName(id), count }));
+    slot.append(this.buildIcon(id));
+    slot.append(this.buildCount(count));
+    return slot;
+  }
+
+  /**
+   * Repaints the inventory hotbar: the resources the recipes use, then the crafted items.
    *
    * @returns {void}
    */
@@ -381,10 +426,13 @@ export class CraftView {
     this.hotbarElement.textContent = '';
     // A resource no recipe asks for has nothing to do in a crafting inventory: it would only take a
     // slot of the row (the mine shows its full stock on its own screen).
-    const ids = [
-      ...this.resources.filter((slug) => this.ingredientIds.has(slug)),
-      PEARL_ITEM_ID,
-    ];
+    const resources = this.resources.filter((slug) => this.ingredientIds.has(slug));
+    // The two crafted items keep the END of the row (the Ender Pearl 8th, the Golden Pickaxe 9th):
+    // the resources fill the slots before them, and an item the player owns none of leaves its slot
+    // EMPTY instead of moving the others around.
+    const ids = resources.slice(0, CRAFT_HOTBAR_RESOURCE_SLOTS);
+    while (ids.length < CRAFT_HOTBAR_RESOURCE_SLOTS) ids.push(null);
+    ids.push(...this.itemSlotIds());
     // The row always counts 9 slots, like the Minecraft hotbar: the free ones stay empty.
     for (let index = 0; index < CRAFT_GRID_SLOTS; index += 1) {
       const id = ids[index] ?? null;
@@ -397,6 +445,12 @@ export class CraftView {
       }
 
       const count = this.available(id);
+      // The crafted items close the row: displayed only, since no recipe ever asks for them.
+      if (index >= CRAFT_HOTBAR_RESOURCE_SLOTS) {
+        this.hotbarElement.append(this.buildItemSlot(id, count));
+        continue;
+      }
+
       const slot = document.createElement('button');
       slot.type = 'button';
       slot.className = 'craft__slot';
@@ -605,7 +659,8 @@ export class CraftView {
     const slot = event.target.closest('[data-craft-item]');
     if (!slot) return;
     const id = slot.dataset.craftItem;
-    if (!id) return;
+    // Only a resource a recipe asks for can be held: the crafted items are shown, never placed.
+    if (!id || !this.ingredientIds.has(id)) return;
     this.held = this.held === id ? null : id;
     this.renderAll();
   }

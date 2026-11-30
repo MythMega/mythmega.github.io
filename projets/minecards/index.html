@@ -261,7 +261,7 @@
   <link rel="stylesheet" href="css/views/stats.css?v=8c9b1e5211">
   <link rel="stylesheet" href="css/views/minepick.css?v=ed9120335b">
   <link rel="stylesheet" href="css/views/mineblock.css?v=a6a86514ec">
-  <link rel="stylesheet" href="css/views/craft.css?v=905c49301b">
+  <link rel="stylesheet" href="css/views/craft.css?v=83b8ce4f2c">
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=d96b6ad453">
@@ -2545,6 +2545,15 @@
             </div>
             <input type="file" data-settings-file accept=".save,application/octet-stream" hidden>
 
+            <!-- Online data deletion: removes the card, favourites, wishlist, online saves and
+                 follow list, cancels every open trade, and moves the shared history to the
+                 reserved `deleted_user` account. The local game stays untouched. -->
+            <h4 class="settings__subtitle" data-i18n="settings.save.deleteOnlineTitle">Données en ligne</h4>
+            <p class="settings__help" data-i18n="settings.save.deleteOnlineHelp">Supprime votre carte de dresseur, vos favoris, votre liste de souhaits et vos sauvegardes en ligne. Vos échanges en cours sont annulés et tous vos amis sont retirés.</p>
+            <div class="settings__actions">
+              <button type="button" class="btn btn--danger" data-settings-delete-online data-i18n="settings.save.deleteOnline">Supprimer mes données en ligne</button>
+            </div>
+
             <!-- Online backup: the same `.save` file, sent to the worker so another device can load
                  it. The download button only reads the DATE of the last upload first; the file
                  itself is fetched once the player confirms in the dialog below. -->
@@ -3019,7 +3028,10 @@
               </button>
             </div>
             <div class="trade__cards-block">
-              <span class="field__label" data-i18n="trade.new.card">Carte à donner</span>
+              <div class="trade__cards-head">
+                <span class="field__label" data-i18n="trade.new.card">Carte à donner</span>
+                <button type="button" class="trade__missing-button" data-trade-missing data-i18n="trade.missing.show" data-i18n-title="trade.missing.hint" title="Mettre en avant les cartes qu'il n'a pas">Voir ses cartes manquantes</button>
+              </div>
               <div class="trade__cards-controls">
                 <input class="field__input" type="search" data-trade-cards-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
                 <select class="field__input trade__cards-sort" data-trade-cards-sort data-i18n-aria-label="trade.cards.sortLabel" aria-label="Trier par">
@@ -3065,7 +3077,10 @@
           <h2 class="modal__title" id="trade-proposal-title" data-i18n="trade.proposal.title">Proposer une carte</h2>
           <form class="trade__form" data-trade-proposal-form novalidate>
             <div class="trade__cards-block">
-              <span class="field__label" data-i18n="trade.proposal.card">Carte à donner</span>
+              <div class="trade__cards-head">
+                <span class="field__label" data-i18n="trade.proposal.card">Carte à donner</span>
+                <button type="button" class="trade__missing-button" data-trade-proposal-missing data-i18n="trade.missing.show" data-i18n-title="trade.missing.hint" title="Mettre en avant les cartes qu'il n'a pas">Voir ses cartes manquantes</button>
+              </div>
               <div class="trade__card-grid" data-trade-proposal-cards></div>
             </div>
             <p class="trade__cost-line" data-trade-proposal-cost></p>

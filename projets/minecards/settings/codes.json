@@ -13,6 +13,30 @@
         "Repeatable": false
     },
     {
+        "Code": "SUP3RTR41L3R",
+        "Rewards": [
+            {
+                "RewardType": "Booster",
+                "Quantity": 1,
+                "ItemId": "A1"
+            }
+        ],
+        "Availabilities" : null,
+        "Repeatable": false
+    },
+    {
+        "Code": "N1C3TR41L3R",
+        "Rewards": [
+            {
+                "RewardType": "Booster",
+                "Quantity": 1,
+                "ItemId": "A1"
+            }
+        ],
+        "Availabilities" : null,
+        "Repeatable": false
+    },
+    {
         "Code": "SATURDAWX",
         "Rewards": [
             {

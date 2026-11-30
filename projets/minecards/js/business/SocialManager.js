@@ -43,6 +43,17 @@ import { reportError } from '../utils/ErrorReporter.js';
 /** Public base URL of the Cloudflare worker that hosts the trainer cards. */
 export const SOCIAL_API_BASE_URL = 'https://minecard-backend.jordanmorindev.workers.dev';
 
+/**
+ * Tombstone account that keeps the shared history of deleted accounts.
+ *
+ * It has a published card so an old like or trade can still show a pseudo, but it is
+ * NOT a player: `addFollow` refuses it, and the worker refuses trades and lookups for it.
+ */
+export const DELETED_USER_UUID = '00000000-0000-4000-8000-000000000000';
+
+/** Pseudo of the tombstone account, also reserved in `settings/blockednames.json`. */
+export const DELETED_USERNAME = 'deleted_user';
+
 /** The worker accepts at most 100 UUIDs per read request. */
 export const SOCIAL_MAX_FOLLOWING = 100;
 
@@ -81,6 +92,7 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   NOT_PUBLISHED: 'notPublished',
   FOLLOW_LIMIT: 'limit',
   PLAYER_NOT_FOUND: 'playerNotFound',
+  DELETED_USER: 'deletedUser',
   USERNAME_TAKEN: 'usernameTaken',
   RESERVED_USERNAME: 'reservedUsername',
   AUTH_MISSING: 'authMissing',
@@ -601,7 +613,22 @@ export class SocialManager {
   async resolvePlayerIdentifier(value) {
     const text = typeof value === 'string' ? value.trim() : '';
     const direct = normalizeUuid(text);
-    if (direct !== '') return direct;
+    if (direct !== '') {
+      if (direct === DELETED_USER_UUID) {
+        throw new SocialError(
+          SOCIAL_ERROR_CODES.DELETED_USER,
+          'The tombstone account cannot be followed.'
+        );
+      }
+      return direct;
+    }
+    // The pseudo is reserved at publication, but an old client could still type it here.
+    if (text.toLowerCase().includes(DELETED_USERNAME)) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.DELETED_USER,
+        'The tombstone account cannot be followed.'
+      );
+    }
     if (text === '' || text.length > SOCIAL_MAX_PSEUDO_LENGTH) {
       throw new SocialError(
         SOCIAL_ERROR_CODES.INVALID_UUID,
@@ -749,6 +776,48 @@ export class SocialManager {
       ),
     });
     return true;
+  }
+
+  /**
+   * Erases the online data of this account.
+   *
+   * The worker deletes the trainer card, the favourites, the wishlist and every online save,
+   * cancels the open trades and moves the shared history to `deleted_user`. The local social
+   * state is then reset: the secret code no longer belongs to an account, and the Follow List is
+   * empty, so the next publication starts a fresh account with the same UUID.
+   *
+   * The local collection and saves are deliberately untouched: this button deletes what the
+   * server stores, not the browser's game.
+   *
+   * @returns {Promise<{deleted: boolean, cancelled_trades: number}>} The worker's answer.
+   * @throws {SocialError} When the account, its code or the network is unavailable.
+   */
+  async deleteOnlineData() {
+    const uuid = await accountManager.getUuid();
+    if (!uuid) {
+      throw new SocialError(SOCIAL_ERROR_CODES.NO_ACCOUNT, 'No local account exists.');
+    }
+    const authCode = await this.getAuthCode();
+    if (!authCode) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.AUTH_MISSING,
+        'The secret code is missing from this browser.'
+      );
+    }
+
+    const response = await this.request('/account/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uuid, auth_code: authCode }),
+    });
+
+    // The account row is gone: keeping the old code or the old follows would only produce 403s
+    // and a list of players whose cards no longer answer.
+    await storageRepository.setUserState(USER_STATE_KEYS.SOCIAL, buildDefaultSocialState());
+    return {
+      deleted: response?.deleted !== false,
+      cancelled_trades: Math.max(0, Math.trunc(Number(response?.cancelled_trades) || 0)),
+    };
   }
 
   /**

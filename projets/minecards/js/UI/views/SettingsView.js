@@ -108,7 +108,8 @@ import {
 import { CardPrint } from '../components/CardPrint.js';
 import developerAccess from '../../utils/DeveloperAccess.js';
 import { setDeveloperConsole } from '../../utils/ConsoleGate.js';
-import socialManager from '../../business/SocialManager.js';
+import socialManager, { getSocialErrorMessageKey } from '../../business/SocialManager.js';
+import tradeManager from '../../business/TradeManager.js';
 import boosterManager from '../../business/BoosterManager.js';
 import wishlistManager from '../../business/WishlistManager.js';
 import saveSyncManager, {
@@ -310,6 +311,7 @@ export class SettingsView {
     this.importButton = query('[data-settings-import]');
     this.fileInput = query('[data-settings-file]');
     this.resetButton = query('[data-settings-reset]');
+    this.deleteOnlineButton = query('[data-settings-delete-online]');
     this.checkGiftsButton = query('[data-settings-check-gifts]');
     this.giftHistoryButton = query('[data-settings-gift-history]');
     this.modal = query('[data-settings-modal]');
@@ -579,6 +581,7 @@ export class SettingsView {
       ['[data-settings-import]', this.importButton],
       ['[data-settings-file]', this.fileInput],
       ['[data-settings-reset]', this.resetButton],
+      ['[data-settings-delete-online]', this.deleteOnlineButton],
       ['[data-settings-check-gifts]', this.checkGiftsButton],
       ['[data-settings-gift-history]', this.giftHistoryButton],
       ['[data-settings-modal]', this.modal],
@@ -4009,6 +4012,7 @@ export class SettingsView {
     });
     this.listen(this.fileInput, 'change', (event) => this.handleFileSelected(event));
     this.listen(this.resetButton, 'click', () => this.handleResetClick());
+    this.listen(this.deleteOnlineButton, 'click', () => this.handleDeleteOnlineClick());
     this.listen(this.checkGiftsButton, 'click', () => this.handleCheckGifts());
     this.listen(this.giftHistoryButton, 'click', () => this.handleGiftHistory());
     this.listen(this.modalClose, 'click', () => this.closeModal());
@@ -4649,6 +4653,56 @@ export class SettingsView {
   }
 
   /**
+   * Asks for a confirmation before deleting the online data.
+   *
+   * The dialog is deliberately explicit: the card, the favourites, the wishlist, the online
+   * saves and the Follow List go away, every open trade is cancelled, and the shared history is
+   * moved to `deleted_user`. The local game is not touched.
+   *
+   * @returns {void}
+   */
+  handleDeleteOnlineClick() {
+    if (this.isBusy) return;
+
+    this.openConfirmation({
+      titleKey: 'settings.save.deleteOnlineConfirmTitle',
+      bodyKey: 'settings.save.deleteOnlineConfirmBody',
+      params: null,
+      confirmVariant: 'danger',
+      onConfirm: () => this.performDeleteOnlineData(),
+    });
+  }
+
+  /**
+   * Deletes the online data of the account and empties the local social state.
+   *
+   * The worker cancels the open trades before removing the account row, so no later refresh can
+   * read them: the local escrows are refunded here, from the copy stored in the browser. The
+   * local collection, the settings and the online-save switch stay as they are.
+   *
+   * @returns {Promise<void>} Resolves once the flow finished (success or failure).
+   */
+  async performDeleteOnlineData() {
+    this.closeModal();
+    this.setBusy(true);
+    this.setFeedback('settings.save.deletingOnline', 'info');
+    this.log('Online data deletion requested.');
+
+    try {
+      const result = await socialManager.deleteOnlineData();
+      await tradeManager.refundAllEscrows();
+      this.setFeedback('settings.save.deleteOnlineSuccess', 'info', {
+        count: result.cancelled_trades,
+      });
+    } catch (error) {
+      console.error('[SettingsView] The online data deletion failed.', error);
+      this.setFeedback(getSocialErrorMessageKey(error), 'error');
+    } finally {
+      this.setBusy(false);
+    }
+  }
+
+  /**
    * Reads the distributions and credits every gift addressed to the account.
    *
    * The whole rule lives in `GiftManager.checkGifts()`: this method only drives the loading state
@@ -5054,6 +5108,7 @@ export class SettingsView {
       this.onlineUploadButton,
       this.onlineDownloadButton,
       this.resetButton,
+      this.deleteOnlineButton,
       this.checkGiftsButton,
       this.giftHistoryButton,
     ].forEach((button) => {

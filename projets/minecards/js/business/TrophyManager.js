@@ -445,6 +445,7 @@ export class TrophyManager {
       dailyState,
       tradeState,
       socialState,
+      friendshipState,
     ] = await Promise.all([
       boosterManager.listBoosterSets(),
       storageRepository.getAll(STORES.COLLECTION),
@@ -457,6 +458,7 @@ export class TrophyManager {
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.DAILY_REWARDS),
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.TRADES),
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.SOCIAL),
+      storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.FRIENDSHIP),
     ]);
     // The mine keeps its counters apart from `stats` (a mined block is not an opened booster): the
     // two mining families read them here, once, instead of each trophy re-reading the save. A mine
@@ -558,9 +560,15 @@ export class TrophyManager {
       Number.isInteger(stats?.likesReceived) && stats.likesReceived >= 0 ? stats.likesReceived : 0;
     const likesSent =
       Number.isInteger(stats?.likesSent) && stats.likesSent >= 0 ? stats.likesSent : 0;
-    // Best friendship: the highest XP of the account, mirrored by `FriendshipManager`.
-    const bestfriend =
-      Number.isInteger(stats?.bestfriend) && stats.bestfriend >= 0 ? stats.bestfriend : 0;
+    // Best friendship: `stats.bestfriend` is a mirror of the highest XP, written by
+    // `FriendshipManager.persist()`. Reading that mirror alone kept the trophy behind the
+    // friendship stars whenever the write did not land (an imported save, a failed transaction):
+    // the counter is therefore derived from the friendship state too, exactly like the quest and
+    // connection-day counters above.
+    const bestfriend = Math.max(
+      Number.isInteger(stats?.bestfriend) && stats.bestfriend >= 0 ? stats.bestfriend : 0,
+      TrophyManager.readFriendshipPeak(friendshipState)
+    );
     // Crafting: the total is written by `CraftManager` with the per-result detail, which is the
     // fallback when an imported save only carries the detail.
     const crafted =
@@ -1145,6 +1153,22 @@ export class TrophyManager {
     if (Number.isInteger(trophy.experience) && trophy.experience > 0) return trophy.experience;
     const byRarity = experiencePerTrophy?.[trophy.rarity];
     return Number.isInteger(byRarity) && byRarity > 0 ? byRarity : 0;
+  }
+
+  /**
+   * Reads the highest friendship XP of a stored friendship state.
+   *
+   * @param {unknown} state - `user_state["friendship"]`.
+   * @returns {number} The highest XP, or 0 when nobody earned any.
+   */
+  static readFriendshipPeak(state) {
+    const source = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+    const xp = source.xp;
+    if (!xp || typeof xp !== 'object' || Array.isArray(xp)) return 0;
+    return Object.values(xp).reduce((best, value) => {
+      const amount = Math.trunc(Number(value) || 0);
+      return amount > best ? amount : best;
+    }, 0);
   }
 
   /**

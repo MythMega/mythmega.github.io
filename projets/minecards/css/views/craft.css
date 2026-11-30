@@ -179,7 +179,7 @@
   opacity: 0.35;
 }
 
-/* The free slots of the hotbar are not buttons. */
+/* The free slots of the hotbar and the crafted items it shows are not buttons. */
 span.craft__slot {
   cursor: default;
 }

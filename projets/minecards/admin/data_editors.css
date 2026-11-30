@@ -303,18 +303,21 @@
   margin-top: var(--space-2);
 }
 
-.data-editor__card {
+/* A reference field: the identifier, its names, the image of the element it names, and the
+   searchable suggestions (each with the same image). */
+.data-editor__reference {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 
-.data-editor__card-hint {
+.data-editor__reference-hint {
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.data-editor__card-matches {
+.data-editor__reference-matches {
   margin: 0;
   padding: var(--space-1);
   list-style: none;
@@ -325,8 +328,10 @@
   border-radius: var(--radius);
 }
 
-.data-editor__card-match {
-  display: block;
+.data-editor__reference-match {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   padding: var(--space-2);
   font: inherit;
@@ -338,9 +343,48 @@
   cursor: pointer;
 }
 
-.data-editor__card-match:hover,
-.data-editor__card-match:focus-visible {
+.data-editor__reference-match:hover,
+.data-editor__reference-match:focus-visible {
   background-color: var(--surface);
+}
+
+.data-editor__reference-match-text { min-width: 0; }
+
+.data-editor__reference-thumb {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 42px;
+  object-fit: contain;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.data-editor__reference-preview:empty { display: none; }
+
+.data-editor__reference-image {
+  display: block;
+  max-width: 100%;
+  max-height: 120px;
+  object-fit: contain;
+  background-color: #0b0f18;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.data-editor__reference-preview--card .data-editor__reference-image { max-height: 220px; }
+
+.data-editor__reference-preview--small { flex: 0 0 auto; }
+
+.data-editor__reference-preview--small .data-editor__reference-image {
+  max-width: 34px;
+  max-height: 34px;
+  border-radius: 6px;
+}
+
+.data-editor__inline .field__select {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .data-editor__map-row {

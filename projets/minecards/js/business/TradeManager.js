@@ -792,6 +792,44 @@ export class TradeManager {
   }
 
   /**
+   * Reads the cards another player owns, from their newest online save.
+   *
+   * The worker cannot know a card's rarity (the save carries a collection key, not the catalogue),
+   * so it returns every key and the dialog filters the trade rarity itself. `exists: false` means
+   * the player never uploaded a save: no aura can be drawn for them.
+   *
+   * @param {string} partnerUuid - UUID of the player the trade is being prepared with.
+   * @param {{rarity?: number|null}} [options] - Rarity of the exchange, echoed by the worker.
+   * @returns {Promise<{exists: boolean, savedAt: string|null, cards: string[],
+   *   rarityKnown: boolean}>} Their owned collection keys.
+   * @throws {TradeError} When no account or auth code is available.
+   * @throws {SocialError} On a network error or a refused request.
+   */
+  async getPartnerCards(partnerUuid, { rarity = null } = {}) {
+    const target = typeof partnerUuid === 'string' ? partnerUuid.trim() : '';
+    if (target === '') return { exists: false, savedAt: null, cards: [], rarityKnown: false };
+    const credentials = await this.getCredentials();
+    const payload = await socialManager.request('/trades/missing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uuid: credentials.uuid,
+        auth_code: credentials.authCode,
+        partner_uuid: target,
+        ...(Number.isInteger(rarity) ? { rarity } : {}),
+      }),
+    });
+    return {
+      exists: payload?.exists === true,
+      savedAt: typeof payload?.saved_at === 'string' ? payload.saved_at : null,
+      cards: Array.isArray(payload?.cards)
+        ? payload.cards.filter((key) => typeof key === 'string' && key.trim() !== '')
+        : [],
+      rarityKnown: payload?.rarity_known === true,
+    };
+  }
+
+  /**
    * Reads one trade from the worker.
    *
    * @param {{uuid: string, authCode: string}} credentials - Sender credentials.
@@ -1688,6 +1726,33 @@ export class TradeManager {
     // caller owns the commit): the wallet of the header and of the inventory is republished here.
     if (sparks > 0) await sparksManager.publishBalance();
     return remainingEyes;
+  }
+
+  /**
+   * Gives every locally escrowed card back after the online account was deleted.
+   *
+   * The worker cancels every open trade during `/account/delete`, but the account row is gone
+   * afterwards: no later refresh can read those cancelled trades. The escrows are therefore
+   * refunded here, from the local copy, before the player can lose the cards, the Sparks and the
+   * Ender Eyes they had locked. A failure on one escrow is logged and does not block the others.
+   *
+   * @returns {Promise<number>} How many escrows were refunded.
+   */
+  async refundAllEscrows() {
+    const state = await this.getState();
+    const entries = Object.entries(state.escrows);
+    for (const [tradeId, escrow] of entries) {
+      try {
+        await this.refundEscrow(escrow, tradeId);
+      } catch (error) {
+        console.warn(`[TradeManager] Escrow ${tradeId} could not be refunded.`, error);
+      }
+    }
+    if (entries.length > 0) {
+      const remaining = await this.getState();
+      eventBus.emit(EVENTS.TRADES_UPDATED, { balance: remaining.enderEyes });
+    }
+    return entries.length;
   }
 
   /**

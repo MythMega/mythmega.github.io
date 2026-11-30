@@ -24,6 +24,11 @@ import friendshipManager, {
   FRIENDSHIP_XP_PER_RARITY,
 } from '../../js/business/FriendshipManager.js';
 import { getTradeCost, parseTradePrices } from '../../js/business/TradeManager.js';
+import trophyManager from '../../js/business/TrophyManager.js';
+import boosterManager from '../../js/business/BoosterManager.js';
+import miningManager from '../../js/business/MiningManager.js';
+import minePickManager from '../../js/business/MinePickManager.js';
+import profileManager from '../../js/business/ProfileManager.js';
 
 installFakeStorage();
 
@@ -263,4 +268,62 @@ test('the configured friendship table discounts both the Sparks and the Ender Ey
 
   // More stars than the table allows are clamped to the last tier.
   assert.deepEqual(getTradeCost(5, 9, prices), getTradeCost(5, 5, prices));
+});
+
+test('the best friend trophy reads the friendship XP, not only its mirror in the statistics', async () => {
+  const stubs = [
+    [boosterManager, 'init', async () => {}],
+    [boosterManager, 'listBoosterSets', async () => []],
+    [miningManager, 'getState', async () => ({ totalMined: 0, blocksMined: {} })],
+    [miningManager, 'listBlocks', async () => []],
+    [minePickManager, 'getState', async () => ({ totalPicks: 0, picksByRarity: {} })],
+    [profileManager, 'getProfile', async () => ({ name: 'Test' })],
+    [profileManager, 'getLimits', async () => ({ defaultName: 'Test' })],
+  ];
+  const saved = stubs.map(([target, key]) => [target, key, target[key]]);
+  stubs.forEach(([target, key, value]) => {
+    target[key] = value;
+  });
+  try {
+    // A save whose `stats.bestfriend` was never written (imported save, failed transaction) still
+    // has its friendship XP: the trophy must read it instead of showing zero.
+    resetStorage({
+      user_state: {
+        [USER_STATE_KEYS.STATS]: {},
+        [USER_STATE_KEYS.FRIENDSHIP]: {
+          xp: { [FRIEND]: 1200 },
+          trades: {},
+          tradeIds: [],
+          seenLikes: [],
+        },
+      },
+    });
+    const context = await trophyManager.buildContext();
+    assert.equal(context.bestfriend, 1200);
+
+    // The file drives the tiers: 1200 XP earns bronze, silver and gold.
+    const global = JSON.parse(
+      readFileSync(new URL('../../settings/global_trophy.json', import.meta.url), 'utf8')
+    );
+    const catalog = { boosters: {}, global, collection: new Map() };
+    const unlocked = trophyManager
+      .buildTrophies(catalog, context)
+      .filter((trophy) => trophy.group === 'bestfriend' && trophy.unlocked)
+      .map((trophy) => trophy.rarity);
+    assert.deepEqual(unlocked, ['bronze', 'silver', 'gold']);
+
+    // The mirror stays the source when it is higher: a lost friendship state never takes a medal
+    // back, exactly like the other counters of the account.
+    resetStorage({
+      user_state: {
+        [USER_STATE_KEYS.STATS]: { bestfriend: 5000 },
+        [USER_STATE_KEYS.FRIENDSHIP]: { xp: { [FRIEND]: 1200 } },
+      },
+    });
+    assert.equal((await trophyManager.buildContext()).bestfriend, 5000);
+  } finally {
+    saved.forEach(([target, key, value]) => {
+      target[key] = value;
+    });
+  }
 });

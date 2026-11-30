@@ -778,6 +778,38 @@
   }
 }
 
+/* Label row of a card chooser: the "missing cards" action sits in its top-right corner. */
+.trade__cards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.trade__missing-button {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trade__missing-button:hover,
+.trade__missing-button:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.trade__missing-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* Search and sort of the card chooser: two compact controls above the scroll box. */
 .trade__cards-controls {
   display: grid;
@@ -841,6 +873,26 @@
 .trade__card-button.is-selected {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+/* Aura of a card the partner does not own (the "missing cards" action). An outline keeps the
+   selection border readable, and the pulse stops with `prefers-reduced-motion`. */
+.trade__card-button.is-missing {
+  outline: 3px solid color-mix(in srgb, var(--color-success) 75%, transparent);
+  outline-offset: 2px;
+  animation: trade-missing-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes trade-missing-pulse {
+  50% {
+    outline-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trade__card-button.is-missing {
+    animation: none;
+  }
 }
 
 /* The trade dialogs are a FIXED FRAME: their head (title, partner, search and sort) and their foot

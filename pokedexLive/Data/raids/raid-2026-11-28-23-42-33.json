@@ -1,0 +1,321 @@
+{
+  "bossName": "Cam\u00E9rupt",
+  "bossSprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Camerupt_normal.gif",
+  "bossSpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Camerupt_shiny.gif",
+  "bossRarity": "COMMON",
+  "shiny": false,
+  "pvMax": 60000,
+  "date": "2026-11-28 23:42:33",
+  "durationSec": 1144,
+  "players": [
+    {
+      "platform": "twitch",
+      "pseudo": "SawanCyberpotes",
+      "damage": 45000,
+      "countAtk": 3,
+      "baseDmg": 16394,
+      "level": 18,
+      "raidCount": 561,
+      "luck": 0.9149689
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "MythMega",
+      "damage": 19110,
+      "countAtk": 5,
+      "baseDmg": 9492,
+      "level": 16,
+      "raidCount": 384,
+      "luck": 0.40265486
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "Etokalii",
+      "damage": 6017,
+      "countAtk": 4,
+      "baseDmg": 1238,
+      "level": 10,
+      "raidCount": 80,
+      "luck": 1.2150646
+    },
+    {
+      "platform": "youtube",
+      "pseudo": "Les_Ombres_Florales",
+      "damage": 2138,
+      "countAtk": 5,
+      "baseDmg": 2138,
+      "level": 13,
+      "raidCount": 111,
+      "luck": 0.2
+    }
+  ],
+  "platformDmg": [
+    {
+      "platform": "twitch",
+      "damage": 70127
+    },
+    {
+      "platform": "youtube",
+      "damage": 2138
+    }
+  ],
+  "funFacts": [
+    {
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 1,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 3
+    },
+    {
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 1,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 4
+    }
+  ],
+  "attackLog": [
+    {
+      "at": "2026-11-28 23:43:10",
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "damages": 15000,
+      "pvAfter": 45000,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-28 23:57:20",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 1238,
+      "pvAfter": 43762,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-28 23:59:38",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9492,
+      "pvAfter": 34270,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-28 23:59:39",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 9618,
+      "pvAfter": 24652,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Tu as \u00E9t\u00E9 mis KO. Tes attaques ne feront plus de d\u00E9gats pendant 5 minutes !"
+    },
+    {
+      "at": "2026-11-28 23:59:39",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 0,
+      "pvAfter": 24652,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h04:39."
+    },
+    {
+      "at": "2026-11-28 23:59:40",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 0,
+      "pvAfter": 24652,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h04:39."
+    },
+    {
+      "at": "2026-11-28 23:59:40",
+      "pseudo": "MythMega",
+      "platform": "twitch",
+      "damages": 0,
+      "pvAfter": 24652,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h04:39."
+    },
+    {
+      "at": "2026-11-28 23:59:44",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 2138,
+      "pvAfter": 22514,
+      "heal": false,
+      "critical": true,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-28 23:59:44",
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "damages": 15000,
+      "pvAfter": 7514,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-29 00:01:00",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 2138,
+      "pvAfter": 5376,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Tu as \u00E9t\u00E9 mis KO. Tes attaques ne feront plus de d\u00E9gats pendant 5 minutes !"
+    },
+    {
+      "at": "2026-11-29 00:01:02",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 1278,
+      "pvAfter": 4098,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-29 00:01:14",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 0,
+      "pvAfter": 4098,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h06:00."
+    },
+    {
+      "at": "2026-11-29 00:01:19",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 0,
+      "pvAfter": 4098,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h06:00."
+    },
+    {
+      "at": "2026-11-29 00:01:21",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 0,
+      "pvAfter": 4098,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h06:00."
+    },
+    {
+      "at": "2026-11-29 00:01:24",
+      "pseudo": "Les_Ombres_Florales",
+      "platform": "youtube",
+      "damages": 0,
+      "pvAfter": 4098,
+      "heal": false,
+      "critical": false,
+      "statut": "KO",
+      "statusEffect": "Ko jusqu\u0027\u00E0 00h06:00."
+    },
+    {
+      "at": "2026-11-29 00:01:33",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 1363,
+      "pvAfter": 2735,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-11-29 00:01:38",
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "damages": 15000,
+      "pvAfter": 0,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    }
+  ]
+}

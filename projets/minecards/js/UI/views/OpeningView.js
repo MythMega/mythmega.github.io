@@ -26,6 +26,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import boosterManager from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
 import profileManager from '../../business/ProfileManager.js';
@@ -444,7 +445,7 @@ export class OpeningView {
               name: set.name,
               owned,
               total,
-              percent: total > 0 ? Math.round((owned / total) * 100) : 0,
+              percent: total > 0 ? truncatePercent(owned / total) : 0,
             });
       this.setSelect.appendChild(option);
     });

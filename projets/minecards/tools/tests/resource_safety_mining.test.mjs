@@ -294,3 +294,41 @@ test('using a bundle consumes it only while adding its paid blocks', async () =>
   assert.equal(readState(MINING).bundles, 0);
   assert.equal(readState(MINING).bundleBlocks, 5);
 });
+
+test('the state written when a block breaks covers exactly the fields normalizeState reads', () => {
+  // The record is built from a hand-written list rather than by spreading the working state (which
+  // carries fields derived at read time). This test locks that list to `normalizeState()`: a field
+  // added to either side cannot be silently lost by the other.
+  const mine = buildMine();
+  const working = {
+    day: DAY,
+    blocksPerDay: 1,
+    minedToday: 0,
+    remaining: 1,
+    bundles: 2,
+    bundleBlocks: 1,
+    block: { id: 'material.stone' },
+  };
+  const built = MiningManager.buildBrokenState(working, {
+    minedToday: 1,
+    resources: { 'material.stone': 2 },
+    blocksMined: { 'material.stone': 1 },
+    totalMined: 1,
+    sparksFound: 0,
+    bundleBlocks: 0,
+  });
+
+  assert.deepEqual(Object.keys(built).sort(), Object.keys(mine.normalizeState({})).sort());
+  // What the break decides, and what it carries over from the working state.
+  assert.equal(built.lastResetDay, DAY);
+  assert.equal(built.bundles, 2);
+  assert.equal(built.clicks, 0);
+  assert.equal(built.minedToday, 1);
+  assert.equal(built.bundleBlocks, 0);
+  // The fields derived at read time never reach the save.
+  ['day', 'remaining', 'blocksPerDay', 'block'].forEach((field) => {
+    assert.equal(field in built, false, `${field} must not be persisted`);
+  });
+  // A round trip through the normalizer keeps every value.
+  assert.deepEqual(mine.normalizeState(built), built);
+});

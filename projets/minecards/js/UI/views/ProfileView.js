@@ -30,6 +30,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import profileManager, { getProfileErrorMessageKey } from '../../business/ProfileManager.js';
 import trophyManager, { DEFAULT_TROPHY_ICON } from '../../business/TrophyManager.js';
 import profileIconManager from '../../business/ProfileIconManager.js';
@@ -1920,7 +1921,7 @@ export class ProfileView {
    * @returns {void}
    */
   renderLevel(level) {
-    const percent = Math.round((level.progress ?? 0) * 100);
+    const percent = truncatePercent(level.progress ?? 0);
     this.levelElement.textContent = String(level.level);
     this.xpFill.style.width = `${percent}%`;
     this.xpFill.setAttribute('role', 'progressbar');

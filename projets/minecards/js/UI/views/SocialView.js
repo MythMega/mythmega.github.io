@@ -9,6 +9,7 @@ import i18n from '../../utils/I18n.js';
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import { formatCompactNumber } from '../../utils/CompactNumber.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import socialManager, {
   SOCIAL_ERROR_CODES,
@@ -21,7 +22,7 @@ import friendshipManager from '../../business/FriendshipManager.js';
 import titleManager, { TitleManager } from '../../business/TitleManager.js';
 import boosterManager from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
-import trophyManager, { DEFAULT_TROPHY_ICON, TrophyManager } from '../../business/TrophyManager.js';
+import trophyManager, { DEFAULT_TROPHY_ICON } from '../../business/TrophyManager.js';
 import TrophyDetail from '../components/TrophyDetail.js';
 import { decodeBinderCode } from '../../utils/BinderCode.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
@@ -1588,7 +1589,7 @@ export class SocialView {
       trophy.unlocked
         ? i18n.t('trophy.unlocked')
         : i18n.t('social.favorite.trophy.progress', {
-          percent: TrophyManager.progressPercent(trophy.progress ?? 0),
+          percent: truncatePercent(trophy.progress ?? 0),
         })
     ));
     comparison.appendChild(rows);
@@ -1775,7 +1776,7 @@ export class SocialView {
    */
   setLikeAllProgress(value) {
     const ratio = Math.max(0, Math.min(1, Number(value) || 0));
-    const percent = Math.round(ratio * 100);
+    const percent = truncatePercent(ratio);
     if (this.likeAllValue) this.likeAllValue.textContent = `${percent} %`;
     if (this.likeAllProgress) this.likeAllProgress.setAttribute('aria-valuenow', String(percent));
     if (this.likeAllRing) {

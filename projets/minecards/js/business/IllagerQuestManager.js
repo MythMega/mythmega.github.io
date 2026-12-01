@@ -33,6 +33,7 @@
 
 import { storageRepository, STORES } from '../models/StorageRepository.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
+import { truncatePercent } from '../utils/Percent.js';
 import dateSyncManager from './DateSyncManager.js';
 import miningManager from './MiningManager.js';
 import illagerShopManager, { ILLAGER_SHOP_EVENT } from './IllagerShopManager.js';
@@ -351,7 +352,7 @@ export class IllagerQuestManager {
           url: quest.url,
           requirement: quest.requirement,
           count,
-          percent: Math.round((count / quest.requirement) * 100),
+          percent: truncatePercent(count / quest.requirement),
           complete: count >= quest.requirement,
           claimed: Boolean(entry.claimedAt),
           startsOn: quest.start,

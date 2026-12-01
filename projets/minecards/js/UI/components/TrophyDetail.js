@@ -23,6 +23,7 @@ import {
 } from '../../business/TrophyManager.js';
 import { TitleManager } from '../../business/TitleManager.js';
 import { applyCardGlow } from '../../utils/Shine.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 
 /** Icon of the "pin this trophy" action. */
@@ -249,7 +250,7 @@ export class TrophyDetail {
    * @returns {HTMLDivElement} The track, filled to the trophy progress.
    */
   static buildProgress(trophy, className = 'trophy__track') {
-    const percent = TrophyManager.progressPercent(TrophyManager.displayProgress(trophy));
+    const percent = truncatePercent(TrophyManager.displayProgress(trophy));
     const track = document.createElement('div');
     track.className = className;
     const fill = document.createElement('div');

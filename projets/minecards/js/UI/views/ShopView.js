@@ -20,6 +20,7 @@
 
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import boosterManager, {
   BOOSTER_SHOP_ERRORS,
 } from '../../business/BoosterManager.js';
@@ -391,7 +392,7 @@ export class ShopView {
     });
 
     const ratio = limit > 0 ? Math.min(1, purchased / limit) : 1;
-    this.bundleProgressElement.style.width = `${Math.round(ratio * 100)}%`;
+    this.bundleProgressElement.style.width = `${truncatePercent(ratio)}%`;
     const progressbar = this.bundleProgressElement.parentElement;
     progressbar.setAttribute('aria-valuenow', String(purchased));
     progressbar.setAttribute('aria-valuemax', String(limit));
@@ -546,7 +547,7 @@ export class ShopView {
     });
 
     const ratio = limit > 0 ? Math.min(1, purchased / limit) : 1;
-    this.progressElement.style.width = `${Math.round(ratio * 100)}%`;
+    this.progressElement.style.width = `${truncatePercent(ratio)}%`;
     const progressbar = this.progressElement.parentElement;
     progressbar.setAttribute('aria-valuenow', String(purchased));
     progressbar.setAttribute('aria-valuemax', String(limit));

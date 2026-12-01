@@ -42,6 +42,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import { DEFAULT_BINDER_SETTINGS } from '../../utils/ConfigLoader.js';
 import collectionManager from '../../business/CollectionManager.js';
 import accountManager from '../../business/AccountManager.js';
@@ -1379,7 +1380,7 @@ export class CollectionView {
     if (!this.progressElement) return;
     const total = this.completion.total ?? 0;
     const owned = this.completion.owned ?? 0;
-    const percent = total > 0 ? Math.round((owned / total) * 100) : 0;
+    const percent = total > 0 ? truncatePercent(owned / total) : 0;
     this.progressElement.textContent = i18n.t('collection.progress', { owned, total, percent });
   }
 

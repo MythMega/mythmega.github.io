@@ -32,6 +32,7 @@
 
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import trophyManager, { TROPHY_CATEGORIES, TrophyManager } from '../../business/TrophyManager.js';
 import profileManager, {
   PROFILE_ERROR_CODES,
@@ -620,7 +621,7 @@ export class TrophiesView {
     const percent = document.createElement('span');
     percent.className = 'trophy-tile__percent';
     percent.textContent = i18n.t('trophy.progressValue', {
-      percent: TrophyManager.progressPercent(TrophyManager.displayProgress(trophy)),
+      percent: truncatePercent(TrophyManager.displayProgress(trophy)),
     });
     progress.appendChild(percent);
     open.appendChild(progress);

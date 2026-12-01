@@ -547,6 +547,42 @@ export class MiningManager {
   }
 
   /**
+   * Builds the state stored when a block breaks.
+   *
+   * The record is written from this explicit list rather than by spreading the working state, which
+   * carries fields derived at read time (`day`, `remaining`, `blocksPerDay`, `block`, …) that must
+   * never land in the save. The list must therefore cover EXACTLY what `normalizeState()` reads: a
+   * test of `tools/tests/resource_safety_mining.test.mjs` locks the two together, so a field added
+   * to one cannot be silently dropped by the other.
+   *
+   * @param {object} state - Working state of the mine (normalized, plus the derived fields).
+   * @param {object} next - Counters after the break.
+   * @param {number} next.minedToday - Blocks mined today, break included.
+   * @param {Record<string, number>} next.resources - Resources after the loot.
+   * @param {Record<string, number>} next.blocksMined - Blocks mined per block id.
+   * @param {number} next.totalMined - Blocks mined in total.
+   * @param {number} next.sparksFound - Sparks found in total.
+   * @param {number} next.bundleBlocks - Blocks left in the bundle of the day.
+   * @returns {object} The state to store in `user_state["mining"]`.
+   */
+  static buildBrokenState(
+    state,
+    { minedToday, resources, blocksMined, totalMined, sparksFound, bundleBlocks }
+  ) {
+    return {
+      lastResetDay: state.day,
+      minedToday,
+      clicks: 0,
+      resources,
+      blocksMined,
+      totalMined,
+      sparksFound,
+      bundles: state.bundles,
+      bundleBlocks,
+    };
+  }
+
+  /**
    * Normalizes a raw counter (a non-negative integer, 0 when unusable).
    *
    * @param {unknown} value - Raw value.
@@ -758,17 +794,14 @@ export class MiningManager {
     const minedToday = state.minedToday + 1;
     const totalMined = state.totalMined + 1;
     const sparksFound = state.sparksFound + sparks;
-    const nextState = {
-      lastResetDay: state.day,
+    const nextState = MiningManager.buildBrokenState(state, {
       minedToday,
-      clicks: 0,
       resources,
       blocksMined,
       totalMined,
       sparksFound,
-      bundles: state.bundles,
       bundleBlocks,
-    };
+    });
 
     let balance = null;
     await storageRepository.transaction(STORES.USER_STATE, 'readwrite', async (context) => {

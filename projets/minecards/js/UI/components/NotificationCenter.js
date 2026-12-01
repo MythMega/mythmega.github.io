@@ -41,6 +41,7 @@
  */
 
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
+import { truncatePercent } from '../../utils/Percent.js';
 
 /** Notification kinds, exposed as `data-type` in the DOM. */
 export const NOTIFICATION_TYPES = Object.freeze({
@@ -518,11 +519,12 @@ export class NotificationCenter {
       track.className = 'notification__track';
       const fill = document.createElement('div');
       fill.className = 'notification__fill';
-      fill.style.width = `${Math.round(item.progress * 100)}%`;
+      const percent = truncatePercent(item.progress);
+      fill.style.width = `${percent}%`;
       fill.setAttribute('role', 'progressbar');
       fill.setAttribute('aria-valuemin', '0');
       fill.setAttribute('aria-valuemax', '100');
-      fill.setAttribute('aria-valuenow', String(Math.round(item.progress * 100)));
+      fill.setAttribute('aria-valuenow', String(percent));
       track.appendChild(fill);
       element.appendChild(track);
     }

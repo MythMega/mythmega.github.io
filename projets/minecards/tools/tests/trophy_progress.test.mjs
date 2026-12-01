@@ -13,35 +13,57 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { installFakeStorage } from './helpers/fake_storage.mjs';
+import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
+import Card from '../../js/classes/Card.js';
+import { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
+import boosterManager, { BoosterManager } from '../../js/business/BoosterManager.js';
+import dateSyncManager from '../../js/business/DateSyncManager.js';
 import { TrophyManager } from '../../js/business/TrophyManager.js';
+import { truncatePercent } from '../../js/utils/Percent.js';
 import { TrophyDetail } from '../../js/UI/components/TrophyDetail.js';
-import boosterManager from '../../js/business/BoosterManager.js';
+import { configLoader } from '../../js/utils/ConfigLoader.js';
 
 installFakeStorage();
 
-test('progressPercent truncates the ratio instead of rounding it', () => {
+/** Original dependencies of the opening test, restored after each test. */
+const originalAssertKnownSet = dateSyncManager.assertKnownSet;
+const originalGetRemainingBoosters = dateSyncManager.getRemainingBoosters;
+const originalConsumeBooster = dateSyncManager.consumeBooster;
+const originalGetQuotaSnapshot = dateSyncManager.getQuotaSnapshot;
+const originalGetBoosterSettings = configLoader.getBoosterSettings;
+const originalGetSparksSettings = configLoader.getSparksSettings;
+
+test.afterEach(() => {
+  dateSyncManager.assertKnownSet = originalAssertKnownSet;
+  dateSyncManager.getRemainingBoosters = originalGetRemainingBoosters;
+  dateSyncManager.consumeBooster = originalConsumeBooster;
+  dateSyncManager.getQuotaSnapshot = originalGetQuotaSnapshot;
+  configLoader.getBoosterSettings = originalGetBoosterSettings;
+  configLoader.getSparksSettings = originalGetSparksSettings;
+});
+
+test('truncatePercent truncates the ratio instead of rounding it', () => {
   // 99.8 % used to be rounded up to 100 % on a medal that was still locked.
-  assert.equal(TrophyManager.progressPercent(0.998), 99);
-  assert.equal(TrophyManager.progressPercent(1), 100);
+  assert.equal(truncatePercent(0.998), 99);
+  assert.equal(truncatePercent(1), 100);
   // `0.29 * 100` is 28.999999999999996 in floating point: the epsilon must not cost a point.
-  assert.equal(TrophyManager.progressPercent(0.29), 29);
-  assert.equal(TrophyManager.progressPercent(0.004), 0);
-  assert.equal(TrophyManager.progressPercent(0), 0);
+  assert.equal(truncatePercent(0.29), 29);
+  assert.equal(truncatePercent(0.004), 0);
+  assert.equal(truncatePercent(0), 0);
   // A ratio can never be read above 100, and a missing one reads an empty bar.
-  assert.equal(TrophyManager.progressPercent(1.5), 100);
-  assert.equal(TrophyManager.progressPercent(undefined), 0);
+  assert.equal(truncatePercent(1.5), 100);
+  assert.equal(truncatePercent(undefined), 0);
 });
 
 test('displayProgress shows 100 % for an earned medal whose counter was lost', () => {
   const lost = { unlocked: true, progress: 0 };
   assert.equal(TrophyManager.displayProgress(lost), 1);
-  assert.equal(TrophyManager.progressPercent(TrophyManager.displayProgress(lost)), 100);
+  assert.equal(truncatePercent(TrophyManager.displayProgress(lost)), 100);
 
   // A locked trophy keeps its own progress, truncated the same way.
   const locked = { unlocked: false, progress: 0.298 };
   assert.equal(TrophyManager.displayProgress(locked), 0.298);
-  assert.equal(TrophyManager.progressPercent(TrophyManager.displayProgress(locked)), 29);
+  assert.equal(truncatePercent(TrophyManager.displayProgress(locked)), 29);
 
   assert.equal(TrophyManager.displayProgress(null), 0);
   assert.equal(TrophyManager.displayProgress({ unlocked: false }), 0);
@@ -88,84 +110,75 @@ test('normalizeStats keeps the counters it does not rebuild', () => {
   assert.deepEqual(stats.boostersOpenedBySet, {});
 });
 
-test('normalizeStats drops nothing from a record it does not know', () => {
-  // The rule is generic, not a list of the five counters known today: a field added later must not
-  // be erased by the next booster opening either.
-  const stats = boosterManager.normalizeStats({ futureCounter: 12, itemsCrafted: 0 });
-  assert.equal(stats.futureCounter, 12);
-  assert.equal(stats.itemsCrafted, 0);
-});
-
-/**
- * Trophy progress tests - the percentage shown to the player and the counters behind it.
- *
- * Three rules are pinned here:
- *   - the percentage is TRUNCATED: 99.8 % must not read 100 % while the medal is still locked;
- *   - an already earned medal reads 100 %, even when the counter behind it was lost;
- *   - opening a booster rewrites `user_state["stats"]` through `BoosterManager.normalizeStats()`,
- *     which rebuilds the record from scratch: every counter it does not rebuild (the crafting
- *     counters, the friends peak, the likes, the best friend) must survive that write. Losing them
- *     used to make the already unlocked medals fall back to `0 %`.
- */
-
-import assert from 'node:assert/strict';
-import test from 'node:test';
-
-import { installFakeStorage } from './helpers/fake_storage.mjs';
-import { TrophyManager } from '../../js/business/TrophyManager.js';
-import boosterManager from '../../js/business/BoosterManager.js';
-
-installFakeStorage();
-
-test('progressPercent truncates the ratio instead of rounding it', () => {
-  // 99.8 % used to be rounded up to 100 % on a medal that was still locked.
-  assert.equal(TrophyManager.progressPercent(0.998), 99);
-  assert.equal(TrophyManager.progressPercent(1), 100);
-  // `0.29 * 100` is 28.999999999999996 in floating point: the epsilon must not cost a point.
-  assert.equal(TrophyManager.progressPercent(0.29), 29);
-  assert.equal(TrophyManager.progressPercent(0.004), 0);
-  assert.equal(TrophyManager.progressPercent(0), 0);
-  // A ratio can never be read above 100, and a missing one reads an empty bar.
-  assert.equal(TrophyManager.progressPercent(1.5), 100);
-  assert.equal(TrophyManager.progressPercent(undefined), 0);
-  assert.equal(TrophyManager.progressPercent(null), 0);
-});
-
-test('displayProgress shows 100 % for an earned medal whose counter was lost', () => {
-  const lost = { unlocked: true, progress: 0 };
-  assert.equal(TrophyManager.displayProgress(lost), 1);
-  assert.equal(TrophyManager.progressPercent(TrophyManager.displayProgress(lost)), 100);
-
-  // A locked trophy keeps its own progress, truncated the same way.
-  const locked = { unlocked: false, progress: 0.298 };
-  assert.equal(TrophyManager.displayProgress(locked), 0.298);
-  assert.equal(TrophyManager.progressPercent(TrophyManager.displayProgress(locked)), 29);
-
-  assert.equal(TrophyManager.displayProgress(null), 0);
-  assert.equal(TrophyManager.displayProgress({ unlocked: false }), 0);
-});
-
-test('normalizeStats keeps the counters it does not rebuild', () => {
-  const stats = boosterManager.normalizeStats({
-    boostersOpened: 3,
-    itemsCrafted: 7,
-    craftedByResult: { pearl: 4, sparks: 3 },
-    friendsPeak: 2,
-    likesReceived: 5,
-    likesSent: 6,
-    bestfriend: 9,
+test('a real booster opening keeps the crafting and friendship counters', async () => {
+  // The regression this pins: `normalizeStats()` rebuilds `user_state["stats"]` on every opening,
+  // and it used to drop the counters it does not rebuild, so the crafted and friends medals fell
+  // back to `0 %` right after a pack. This test goes through `openBooster()` and the real
+  // `persistBooster()`, not the normalizer alone.
+  const setId = 'A1';
+  const card = new Card({
+    id: 'SERIE-A1 / B001',
+    names: { fr: 'Carte booster' },
+    descriptions: {},
+    rarity: 1,
+    style: 'classic',
+    illustration: 'cards/test.png',
+    set: setId,
   });
+  resetStorage({
+    user_state: {
+      [USER_STATE_KEYS.STATS]: {
+        boostersOpened: 2,
+        itemsCrafted: 12,
+        craftedByResult: { pearl: 7, sparks: 5 },
+        friendsPeak: 4,
+        likesReceived: 6,
+        likesSent: 7,
+        bestfriend: 30,
+      },
+      [USER_STATE_KEYS.QUOTA]: { lastResetDay: '2026-11-13', dailyRemaining: 1, bonusBoosters: {} },
+    },
+  });
+  dateSyncManager.assertKnownSet = (value) => value;
+  dateSyncManager.getRemainingBoosters = async () => ({
+    daily: 1,
+    bonusBySet: {},
+    purchased: 0,
+    purchasedForSet: 0,
+    availableForSet: 1,
+  });
+  dateSyncManager.consumeBooster = async () => true;
+  dateSyncManager.getQuotaSnapshot = () => ({ bonusBySet: {}, purchased: 0 });
+  configLoader.getBoosterSettings = async () => ({
+    cardsPerBooster: 1,
+    godpackChancePercent: 0,
+    historySize: 10,
+  });
+  configLoader.getSparksSettings = async () => ({ boosterReward: 0 });
 
-  assert.equal(stats.itemsCrafted, 7);
-  assert.deepEqual(stats.craftedByResult, { pearl: 4, sparks: 3 });
-  assert.equal(stats.friendsPeak, 2);
-  assert.equal(stats.likesReceived, 5);
-  assert.equal(stats.likesSent, 6);
-  assert.equal(stats.bestfriend, 9);
-  // The counters it DOES rebuild keep their own normalization.
+  const manager = new BoosterManager();
+  manager.init = async () => {};
+  manager.getSetAvailability = () => ({ released: true, releaseDate: null });
+  manager.boosterSets = { [setId]: { setId, cards: [card] } };
+  manager.gachaEngine = {
+    shouldDrawGodpack: () => false,
+    drawPack: () => [card],
+  };
+
+  const summary = await manager.openBooster(setId, { source: 'daily' });
+  assert.equal(summary.cards.length, 1);
+
+  const stats = readState(USER_STATE_KEYS.STATS);
+  assert.equal(stats.itemsCrafted, 12);
+  assert.deepEqual(stats.craftedByResult, { pearl: 7, sparks: 5 });
+  assert.equal(stats.friendsPeak, 4);
+  assert.equal(stats.likesReceived, 6);
+  assert.equal(stats.likesSent, 7);
+  assert.equal(stats.bestfriend, 30);
+  // The counters the opening DOES rebuild are raised, as before.
   assert.equal(stats.boostersOpened, 3);
-  assert.deepEqual(stats.drawsByRarity, { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 });
-  assert.deepEqual(stats.boostersOpenedBySet, {});
+  assert.equal(stats.boostersOpenedBySet[setId], 1);
+  assert.equal(stats.drawsByCard[card.uniqueKey], 1);
 });
 
 test('normalizeStats drops nothing from a record it does not know', () => {

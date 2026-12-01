@@ -33,6 +33,7 @@ import dailyRewardManager, {
 import illagerShopManager from '../../business/IllagerShopManager.js';
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 import { themeIcon } from '../../utils/ThemeIcons.js';
@@ -622,7 +623,7 @@ export class DailyRewardPopup {
 
     if (fill) {
       const percent = snapshot.totalDays > 0
-        ? Math.round((Math.min(snapshot.progress, snapshot.totalDays) / snapshot.totalDays) * 100)
+        ? truncatePercent(Math.min(snapshot.progress, snapshot.totalDays) / snapshot.totalDays)
         : 0;
       fill.style.width = `${percent}%`;
     }

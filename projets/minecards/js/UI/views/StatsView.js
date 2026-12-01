@@ -24,6 +24,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import collectionManager from '../../business/CollectionManager.js';
 import boosterManager, { SAVED_OPENINGS_SIZE } from '../../business/BoosterManager.js';
 import { storageRepository, STORES } from '../../models/StorageRepository.js';
@@ -383,7 +384,7 @@ export class StatsView {
     if (total === 0) {
       this.completionGlobalElement.textContent = i18n.t('stats.completion.empty');
     } else {
-      const percent = Math.round((owned / total) * 100);
+      const percent = truncatePercent(owned / total);
       this.completionGlobalElement.textContent = i18n.t('stats.completion.global', { owned, total, percent });
     }
 
@@ -1272,7 +1273,7 @@ export class StatsView {
   buildBar(label, owned, total) {
     const safeTotal = Math.max(0, total);
     const safeOwned = Math.min(Math.max(0, owned), Math.max(safeTotal, 0));
-    const percent = safeTotal > 0 ? Math.round((safeOwned / safeTotal) * 100) : 0;
+    const percent = safeTotal > 0 ? truncatePercent(safeOwned / safeTotal) : 0;
 
     const row = document.createElement('div');
     row.className = 'stats__bar';

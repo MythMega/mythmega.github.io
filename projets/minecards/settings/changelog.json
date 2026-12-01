@@ -1345,8 +1345,8 @@
                 "Type": "Fix",
                 "IsImportant": false,
                 "Text": {
-                    "Fr": "Trophées : le pourcentage est tronqué au lieu d'être arrondi (une médaille à 99,8 % ne s'affiche plus 100 % avant d'être obtenue), une médaille déjà obtenue affiche 100 % même si le compteur derrière elle a été perdu, et le compteur des objets fabriqués n'est plus remis à zéro par l'ouverture d'un booster.",
-                    "En": "Trophies: the percentage is truncated instead of rounded (a medal at 99.8 % no longer reads 100 % before it is earned), an earned medal shows 100 % even when the counter behind it was lost, and the crafted-items counter is no longer reset when a booster is opened."
+                    "Fr": "Pourcentages tronqués au lieu d'être arrondis, dans les trophées comme dans la barre de niveau, les quêtes Illager et les barres des statistiques : 99,8 % n'affiche plus 100 % avant que le seuil soit atteint. Une médaille déjà obtenue affiche 100 % même si le compteur derrière elle a été perdu, et le compteur des objets fabriqués n'est plus remis à zéro par l'ouverture d'un booster.",
+                    "En": "Percentages are truncated instead of rounded, in the trophies as well as the level bar, the Illager quests and the statistics bars: 99.8 % no longer reads 100 % before the threshold is reached. An earned medal shows 100 % even when the counter behind it was lost, and the crafted-items counter is no longer reset when a booster is opened."
                 }
             },
             {

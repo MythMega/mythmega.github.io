@@ -40,6 +40,7 @@
 import Card, { CARD_RARITY } from '../classes/Card.js';
 import { storageRepository, STORES } from '../models/StorageRepository.js';
 import { configLoader } from '../utils/ConfigLoader.js';
+import { truncatePercent } from '../utils/Percent.js';
 import boosterManager, { buildCollectionTimestamp } from './BoosterManager.js';
 import miningManager from './MiningManager.js';
 import minePickManager from './MinePickManager.js';
@@ -692,7 +693,7 @@ export class TrophyManager {
               rarityKey: `trophy.rarity.${tier.rarity}`,
               owned,
               total,
-              percent: TrophyManager.progressPercent(percent / 100),
+              percent: truncatePercent(percent / 100),
               target: tier.target,
             },
             progress: tier.target > 0 ? Math.min(percent / tier.target, 1) : 1,
@@ -1163,24 +1164,6 @@ export class TrophyManager {
   }
 
   /**
-   * Turns a ratio (`0` … `1`) into the whole percentage shown to the player.
-   *
-   * The value is TRUNCATED, never rounded: a trophy at 99.8 % used to read "100 %" while its medal
-   * was still locked. 100 is therefore only reported for a ratio that actually reached it, and a
-   * rounding of the floating point noise (`0.29 * 100 = 28.999999999999996`) is absorbed so a ratio
-   * the game computed as whole percentage is not lowered by one.
-   *
-   * @param {unknown} ratio - Progress between 0 and 1.
-   * @returns {number} A whole percentage between 0 and 100.
-   */
-  static progressPercent(ratio) {
-    const value = Number(ratio);
-    if (!Number.isFinite(value) || value <= 0) return 0;
-    if (value >= 1) return 100;
-    return Math.min(99, Math.floor(value * 100 + 1e-9));
-  }
-
-  /**
    * Reads the progress a trophy bar must show.
    *
    * An earned medal reads 100 %, whatever its counter says: a trophy is unlocked for good, and the
@@ -1192,8 +1175,7 @@ export class TrophyManager {
    */
   static displayProgress(trophy) {
     if (trophy?.unlocked) return 1;
-    const progress = Number(trophy?.progress);
-    return Number.isFinite(progress) ? Math.max(0, Math.min(progress, 1)) : 0;
+    return Math.min(Math.max(Number(trophy?.progress) || 0, 0), 1);
   }
 
   /**

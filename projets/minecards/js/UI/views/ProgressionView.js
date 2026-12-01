@@ -29,6 +29,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { truncatePercent } from '../../utils/Percent.js';
 import collectionManager from '../../business/CollectionManager.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 
@@ -485,7 +486,7 @@ export class ProgressionView {
    * @returns {HTMLElement} The row: its label, its value and the bar.
    */
   buildBar({ set, labelKey, owned, total }) {
-    const percent = total > 0 ? Math.round((owned / total) * 100) : 0;
+    const percent = total > 0 ? truncatePercent(owned / total) : 0;
     const row = document.createElement('div');
     row.className = 'progression__row';
     if (owned >= total && total > 0) row.dataset.complete = 'true';

@@ -1156,6 +1156,39 @@ export class TrophyManager {
   }
 
   /**
+   * Turns a ratio (`0` … `1`) into the whole percentage shown to the player.
+   *
+   * The value is TRUNCATED, never rounded: a trophy at 99.8 % used to read "100 %" while its medal
+   * was still locked. 100 is therefore only reported for a ratio that actually reached it, and a
+   * rounding of the floating point noise (`0.29 * 100 = 28.999999999999996`) is absorbed so a ratio
+   * the game computed as whole percentage is not lowered by one.
+   *
+   * @param {unknown} ratio - Progress between 0 and 1.
+   * @returns {number} A whole percentage between 0 and 100.
+   */
+  static progressPercent(ratio) {
+    const value = Number(ratio);
+    if (!Number.isFinite(value) || value <= 0) return 0;
+    if (value >= 1) return 100;
+    return Math.min(99, Math.floor(value * 100 + 1e-9));
+  }
+
+  /**
+   * Reads the progress a trophy bar must show.
+   *
+   * An earned medal reads 100 %, whatever its counter says: a trophy is unlocked for good, and the
+   * counter behind it can be lost (a statistics record rewritten by a manager that did not carry it
+   * over, an imported save). A locked trophy keeps its own progress.
+   *
+   * @param {{unlocked?: boolean, progress?: number}|null} trophy - Trophy state.
+   * @returns {number} The ratio to draw, between 0 and 1.
+   */
+  static displayProgress(trophy) {
+    if (trophy?.unlocked) return 1;
+    return Math.min(Math.max(Number(trophy?.progress) || 0, 0), 1);
+  }
+
+  /**
    * Reads the highest friendship XP of a stored friendship state.
    *
    * @param {unknown} state - `user_state["friendship"]`.

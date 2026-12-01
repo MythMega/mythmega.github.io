@@ -60,6 +60,13 @@ export class TrophyDetail {
     if (trophy.cardRarityKey) {
       params.cardRarity = i18n.t(trophy.cardRarityKey);
     }
+    // An earned medal has reached its objective: its counters must not read "0 / 500" next to the
+    // full bar the modal draws. The counter behind it can be lost (see `BoosterManager`), and a
+    // collection trophy can outlive the collection it was earned on. Only `current` is raised: the
+    // ownership share of a completion trophy (`owned` / `percent`) is a fact, not a progress.
+    if (trophy.unlocked && Number.isFinite(params.current) && Number.isInteger(params.target)) {
+      params.current = Math.max(params.current, params.target);
+    }
     return params;
   }
 

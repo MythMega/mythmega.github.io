@@ -277,6 +277,16 @@
     updateProfileUi();
   }
 
+  // Crée le compte en ligne au moment de l'action, puis relit le profil.
+  async function ensureAccount(reason) {
+    if (profileOk) return true;
+    if (typeof PokefeetOnlineAccount === 'undefined') return false;
+    const ok = await PokefeetOnlineAccount.ensure(reason);
+    if (!ok) return false;
+    await checkProfile();
+    return profileOk;
+  }
+
   // En mode défini, le créateur a choisi la liste : il ne joue pas son match.
   function creatorCannotPlay() {
     return Boolean(current && current.mode === 'defined' && current.created_by_you);
@@ -293,6 +303,9 @@
         : T('customMatch.needProfile',
           'Envoyez votre profil en ligne (depuis votre profil) pour créer ou jouer un match privé.');
     }
+    // Le bouton ne sert qu'à un joueur sans profil : le gate explique le reste.
+    const createAccount = $('cmCreateAccount');
+    if (createAccount) createAccount.hidden = profileOk;
     setStartEnabled();
     setCreateEnabled();
   }
@@ -460,7 +473,7 @@
   }
 
   async function createMatch() {
-    if (!profileOk) {
+    if (!profileOk && !(await ensureAccount('match'))) {
       setText('cmCreateStatus', T('customMatch.needProfile',
         'Envoyez votre profil en ligne pour créer ou jouer un match privé.'), true);
       return;
@@ -820,7 +833,12 @@
   }
 
   async function start() {
-    if (!current || !profileOk || creatorCannotPlay() || started || starting) return;
+    if (!current || creatorCannotPlay() || started || starting) return;
+    if (!(await ensureAccount('match'))) {
+      setText('cmStartStatus', T('customMatch.needProfile',
+        'Envoyez votre profil en ligne pour créer ou jouer un match privé.'), true);
+      return;
+    }
     starting = true;
     const button = $('cmStart');
     if (button) button.disabled = true;
@@ -889,6 +907,7 @@
     setBoardVisible(true);
     notify(T('match.finished', 'Match terminé'), 'success');
     saveResult(total, foundCount);
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('match');
   }
 
   async function saveResult(total, foundCount) {
@@ -988,11 +1007,22 @@
       });
     }
     if ($('cmCreateBtn')) $('cmCreateBtn').addEventListener('click', createMatch);
+    if ($('cmCreateAccount')) {
+      $('cmCreateAccount').addEventListener('click', function () {
+        ensureAccount('match');
+      });
+    }
     // Bouton inactif : le clic est capté par le conteneur, qui donne la raison.
     const createBtn = $('cmCreateBtn');
     if (createBtn && createBtn.parentElement) {
       createBtn.parentElement.addEventListener('click', function () {
         if (!createBtn.disabled) return;
+        if (!profileOk && profileIssue === 'missing' && typeof PokefeetOnlineAccount !== 'undefined') {
+          ensureAccount('match').then(function (ok) {
+            if (!ok) showCreateBlocked(createBlockedReason());
+          });
+          return;
+        }
         showCreateBlocked(createBlockedReason());
       });
     }

@@ -248,6 +248,19 @@
           </div>
           <div class="dm-help" data-i18n="cloud.profileDesc">Publie un résumé de vos statistiques (niveau, XP, photo de profil, compteurs Daily/Weekly/Marathon) pour que vos amis puissent le consulter. Aucune sauvegarde n'est envoyée par ce bouton.</div>
           <div id="profileSyncStatus" class="dm-result" style="min-height:1.3em;"></div>
+          <div class="dm-row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px;">
+            <div class="dm-row-text">
+              <label class="dm-label" for="cloudAutosaveToggle">
+                ☁️ <span data-i18n="cloud.autosave">Envoi automatique</span>
+              </label>
+              <div class="dm-help" data-i18n="cloud.autosaveDesc">Envoie votre sauvegarde en ligne à la fin d'un Daily, d'un Weekly, d'un challenge, d'un Marathon ou d'un match, si votre compte existe déjà.</div>
+              <div id="cloudAutosaveStatus" class="dm-status" aria-live="polite"></div>
+            </div>
+            <label class="toggle-switch">
+              <input id="cloudAutosaveToggle" type="checkbox" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
 
         <hr class="dm-divider" />
@@ -513,6 +526,7 @@
   <script src="js/data/daily-to-dex-import.js"></script>
   <script src="js/data/data-manager.js"></script>
   <script src="js/data/cloud-save.js"></script>
+  <script src="js/data/cloud-autosave.js"></script>
   <script src="js/core/profile-icons.js"></script>
   <script src="js/core/pokefav.js"></script>
   <script src="js/data/profile-summary.js"></script>

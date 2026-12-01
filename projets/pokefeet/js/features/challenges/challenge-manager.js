@@ -217,6 +217,11 @@ const ChallengeManager = (function () {
             }
         }
 
+        // Réglage « Envoi automatique » : la sauvegarde part avec le challenge terminé.
+        if (typeof PokefeetCloudAutoSave !== 'undefined') {
+            PokefeetCloudAutoSave.afterGame('challenge');
+        }
+
         return {
             challenge: currentChallenge,
             completion: completion,

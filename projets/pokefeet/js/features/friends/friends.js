@@ -357,6 +357,13 @@
   }
 
   async function addFriend() {
+    // Ajouter un ami suppose un compte en ligne : la popup le crée, puis l'ajout
+    // se poursuit sans demander un second clic.
+    if (!ownPseudo && typeof PokefeetOnlineAccount !== 'undefined') {
+      if (!(await PokefeetOnlineAccount.ensure('friends'))) return;
+      await checkProfile();
+      if (!ownPseudo) return;
+    }
     const input = $('friendPseudo');
     const pseudo = input ? input.value.trim() : '';
     if (!pseudo) {

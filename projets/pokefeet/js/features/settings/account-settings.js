@@ -467,9 +467,34 @@
     sync();
   }
 
+  // --- Sauvegarde en ligne : envoi automatique en fin de partie ---
+  function initAutosave() {
+    const toggle = $('cloudAutosaveToggle');
+    if (!toggle || typeof PokefeetCloudAutoSave === 'undefined') return;
+    const status = $('cloudAutosaveStatus');
+
+    function sync() {
+      toggle.checked = PokefeetCloudAutoSave.enabled();
+      setStatus(
+        status,
+        toggle.checked
+          ? T('cloud.autosaveEnabled', 'Envoi automatique activé.')
+          : T('cloud.autosaveDisabled', 'Envoi automatique désactivé.'),
+        toggle.checked ? '#4ade80' : 'var(--muted)'
+      );
+    }
+
+    toggle.addEventListener('change', function () {
+      PokefeetCloudAutoSave.setEnabled(toggle.checked);
+      sync();
+    });
+    sync();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initAccount();
     initCloud();
     initDev();
+    initAutosave();
   });
 })();

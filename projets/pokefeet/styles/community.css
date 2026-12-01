@@ -134,6 +134,40 @@
   font-weight: 700;
 }
 
+/* Création du compte en ligne : un seul champ, au même endroit partout. */
+.pk-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pk-account-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pk-account-error:empty {
+  display: none;
+}
+
+.pk-account-error {
+  color: #f87171;
+}
+
 /* ── Popup de sélection de la photo de profil ────────────── */
 .avatar-modal-box {
   width: min(720px, 100%);

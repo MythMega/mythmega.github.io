@@ -506,6 +506,7 @@
     }
     if ($('matchBestRound')) $('matchBestRound').textContent = formatScore(bestRound);
     notify(T('match.finished', 'Match terminé'), 'success');
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('match');
     // Le scoreboard est relu après l'envoi des derniers rounds, pas avant.
     flushScores().then(loadBoard);
   }
@@ -640,6 +641,11 @@
     if ($('matchSkip')) $('matchSkip').addEventListener('click', skipRound);
     if ($('matchStart')) $('matchStart').addEventListener('click', start);
     if ($('matchRefresh')) $('matchRefresh').addEventListener('click', loadBoard);
+    if ($('matchGateCreate')) $('matchGateCreate').addEventListener('click', async function () {
+      if (typeof PokefeetOnlineAccount === 'undefined') return;
+      const ok = await PokefeetOnlineAccount.ensure('match');
+      if (ok) await checkProfile();
+    });
     if ($('matchGateRetry')) $('matchGateRetry').addEventListener('click', function () {
       if ($('matchGate')) $('matchGate').hidden = true;
       checkProfile();

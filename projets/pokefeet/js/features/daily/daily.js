@@ -777,6 +777,9 @@ const Daily = (function () {
     document.getElementById('dailySubmit').disabled = true;
     document.getElementById('dailySkip').disabled = true;
     showNotification(Translator.get('daily.finishedShare', 'Daily terminé — partagez votre résultat'), 'success');
+
+    // Réglage « Envoi automatique » : la sauvegarde part une fois le résultat écrit.
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('daily');
   }
 
   function failCurrentAndAdvance() {

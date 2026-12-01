@@ -148,6 +148,8 @@ const Game = (function () {
         '<div>' + T('practice.best',         'Meilleur')             + ' : <strong>' + best                           + '</strong></div>';
     }
     screen.style.display = 'flex';
+    // Réglage « Envoi automatique » : victoire au Marathon.
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('marathon');
   }
 
   // selection aléatoire (désormais gérée via seededShuffle au démarrage)
@@ -685,6 +687,8 @@ const Game = (function () {
         '<div>' + T('practice.best',         'Meilleur')             + ' : <strong>' + best                           + '</strong></div>';
     }
     screen.style.display = 'flex';
+    // Réglage « Envoi automatique » : défaite ou abandon au Marathon.
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('marathon');
   }
 
   return {

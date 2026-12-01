@@ -19,6 +19,21 @@ const PokefeetCloud = (function () {
   // Même plafond que `MAX_SAVE_BYTES` dans `src/saveService.ts` du Worker.
   const MAX_SAVE_BYTES = 1000000;
 
+  // Témoin posé après un envoi réussi : « cette sauvegarde est déjà en ligne ».
+  // L'envoi automatique de fin de partie s'appuie dessus, pas sur le simple
+  // pseudo du profil, qui peut avoir été saisi sans créer de compte.
+  const ACCOUNT_COOKIE = 'pk_cloud_account';
+
+  function rememberSyncedAccount(pseudo) {
+    const date = new Date();
+    date.setTime(date.getTime() + 365 * 24 * 60 * 60 * 1000);
+    document.cookie = ACCOUNT_COOKIE + '=1;expires=' + date.toUTCString() + ';path=/';
+    if (pseudo) {
+      document.cookie = 'pk_pseudo=' + encodeURIComponent(pseudo) +
+        ';expires=' + date.toUTCString() + ';path=/';
+    }
+  }
+
   function getApiTarget() {
     try {
       if (window.sessionStorage.getItem(API_TEST_KEY) === '1') return 'test';
@@ -136,8 +151,16 @@ const PokefeetCloud = (function () {
       return { ok: false, code: 'pseudo_taken', error: data.error || null };
     }
     if (!response.ok) {
-      return { ok: false, code: 'http', status: response.status, error: data.error || null };
+      // Le code du Worker (`pseudo_forbidden`, `pseudo_too_short`…) permet à
+      // l'appelant de réagir sans relire le message.
+      return {
+        ok: false,
+        code: data.code || 'http',
+        status: response.status,
+        error: data.error || null
+      };
     }
+    rememberSyncedAccount(data.pseudo || pseudo);
     return {
       ok: true,
       pseudo: data.pseudo || pseudo,

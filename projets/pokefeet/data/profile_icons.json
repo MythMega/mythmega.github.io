@@ -675,7 +675,7 @@
         "ID": "challenge-pi-1",
         "NameFR": "Poké Fiertés",
         "NameEn": "Pridemons",
-        "path": "./img/profile/",
+        "path": "./img/profile/challenge-pi-1.png",
         "UnlockConditions": [
             {
                 "Type": "challenge",
@@ -1191,7 +1191,7 @@
         "ID": "challenge-pi-9004",
         "NameFR": "Mes oignons (Je m'emmêle)",
         "NameEn": "My own",
-        "path": "./img/profile/",
+        "path": "./img/profile/challenge-pi-9004.png",
         "UnlockConditions": [
             {
                 "Type": "challenge",

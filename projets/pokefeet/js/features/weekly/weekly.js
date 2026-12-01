@@ -691,6 +691,9 @@ const Weekly = (function () {
     document.getElementById('weeklySubmit').disabled = true;
     document.getElementById('weeklySkip').disabled = true;
     showNotification(Translator.get('weekly.finishedShare', 'Weekly terminé — partagez votre résultat'), 'success');
+
+    // Réglage « Envoi automatique » : la sauvegarde part une fois le résultat écrit.
+    if (typeof PokefeetCloudAutoSave !== 'undefined') PokefeetCloudAutoSave.afterGame('weekly');
   }
 
   function failCurrentAndAdvance() {

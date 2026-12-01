@@ -2,7 +2,7 @@
 
 ## 1. Le produit
 
-**Pokefeet** est un jeu de devinettes Pokémon : le joueur voit une image partielle (un ou deux pieds) et doit retrouver le nom du Pokémon en français ou en anglais. L'application est entièrement statique (HTML/CSS/JS vanilla), sans backend : la progression est stockée dans le navigateur (cookies, `localStorage`, `sessionStorage`, IndexedDB).
+**Pokefeet** est un jeu de devinettes Pokémon : le joueur voit une image partielle (un ou deux pieds) et doit retrouver le nom du Pokémon en français ou en anglais. L'application est entièrement statique (HTML/CSS/JS vanilla) : la progression est stockée dans le navigateur (cookies, `localStorage`, `sessionStorage`, IndexedDB). Une sauvegarde en ligne facultative (Worker Cloudflare `pokefeet-backend`) permet de la transférer entre appareils.
 
 Le produit combine :
 

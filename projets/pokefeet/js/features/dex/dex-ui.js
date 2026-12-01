@@ -262,9 +262,88 @@ const DexUI = (function () {
       <p><strong>${T('dex.found', 'Trouvé')}:</strong> ${entry.found ? T('dex.yes', 'Oui') : T('dex.no', 'Non')}</p>
       <p><strong>${T('dex.firstFound', 'Première trouvaille')}:</strong> ${entry.firstFoundDate || 'N/A'}</p>
       <p><strong>${T('dex.count', 'Nombre de fois')}:</strong> ${entry.count}</p>
+      <div id="dexFavorite" class="dex-favorite"></div>
     `;
 
+    renderFavorite(pokemon, entry);
     popup.style.display = 'flex';
+  }
+
+  // Choix du Pokémon favori depuis la fiche : la forme normale est disponible
+  // dès la première rencontre, la shiny après SHINY_ENCOUNTERS rencontres.
+  function renderFavorite(pokemon, entry) {
+    const box = document.getElementById('dexFavorite');
+    if (!box || typeof PokefeetPokefav === 'undefined') return;
+    const T = (k, f) => (typeof Translator !== 'undefined' ? Translator.get(k, f) : f);
+    const encounters = Number(entry.count) || 0;
+    box.innerHTML = '';
+
+    const title = document.createElement('h3');
+    title.textContent = T('pokefav.title', 'Pokémon favori');
+    box.appendChild(title);
+
+    const row = document.createElement('div');
+    row.className = 'pokefav-choices';
+    box.appendChild(row);
+
+    function addChoice(shiny, unlocked) {
+      const selected = PokefeetPokefav.isSelected(pokemon.Index, shiny);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pokefav-choice'
+        + (shiny ? ' shiny' : '')
+        + (selected ? ' active' : '')
+        + (unlocked ? '' : ' locked');
+
+      const sprite = PokefeetPokefav.spriteUrl({ index: String(pokemon.Index), shiny: shiny });
+      if (sprite) {
+        const img = document.createElement('img');
+        img.src = sprite;
+        img.alt = '';
+        img.className = 'pokefav-choice-sprite';
+        button.appendChild(img);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'pokefav-choice-label';
+      label.textContent = selected
+        ? T('pokefav.selected', 'Favori actuel')
+        : (shiny ? T('pokefav.shiny', 'Chromatique') : T('pokefav.normal', 'Normal'));
+      button.appendChild(label);
+
+      if (unlocked) {
+        button.addEventListener('click', function () {
+          PokefeetPokefav.select(pokemon.Index, shiny);
+          renderFavorite(pokemon, entry);
+        });
+      } else {
+        button.disabled = true;
+        const hint = document.createElement('span');
+        hint.className = 'pokefav-choice-hint';
+        hint.textContent = T('pokefav.shinyLocked', 'Rencontré {count}/{need} fois')
+          .replace('{count}', encounters)
+          .replace('{need}', PokefeetPokefav.SHINY_ENCOUNTERS);
+        button.appendChild(hint);
+      }
+      row.appendChild(button);
+    }
+
+    addChoice(false, PokefeetPokefav.canPickNormal(encounters));
+    addChoice(true, PokefeetPokefav.canPickShiny(encounters));
+
+    // Retrait du favori, quel que soit le Pokémon dont il vient. Le style
+    // `danger` est celui des autres actions destructrices du jeu.
+    if (PokefeetPokefav.getSelected()) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'danger pokefav-remove';
+      remove.textContent = T('pokefav.remove', 'Retirer le favori');
+      remove.addEventListener('click', function () {
+        PokefeetPokefav.clear();
+        renderFavorite(pokemon, entry);
+      });
+      box.appendChild(remove);
+    }
   }
 
   // Hide popup

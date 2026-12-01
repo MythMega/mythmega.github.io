@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#060c18" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="Pokefeet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pokefeet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <title>Pokefeet — Match privé</title>
+  <meta name="description" content="Pokefeet Private Match — créez un match privé, partagez son code et affrontez vos amis sur un scoreboard commun." />
+  <meta name="keywords" content="Pokefeet, private match, match privé, match Pokémon, scoreboard Pokémon, code de match" />
+  <meta name="author" content="MythMega" />
+  <link rel="canonical" href="https://web.jmdev.fr/projets/pokefeet/match.html" />
+  <link rel="alternate" href="https://web.jmdev.fr/projets/pokefeet/match.html" hreflang="fr" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://web.jmdev.fr/projets/pokefeet/match.html" />
+  <meta property="og:title" content="Pokefeet — Match privé" />
+  <meta property="og:description" content="Créez un match privé, partagez son code, jouez contre la montre." />
+  <meta property="og:site_name" content="MythMega — jmdev" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Pokefeet — Match privé" />
+  <meta name="twitter:description" content="Créez un match privé, partagez son code, jouez contre la montre." />
+  <link rel="icon" type="image/x-icon" href="./icon.png">
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/cosmetics.css" />
+  <link rel="stylesheet" href="styles/text-shadow.css" />
+  <link rel="stylesheet" href="styles/game-controls.css" />
+  <link rel="stylesheet" href="styles/match.css" />
+  <link rel="stylesheet" href="styles/community.css" />
+</head>
+<body>
+  <script src="js/core/theme-boot.js"></script>
+  <main id="app">
+    <div class="deco n1"></div>
+    <div class="deco n2"></div>
+    <div class="deco n3"></div>
+    <div class="deco n4"></div>
+    <div class="deco-secondary n11"></div>
+    <div class="deco-secondary n12"></div>
+    <header>
+      <h1 data-i18n="customMatch.title">Pokefeet Match privé</h1>
+      <i data-i18n="customMatch.subtitle">Un code, une liste de Pokémon, un scoreboard</i>
+      <div class="scoreboard" id="cmHeaderScore" hidden>
+        <div class="round-gauge" id="cmDots"></div>
+        <div class="score-display"><span data-i18n="daily.score">Score</span> : <span id="cmScore">0</span></div>
+        <div class="score-display"><span data-i18n="match.timer">Temps</span> : <span id="cmTimer">0</span> s</div>
+      </div>
+    </header>
+
+    <section class="game-area">
+      <div class="center-card match-card">
+        <!-- Créer ou rejoindre -->
+        <div id="cmChoose" class="cm-choose" hidden>
+          <h3 data-i18n="customMatch.chooseTitle">Créer ou rejoindre un match ?</h3>
+          <p class="cm-hint" data-i18n="customMatch.chooseText">Un match privé se partage avec un code à 12 caractères. Créez le vôtre ou saisissez le code d'un ami.</p>
+          <div class="cm-choices">
+            <button type="button" id="cmShowCreate" data-tag="customizables-button" data-i18n="customMatch.create">Créer un match</button>
+            <button type="button" id="cmShowJoin" class="secondary" data-tag="customizables-button" data-i18n="customMatch.join">Rejoindre un match</button>
+          </div>
+          <form id="cmJoinForm" class="cm-join" autocomplete="off" hidden>
+            <div class="autocomplete-wrap">
+              <input id="cmCode" type="text" maxlength="12" spellcheck="false" autocapitalize="characters"
+                     data-i18n-attr="placeholder:customMatch.codePlaceholder|aria-label:customMatch.codePlaceholder"
+                     placeholder="Code du match" />
+            </div>
+            <button type="submit" data-i18n="customMatch.joinButton">Rejoindre</button>
+          </form>
+          <p id="cmJoinStatus" class="match-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Création -->
+        <div id="cmCreate" class="cm-create" hidden>
+          <h3 data-i18n="customMatch.createTitle">Créer un match privé</h3>
+
+          <div class="cm-field">
+            <span class="cm-label" data-i18n="customMatch.mode">Type de match</span>
+            <div class="cm-mode">
+              <label>
+                <input type="radio" name="cmMode" value="random" checked />
+                <span data-i18n="customMatch.modeRandom">Aléatoire</span>
+              </label>
+              <label>
+                <input type="radio" name="cmMode" value="defined" />
+                <span data-i18n="customMatch.modeDefined">Défini</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="cm-field">
+            <label for="cmCount" data-i18n="customMatch.count">Nombre de Pokémon à deviner</label>
+            <input id="cmCount" type="number" min="1" max="50" step="1" value="10" inputmode="numeric" />
+          </div>
+
+          <div class="cm-field" id="cmPickField" hidden>
+            <label for="cmPickInput" data-i18n="customMatch.pickLabel">Suite de Pokémon (dans l'ordre de jeu)</label>
+            <div class="cm-pick-row">
+              <div class="autocomplete-wrap">
+                <input id="cmPickInput" type="text" autocomplete="off"
+                       data-i18n-attr="placeholder:daily.placeholder|aria-label:customMatch.pickLabel"
+                       placeholder="Tapez le nom FR ou EN" />
+              </div>
+              <button type="button" id="cmPickAdd" class="secondary" data-i18n="customMatch.pickAdd">Ajouter</button>
+            </div>
+            <p id="cmPickStatus" class="match-status" aria-live="polite"></p>
+            <ol id="cmPickList" class="cm-pick-list"></ol>
+          </div>
+
+          <div class="cm-field">
+            <label for="cmDuration" data-i18n="customMatch.duration">Durée de validité</label>
+            <input id="cmDuration" type="range" min="0" max="7" step="1" value="4" />
+            <output id="cmDurationLabel" for="cmDuration"></output>
+          </div>
+
+          <p id="cmCreateStatus" class="match-status" aria-live="polite"></p>
+          <div class="cm-actions">
+            <span class="cm-create-wrap">
+              <button type="button" id="cmCreateBtn" data-tag="customizables-button" data-i18n="customMatch.createButton">Créer le match</button>
+            </span>
+            <button type="button" id="cmCreateBack" class="secondary" data-i18n="customMatch.back">Retour</button>
+          </div>
+        </div>
+
+        <!-- Code du match créé -->
+        <div id="cmCodeBox" class="cm-code-box" hidden>
+          <h3 data-i18n="customMatch.codeTitle">Votre match est créé</h3>
+          <p class="cm-hint" data-i18n="customMatch.codeHint">Partagez ce code ou le lien du match :</p>
+          <div class="cm-code" id="cmCodeValue">—</div>
+          <p class="cm-hint"><span data-i18n="customMatch.closesOn">Ferme le</span> : <span id="cmCodeEnds"></span></p>
+          <p id="cmCreatorNote" class="cm-hint" hidden data-i18n="customMatch.creatorNote">
+            Match défini : vous êtes le créateur, la partie se joue entre les personnes qui ont le code.
+          </p>
+          <div class="cm-actions">
+            <button type="button" id="cmCopyCode" data-i18n="customMatch.copyCode">Copier le code</button>
+            <button type="button" id="cmCopyUrl" class="secondary" data-i18n="customMatch.copyUrl">Copier l'URL</button>
+            <a class="small-btn" id="cmPlayLink" href="#" data-tag="customizables-button" data-i18n="customMatch.playThis">Jouer ce match</a>
+          </div>
+          <p id="cmCopyStatus" class="match-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Salle d'attente d'un match rejoint -->
+        <div id="cmLobby" class="match-lobby" hidden>
+          <h3 data-i18n="customMatch.joinedTitle">Match rejoint</h3>
+          <p id="cmLobbyInfo"></p>
+          <p class="cm-hint"><span data-i18n="customMatch.closesIn">Fermeture dans</span> : <strong id="cmCountdown">—</strong></p>
+          <p id="cmGate" class="cm-gate" hidden></p>
+          <button type="button" id="cmCreateAccount" class="secondary" data-i18n="cloud.createAccountCreate">Créer mon compte</button>
+          <button type="button" id="cmStart" data-tag="customizables-button" data-i18n="match.start" disabled>Commencer le match</button>
+          <p id="cmStartStatus" class="match-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Partie -->
+        <div id="cmGame" hidden>
+          <div class="pokemon-image">
+            <img id="cmImg" src="" alt="Pokémon" />
+          </div>
+          <div class="match-timer" aria-hidden="true">
+            <div class="match-timer-fill" id="cmTimerFill"></div>
+          </div>
+          <div class="match-meta">
+            <span id="cmPotential" class="match-potential"></span>
+            <span id="cmFailed" class="failed-attempts hidden"></span>
+          </div>
+          <p id="cmAnswer" class="match-answer" hidden></p>
+          <div class="guess-area">
+            <div class="autocomplete-wrap">
+              <input id="cmInput" type="text" autocomplete="off"
+                     data-i18n-attr="placeholder:daily.placeholder|aria-label:daily.placeholder"
+                     placeholder="Tapez le nom FR ou EN" />
+            </div>
+            <button type="button" id="cmSubmit" data-tag="customizables-button" data-i18n="daily.submit">Valider</button>
+            <button type="button" id="cmSkip" class="secondary" data-i18n="daily.skip">Passer</button>
+          </div>
+          <ul id="cmHints" class="match-hints"></ul>
+        </div>
+
+        <!-- Fin de la partie -->
+        <div id="cmDone" hidden>
+          <h3 data-i18n="match.finished">Match terminé</h3>
+          <div class="match-result-grid">
+            <div class="match-result">
+              <span data-i18n="match.score">Score total</span>
+              <strong id="cmTotal">0</strong>
+            </div>
+            <div class="match-result">
+              <span data-i18n="match.found">Pokémon trouvés</span>
+              <strong id="cmFound">0</strong>
+            </div>
+            <div class="match-result">
+              <span data-i18n="match.bestRoundStat">Meilleur round</span>
+              <strong id="cmBestRound">0</strong>
+            </div>
+          </div>
+          <p id="cmSaveStatus" class="match-status" aria-live="polite"></p>
+          <div class="match-done-actions">
+            <button type="button" id="cmResend" class="secondary" data-i18n="match.resend" hidden>Renvoyer les scores</button>
+          </div>
+        </div>
+
+        <!-- Match expiré -->
+        <div id="cmOver" class="cm-over" hidden>
+          <h3 data-i18n="customMatch.over">Ce match est terminé</h3>
+          <p id="cmOverInfo" class="cm-hint"></p>
+          <a class="small-btn" href="match.html" data-i18n="customMatch.createAnother">Créer un autre match</a>
+        </div>
+      </div>
+
+      <div class="center-card match-board-card" id="cmBoardCard" hidden>
+        <div class="match-board-head">
+          <h3 data-i18n="customMatch.board">Scoreboard du match</h3>
+          <button type="button" id="cmRefresh" class="secondary" data-i18n="match.refresh">Actualiser le scoreboard</button>
+        </div>
+        <p class="match-week"><span data-i18n="customMatch.code">Code</span> : <span id="cmBoardCode"></span></p>
+        <p id="cmBoardStatus" class="match-status" aria-live="polite"></p>
+        <div class="match-board-wrap">
+          <table class="match-board">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="match.player">Joueur</th>
+                <th data-i18n="match.total">Total</th>
+                <th data-i18n="customMatch.foundColumn">Trouvés</th>
+              </tr>
+            </thead>
+            <tbody id="cmBoardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="notifications" aria-live="polite"></div>
+    <a href="./index.html"><button id="retourBtn" class="secondary" style="padding:10px 12px;" data-i18n="common.backHome">Retour à l'accueil</button></a>
+  </main>
+
+  <script src="js/core/preferences.js"></script>
+  <script src="js/ui/loader.js"></script>
+  <script src="js/i18n/translate.js"></script>
+  <script src="js/i18n/language-switcher.js"></script>
+  <script src="js/ui/footer.js"></script>
+  <script src="js/i18n/setup.js"></script>
+  <script src="js/core/pokemon.js"></script>
+  <script src="js/core/pokemon-versions.js"></script>
+  <script src="js/data/account.js"></script>
+  <script src="js/data/data-files.js"></script>
+  <script src="js/data/pokemon-files.js"></script>
+  <script src="js/data/config.js"></script>
+  <script src="js/data/cloud-save.js"></script>
+  <script src="js/data/cloud-profile.js"></script>
+  <script src="js/data/cloud-match.js"></script>
+  <script src="js/data/data-manager.js"></script>
+  <script src="js/core/xp.js"></script>
+  <script src="js/core/profile-icons.js"></script>
+  <script src="js/core/pokefav.js"></script>
+  <script src="js/data/profile-summary.js"></script>
+  <script src="js/data/online-account.js"></script>
+  <script src="js/data/cloud-autosave.js"></script>
+
+  <script src="js/ui/autocomplete.js"></script>
+  <script src="js/ui/fx.js"></script>
+  <script src="js/ui/zoom.js"></script>
+  <script src="js/ui/rotate3d.js"></script>
+  <script src="js/features/match/custom-match.js"></script>
+  <script src="js/features/settings/cosmetics.js"></script>
+  <script src="js/data/changelog.js"></script>
+  <script src="js/ui/whats-new.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

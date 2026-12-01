@@ -157,7 +157,6 @@ const Dex = (function () {
     init: loadPokemons,
     getAllDexEntries,
     getDexEntry,
-    updateDexEntry,
     markFound,
     addNewDexEntry,
     getProgress,

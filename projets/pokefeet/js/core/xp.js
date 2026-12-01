@@ -100,9 +100,9 @@ const PokefeetXP = (function () {
   }
 
   function computeMarathonXP() {
-    const best = parseInt(getCookie('pk_best') || '0', 10) || 0;
-    const streak = parseInt(getCookie('pk_best_streak') || '0', 10) || 0;
-    if (best <= 0 && streak <= 0) return 0;
+    // Un cookie absent, illisible ou négatif vaut 0 : l'XP ne recule jamais.
+    const best = Math.max(0, parseInt(getCookie('pk_best') || '0', 10) || 0);
+    const streak = Math.max(0, parseInt(getCookie('pk_best_streak') || '0', 10) || 0);
     return Math.floor(best / 5) + streak * 2;
   }
 
@@ -237,6 +237,7 @@ const PokefeetXP = (function () {
     computeTotalXP: computeTotalXP,
     computeDailyXP: computeDailyXP,
     computeWeeklyXP: computeWeeklyXP,
+    computeMarathonXP: computeMarathonXP,
     dailyXP: dailyXP,
     weeklyXP: weeklyXP,
     getLevel: getLevel,

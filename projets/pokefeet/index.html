@@ -33,6 +33,7 @@
   <link rel="icon" type="image/x-icon" href="./icon.png">
 </head>
 <body>
+  <script src="js/core/theme-boot.js"></script>
   <main id="app">
     <div class="deco n1"></div>
     <div class="deco n2"></div>
@@ -53,6 +54,10 @@
           <a class="big-btn" href="daily.html" style="flex:1;" data-tag="customizables-button">Daily Challenge</a>
           <a class="big-btn" href="weekly.html" style="flex:1;" data-tag="customizables-button">Weekly Challenge</a>
         </div>
+        <div class="row-buttons" aria-hidden="false" style="gap:10px;">
+          <a class="big-btn" href="weekly-match.html" style="flex:1;" data-tag="customizables-button" data-i18n="home.matchWeekly">Weekly Match</a>
+          <a class="big-btn" href="match.html" style="flex:1;" data-tag="customizables-button" data-i18n="home.matchPrivate">Private Match</a>
+        </div>
         <a class="big-btn secondary" href="old_challenges.html" style="margin-top:6px; text-align:center;" data-i18n="home.pastChallenges">Défis passés</a>
 
         <a class="big-btn" data-tag="customizables-button" href="list_challenges.html" style="margin-top:6px; text-align:center;" data-i18n="home.bonusChallenges">Challenges Bonus</a>
@@ -72,6 +77,8 @@
 
         <a class="big-btn blue" href="profile.html" data-i18n="home.profile">Profil</a>
 
+        <a class="big-btn secondary" href="amis.html" style="margin-top:4px; text-align:center;" data-i18n="home.friends">Amis</a>
+
         <div class="subtitle" data-i18n="home.modeDesc">Daily : un défi par jour — Weekly : 10 Pokémon par semaine</div>
       </div>
     </section>
@@ -88,6 +95,7 @@
   <script src="js/i18n/language-switcher.js"></script>
   <script src="js/ui/footer.js"></script>
   <script src="js/i18n/setup.js"></script>
+  <script src="js/data/account.js"></script>
   <script src="js/data/migration.js"></script>
   <script src="js/data/challenge-storage.js"></script>
   <script src="js/data/data-files.js"></script>
@@ -136,6 +144,7 @@
       } catch (e) { /* sheet inaccessible, on ignore silencieusement */ }
     })();
   </script>
+  <script src="js/data/changelog.js"></script>
   <script src="js/ui/whats-new.js"></script>
   <script src="js/pwa.js"></script>
 </body>

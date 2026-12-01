@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#060c18" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="Pokefeet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pokefeet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <title>Pokefeet — Weekly Match</title>
+  <meta name="description" content="Pokefeet Weekly Match — 20 Pokémon, 120 secondes par round, un scoreboard commun. Devinez le plus vite possible pour marquer un maximum de points." />
+  <meta name="keywords" content="Pokefeet, weekly match, match Pokémon, scoreboard Pokémon, deviner Pokémon" />
+  <meta name="author" content="MythMega" />
+  <link rel="canonical" href="https://web.jmdev.fr/projets/pokefeet/weekly-match.html" />
+  <link rel="alternate" href="https://web.jmdev.fr/projets/pokefeet/weekly-match.html" hreflang="fr" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://web.jmdev.fr/projets/pokefeet/weekly-match.html" />
+  <meta property="og:title" content="Pokefeet — Weekly Match" />
+  <meta property="og:description" content="20 Pokémon contre la montre, un scoreboard commun." />
+  <meta property="og:site_name" content="MythMega — jmdev" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Pokefeet — Weekly Match" />
+  <meta name="twitter:description" content="20 Pokémon contre la montre, un scoreboard commun." />
+  <link rel="icon" type="image/x-icon" href="./icon.png">
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/cosmetics.css" />
+  <link rel="stylesheet" href="styles/text-shadow.css" />
+  <link rel="stylesheet" href="styles/game-controls.css" />
+  <link rel="stylesheet" href="styles/match.css" />
+  <link rel="stylesheet" href="styles/community.css" />
+</head>
+<body>
+  <script src="js/core/theme-boot.js"></script>
+  <main id="app">
+    <div class="deco n1"></div>
+    <div class="deco n2"></div>
+    <div class="deco n3"></div>
+    <div class="deco n4"></div>
+    <div class="deco-secondary n11"></div>
+    <div class="deco-secondary n12"></div>
+    <header>
+      <h1 data-i18n="match.title">Pokefeet Weekly Match</h1>
+      <i data-i18n="match.subtitle">20 Pokémon — une seule liste par semaine</i>
+      <div class="scoreboard">
+        <div class="round-gauge" id="matchDots"></div>
+        <div class="score-display"><span data-i18n="daily.score">Score</span> : <span id="matchScore">0</span></div>
+        <div class="score-display"><span data-i18n="match.timer">Temps</span> : <span id="matchTimer">120</span> s</div>
+      </div>
+    </header>
+
+    <section class="game-area">
+      <div class="center-card match-card">
+        <div id="matchGate" class="match-gate" hidden>
+          <p id="matchGateText"></p>
+          <div class="match-gate-actions">
+            <a class="small-btn" href="profile.html" data-i18n="match.goProfile">Envoyer mon profil</a>
+            <button type="button" id="matchGateCreate" data-tag="customizables-button" data-i18n="cloud.createAccountCreate">Créer mon compte</button>
+            <button type="button" id="matchGateRetry" class="secondary" data-i18n="match.retry">Réessayer</button>
+          </div>
+        </div>
+
+        <div id="matchLobby" class="match-lobby" hidden>
+          <p id="matchIntro" data-i18n="match.intro">Devinez 20 Pokémon le plus vite possible : chaque seconde restante rapporte des points. Il faut avoir envoyé son profil en ligne.</p>
+          <p id="matchAlreadyPlayed" class="match-status" hidden></p>
+          <button type="button" id="matchStart" data-tag="customizables-button" data-i18n="match.start" disabled>Commencer le match</button>
+        </div>
+
+        <div id="matchGame" hidden>
+          <div class="pokemon-image">
+            <img id="matchImg" src="" alt="Pokémon" />
+          </div>
+          <div class="match-timer" aria-hidden="true">
+            <div class="match-timer-fill" id="matchTimerFill"></div>
+          </div>
+          <div class="match-meta">
+            <span id="matchPotential" class="match-potential"></span>
+            <span id="matchFailed" class="failed-attempts hidden"></span>
+          </div>
+          <p id="matchAnswer" class="match-answer" hidden></p>
+          <div class="guess-area">
+            <div class="autocomplete-wrap">
+              <input id="matchInput" type="text" autocomplete="off"
+                     data-i18n-attr="placeholder:daily.placeholder|aria-label:daily.placeholder"
+                     placeholder="Tapez le nom FR ou EN" />
+            </div>
+            <button type="button" id="matchSubmit" data-tag="customizables-button" data-i18n="daily.submit">Valider</button>
+            <button type="button" id="matchSkip" class="secondary" data-i18n="daily.skip">Passer</button>
+          </div>
+          <ul id="matchHints" class="match-hints"></ul>
+        </div>
+
+        <div id="matchDone" hidden>
+          <h3 data-i18n="match.finished">Match terminé</h3>
+          <div class="match-result-grid">
+            <div class="match-result">
+              <span data-i18n="match.score">Score total</span>
+              <strong id="matchTotal">0</strong>
+            </div>
+            <div class="match-result">
+              <span data-i18n="match.found">Pokémon trouvés</span>
+              <strong id="matchFound">0</strong>
+            </div>
+            <div class="match-result">
+              <span data-i18n="match.bestRoundStat">Meilleur round</span>
+              <strong id="matchBestRound">0</strong>
+            </div>
+          </div>
+          <p id="matchSaveStatus" class="match-status" aria-live="polite"></p>
+          <div class="match-done-actions">
+            <button type="button" id="matchResend" class="secondary" data-i18n="match.resend" hidden>Renvoyer les scores</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-card match-stats-card" id="matchStatsCard">
+        <h3 data-i18n="match.yourStats">Vos statistiques Weekly Match</h3>
+        <div class="match-result-grid">
+          <div class="match-result">
+            <span data-i18n="match.played">Matchs joués</span>
+            <strong id="statPlayed">0</strong>
+          </div>
+          <div class="match-result">
+            <span data-i18n="match.foundPlural">Pokémon trouvés</span>
+            <strong id="statFound">0</strong>
+          </div>
+          <div class="match-result">
+            <span data-i18n="match.bestRoundStat">Meilleur round</span>
+            <strong id="statBestRound">0</strong>
+          </div>
+          <div class="match-result">
+            <span data-i18n="match.bestScore">Meilleur match</span>
+            <strong id="statBestTotal">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-card match-board-card" id="matchBoardCard">
+        <div class="match-board-head">
+          <h3 data-i18n="match.board">Scoreboard de la semaine</h3>
+          <button type="button" id="matchRefresh" class="secondary" data-i18n="match.refresh">Actualiser le scoreboard</button>
+        </div>
+        <p class="match-week"><span data-i18n="match.week">Semaine</span> : <span id="matchWeek"></span></p>
+        <p id="matchBoardStatus" class="match-status" aria-live="polite"></p>
+        <div class="match-board-wrap">
+          <table class="match-board">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="match.player">Joueur</th>
+                <th data-i18n="match.total">Total</th>
+                <th data-i18n="match.rounds">Rounds</th>
+                <th data-i18n="match.bestRound">Meilleur round</th>
+              </tr>
+            </thead>
+            <tbody id="matchBoardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="notifications" aria-live="polite"></div>
+    <a href="./index.html"><button id="retourBtn" class="secondary" style="padding:10px 12px;" data-i18n="common.backHome">Retour à l'accueil</button></a>
+  </main>
+
+  <script src="js/core/preferences.js"></script>
+  <script src="js/ui/loader.js"></script>
+  <script src="js/i18n/translate.js"></script>
+  <script src="js/i18n/language-switcher.js"></script>
+  <script src="js/ui/footer.js"></script>
+  <script src="js/i18n/setup.js"></script>
+  <script src="js/core/pokemon.js"></script>
+  <script src="js/core/pokemon-versions.js"></script>
+  <script src="js/data/account.js"></script>
+  <script src="js/data/data-files.js"></script>
+  <script src="js/data/pokemon-files.js"></script>
+  <script src="js/data/config.js"></script>
+  <script src="js/data/cloud-save.js"></script>
+  <script src="js/data/cloud-profile.js"></script>
+  <script src="js/data/cloud-match.js"></script>
+  <script src="js/data/data-manager.js"></script>
+  <script src="js/core/xp.js"></script>
+  <script src="js/core/profile-icons.js"></script>
+  <script src="js/core/pokefav.js"></script>
+  <script src="js/data/profile-summary.js"></script>
+  <script src="js/data/online-account.js"></script>
+  <script src="js/data/cloud-autosave.js"></script>
+
+  <script src="js/ui/autocomplete.js"></script>
+  <script src="js/ui/fx.js"></script>
+  <script src="js/ui/zoom.js"></script>
+  <script src="js/ui/rotate3d.js"></script>
+  <script src="js/features/match/weekly-match.js"></script>
+  <script src="js/features/settings/cosmetics.js"></script>
+  <script src="js/data/changelog.js"></script>
+  <script src="js/ui/whats-new.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

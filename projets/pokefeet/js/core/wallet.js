@@ -5,6 +5,9 @@
 // qui ont déjà acheté est mis à jour d'autant.
 const PokefeetWallet = (function () {
   const PURCHASES_COOKIE = 'pk_shop_purchases';
+  // Photos de profil achetées, stockées en `identifiant:prix` pour que le solde
+  // puisse déduire leur prix sans relire le catalogue des icônes.
+  const ICON_PURCHASES_COOKIE = 'pk_profile_icon_purchases';
   const SHOP_CAT = 'Shop';
 
   let catalog = null;
@@ -42,6 +45,48 @@ const PokefeetWallet = (function () {
     if (ids.indexOf(Number(id)) !== -1) return;
     ids.push(Number(id));
     setPurchasedIds(ids);
+  }
+
+  // ── Photos de profil ───────────────────────────────────────
+  function getIconPurchases() {
+    const raw = getCookie(ICON_PURCHASES_COOKIE);
+    if (!raw) return [];
+    return raw.split(',').map(function (entry) {
+      const parts = entry.split(':');
+      const id = String(parts[0] || '').trim();
+      const price = Math.max(0, Number(parts[1]) || 0);
+      return id ? { id: id, price: price } : null;
+    }).filter(Boolean);
+  }
+
+  function isIconPurchased(id) {
+    const key = String(id);
+    return getIconPurchases().some(function (entry) { return entry.id === key; });
+  }
+
+  function addIconPurchase(id, price) {
+    const purchases = getIconPurchases();
+    const key = String(id);
+    if (purchases.some(function (entry) { return entry.id === key; })) return;
+    purchases.push({ id: key, price: Math.max(0, Number(price) || 0) });
+    setCookie(ICON_PURCHASES_COOKIE, purchases.map(function (entry) {
+      return entry.id + ':' + entry.price;
+    }).join(','));
+  }
+
+  // Achat d'une photo de profil : { ok, error, price, state }
+  async function buyIcon(id, price) {
+    const key = String(id);
+    const amount = Math.max(0, Number(price) || 0);
+    if (isIconPurchased(key)) {
+      return { ok: false, error: 'owned', price: amount, state: await getState() };
+    }
+    const state = await getState();
+    if (state.balance < amount) {
+      return { ok: false, error: 'insufficient', price: amount, state: state };
+    }
+    addIconPurchase(key, amount);
+    return { ok: true, price: amount, state: await getState() };
   }
 
   // ── Catalogue ──────────────────────────────────────────────
@@ -87,17 +132,28 @@ const PokefeetWallet = (function () {
     const totalXP = await PokefeetXP.computeTotalXP();
     const level = PokefeetXP.getLevel(totalXP);
     const bonus = await getLevelBonus(level);
+    // Le meilleur score Marathon entre dans la monnaie à l'échelle 1:1 : il
+    // remplace l'XP Marathon, qui continue de compter pour le niveau.
+    const marathonBest = Math.max(0, parseInt(getCookie('pk_best') || '0', 10) || 0);
+    const earned = totalXP - PokefeetXP.computeMarathonXP() + marathonBest;
     const purchased = getPurchasedIds();
     let spent = 0;
     purchased.forEach(id => { spent += priceOf(items.find(c => Number(c.ID) === id)); });
+    // Un seul décodage du cookie des icônes : la liste et le total dépensé en
+    // viennent, sans relire le cookie deux fois.
+    const iconEntries = getIconPurchases();
+    const iconSpent = iconEntries.reduce(function (sum, entry) { return sum + entry.price; }, 0);
 
     return {
       totalXP: totalXP,
       level: level,
       bonus: bonus,
       purchased: purchased,
-      spent: spent,
-      balance: Math.max(0, totalXP + bonus - spent)
+      iconPurchases: iconEntries.map(function (entry) { return entry.id; }),
+      iconSpent: iconSpent,
+      spent: spent + iconSpent,
+      earned: earned,
+      balance: Math.max(0, earned + bonus - spent - iconSpent)
     };
   }
 
@@ -134,6 +190,10 @@ const PokefeetWallet = (function () {
     getPurchasedIds: getPurchasedIds,
     setPurchasedIds: setPurchasedIds,
     isPurchased: isPurchased,
+    getIconPurchases: getIconPurchases,
+    isIconPurchased: isIconPurchased,
+    addIconPurchase: addIconPurchase,
+    buyIcon: buyIcon,
     loadCatalog: loadCatalog,
     isPurchasable: isPurchasable,
     priceOf: priceOf,

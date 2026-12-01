@@ -1,0 +1,1209 @@
+[
+    {
+        "ID": "level-1",
+        "NameFR": "Sacha",
+        "NameEn": "Ash",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/ash.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 1
+            }
+        ]
+    },
+    {
+        "ID": "level-5",
+        "NameFR": "Ceinture Noire",
+        "NameEn": "Blackbelt",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/blackbelt-gen3rs.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 5
+            }
+        ]
+    },
+    {
+        "ID": "level-10",
+        "NameFR": "Brice",
+        "NameEn": "Brendan",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/brendan-gen3rs.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 10
+            }
+        ]
+    },
+    {
+        "ID": "level-15",
+        "NameFR": "Bianca",
+        "NameEn": "Bianca",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/bianca.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 15
+            }
+        ]
+    },
+    {
+        "ID": "level-20",
+        "NameFR": "Roublard",
+        "NameEn": "Cueball",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/cueball-gen3.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 20
+            }
+        ]
+    },
+    {
+        "ID": "level-25",
+        "NameFR": "Aurore",
+        "NameEn": "Dawn",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/dawn.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 25
+            }
+        ]
+    },
+    {
+        "ID": "level-30",
+        "NameFR": "Pierre",
+        "NameEn": "Brock",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/brock-gen3.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 30
+            }
+        ]
+    },
+    {
+        "ID": "level-35",
+        "NameFR": "Agathe",
+        "NameEn": "Agatha",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/agatha-gen3.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 35
+            }
+        ]
+    },
+    {
+        "ID": "level-40",
+        "NameFR": "Chen",
+        "NameEn": "Oak",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/oak-gen3.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 40
+            }
+        ]
+    },
+    {
+        "ID": "level-45",
+        "NameFR": "Beauté",
+        "NameEn": "Beauty",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/beauty-gen2jp.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 45
+            }
+        ]
+    },
+    {
+        "ID": "level-50",
+        "NameFR": "Blue",
+        "NameEn": "Blue",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/blue.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 50
+            }
+        ]
+    },
+    {
+        "ID": "level-55",
+        "NameFR": "Surfeur",
+        "NameEn": "Boarder",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/boarder.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 55
+            }
+        ]
+    },
+    {
+        "ID": "level-60",
+        "NameFR": "Jongleur",
+        "NameEn": "Juggler",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/juggler.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 60
+            }
+        ]
+    },
+    {
+        "ID": "level-65",
+        "NameFR": "Major Bob",
+        "NameEn": "Lt Surge",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/ltsurge.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 65
+            }
+        ]
+    },
+    {
+        "ID": "level-70",
+        "NameFR": "Pokekid",
+        "NameEn": "Pokekid",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/pokekid.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 70
+            }
+        ]
+    },
+    {
+        "ID": "level-75",
+        "NameFR": "Telekinésiste",
+        "NameEn": "Psychic",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/psychicf-gen3rs.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 75
+            }
+        ]
+    },
+    {
+        "ID": "level-80",
+        "NameFR": "Roxie",
+        "NameEn": "Roxie",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/roxie.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 80
+            }
+        ]
+    },
+    {
+        "ID": "level-85",
+        "NameFR": "Nageur",
+        "NameEn": "Swimmer",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/swimmerm-gen3.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 85
+            }
+        ]
+    },
+    {
+        "ID": "level-90",
+        "NameFR": "Nageuse",
+        "NameEn": "Swimmer",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/swimmerf.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 90
+            }
+        ]
+    },
+    {
+        "ID": "level-95",
+        "NameFR": "Ondine",
+        "NameEn": "Misty",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/misty-lgpe.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 95
+            }
+        ]
+    },
+    {
+        "ID": "level-100",
+        "NameFR": "Red",
+        "NameEn": "Red",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/red-gen1.png",
+        "UnlockConditions": [
+            {
+                "Type": "level",
+                "Value": 100
+            }
+        ]
+    },
+    {
+        "ID": "shop-scout-1",
+        "NameFR": "Retro Bug Catcher",
+        "NameEn": "Super Scout",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/bugcatcher-gen1.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 25
+            }
+        ]
+    },
+    {
+        "ID": "MastersEX-brock",
+        "NameFR": "Pierre MastersEX",
+        "NameEn": "Brock MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/brock-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "MastersEX-misty",
+        "NameFR": "Misty MastersEX",
+        "NameEn": "Misty MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/misty-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "MastersEX-blue",
+        "NameFR": "Blue MastersEX",
+        "NameEn": "Blue MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/blue-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "MastersEX-red",
+        "NameFR": "Red MastersEX",
+        "NameEn": "Red MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/red-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "MastersEX-giovanni",
+        "NameFR": "Giovanni MastersEX",
+        "NameEn": "Giovanni MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/giovanni-masters2.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MastersEX-silver",
+        "NameFR": "Silver MastersEX",
+        "NameEn": "Silver MastersEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/silver-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-lance",
+        "NameFR": "Peter MasterEX",
+        "NameEn": "Lance MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/lance-masters2.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-luth",
+        "NameFR": "Luth masters",
+        "NameEn": "Ethan masters",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/ethan-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-steven",
+        "NameFR": "Steven MasterEX",
+        "NameEn": "Steven MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/steven-masters5.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-wally",
+        "NameFR": "Timmy MasterEX",
+        "NameEn": "Wally MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/wally-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-zinnia",
+        "NameFR": "Amarillys MasterEX",
+        "NameEn": "Zinnia MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/zinnia-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-cynthia",
+        "NameFR": "Cynthia MasterEX",
+        "NameEn": "Cynthia MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/cynthia-masters4.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-sawn",
+        "NameFR": "Aurore MasterEX",
+        "NameEn": "Dawn MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/dawn-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-cyrus",
+        "NameFR": "Cyrus MasterEX",
+        "NameEn": "Cyrus MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/cyrus-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-n",
+        "NameFR": "N MasterEX",
+        "NameEn": "N MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/n-masters3.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-cheren",
+        "NameFR": "Tcheren masters",
+        "NameEn": "Cheren masters",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/cheren-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-bianca",
+        "NameFR": "Bianca masters",
+        "NameEn": "Bianca masters",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/bianca-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-lysandre",
+        "NameFR": "Lysandre MasterEX",
+        "NameEn": "Lysandre MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/lysandre-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-diantha",
+        "NameFR": "Dianthéa MasterEX",
+        "NameEn": "Diantha MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/diantha-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-sycamore",
+        "NameFR": "Platane MasterEX",
+        "NameEn": "Sycamore MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/sycamore-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-lilie",
+        "NameFR": "Lillie MasterEX",
+        "NameEn": "Lillie MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/lillie-masters4.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-lusamine",
+        "NameFR": "Elsa-Mina MasterEX",
+        "NameEn": "Lusamine MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/lusamine-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-gladion",
+        "NameFR": "Gladio MasterEX",
+        "NameEn": "Gladion MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/gladion-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-guzma",
+        "NameFR": "Guzma MasterEX",
+        "NameEn": "Guzma MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/guzma-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-leon",
+        "NameFR": "Tarak MasterEX",
+        "NameEn": "Leon MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/leon-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-hop",
+        "NameFR": "Nabil masters",
+        "NameEn": "Hop masters",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/hop-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-sonia",
+        "NameFR": "Sonia MasterEX",
+        "NameEn": "Sonia MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/sonia-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-bede",
+        "NameFR": "Travis MasterEX",
+        "NameEn": "Bede MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/bede-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-marnie",
+        "NameFR": "Rosamary masters3",
+        "NameEn": "Marnie masters3",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/marnie-masters3.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-nemona",
+        "NameFR": "Menzi MasterEX",
+        "NameEn": "Nemona MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/nemona-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-MasterEX-arven",
+        "NameFR": "Arven MasterEX",
+        "NameEn": "Arven MasterEX",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/arven-masters.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "shop-ai-sada",
+        "NameFR": "IA Olim",
+        "NameEn": "Sada AI",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/sada-ai.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 350
+            }
+        ]
+    },
+    {
+        "ID": "shop-ai-turo",
+        "NameFR": "IA Turum",
+        "NameEn": "Turo ai",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/turo-ai.png",
+        "UnlockConditions": [
+            {
+                "Type": "shop",
+                "Value": 2500
+            }
+        ]
+    },
+    {
+        "ID": "challenge-venimous-1",
+        "NameFR": "Bug Catcher Venimeux",
+        "NameEn": "Scout Venimeux",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/bugcatcher-gen2.png",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 6
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-1",
+        "NameFR": "Poké Fiertés",
+        "NameEn": "Pridemons",
+        "path": "./img/profile/challenge-pi-1.png",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 1
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-2",
+        "NameFR": "Quizz Découverte de Kanto",
+        "NameEn": "Kanto Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 2
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-3",
+        "NameFR": "Quizz Découverte de Johto",
+        "NameEn": "Johto Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 3
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-4",
+        "NameFR": "Quizz Découverte de Hoenn",
+        "NameEn": "Hoenn Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 4
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-5",
+        "NameFR": "Quizz Découverte de Sinnoh",
+        "NameEn": "Sinnoh Discovery Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 5
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-6",
+        "NameFR": "Quizz Venimeux",
+        "NameEn": "Poisonous Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 6
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-7",
+        "NameFR": "Quizz Rayon de soleil",
+        "NameEn": "Sunray Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 7
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-8",
+        "NameFR": "Quizz Clair de lune",
+        "NameEn": "Moonlight Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 8
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9",
+        "NameFR": "Quizz A la Piscine!",
+        "NameEn": "To The Pool! Quizz",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-10",
+        "NameFR": "1G - Pokémon Rouge",
+        "NameEn": "1G - Pokémon Red",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 10
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-11",
+        "NameFR": "1G - Pokémon Vert",
+        "NameEn": "1G - Pokémon Green",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 11
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-12",
+        "NameFR": "1G - Pokémon Jaune",
+        "NameEn": "1G - Pokémon Yellow",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 12
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-13",
+        "NameFR": "2G - Pokémon Or",
+        "NameEn": "2G - Pokémon Gold",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 13
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-14",
+        "NameFR": "2G - Pokémon Argent",
+        "NameEn": "2G - Pokémon Silver",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 14
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-15",
+        "NameFR": "2G - Pokémon Cristal",
+        "NameEn": "2G - Pokémon Crystal",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 15
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-16",
+        "NameFR": "3G - Pokémon Rubis",
+        "NameEn": "3G - Pokémon Ruby",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 16
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-17",
+        "NameFR": "3G - Pokémon Saphir",
+        "NameEn": "3G - Pokémon Sapphire",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 17
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-18",
+        "NameFR": "4G - Pokémon Diamant",
+        "NameEn": "4G - Pokémon Diamond",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 18
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-19",
+        "NameFR": "4G - Pokémon Perle",
+        "NameEn": "4G - Pokémon Pearl",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 19
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-20",
+        "NameFR": "5G - Pokémon Blanc",
+        "NameEn": "5G - Pokémon White",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 20
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-21",
+        "NameFR": "5G - Pokémon Noir",
+        "NameEn": "5G - Pokémon Black",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 21
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-22",
+        "NameFR": "Arachnophobie",
+        "NameEn": "Arachnophobia",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 22
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-23",
+        "NameFR": "Fantasmiaougorique",
+        "NameEn": "Meowstastic",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 23
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-24",
+        "NameFR": "Starter Pack",
+        "NameEn": "Starter Pack",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 24
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-25",
+        "NameFR": "Dieu",
+        "NameEn": "Dieu",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 25
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-26",
+        "NameFR": "Type Variable",
+        "NameEn": "Mega Changing Type",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 26
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-27",
+        "NameFR": "6G - Pokémon X",
+        "NameEn": "6G - Pokémon X",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 27
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-28",
+        "NameFR": "6G - Pokémon Y",
+        "NameEn": "6G - Pokémon Y",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 28
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-29",
+        "NameFR": "MEGA Z-A",
+        "NameEn": "MEGA Z-A",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 29
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-30",
+        "NameFR": "MEGA XY",
+        "NameEn": "MEGA XY",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 30
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-31",
+        "NameFR": "Mega-Evolutions Terrifiantes",
+        "NameEn": "Terrifying Mega-Evolutions",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 31
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-50",
+        "NameFR": "1G-OU meilleurs Pokémons",
+        "NameEn": "1G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 50
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-51",
+        "NameFR": "2G-OU meilleurs Pokémons",
+        "NameEn": "2G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 51
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-52",
+        "NameFR": "3G-OU meilleurs Pokémons",
+        "NameEn": "3G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 52
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-54",
+        "NameFR": "4G-OU meilleurs Pokémons",
+        "NameEn": "4G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 54
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-55",
+        "NameFR": "5G-OU meilleurs Pokémons",
+        "NameEn": "5G-OU best Pokémons",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 55
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-56",
+        "NameFR": "6G meilleure méga",
+        "NameEn": "6G best Mega",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 56
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-101",
+        "NameFR": "Selection JMDEV",
+        "NameEn": "JMDEV's Selection",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 101
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-102",
+        "NameFR": "Halloween 2026",
+        "NameEn": "Halloween 2026",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 102
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-103",
+        "NameFR": "TDOR",
+        "NameEn": "TDOR",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 103
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9001",
+        "NameFR": "La volière",
+        "NameEn": "Bird House",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9001
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9002",
+        "NameFR": "Les favoris d'intertet",
+        "NameEn": "\"intertet\" 's Favorites",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9002
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9003",
+        "NameFR": "Juste des pokémons cool ^^",
+        "NameEn": "Just cool pokémons ^^",
+        "path": "./img/profile/",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9003
+            }
+        ]
+    },
+    {
+        "ID": "challenge-pi-9004",
+        "NameFR": "Mes oignons (Je m'emmêle)",
+        "NameEn": "My own",
+        "path": "./img/profile/challenge-pi-9004.png",
+        "UnlockConditions": [
+            {
+                "Type": "challenge",
+                "Value": 9004
+            }
+        ]
+    },
+    {
+        "ID": "default",
+        "NameFR": "Default",
+        "NameEn": "Default",
+        "path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/trainer/wally.png",
+        "UnlockConditions": []
+    }
+]

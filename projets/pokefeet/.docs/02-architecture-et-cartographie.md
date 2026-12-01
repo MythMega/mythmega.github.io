@@ -4,7 +4,7 @@
 
 ## 1. Type d'application
 
-Application **statique multipage** (MPA), sans build, sans framework, sans backend :
+Application **statique multipage** (MPA), sans build, sans framework, sans backend applicatif (le Worker facultatif de sauvegarde en ligne est décrit en doc 04 §6.5) :
 
 - 21 pages applicatives HTML + `offline.html`, chacune est une page autonome ;
 - 37 fichiers JavaScript chargés par balises `<script>` classiques (IIFE ou classes globales), plus `sw.js` ;
@@ -37,7 +37,9 @@ Il n'y a **ni bundler, ni modules ES, ni transpilation**. Un `package.json` mini
 │   │   └── preferences.js          # préférences cookies (animations, son, alertes, notifications)
 │   ├── data/                       # persistance, migration, sauvegarde
 │   │   ├── migration.js
-│   │   ├── data-manager.js
+│   │   ├── data-manager.js      # export/import du fichier de sauvegarde
+│   │   ├── account.js           # UUID du compte (cookie pk_account_uuid)
+│   │   ├── cloud-save.js        # client de la sauvegarde en ligne
 │   │   ├── dex.js
 │   │   ├── challenge-storage.js
 │   │   ├── daily-to-dex-import.js
@@ -51,7 +53,7 @@ Il n'y a **ni bundler, ni modules ES, ni transpilation**. Un `package.json` mini
 │   │   ├── dex/dex-ui.js
 │   │   ├── history/{history,history-curve,old-daily}.js
 │   │   ├── stats/stats.js
-│   │   ├── settings/{cosmetics,profile}.js
+│   │   ├── settings/{cosmetics,account-settings}.js
 │   │   └── credits/credits.js
 │   ├── i18n/
 │   │   ├── translate.js
@@ -231,7 +233,7 @@ La réorganisation **ne change aucun identifiant de stockage** :
 | Cookies | `pk_daily_result_v2`, `pk_best`, `pk_best_streak`, `pk_cosmetic_bg`, `pk_cosmetic_btn`, `pk_pseudo`, `pokefeet_language` |
 | `localStorage` | `pk_practice_session` |
 | `sessionStorage` | `challenge_manager_state` |
-| Export | `POKEFEET_SAVE v2`, mêmes champs `daily`, `weekly`, `best`, `marathon`, `challenges` |
+| Export | `POKEFEET_SAVE v3`, champs `account`, `daily`, `weekly`, `best`, `marathon`, `challenges` |
 
 Les 35 fichiers JS sont **identiques octet pour octet** (hors fins de ligne) à leurs versions d'avant déplacement. Les URLs HTML et les paramètres (`?date=`, `?week=`, `?challengeid=`, `?statut=`, `?code=`) sont inchangés.
 

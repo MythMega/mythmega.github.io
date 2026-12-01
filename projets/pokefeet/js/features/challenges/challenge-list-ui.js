@@ -71,6 +71,17 @@ const ChallengeListUI = (function () {
             console.error('[ChallengeListUI] Error loading cosmetics:', e);
         }
 
+        // Icônes de profil débloquées par ce défi (condition `challenge` de
+        // `data/profile_icons.json`) : elles font aussi partie des récompenses.
+        let profileIcons = [];
+        if (typeof PokefeetProfileIcons !== 'undefined') {
+            try {
+                profileIcons = await PokefeetProfileIcons.load();
+            } catch (e) {
+                console.error('[ChallengeListUI] Error loading profile icons:', e);
+            }
+        }
+
         var filteredChallenges = [];
         for (const c of challenges) {
             var tab = c.Tab || 'Challenge';
@@ -154,6 +165,18 @@ const ChallengeListUI = (function () {
                         }
                     }
                 }
+                // Icônes de profil débloquées en terminant ce challenge, avec
+                // leur nom dans la langue courante.
+                profileIcons.forEach(function(icon) {
+                    var unlocksIcon = (icon.UnlockConditions || []).some(function(c) {
+                        return String(c.Type) === 'challenge' && String(c.Value) === String(challenge.ID);
+                    });
+                    if (!unlocksIcon) return;
+                    rewardsHTML += '<span class="reward-badge cosmetic">' +
+                        T('challenges.iconReward', 'Icône de profil : {name}')
+                            .replace('{name}', PokefeetProfileIcons.name(icon)) +
+                        '</span>';
+                });
                 // 1 XP = 1 Pokédollar : le challenge rapporte aussi autant de P
                 if (xpReward > 0) {
                     rewardsHTML += '<span class="reward-badge xp">+' + xpReward + ' XP</span>';

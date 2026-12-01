@@ -16,7 +16,11 @@
 
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
-import { DEFAULT_TROPHY_ICON, resolveTrophyIcon } from '../../business/TrophyManager.js';
+import {
+  DEFAULT_TROPHY_ICON,
+  resolveTrophyIcon,
+  TrophyManager,
+} from '../../business/TrophyManager.js';
 import { TitleManager } from '../../business/TitleManager.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
@@ -245,7 +249,7 @@ export class TrophyDetail {
    * @returns {HTMLDivElement} The track, filled to the trophy progress.
    */
   static buildProgress(trophy, className = 'trophy__track') {
-    const percent = Math.round((trophy.progress ?? 0) * 100);
+    const percent = TrophyManager.progressPercent(TrophyManager.displayProgress(trophy));
     const track = document.createElement('div');
     track.className = className;
     const fill = document.createElement('div');

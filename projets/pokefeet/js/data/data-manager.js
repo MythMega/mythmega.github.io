@@ -1,10 +1,9 @@
 // data.js
 // Gestion stockage : IndexedDB pour pk_daily_result_v2, cookie pour pk_best
 const DataManager = (function () {
-  const COOKIE_DAILY = 'pk_daily_result_v2';
   const COOKIE_BEST = 'pk_best';
   const COOKIE_BEST_STREAK = 'pk_best_streak';
-  const EXPORT_VERSION = 'v2';
+  const EXPORT_VERSION = 'v3';
   const DB_NAME = 'PokefeetDB';
   const DB_VERSION = 4;
   const STORE_NAME = 'daily_results';
@@ -315,8 +314,22 @@ const DataManager = (function () {
       ? PokefeetWallet.getPurchasedIds()
       : [];
 
+    // Photo de profil : sélection courante, icônes achetées (identifiant + prix)
+    // et Pokémon favori (index du Pokédex + forme shiny).
+    const favorite = (typeof PokefeetPokefav !== 'undefined') ? PokefeetPokefav.getSelected() : null;
+    const profile = (typeof PokefeetProfileIcons !== 'undefined' || favorite)
+      ? {
+          icon: (typeof PokefeetProfileIcons !== 'undefined') ? PokefeetProfileIcons.getSelectedId() : null,
+          purchases: (typeof PokefeetProfileIcons !== 'undefined') ? PokefeetProfileIcons.getPurchases() : [],
+          pokefav: favorite
+        }
+      : null;
+
     // "best" est conservé à la racine pour la compatibilité avec les anciens fichiers/versions
-    return { daily, weekly, best, marathon: { bestScore: best, bestStreak }, challenges, purchases };
+    const account = (typeof PokefeetAccount !== 'undefined')
+      ? { uuid: PokefeetAccount.get() }
+      : null;
+    return { account, daily, weekly, best, marathon: { bestScore: best, bestStreak }, challenges, purchases, profile };
   }
 
   // --- create export file content (async) ---
@@ -512,6 +525,34 @@ const DataManager = (function () {
       notify(T('data.challengeImportError', "Erreur lors de l'import des challenges"), 'fail');
     }
 
+    // Photos de profil : union des achats, puis sélection si l'icône est bien
+    // débloquée sur cet appareil (niveau, challenge ou achat).
+    if (payload.profile && typeof PokefeetProfileIcons !== 'undefined') {
+      try {
+        const iconPurchases = Array.isArray(payload.profile.purchases) ? payload.profile.purchases : [];
+        iconPurchases.forEach(function (entry) {
+          if (!entry || !entry.id) return;
+          if (typeof PokefeetWallet !== 'undefined' && PokefeetWallet.addIconPurchase) {
+            PokefeetWallet.addIconPurchase(String(entry.id), Number(entry.price) || 0);
+          }
+        });
+        await PokefeetProfileIcons.load(true);
+        const selected = payload.profile.icon;
+        if (selected) {
+          const icon = PokefeetProfileIcons.byId(selected);
+          if (icon && PokefeetProfileIcons.isUnlocked(icon)) PokefeetProfileIcons.select(icon.ID);
+        }
+      } catch (e) {
+        console.error('Error merging profile icon', e);
+      }
+    }
+
+    // Pokémon favori : la sauvegarde importée impose son choix.
+    if (payload.profile && payload.profile.pokefav && typeof PokefeetPokefav !== 'undefined') {
+      const favorite = payload.profile.pokefav;
+      if (favorite && favorite.index) PokefeetPokefav.select(favorite.index, Boolean(favorite.shiny));
+    }
+
     // Thèmes achetés à la Poké-Boutique : fusion par union,
     // on ne retire jamais un achat existant lors d'un import.
     if (typeof PokefeetWallet !== 'undefined' && PokefeetWallet.setPurchasedIds) {
@@ -533,6 +574,41 @@ const DataManager = (function () {
     return true;
   }
 
+  // Une sauvegarde sans UUID est une ancienne sauvegarde : elle rejoint le compte
+  // courant. Une sauvegarde qui porte un autre UUID est refusée.
+  function checkSaveOwnership(payload) {
+    const uuid = payload && payload.account && payload.account.uuid;
+    if (!uuid) {
+      if (payload && typeof payload === 'object' && typeof PokefeetAccount !== 'undefined') {
+        payload.account = { uuid: PokefeetAccount.get() };
+      }
+      return { ok: true };
+    }
+    if (typeof PokefeetAccount === 'undefined' || !PokefeetAccount.matches(uuid)) {
+      return {
+        ok: false,
+        code: 'uuid_mismatch',
+        error: T('data.uuidMismatch', 'Cette sauvegarde appartient à un autre compte (UUID différent). Copiez l\'identifiant du compte d\'origine depuis les paramètres de cet appareil.')
+      };
+    }
+    return { ok: true };
+  }
+
+  // Lit, vérifie et fusionne un texte de sauvegarde. Renvoie { ok } ou { ok: false, error }.
+  async function importSaveText(text) {
+    const parsed = parseImportText(text);
+    if (parsed.error) {
+      return { ok: false, error: T('data.invalidFile', 'Fichier invalide : {msg}').replace('{msg}', parsed.error) };
+    }
+    if (fnv1a32Hex(parsed.jsonStr) !== parsed.hashStr) {
+      return { ok: false, error: T('data.fileModified', "Erreur : le fichier a été modifié, c'est vilain de tricher") };
+    }
+    const ownership = checkSaveOwnership(parsed.payload);
+    if (!ownership.ok) return ownership;
+    const merged = await mergePayloadIntoCookies(parsed.payload);
+    return merged ? { ok: true } : { ok: false, error: T('data.importFailed', 'Import échoué') };
+  }
+
   // --- public handlers for full-file export/import ---
   async function onExportClick() {
     const text = await createExportText();
@@ -548,24 +624,12 @@ const DataManager = (function () {
     const reader = new FileReader();
     reader.onload = async function (e) {
       const txt = String(e.target.result || '');
-      const parsed = parseImportText(txt);
-      if (parsed.error) {
-        notify(T('data.invalidFile', 'Fichier invalide : {msg}').replace('{msg}', parsed.error), 'fail');
-        return;
-      }
-      // verify hash
-      const computed = fnv1a32Hex(parsed.jsonStr);
-      if (computed !== parsed.hashStr) {
-        notify(T('data.fileModified', "Erreur : le fichier a été modifié, c'est vilain de tricher"), 'fail');
-        return;
-      }
-      // merge
-      const ok = await mergePayloadIntoCookies(parsed.payload);
-      if (ok) {
+      const result = await importSaveText(txt);
+      if (result.ok) {
         notify(T('data.importDone', 'Import terminé et fusionné'), 'success');
         renderCurrentCookiesPreview();
       } else {
-        notify(T('data.importFailed', 'Import échoué'), 'fail');
+        notify(result.error || T('data.importFailed', 'Import échoué'), 'fail');
       }
     };
     reader.onerror = function () {
@@ -953,6 +1017,9 @@ const DataManager = (function () {
   }
 
   return {
-    init
+    init,
+    createSaveText: createExportText,
+    importSaveText,
+    buildPayloadObj
   };
 })();

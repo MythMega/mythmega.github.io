@@ -21,7 +21,7 @@ import friendshipManager from '../../business/FriendshipManager.js';
 import titleManager, { TitleManager } from '../../business/TitleManager.js';
 import boosterManager from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
-import trophyManager, { DEFAULT_TROPHY_ICON } from '../../business/TrophyManager.js';
+import trophyManager, { DEFAULT_TROPHY_ICON, TrophyManager } from '../../business/TrophyManager.js';
 import TrophyDetail from '../components/TrophyDetail.js';
 import { decodeBinderCode } from '../../utils/BinderCode.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
@@ -94,6 +94,7 @@ export class SocialView {
     this.detailLikes = query('[data-social-detail-likes]');
     this.detailFriendship = query('[data-social-detail-friendship]');
     this.detailLike = query('[data-social-detail-like]');
+    this.detailTrade = query('[data-social-detail-trade]');
     this.detailFavorites = query('[data-social-detail-favorites]');
     this.detailBinder = query('[data-social-detail-binder]');
     this.detailWishlistButton = query('[data-social-detail-wishlist]');
@@ -222,6 +223,7 @@ export class SocialView {
       ['[data-social-detail-likes]', this.detailLikes],
       ['[data-social-detail-friendship]', this.detailFriendship],
       ['[data-social-detail-like]', this.detailLike],
+      ['[data-social-detail-trade]', this.detailTrade],
       ['[data-social-detail-favorites]', this.detailFavorites],
       ['[data-social-detail-binder]', this.detailBinder],
       ['[data-social-binder-modal]', this.binderModal],
@@ -285,7 +287,7 @@ export class SocialView {
    */
   handleViewActivated() {
     if (this.activeTab === 'trade' && this.tradeView) {
-      this.tradeView.activate();
+      void this.tradeView.activate();
       return;
     }
     void this.reload();
@@ -349,6 +351,7 @@ export class SocialView {
     });
     this.listen(this.detailUnfollow, 'click', () => this.openUnfollowConfirmation());
     this.listen(this.detailLike, 'click', () => void this.likeFriend());
+    this.listen(this.detailTrade, 'click', () => void this.startTradeWithFriend());
     this.listen(this.detailModal, 'click', (event) => {
       if (event.target === this.detailModal) this.closeFriend();
     });
@@ -450,6 +453,28 @@ export class SocialView {
         this.tradeView?.deactivate();
       }
     }));
+    // The online account just disappeared: its cards, its favourites and its secret code are gone,
+    // so the Follow List is emptied instead of keeping the list that was on screen.
+    this.unsubscribers.push(eventBus.on(EVENTS.SOCIAL_RESET, () => this.handleSocialReset()));
+  }
+
+  /**
+   * Forgets the Follow List after the online data of the account was deleted.
+   *
+   * Only the social state is cleared: the friendship XP lives in its own store and is kept on
+   * purpose, so following the same players again after a republication finds the same stars.
+   *
+   * @returns {void}
+   */
+  handleSocialReset() {
+    this.following = [];
+    this.cards = new Map();
+    this.likes = new Map();
+    this.favorites = new Map();
+    this.wishlists = new Map();
+    this.setFeedback(null);
+    void this.renderCount();
+    void this.renderList();
   }
 
   /**
@@ -1563,7 +1588,7 @@ export class SocialView {
       trophy.unlocked
         ? i18n.t('trophy.unlocked')
         : i18n.t('social.favorite.trophy.progress', {
-          percent: Math.round((trophy.progress ?? 0) * 100),
+          percent: TrophyManager.progressPercent(trophy.progress ?? 0),
         })
     ));
     comparison.appendChild(rows);

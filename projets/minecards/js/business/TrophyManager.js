@@ -687,7 +687,14 @@ export class TrophyManager {
               ? 'trophy.booster.completion.desc'
               : 'trophy.booster.completionPrintings.desc',
             icon: buildTrophyIconPath(set.setId, TROPHY_ICON_FOLDERS.COMPLETION, tier.rarity),
-            params: { set: set.name, rarityKey: `trophy.rarity.${tier.rarity}`, owned, total, percent: Math.round(percent), target: tier.target },
+            params: {
+              set: set.name,
+              rarityKey: `trophy.rarity.${tier.rarity}`,
+              owned,
+              total,
+              percent: TrophyManager.progressPercent(percent / 100),
+              target: tier.target,
+            },
             progress: tier.target > 0 ? Math.min(percent / tier.target, 1) : 1,
             unlocked: percent >= tier.target,
             experience: null,
@@ -1185,7 +1192,8 @@ export class TrophyManager {
    */
   static displayProgress(trophy) {
     if (trophy?.unlocked) return 1;
-    return Math.min(Math.max(Number(trophy?.progress) || 0, 0), 1);
+    const progress = Number(trophy?.progress);
+    return Number.isFinite(progress) ? Math.max(0, Math.min(progress, 1)) : 0;
   }
 
   /**

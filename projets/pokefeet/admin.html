@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060c18" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="Pokefeet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pokefeet" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/pwa-install.css" />
+  <link rel="stylesheet" href="styles/admin.css" />
+  <title>Pokefeet — Administration des sauvegardes</title>
+  <meta name="description" content="Éditeur de sauvegardes Pokefeet, réservé à l'administration." />
+</head>
+<body class="admin-body">
+
+<!-- VERROU -->
+<div id="adminOverlay" class="admin-gate">
+  <form id="adminGateForm" class="admin-gate-box">
+    <div class="admin-gate-icon" aria-hidden="true">🔒</div>
+    <h1>Administration</h1>
+    <p>Éditeur de sauvegardes Pokefeet.</p>
+    <input id="adminPassword" type="password" placeholder="Mot de passe" autocomplete="off" />
+    <button id="adminGateBtn" type="submit">Entrer</button>
+    <p id="adminGateError" class="admin-error" role="alert"></p>
+  </form>
+</div>
+
+<!-- ÉDITEUR -->
+<main id="adminApp" class="admin-app" hidden>
+  <header class="admin-head">
+    <h1>Administration — sauvegardes</h1>
+    <p class="admin-sub">Chargez une sauvegarde, modifiez chaque module, puis retéléchargez-la re-signée.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="admin-module-head">
+      <h2>Charger une sauvegarde</h2>
+      <span class="admin-module-hint">fichier .txt ou texte collé</span>
+    </div>
+    <div class="admin-load">
+      <input id="adminFile" type="file" accept=".txt,text/plain" />
+      <textarea id="adminPaste" rows="4" spellcheck="false"
+                placeholder="Coller ici le contenu d'une sauvegarde POKEFEET_SAVE…"></textarea>
+      <button id="adminLoadPaste" type="button" class="admin-btn">Analyser le texte collé</button>
+    </div>
+    <p id="adminStatus" class="admin-status" role="status"></p>
+    <p id="adminCatalogStatus" class="admin-status"></p>
+  </section>
+
+  <div id="adminModules" class="admin-modules"></div>
+
+  <section id="adminActions" class="admin-card admin-actions" hidden>
+    <button id="adminDownload" type="button" class="admin-btn">Télécharger la sauvegarde modifiée</button>
+    <button id="adminReset" type="button" class="admin-btn admin-btn-ghost">Tout effacer</button>
+    <span id="adminDownloadStatus" class="admin-status"></span>
+  </section>
+</main>
+
+<script src="js/admin/save-editor.js"></script>
+<script src="js/admin/save-catalog.js"></script>
+<script src="js/admin/admin-page.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

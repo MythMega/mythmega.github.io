@@ -1371,11 +1371,16 @@ export class BoosterManager {
    *
    * @param {unknown} raw - Stored statistics.
    * @returns {{boostersOpened: number, boostersOpenedBySet: Record<string, number>, drawsByRarity: Record<string, number>, drawsByCard: Record<string, number>, soldByRarity: Record<string, number>, questsCompleted: number, daysConnected: number, cardsSold: number}}
-   *   Statistics guaranteed to be writable, with every rarity initialized to zero.
+   *   Statistics guaranteed to be writable, with every rarity initialized to zero; the counters this
+   *   method does not rebuild are carried over from the stored record.
    */
   normalizeStats(raw) {
     const source = raw && typeof raw === 'object' ? raw : {};
     const stats = {
+      // Every counter the record already carries is kept: this normalizer runs before a pack writes
+      // `stats` back, and a field it does not rebuild (the crafting counters, the friends peak, the
+      // likes, the best friend) must not disappear with that write. `TrophyManager` reads them.
+      ...source,
       boostersOpened:
         Number.isInteger(source.boostersOpened) && source.boostersOpened >= 0 ? source.boostersOpened : 0,
       godpacksOpened:

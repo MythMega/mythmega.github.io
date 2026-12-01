@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/cosmetics.css" />
   <link rel="stylesheet" href="styles/community.css" />
+  <link rel="stylesheet" href="styles/changelog.css" />
   <link rel="stylesheet" href="styles/text-shadow.css" />
   <script src="js/core/preferences.js"></script>
 </head>
@@ -50,6 +51,7 @@
     <div class="dm-tabs">
       <button class="dm-tab-btn active" data-tab="params" data-i18n="dataManagement.tabParams">Paramètres</button>
       <button class="dm-tab-btn" data-tab="profile" data-i18n="dataManagement.tabProfile">Profil</button>
+      <button class="dm-tab-btn" data-tab="notes" data-i18n="dataManagement.tabNotes">Notes de mise à jour</button>
       <button class="dm-tab-btn" data-tab="data" data-i18n="dataManagement.tabData">Données</button>
       <button class="dm-tab-btn" data-tab="dev" data-i18n="dataManagement.tabDev">Développeur</button>
     </div>
@@ -215,7 +217,15 @@
         <div id="accountStatus" class="dm-result" style="min-height:1.3em;"></div>
       </div>
 
-      <!-- Onglet 3 : Données -->
+      <!-- Onglet 3 : Notes de mise à jour -->
+      <div id="dmPanelNotes" class="dm-panel center-card" style="max-width:760px;">
+        <h3 class="dm-panel-title" data-i18n="dataManagement.notesTitle">Notes de mise à jour</h3>
+        <div id="changelogNotes" class="changelog-notes">
+          <p class="dm-help" data-i18n="dataManagement.notesLoading">Chargement des notes…</p>
+        </div>
+      </div>
+
+      <!-- Onglet 4 : Données -->
       <div id="dmPanelData" class="dm-panel center-card" style="max-width:760px;">
         <h3 class="dm-panel-title" data-i18n="dataManagement.saveRestore">Sauvegarder ou restaurer vos données</h3>
 
@@ -258,6 +268,19 @@
             </div>
             <label class="toggle-switch">
               <input id="cloudAutosaveToggle" type="checkbox" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="dm-row" style="margin-top:12px;">
+            <div class="dm-row-text">
+              <label class="dm-label" for="cloudAutosaveProfileToggle">
+                👤 <span data-i18n="cloud.autosaveProfile">Profil automatique</span>
+              </label>
+              <div class="dm-help" data-i18n="cloud.autosaveProfileDesc">Publie aussi votre profil en ligne après la sauvegarde automatique, pour que vos amis voient vos statistiques à jour.</div>
+              <div id="cloudAutosaveProfileStatus" class="dm-status" aria-live="polite"></div>
+            </div>
+            <label class="toggle-switch">
+              <input id="cloudAutosaveProfileToggle" type="checkbox" />
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -306,7 +329,7 @@
         </div>
       </div>
 
-      <!-- Onglet 4 : Développeur -->
+      <!-- Onglet 5 : Développeur -->
       <div id="dmPanelDev" class="dm-panel center-card" style="max-width:760px;">
         <h3 class="dm-panel-title" data-i18n="dataManagement.dev">Développeur</h3>
 
@@ -489,6 +512,10 @@
         if (!val) { statusEl.textContent = 'Veuillez entrer un pseudo'; statusEl.style.color = 'var(--accent)'; return; }
         if (val.length > 30) { statusEl.textContent = 'Le pseudo ne doit pas dépasser 30 caractères'; statusEl.style.color = '#f59e0b'; return; }
         setCookie('pk_pseudo', val);
+        // Le champ « Pseudo du compte en ligne » envoie ce nouveau pseudo,
+        // au lieu de renvoyer silencieusement l'ancien.
+        var cloudInput = document.getElementById('cloudPseudo');
+        if (cloudInput) cloudInput.value = val;
         statusEl.textContent = 'Pseudo sauvegardé !';
         statusEl.style.color = 'var(--accent)';
       });
@@ -496,6 +523,8 @@
       if (clearBtn) clearBtn.addEventListener('click', function() {
         eraseCookie('pk_pseudo');
         input.value = '';
+        var cloudInput = document.getElementById('cloudPseudo');
+        if (cloudInput) cloudInput.value = '';
         statusEl.textContent = 'Pseudo effacé';
         statusEl.style.color = 'var(--muted)';
       });
@@ -523,6 +552,7 @@
   <script src="js/data/pokemon-files.js"></script>
   <script src="js/core/pokemon-versions.js"></script>
   <script src="js/data/dex.js"></script>
+  <script src="js/data/enforced-data.js"></script>
   <script src="js/data/daily-to-dex-import.js"></script>
   <script src="js/data/data-manager.js"></script>
   <script src="js/data/cloud-save.js"></script>
@@ -533,6 +563,8 @@
   <script src="js/data/cloud-profile.js"></script>
   <script src="js/ui/modal.js"></script>
   <script src="js/features/settings/account-settings.js"></script>
+  <script src="js/data/changelog.js"></script>
+  <script src="js/features/settings/changelog-notes.js"></script>
   <script>
     // Initialize data management bindings
     document.addEventListener('DOMContentLoaded', function() {

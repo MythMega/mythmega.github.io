@@ -226,6 +226,11 @@
     "tabParams": "Settings",
     "tabCustomize": "Customization",
     "tabProfile": "Profile",
+    "tabNotes": "Patch notes",
+    "notesTitle": "Patch notes",
+    "notesLoading": "Loading patches…",
+    "notesEmpty": "No patch notes yet.",
+    "notesError": "Could not load the patch notes.",
     "tabData": "Data",
     "tabDev": "Developer",
     "dev": "Developer",
@@ -676,6 +681,10 @@
     "autosaveDesc": "Uploads your online save at the end of a Daily, a Weekly, a challenge, a Marathon or a match, when your account already exists.",
     "autosaveEnabled": "Automatic upload enabled.",
     "autosaveDisabled": "Automatic upload disabled.",
+    "autosaveProfile": "Automatic profile",
+    "autosaveProfileDesc": "Also publishes your online profile after the automatic save, so your friends see up-to-date stats.",
+    "autosaveProfileEnabled": "Automatic profile enabled.",
+    "autosaveProfileDisabled": "Automatic profile disabled.",
     "createAccountTitle": "Create an online account",
     "createAccountText": "Choose a name: it identifies your account and is visible to other players.",
     "createAccountReasonMatch": "Creating or joining a match requires an online account.",
@@ -754,8 +763,7 @@
     "saving": "Sending scores…",
     "saved": "Scores sent.",
     "saveError": "{count} score(s) not sent — try again.",
-    "resend": "Resend scores",
-    "replay": "Play again"
+    "resend": "Resend scores"
   },
   "customMatch": {
     "title": "Pokefeet Private Match",

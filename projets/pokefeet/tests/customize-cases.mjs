@@ -67,9 +67,9 @@ const SETTINGS_WITHOUT_CUSTOMIZE = {
   settle: "document.readyState === 'complete'",
   checks: [
     {
-      name: 'il ne reste que Paramètres, Profil, Données et Développeur',
+      name: 'les onglets sont Paramètres, Profil, Notes de mise à jour, Données et Développeur',
       expression:
-        "(() => { const tabs = Array.from(document.querySelectorAll('.dm-tab-btn')).map(btn => btn.dataset.tab); return { ok: tabs.join(',') === 'params,profile,data,dev', detail: tabs.join(',') }; })()"
+        "(() => { const tabs = Array.from(document.querySelectorAll('.dm-tab-btn')).map(btn => btn.dataset.tab); return { ok: tabs.join(',') === 'params,profile,notes,data,dev', detail: tabs.join(',') }; })()"
     },
     {
       name: 'aucun panneau ni popup de cosmétiques ne subsiste',

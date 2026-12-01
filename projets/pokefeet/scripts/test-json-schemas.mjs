@@ -51,6 +51,7 @@ const FAMILY_LABELS = {
   challenges: 'défis',
   cosmetics: 'cosmétiques',
   profileIcons: 'photos de profil',
+  enforced: 'listes imposées',
   credits: 'crédits',
   changelog: 'changelog',
   version: 'versions de données',
@@ -246,6 +247,10 @@ function identify(relative) {
   if (relative.startsWith('data/cosmetics/')) return { family: 'cosmetics' };
   if (relative === 'data/profile_icons.json') return { family: 'profileIcons' };
   if (relative.startsWith('data/credits/')) return { family: 'credits' };
+  // Listes imposées : `daily.json` et `weekly.json` dans data/enforced_data/.
+  if (relative.startsWith('data/enforced_data/')) {
+    return { family: 'enforced', mode: path.basename(relative, '.json') };
+  }
   return { family: 'unknown' };
 }
 
@@ -708,6 +713,59 @@ function validateVersion(file) {
   });
 }
 
+// Listes imposées : une entrée remplace le tirage au sort d'un daily (5
+// Pokémon) ou d'un weekly (10 Pokémon). `Date` est le jour du daily, ou le
+// lundi de la semaine du weekly ; `Id` la reprend avec un préfixe lisible.
+// L'ID et la date sont uniques dans leur fichier, chaque Index doit exister
+// dans les données, et une liste ne cite jamais deux fois le même Pokémon.
+function validateEnforced(file) {
+  const ctx = { file: file.relative };
+  const mode = file.mode;
+  if (mode !== 'daily' && mode !== 'weekly') {
+    report(ctx.file, '—', '—', `fichier inattendu « ${path.basename(file.relative)} » (daily.json ou weekly.json attendu)`);
+    return;
+  }
+  const size = mode === 'daily' ? 5 : 10;
+  const prefix = mode === 'daily' ? 'day' : 'week';
+
+  file.value.forEach((entry, index) => {
+    const at = entryLabel(entry, index, ['Id', 'Date']);
+    if (!isObject(entry)) return report(ctx.file, at, '—', 'objet attendu');
+
+    checkText(ctx, entry, at, 'Id', { pattern: new RegExp(`^${prefix}-\\d{4}-\\d{2}-\\d{2}$`) });
+    checkText(ctx, entry, at, 'Date', { date: 'iso' });
+    if (isText(entry.Id)) claimUnique(`enforced:${mode}`, ctx, at, 'Id', entry.Id);
+    if (isText(entry.Date)) claimUnique(`enforced:${mode}`, ctx, at, 'Date', entry.Date);
+
+    if (isIsoDate(entry.Date)) {
+      if (entry.Id !== `${prefix}-${entry.Date}`) {
+        report(ctx.file, at, 'Id', `« ${entry.Id} » ne reprend pas la date (attendu ${prefix}-${entry.Date})`);
+      }
+      const weekday = new Date(`${entry.Date}T00:00:00Z`).getUTCDay();
+      if (mode === 'weekly' && weekday !== 1) {
+        report(ctx.file, at, 'Date', `« ${entry.Date} » n'est pas un lundi`);
+      }
+    }
+
+    const feet = checkArray(ctx, entry, at, 'FeetList');
+    if (!feet) return;
+    if (feet.length !== size) {
+      report(ctx.file, at, 'FeetList', `${size} Pokémon attendus, ${feet.length} trouvé(s)`);
+    }
+    const seen = new Set();
+    feet.forEach((value, position) => {
+      const cell = `FeetList[${position}]`;
+      if (!isText(value)) {
+        report(ctx.file, at, cell, `Index attendu (reçu ${describe(value)})`);
+        return;
+      }
+      if (seen.has(value)) report(ctx.file, at, cell, `« ${value} » présent deux fois`);
+      seen.add(value);
+      if (!monsIndexes.has(value)) report(ctx.file, at, cell, `Pokémon inconnu « ${value} »`);
+    });
+  });
+}
+
 // ── Aiguillage ──────────────────────────────────────────────
 const VALIDATORS = {
   manifest: validateManifest,
@@ -717,6 +775,7 @@ const VALIDATORS = {
   challenges: validateChallenges,
   cosmetics: validateCosmetics,
   profileIcons: validateProfileIcons,
+  enforced: validateEnforced,
   credits: validateCredits,
   changelog: validateChangelog,
   version: validateVersion

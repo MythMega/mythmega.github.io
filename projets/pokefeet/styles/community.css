@@ -588,9 +588,9 @@
 
 /* ── Photo de profil + Pokémon favori ───────────────────── */
 /* La photo occupe la gauche de la pile (`--avatar-ring`). Le sprite du Pokémon
-   vit dans une couche aux dimensions de ce cercle, ancré en bas à droite et
-   rogné par elle : sa hauteur vient de `pokefav.js` (en ligne), et la couche
-   porte `is-front` quand il passe devant la photo. */
+   vit dans une couche aux dimensions de ce cercle, rogné par elle : sa hauteur
+   vient de `pokefav.js` (en ligne). La couche porte `is-front` quand le sprite
+   est petit : il passe alors devant la photo, en bas et centré. */
 .avatar-stack {
   position: relative;
   display: inline-block;
@@ -634,7 +634,15 @@
   image-rendering: pixelated;
 }
 
+/* Petit Pokémon (passé devant la photo) : en bas, centré horizontalement. */
+.avatar-stack-clip.is-front .avatar-stack-sprite {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 /* Sans Pokémon favori, l'image restée dans le HTML ne doit rien afficher. */
 .avatar-stack-sprite[hidden] { display: none; }
 
 .profile-avatar-stack { --avatar-size: 104px; }
+

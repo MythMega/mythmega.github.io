@@ -511,10 +511,11 @@
     flushScores().then(loadBoard);
   }
 
+  // Un match terminé ne se relance pas depuis la page : il faut recharger
+  // weekly-match.html, qui repart sur un nouveau match.
   function start() {
-    if (!pokemons.length) return;
+    if (finished || !pokemons.length) return;
     started = true;
-    finished = false;
     busy = false;
     index = 0;
     results = [];
@@ -654,7 +655,6 @@
       $('matchResend').hidden = true;
       flushScores();
     });
-    if ($('matchAgain')) $('matchAgain').addEventListener('click', start);
     if (typeof PokefeetAutocomplete !== 'undefined') {
       PokefeetAutocomplete.attach({
         input: $('matchInput'),

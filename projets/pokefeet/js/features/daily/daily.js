@@ -610,8 +610,17 @@ const Daily = (function () {
     return `Pokefeet Daily (mini) — ${dateStr} — score ${totalScore}\n${emojiLine}`;
   }
 
+  // Liste imposée par data/enforced_data/daily.json pour cette date, ou null
+  // quand cette date est tirée au sort.
+  function enforcedListFor(dateStr) {
+    if (typeof EnforcedData === 'undefined') return null;
+    return EnforcedData.resolve('daily', dateStr, pokemons);
+  }
+
   // Recreate deterministic daily list for a given date (used when already played)
   function getDailyListForDate(dateStr) {
+    const enforced = enforcedListFor(dateStr);
+    if (enforced) return enforced;
     const available = PokemonVersions.getAvailablePokemons(pokemons, dateStr);
     const _avVer = PokemonVersions.getAvailableVersions(dateStr);
     const _vNames = (PokemonVersions.getData() || []).filter(v => _avVer.has(v.pokefeet_data_version)).map(v => v.Update_Name);
@@ -1051,6 +1060,9 @@ const Daily = (function () {
       ];
     }
 
+    // Listes imposées : chargées une fois, avant toute reconstruction de liste.
+    if (typeof EnforcedData !== 'undefined') await EnforcedData.load();
+
     // check cookie: if there is a saved daily and date matches today => render finished
     const savedHistory = await loadDailyCookie();
     const today = dateSeedStr();
@@ -1063,21 +1075,25 @@ const Daily = (function () {
     }
 
 
-    // create deterministic list 5 using date seed, filtered to available versions for today
-    const availablePokemons = PokemonVersions.getAvailablePokemons(pokemons, sessionDate);
-    const _avVer = PokemonVersions.getAvailableVersions(sessionDate);
-    const _vNames = (PokemonVersions.getData() || []).filter(v => _avVer.has(v.pokefeet_data_version)).map(v => v.Update_Name);
-    console.log(`[Daily – ${sessionDate}] Pool : ${availablePokemons.length} Pokémon | Versions autorisées : ${_vNames.join(', ')}`);
-    const seed = stringToSeed(sessionDate);
-    const rng = mulberry32(seed);
-    const shuffled = shuffleArrayWithSeed(availablePokemons, rng);
-    // if fewer pokemons than COUNT, repeat but keep unique as much as possible
-    dailyList = shuffled.slice(0, Math.min(COUNT, shuffled.length));
-    // if not enough, loop fill
-    let cursor = 0;
-    while (dailyList.length < COUNT) {
-      dailyList.push(shuffled[cursor % shuffled.length]);
-      cursor++;
+    // Liste imposée pour ce jour, sinon tirage déterministe à partir de la date,
+    // filtré aux versions disponibles aujourd'hui.
+    dailyList = enforcedListFor(sessionDate);
+    if (!dailyList) {
+      const availablePokemons = PokemonVersions.getAvailablePokemons(pokemons, sessionDate);
+      const _avVer = PokemonVersions.getAvailableVersions(sessionDate);
+      const _vNames = (PokemonVersions.getData() || []).filter(v => _avVer.has(v.pokefeet_data_version)).map(v => v.Update_Name);
+      console.log(`[Daily – ${sessionDate}] Pool : ${availablePokemons.length} Pokémon | Versions autorisées : ${_vNames.join(', ')}`);
+      const seed = stringToSeed(sessionDate);
+      const rng = mulberry32(seed);
+      const shuffled = shuffleArrayWithSeed(availablePokemons, rng);
+      // if fewer pokemons than COUNT, repeat but keep unique as much as possible
+      dailyList = shuffled.slice(0, Math.min(COUNT, shuffled.length));
+      // if not enough, loop fill
+      let cursor = 0;
+      while (dailyList.length < COUNT) {
+        dailyList.push(shuffled[cursor % shuffled.length]);
+        cursor++;
+      }
     }
 
     // init UI & state

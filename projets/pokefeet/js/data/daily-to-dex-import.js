@@ -16,6 +16,9 @@ const DailyToDexImport = (function () {
         PokemonFiles.load()
       ]);
       allPokemons = list;
+      // Les listes imposées doivent être connues avant toute reconstruction :
+      // c'est ce qui garantit que Force Update importe les bons Pokémon.
+      if (typeof EnforcedData !== 'undefined') await EnforcedData.load();
       console.log('[Import] Loaded', allPokemons.length, 'Pokemon');
     } catch (e) {
       console.error('[Import] Error loading Pokemon data:', e);
@@ -51,6 +54,10 @@ const DailyToDexImport = (function () {
   }
 
   function getDailyListForDate(dateStr) {
+    if (typeof EnforcedData !== 'undefined') {
+      const enforced = EnforcedData.resolve('daily', dateStr, allPokemons);
+      if (enforced) return enforced;
+    }
     // Filtre les Pokémon disponibles à la date donnée avant d'appliquer le seed
     const available = PokemonVersions.getAvailablePokemons(allPokemons, dateStr);
     const seed = stringToSeed(dateStr);
@@ -66,6 +73,10 @@ const DailyToDexImport = (function () {
   }
 
   function getWeeklyListForDate(weekDateStr) {
+    if (typeof EnforcedData !== 'undefined') {
+      const enforced = EnforcedData.resolve('weekly', weekDateStr, allPokemons);
+      if (enforced) return enforced;
+    }
     const available = PokemonVersions.getAvailablePokemons(allPokemons, weekDateStr);
     const seed = stringToSeed('week' + weekDateStr);
     const rng  = mulberry32(seed);

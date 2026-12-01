@@ -832,8 +832,10 @@
     if (remainingSeconds() <= 0) endRound(false);
   }
 
+  // Un match terminé ne se rejoue pas depuis la page : le scoreboard reste
+  // consultable, la relance passe par un rechargement de match.html.
   async function start() {
-    if (!current || creatorCannotPlay() || started || starting) return;
+    if (finished || !current || creatorCannotPlay() || started || starting) return;
     if (!(await ensureAccount('match'))) {
       setText('cmStartStatus', T('customMatch.needProfile',
         'Envoyez votre profil en ligne pour créer ou jouer un match privé.'), true);
@@ -870,7 +872,6 @@
     }
     setText('cmStartStatus', '');
     started = true;
-    finished = false;
     busy = false;
     index = 0;
     results = [];
@@ -1048,7 +1049,6 @@
     if ($('cmSubmit')) $('cmSubmit').addEventListener('click', submitGuess);
     if ($('cmSkip')) $('cmSkip').addEventListener('click', skipRound);
     if ($('cmRefresh')) $('cmRefresh').addEventListener('click', refreshBoard);
-    if ($('cmAgain')) $('cmAgain').addEventListener('click', start);
     if ($('cmResend')) {
       $('cmResend').addEventListener('click', function () {
         if ($('cmResend')) $('cmResend').hidden = true;

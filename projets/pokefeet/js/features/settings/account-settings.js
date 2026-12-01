@@ -467,25 +467,32 @@
     sync();
   }
 
-  // --- Sauvegarde en ligne : envoi automatique en fin de partie ---
+  // --- Sauvegarde en ligne : envois automatiques en fin de partie ---
   function initAutosave() {
-    const toggle = $('cloudAutosaveToggle');
-    if (!toggle || typeof PokefeetCloudAutoSave === 'undefined') return;
-    const status = $('cloudAutosaveStatus');
+    if (typeof PokefeetCloudAutoSave === 'undefined') return;
+    bindAutosave('cloudAutosaveToggle', 'cloudAutosaveStatus',
+      PokefeetCloudAutoSave.enabled, PokefeetCloudAutoSave.setEnabled,
+      ['cloud.autosaveEnabled', 'Envoi automatique activé.'],
+      ['cloud.autosaveDisabled', 'Envoi automatique désactivé.']);
+    bindAutosave('cloudAutosaveProfileToggle', 'cloudAutosaveProfileStatus',
+      PokefeetCloudAutoSave.profileEnabled, PokefeetCloudAutoSave.setProfileEnabled,
+      ['cloud.autosaveProfileEnabled', 'Profil automatique activé.'],
+      ['cloud.autosaveProfileDisabled', 'Profil automatique désactivé.']);
+  }
 
+  // Câble une case à cocher et sa ligne de statut ; `on` et `off` sont des
+  // couples [clé de traduction, texte de repli].
+  function bindAutosave(toggleId, statusId, read, write, on, off) {
+    const toggle = $(toggleId);
+    if (!toggle) return;
+    const status = $(statusId);
     function sync() {
-      toggle.checked = PokefeetCloudAutoSave.enabled();
-      setStatus(
-        status,
-        toggle.checked
-          ? T('cloud.autosaveEnabled', 'Envoi automatique activé.')
-          : T('cloud.autosaveDisabled', 'Envoi automatique désactivé.'),
-        toggle.checked ? '#4ade80' : 'var(--muted)'
-      );
+      toggle.checked = read();
+      const text = toggle.checked ? on : off;
+      setStatus(status, T(text[0], text[1]), toggle.checked ? '#4ade80' : 'var(--muted)');
     }
-
     toggle.addEventListener('change', function () {
-      PokefeetCloudAutoSave.setEnabled(toggle.checked);
+      write(toggle.checked);
       sync();
     });
     sync();

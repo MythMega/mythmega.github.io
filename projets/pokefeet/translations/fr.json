@@ -226,6 +226,11 @@
     "tabParams": "Paramètres",
     "tabCustomize": "Personnalisations",
     "tabProfile": "Profil",
+    "tabNotes": "Notes de mise à jour",
+    "notesTitle": "Notes de mise à jour",
+    "notesLoading": "Chargement des notes…",
+    "notesEmpty": "Aucune note de mise à jour pour le moment.",
+    "notesError": "Impossible de charger les notes de mise à jour.",
     "tabData": "Données",
     "tabDev": "Développeur",
     "dev": "Développeur",
@@ -676,6 +681,10 @@
     "autosaveDesc": "Envoie votre sauvegarde en ligne à la fin d'un Daily, d'un Weekly, d'un challenge, d'un Marathon ou d'un match, si votre compte existe déjà.",
     "autosaveEnabled": "Envoi automatique activé.",
     "autosaveDisabled": "Envoi automatique désactivé.",
+    "autosaveProfile": "Profil automatique",
+    "autosaveProfileDesc": "Publie aussi votre profil en ligne après la sauvegarde automatique, pour que vos amis voient vos statistiques à jour.",
+    "autosaveProfileEnabled": "Profil automatique activé.",
+    "autosaveProfileDisabled": "Profil automatique désactivé.",
     "createAccountTitle": "Créer un compte en ligne",
     "createAccountText": "Choisissez un pseudo : il identifiera votre compte et sera visible par les autres joueurs.",
     "createAccountReasonMatch": "Créer ou rejoindre un match nécessite un compte en ligne.",
@@ -754,8 +763,7 @@
     "saving": "Envoi des scores…",
     "saved": "Scores envoyés.",
     "saveError": "Scores non envoyés ({count}) — réessayez.",
-    "resend": "Renvoyer les scores",
-    "replay": "Rejouer"
+    "resend": "Renvoyer les scores"
   },
   "customMatch": {
     "title": "Pokefeet Match privé",
@@ -887,6 +895,8 @@
     "remove": "Retirer le favori"
   },
   "dev": {
+    "testDb": "Utiliser la base de test",
+    "testDbDesc": "Chaque requête en ligne (sauvegardes, profil, amis) part vers la base de test du Worker. Le mot de passe est demandé à chaque activation et le choix n'est pas conservé après la fermeture de l'onglet.",
     "warning": "La base de test contient des données jetables : choisissez « Automatique » ou « prod » pour revenir à la base de production.",
     "passwordPlaceholder": "Mot de passe",
     "confirm": "Activer",

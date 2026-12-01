@@ -10,7 +10,7 @@
  * Le cache est versionné : incrémenter CACHE_VERSION après une modification
  * importante des fichiers précachés pour forcer le renouvellement.
  */
-const CACHE_VERSION = 'pokefeet-v63';
+const CACHE_VERSION = 'pokefeet-v69';
 const CACHE_NAME = `${CACHE_VERSION}-shell`;
 const OFFLINE_URL = './offline.html';
 const BASE_URL = new URL('./', self.location.href);
@@ -60,6 +60,7 @@ const PRECACHE_URLS = [
   './styles/base.css',
   './styles/buttons.css',
   './styles/challenges.css',
+  './styles/changelog.css',
   './styles/community.css',
   './styles/cosmetics.css',
   './styles/custom-challenges.css',
@@ -108,8 +109,10 @@ const PRECACHE_URLS = [
   './js/core/xp.js',
   './js/data/account.js',
   './js/data/challenge-storage.js',
+  './js/data/changelog.js',
   './js/data/config.js',
   './js/data/daily-to-dex-import.js',
+  './js/data/enforced-data.js',
   './js/data/data-files.js',
   './js/data/cloud-save.js',
   './js/data/cloud-autosave.js',
@@ -140,6 +143,7 @@ const PRECACHE_URLS = [
   './js/features/marathon/game.js',
   './js/features/marathon/ui.js',
   './js/features/settings/account-settings.js',
+  './js/features/settings/changelog-notes.js',
   './js/features/settings/cosmetics.js',
   './js/features/shop/equip-prompt.js',
   './js/features/shop/shop.js',

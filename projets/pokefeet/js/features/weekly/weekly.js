@@ -572,8 +572,17 @@ const Weekly = (function () {
   const hintPenalty = 2;
   function pointsForAttempt(a) { return Math.max(basePoints - a * hintPenalty, 0); }
 
+  // Liste imposée par data/enforced_data/weekly.json pour ce lundi, ou null
+  // quand la semaine est tirée au sort.
+  function enforcedListFor(weekDateStr) {
+    if (typeof EnforcedData === 'undefined') return null;
+    return EnforcedData.resolve('weekly', weekDateStr, pokemons);
+  }
+
   // Build weekly list for a given week-start date
   function getWeeklyListForDate(weekDateStr) {
+    const enforced = enforcedListFor(weekDateStr);
+    if (enforced) return enforced;
     const available = PokemonVersions.getAvailablePokemons(pokemons, weekDateStr);
     const seed = stringToSeed('week' + weekDateStr);
     const rng = mulberry32(seed);
@@ -958,6 +967,9 @@ const Weekly = (function () {
       ];
     }
 
+    // Listes imposées : chargées une fois, avant toute reconstruction de liste.
+    if (typeof EnforcedData !== 'undefined') await EnforcedData.load();
+
     const savedHistory = await loadWeeklyCookie();
     const thisWeek = getWeekSeedStr();
     sessionWeek = thisWeek;
@@ -967,15 +979,19 @@ const Weekly = (function () {
       return;
     }
 
-    const availablePokemons = PokemonVersions.getAvailablePokemons(pokemons, sessionWeek);
-    const seed = stringToSeed('week' + sessionWeek);
-    const rng = mulberry32(seed);
-    const shuffled = shuffleArrayWithSeed(availablePokemons, rng);
-    weeklyList = shuffled.slice(0, Math.min(COUNT, shuffled.length));
-    let cursor = 0;
-    while (weeklyList.length < COUNT) {
-      weeklyList.push(shuffled[cursor % shuffled.length]);
-      cursor++;
+    // Liste imposée pour ce lundi, sinon tirage déterministe de la semaine.
+    weeklyList = enforcedListFor(sessionWeek);
+    if (!weeklyList) {
+      const availablePokemons = PokemonVersions.getAvailablePokemons(pokemons, sessionWeek);
+      const seed = stringToSeed('week' + sessionWeek);
+      const rng = mulberry32(seed);
+      const shuffled = shuffleArrayWithSeed(availablePokemons, rng);
+      weeklyList = shuffled.slice(0, Math.min(COUNT, shuffled.length));
+      let cursor = 0;
+      while (weeklyList.length < COUNT) {
+        weeklyList.push(shuffled[cursor % shuffled.length]);
+        cursor++;
+      }
     }
 
     index = 0;

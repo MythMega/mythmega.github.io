@@ -161,7 +161,8 @@ const PokefeetPokefav = (function () {
     else img.addEventListener('load', apply);
   }
 
-  // Image du sprite, ancrée en bas à droite par `.avatar-stack-sprite`.
+  // Image du sprite : `.avatar-stack-sprite` l'ancre en bas, à droite pour un
+  // grand Pokémon, au centre pour un petit (couche `is-front`).
   function createSprite(favorite) {
     const url = spriteUrl(favorite);
     if (!url) return null;

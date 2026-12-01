@@ -30,94 +30,7 @@
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/cosmetics.css" />
   <link rel="stylesheet" href="styles/text-shadow.css" />
-  <style>
-    .changelog-container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 0 16px 80px;
-    }
-
-    .changelog-version-group {
-      margin-bottom: 28px;
-    }
-
-    .changelog-version-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .version-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: .04em;
-      white-space: nowrap;
-    }
-    .version-badge.release  { background: #166534; color: #bbf7d0; }
-    .version-badge.beta     { background: #78350f; color: #fde68a; }
-    .version-badge.alpha    { background: #1e3a5f; color: #bae6fd; }
-
-    .changelog-date {
-      font-size: 12px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .changelog-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      margin: 0 0 8px;
-    }
-
-    .changelog-items {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .changelog-item {
-      display: flex;
-      align-items: baseline;
-      gap: 9px;
-      padding: 7px 12px;
-      border-radius: 7px;
-      background: rgba(0,0,0,0.30);
-      border: 1px solid rgba(255,255,255,0.05);
-      font-size: 13.5px;
-      line-height: 1.45;
-    }
-
-    .changelog-item::before {
-      content: '•';
-      opacity: 0.65;
-    }
-
-    /* La couleur du texte vient du Type de la modification... */
-    .changelog-item.type-feature         { color: #f5c542; }
-    .changelog-item.type-quality-of-life { color: #60a5fa; }
-    .changelog-item.type-content         { color: #4ade80; }
-    .changelog-item.type-fix             { color: #ffffff; }
-
-    /* ...et la graisse de sa Severity (3 = majeure, 1 = mineure). */
-    .changelog-item.severity-3 { font-weight: 700; }
-    .changelog-item.severity-2 { font-weight: 500; }
-    .changelog-item.severity-1 { font-weight: 400; }
-
-    #changelog-loading {
-      text-align: center;
-      color: var(--muted);
-      padding: 32px;
-      font-size: 14px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles/changelog.css" />
 </head>
 <body>
   <script src="js/core/theme-boot.js"></script>
@@ -153,55 +66,16 @@
   <script src="js/data/challenge-storage.js"></script>
   <script src="js/data/data-files.js"></script>
   <script src="js/features/settings/cosmetics.js"></script>
+  <script src="js/data/changelog.js"></script>
   <script>
-    const CHANGELOG_URL = './data/changelog.json';
-
-    // Les éléments sont écrits en français et en anglais dans data/changelog.json.
-    function currentLanguage() {
-      if (typeof Translator !== 'undefined' && Translator.getLanguage) return Translator.getLanguage();
-      return document.documentElement.lang || 'fr';
-    }
-
-    function translatedItem(item) {
-      const key = currentLanguage() === 'en' ? 'Translation_EN' : 'Translation_FR';
-      return item[key] || item.Translation_EN || item.Translation_FR || '';
-    }
-
-    // "Feature" -> "type-feature", "Quality Of Life" -> "type-quality-of-life"
-    function typeClass(type) {
-      return 'type-' + String(type || '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
-    }
-
-    function badgeFor(version) {
-      const v = version || {};
-      const stage = String(v.Stage || 'Release').toLowerCase();
-      if (stage === 'beta')  return { className: 'beta',  label: 'Beta ' + v.Major + '.' + v.Minor };
-      if (stage === 'alpha') return { className: 'alpha', label: 'Alpha ' + v.Major + '.' + v.Minor };
-      return { className: 'release', label: 'v' + v.Major + '.' + v.Minor + '.' + v.Patch };
-    }
-
-    // Tri : date décroissante, puis version décroissante (Release > Beta > Alpha).
-    function dateValue(date) {
-      const parts = String(date || '').split('/');
-      if (parts.length !== 3) return 0;
-      return Date.UTC(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-    }
-
-    function versionRank(version) {
-      const v = version || {};
-      const stage = String(v.Stage || 'Release').toLowerCase();
-      const base = (Number(v.Major) || 0) * 1000000 + (Number(v.Minor) || 0) * 1000 + (Number(v.Patch) || 0);
-      if (stage === 'beta')  return -2000000000 + base;
-      if (stage === 'alpha') return -3000000000 + base;
-      return base;
-    }
-
+    // Le tri, le badge, la classe de Type et le texte traduit viennent de
+    // `js/data/changelog.js`, partagé avec la popup et les Paramètres.
     function renderEntries(entries) {
       const listEl = document.getElementById('changelog-list');
       listEl.innerHTML = '';
 
       entries.forEach(entry => {
-        const badge = badgeFor(entry.Version);
+        const badge = PokefeetChangelog.badgeFor(entry.Version);
 
         const group = document.createElement('div');
         group.className = 'changelog-version-group';
@@ -227,8 +101,8 @@
         items.className = 'changelog-items';
         (entry.Changelog || []).forEach(item => {
           const line = document.createElement('li');
-          line.className = 'changelog-item ' + typeClass(item.Type) + ' severity-' + item.Severity;
-          line.textContent = translatedItem(item);
+          line.className = 'changelog-item ' + PokefeetChangelog.typeClass(item.Type) + ' severity-' + item.Severity;
+          line.textContent = PokefeetChangelog.translatedItem(item);
           items.appendChild(line);
         });
         group.appendChild(items);
@@ -242,22 +116,9 @@
       const listEl    = document.getElementById('changelog-list');
 
       try {
-        const res = await fetch(CHANGELOG_URL);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const entries = await res.json();
-        if (!Array.isArray(entries)) throw new Error('tableau attendu dans ' + CHANGELOG_URL);
-
-        entries.sort((a, b) => {
-          const byDate = dateValue(b.Date) - dateValue(a.Date);
-          if (byDate !== 0) return byDate;
-          return versionRank(b.Version) - versionRank(a.Version);
-        });
-
-        renderEntries(entries);
-
+        renderEntries(PokefeetChangelog.sort(await PokefeetChangelog.load()));
         loadingEl.style.display = 'none';
         listEl.style.display    = 'block';
-
       } catch (e) {
         loadingEl.textContent = 'Impossible de charger le changelog.';
         console.error('[Changelog]', e);

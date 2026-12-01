@@ -133,50 +133,76 @@ const MARATHON_JOURNEY = {
   page: '/marathon.html',
   settle: `!!(window.__e2eMarathon && !window.__e2eMarathon.pending)`,
   setup: `(async () => {
-    if (window.__e2eMarathon) return;
-    const img = document.getElementById('pokeImg');
-    const src = img ? img.getAttribute('src') : '';
-    if (!src) return;
-    const idx = (src.match(/\\/(\\d+)[^/]*$/) || [])[1];
-    if (!idx) return;
-    if (window.__e2eMarathonStarting) return;
-    window.__e2eMarathonStarting = true;
-    const list = await PokemonFiles.load();
-    const pokemon = list.find((p) => String(p.Index) === String(Number(idx)));
-    if (!pokemon) { window.__e2eMarathonStarting = false; return; }
-    window.confirm = () => true;
+    if (window.__e2eMarathon || window.__e2eMarathonStarting) return;
     const input = document.getElementById('guessInput');
-    input.focus();
-    input.value = pokemon.NameFR;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    document.getElementById('submitBtn').click();
-    // Le clic peut tomber avant que la manche soit prête : on attend le score
-    // plutôt qu'un délai fixe, et on garde les notifications pour le diagnostic.
-    let notifications = [];
-    for (let i = 0; i < 8; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      notifications = Array.from(document.querySelectorAll('.notification')).map((n) => n.textContent.trim());
-      if (Number(document.getElementById('score').textContent) > 0) break;
+    const submit = document.getElementById('submitBtn');
+    if (!input || !submit) return;
+    // Le setup est rejoué tant que le cas n'est pas prêt : le drapeau est posé
+    // avant le moindre await pour qu'une seule tentative attende et soumette.
+    window.__e2eMarathonStarting = true;
+    try {
+      // Le sprite peut être affiché avant que la manche soit jouable (restauration
+      // de session, préchargement) : on attend que la saisie et le bouton soient
+      // actifs. Sinon le nom soumis ne correspond pas au Pokémon courant.
+      const ready = () => !input.disabled && !submit.disabled;
+      for (let i = 0; i < 30 && !ready(); i++) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      if (!ready()) return;
+      // Le sprite est remplacé 130 ms après le début du round (fondu de
+      // PokefeetTransitions) : on attend que l'image affichée soit stable et
+      // corresponde à un Pokémon de la liste, au lieu de déduire un index de
+      // l'ancienne URL.
+      const list = await PokemonFiles.load();
+      const fileKey = (url) => String(url || '').split('?')[0].split('/').pop();
+      const byFile = new Map();
+      list.forEach((entry) => {
+        if (entry.Image) byFile.set(fileKey(entry.Image), entry);
+      });
+      const img = document.getElementById('pokeImg');
+      let pokemon = null;
+      let previous = null;
+      for (let i = 0; i < 25 && !pokemon; i++) {
+        await new Promise((r) => setTimeout(r, 200));
+        const src = img ? img.getAttribute('src') : '';
+        const candidate = byFile.get(fileKey(src));
+        if (candidate && src === previous) pokemon = candidate;
+        previous = src;
+      }
+      if (!pokemon) return;
+      window.confirm = () => true;
+      input.focus();
+      input.value = pokemon.NameFR;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      submit.click();
+      // La réponse est envoyée : on attend le score plutôt qu'un délai fixe, et
+      // on garde les notifications pour le diagnostic.
+      let notifications = [];
+      for (let i = 0; i < 12; i++) {
+        await new Promise((r) => setTimeout(r, 200));
+        notifications = Array.from(document.querySelectorAll('.notification')).map((n) => n.textContent.trim());
+        if (Number(document.getElementById('score').textContent) > 0) break;
+      }
+      const streak = document.getElementById('streak').textContent;
+      const score = document.getElementById('score').textContent;
+      const inputAfter = input.value;
+      document.getElementById('abandonBtn').click();
+      await new Promise((r) => setTimeout(r, 700));
+      window.__e2eMarathon = {
+        pending: false,
+        answer: pokemon.NameFR,
+        streak: streak,
+        score: score,
+        inputAfter: inputAfter,
+        notifications: notifications,
+        over: getComputedStyle(document.getElementById('gameOverScreen')).display !== 'none',
+        overStats: document.getElementById('gameOverStats').textContent.trim(),
+        overName: document.getElementById('gameOverPokeName').textContent.trim(),
+        best: document.getElementById('bestScore').textContent.trim()
+      };
+    } finally {
+      window.__e2eMarathonStarting = false;
     }
-    const streak = document.getElementById('streak').textContent;
-    const score = document.getElementById('score').textContent;
-    const inputAfter = input.value;
-    const submitDisabled = document.getElementById('submitBtn').disabled;
-    document.getElementById('abandonBtn').click();
-    await new Promise((r) => setTimeout(r, 700));
-    window.__e2eMarathon = {
-      pending: false,
-      answer: pokemon.NameFR,
-      streak: streak,
-      score: score,
-      inputAfter: inputAfter,
-      submitDisabled: submitDisabled,
-      notifications: notifications,
-      over: getComputedStyle(document.getElementById('gameOverScreen')).display !== 'none',
-      overStats: document.getElementById('gameOverStats').textContent.trim(),
-      overName: document.getElementById('gameOverPokeName').textContent.trim(),
-      best: document.getElementById('bestScore').textContent.trim()
-    };
   })()`,
   checks: [
     {

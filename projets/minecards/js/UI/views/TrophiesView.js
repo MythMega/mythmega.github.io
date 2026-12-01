@@ -620,7 +620,7 @@ export class TrophiesView {
     const percent = document.createElement('span');
     percent.className = 'trophy-tile__percent';
     percent.textContent = i18n.t('trophy.progressValue', {
-      percent: Math.round((trophy.progress ?? 0) * 100),
+      percent: TrophyManager.progressPercent(TrophyManager.displayProgress(trophy)),
     });
     progress.appendChild(percent);
     open.appendChild(progress);

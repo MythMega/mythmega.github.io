@@ -14,7 +14,9 @@ const AppConfig = (function () {
     pokefavMaxHeight: 80,
     pokefavFrontRatio: 0.5,
     // Weekly Match : nombre de Pokémon, chronomètre, barème et taille du
-    // scoreboard. Tout est relu ici, la page ne code aucune valeur en dur.
+    // scoreboard. Tout est relu ici, la page ne code aucune valeur en dur ;
+    // le match reste plafonné aux rounds acceptés par le Worker
+    // (`PokefeetCloudMatch.weeklyCount()`, 20).
     weeklyMatch: Object.freeze({
       pokemonCount: 20,
       roundSeconds: 120,

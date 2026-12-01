@@ -8,6 +8,11 @@ const PokefeetCloudMatch = (function () {
   const PATH = '/matches/weekly';
   const CUSTOM_PATH = '/matches/custom';
 
+  // Plafond du Worker (`WEEKLY_MATCH_ROUNDS` de `src/matchService.ts`) : un
+  // match ne peut pas compter plus de rounds, le Worker refuse les suivants.
+  // Garder les deux valeurs en phase.
+  const WEEKLY_ROUNDS = 20;
+
   function baseUrl() {
     return (typeof PokefeetCloud !== 'undefined')
       ? PokefeetCloud.apiUrl()
@@ -52,6 +57,15 @@ const PokefeetCloudMatch = (function () {
     return PokefeetAccount.get();
   }
 
+  // Nombre de Pokémon du match de la semaine (`weeklyMatch.pokemonCount`) : le
+  // Worker s'en sert pour plafonner les rounds, donc un seul match par semaine.
+  function weeklyCount() {
+    const all = (typeof AppConfig !== 'undefined') ? AppConfig.get() : null;
+    const value = Number(all && all.weeklyMatch && all.weeklyMatch.pokemonCount);
+    const wanted = Number.isInteger(value) && value >= 1 ? value : WEEKLY_ROUNDS;
+    return Math.min(wanted, WEEKLY_ROUNDS);
+  }
+
   // Enregistre un round : { index, timeLeft, score }.
   async function saveRound(week, round) {
     const uuid = accountUuid();
@@ -59,7 +73,7 @@ const PokefeetCloudMatch = (function () {
     return call(PATH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uuid: uuid, week: week, rounds: [round] })
+      body: JSON.stringify({ uuid: uuid, week: week, count: weeklyCount(), rounds: [round] })
     });
   }
 
@@ -114,6 +128,7 @@ const PokefeetCloudMatch = (function () {
   }
 
   return {
+    weeklyCount: weeklyCount,
     saveRound: saveRound,
     leaderboard: leaderboard,
     createPrivate: createPrivate,

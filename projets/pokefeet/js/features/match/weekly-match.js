@@ -35,6 +35,7 @@
   let finished = false;
   let busy = false;
   let profileOk = false;
+  let weekDone = false;   // match de la semaine déjà joué : aucune relance
   let deadline = 0;
   let timerId = null;
   let wrongGuesses = [];
@@ -43,6 +44,14 @@
   function config() {
     const all = (typeof AppConfig !== 'undefined') ? AppConfig.get() : null;
     return (all && all.weeklyMatch) || FALLBACK_CONFIG;
+  }
+
+  // Nombre de rounds réellement joués : `weeklyCount()` de `cloud-match.js` borne
+  // déjà la configuration au plafond du Worker. Jouer plus long ferait refuser
+  // les derniers rounds et les scores ne seraient plus enregistrés.
+  function roundCount() {
+    const cloud = (typeof PokefeetCloudMatch !== 'undefined') ? PokefeetCloudMatch : null;
+    return (cloud && cloud.weeklyCount) ? cloud.weeklyCount() : FALLBACK_CONFIG.pokemonCount;
   }
 
   function round2(value) {
@@ -109,7 +118,7 @@
 
   // Même liste pour tous : seed `match-<lundi>`, comme le weekly.
   function buildList(weekDate) {
-    const count = Math.max(1, Number(config().pokemonCount) || FALLBACK_CONFIG.pokemonCount);
+    const count = roundCount();
     const available = PokemonVersions.getAvailablePokemons(pokemons, weekDate);
     const shuffled = shuffle(available, mulberry32(stringToSeed('match-' + weekDate)));
     const picked = shuffled.slice(0, Math.min(count, shuffled.length));
@@ -199,7 +208,7 @@
     const host = $('matchDots');
     if (!host) return;
     host.textContent = '';
-    const count = Math.max(1, Number(config().pokemonCount) || FALLBACK_CONFIG.pokemonCount);
+    const count = roundCount();
     for (let i = 0; i < count; i++) {
       const dot = document.createElement('div');
       dot.className = 'round-dot';
@@ -511,10 +520,10 @@
     flushScores().then(loadBoard);
   }
 
-  // Un match terminé ne se relance pas depuis la page : il faut recharger
-  // weekly-match.html, qui repart sur un nouveau match.
+  // Aucune relance : un match terminé reste terminé, et une semaine déjà jouée
+  // (ligne `you` complète) bloque aussi le départ après un rechargement.
   function start() {
-    if (finished || !pokemons.length) return;
+    if (weekDone || finished || !pokemons.length) return;
     started = true;
     busy = false;
     index = 0;
@@ -589,6 +598,25 @@
     }
     setBoardStatus('');
     renderBoard(response.entries || []);
+    applyOwn(response.you);
+  }
+
+  // La ligne `you` du scoreboard dit si le joueur a déjà terminé son match de
+  // la semaine : un seul match par semaine et par joueur, la relance est donc
+  // refusée ici (le Worker n'accepte plus aucun round ensuite).
+  function applyOwn(you) {
+    if (!you || Number(you.rounds) < roundCount()) return;
+    weekDone = true;
+    const note = $('matchAlreadyPlayed');
+    if (note) {
+      note.hidden = false;
+      note.textContent = T('match.alreadyPlayed',
+        'Match déjà joué cette semaine : {total} points sur {rounds} manches. Revenez lundi.')
+        .replace('{total}', formatScore(you.total))
+        .replace('{rounds}', String(you.rounds));
+    }
+    if ($('matchIntro')) $('matchIntro').hidden = true;
+    setStartEnabled();
   }
 
   // ── Profil public ──────────────────────────────────────────
@@ -633,7 +661,7 @@
 
   function setStartEnabled() {
     const button = $('matchStart');
-    if (button) button.disabled = !(profileOk && list.length);
+    if (button) button.disabled = weekDone || !(profileOk && list.length);
   }
 
   // ── Initialisation ─────────────────────────────────────────

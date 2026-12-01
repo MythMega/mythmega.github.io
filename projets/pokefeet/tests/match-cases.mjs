@@ -73,5 +73,64 @@ export const MATCH_CASES = [
         expression: '(() => { const match = AppConfig.get().weeklyMatch; return { ok: match.perfectWindowSeconds === 15 && match.perfectWindowSeconds < match.roundSeconds, detail: match.perfectWindowSeconds + " s sur " + match.roundSeconds + " s" }; })()'
       }
     ]
+  },
+  {
+    name: 'weekly match — relance bloquée quand la semaine est déjà jouée',
+    page: '/weekly-match.html',
+    // Les espions remplacent le Worker : la page lit la ligne `you` du
+    // scoreboard comme après un rechargement, puis retente le lobby.
+    setup:
+      '(() => { if (!window.__e2eWeekStubs) { window.__e2eWeekStubs = true; PokefeetCloudProfile.getOwn = async function () { return { ok: true, exists: true, pseudo: "Testeur" }; }; PokefeetCloudMatch.leaderboard = async function () { const you = { pseudo: "Testeur", total: 1500, best_round: 150, rounds: 20 }; return { ok: true, entries: [you], you: you }; }; } document.getElementById("matchRefresh").click(); document.getElementById("matchGateRetry").click(); })()',
+    settle:
+      '(() => { const note = document.getElementById("matchAlreadyPlayed"); const start = document.getElementById("matchStart"); return !!note && !note.hidden && !!start && start.disabled && document.getElementById("matchDots").children.length > 0; })()',
+    checks: [
+      {
+        name: 'le lobby annonce le match déjà joué et désactive le départ',
+        expression: '(() => { const note = document.getElementById("matchAlreadyPlayed"); const start = document.getElementById("matchStart"); const intro = document.getElementById("matchIntro"); const lobby = document.getElementById("matchLobby"); const ok = !!note && !note.hidden && /1500/.test(note.textContent) && /20/.test(note.textContent) && !!start && start.disabled && !!intro && intro.hidden && !!lobby && !lobby.hidden; return { ok, detail: (note ? note.textContent.trim() : "note absente") + " · bouton " + (start && start.disabled ? "désactivé" : "actif") }; })()'
+      },
+      {
+        name: 'cliquer sur Commencer ne lance pas de partie',
+        expression: '(() => { document.getElementById("matchStart").click(); return { ok: document.getElementById("matchGame").hidden && !document.getElementById("matchLobby").hidden, detail: document.getElementById("matchGame").hidden ? "aucune partie lancée" : "partie lancée" }; })()'
+      }
+    ]
+  },
+  {
+    name: 'weekly match — un match interrompu reste jouable',
+    page: '/weekly-match.html',
+    // Ligne `you` incomplète (5 rounds) : la semaine n'est pas terminée, le
+    // départ doit rester possible. Le settle attend que le scoreboard soit
+    // rendu, donc que `you` ait été lu.
+    setup:
+      '(() => { if (!window.__e2eWeekPartial) { window.__e2eWeekPartial = true; PokefeetCloudProfile.getOwn = async function () { return { ok: true, exists: true, pseudo: "Testeur" }; }; PokefeetCloudMatch.leaderboard = async function () { const you = { pseudo: "Testeur", total: 300, best_round: 150, rounds: 5 }; return { ok: true, entries: [you], you: you }; }; } document.getElementById("matchRefresh").click(); document.getElementById("matchGateRetry").click(); })()',
+    settle:
+      '(() => { const start = document.getElementById("matchStart"); const lobby = document.getElementById("matchLobby"); return !!start && !start.disabled && !!lobby && !lobby.hidden && document.querySelectorAll("#matchBoardBody tr").length === 1; })()',
+    checks: [
+      {
+        name: 'un match partiel ne bloque pas le départ ni n’affiche le message',
+        expression: '(() => { const note = document.getElementById("matchAlreadyPlayed"); const intro = document.getElementById("matchIntro"); const start = document.getElementById("matchStart"); return { ok: !!note && note.hidden && !!intro && !intro.hidden && !!start && !start.disabled, detail: (note && note.hidden ? "note masquée" : "note affichée") + " · bouton " + (start.disabled ? "désactivé" : "actif") }; })()'
+      }
+    ]
+  },
+  {
+    name: 'weekly match — config à 30 Pokémon ramenée à 20 rounds',
+    page: '/weekly-match.html',
+    // Le banc sert une configuration à 30 Pokémon : sans plafond la page
+    // afficherait 30 manches et enverrait `count: 30`, que le Worker refuse
+    // (`400 invalid_count`).
+    corrupt: { 'settings/config.json': '{"weeklyMatch":{"pokemonCount":30}}' },
+    setup:
+      '(() => { if (!window.__e2eCap) { if (typeof PokefeetAccount === "undefined" || typeof PokefeetCloudMatch === "undefined" || typeof PokefeetCloudProfile === "undefined") return; window.__e2eCap = true; window.__e2eSent = null; const realFetch = window.fetch; window.fetch = async function (url, init) { if (String(url).indexOf("/matches/weekly") !== -1 && init && init.method === "POST") { window.__e2eSent = JSON.parse(init.body); return new Response(JSON.stringify({ week: window.__e2eSent.week, saved: window.__e2eSent.rounds.length }), { status: 201, headers: { "Content-Type": "application/json" } }); } return realFetch.apply(window, arguments); }; PokefeetAccount.get = function () { return "11111111-2222-4333-8444-555555555555"; }; PokefeetCloudProfile.getOwn = async function () { return { ok: true, exists: true, pseudo: "Testeur" }; }; PokefeetCloudMatch.leaderboard = async function () { return { ok: true, entries: [], you: null }; }; } document.getElementById("matchRefresh").click(); document.getElementById("matchGateRetry").click(); })()',
+    settle:
+      '(() => { const dots = document.querySelectorAll("#matchDots .round-dot").length; const start = document.getElementById("matchStart"); const lobby = document.getElementById("matchLobby"); return AppConfig.get().weeklyMatch.pokemonCount === 30 && dots === 20 && !!start && !start.disabled && !!lobby && !lobby.hidden; })()',
+    checks: [
+      {
+        name: 'le match reste à 20 rounds malgré la config à 30',
+        expression: '(() => { const count = AppConfig.get().weeklyMatch.pokemonCount; const dots = document.querySelectorAll("#matchDots .round-dot").length; return { ok: count === 30 && dots === 20, detail: "config " + count + " · " + dots + " manches" }; })()'
+      },
+      {
+        name: 'le count envoyé ne dépasse jamais 20',
+        expression: '(async () => { const week = document.getElementById("matchWeek").textContent; const result = await PokefeetCloudMatch.saveRound(week, { index: 0, timeLeft: 10, score: 12.5 }); const sent = window.__e2eSent; return { ok: result.ok === true && !!sent && sent.count === 20 && sent.rounds.length === 1, detail: "count envoyé " + (sent ? sent.count : "aucun") }; })()'
+      }
+    ]
   }
 ];

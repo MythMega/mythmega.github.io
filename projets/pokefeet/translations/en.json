@@ -763,7 +763,8 @@
     "saving": "Sending scores…",
     "saved": "Scores sent.",
     "saveError": "{count} score(s) not sent — try again.",
-    "resend": "Resend scores"
+    "resend": "Resend scores",
+    "alreadyPlayed": "Weekly match already played: {total} points over {rounds} rounds. Come back on Monday for a new match."
   },
   "customMatch": {
     "title": "Pokefeet Private Match",

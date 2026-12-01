@@ -21,7 +21,7 @@ import friendshipManager from '../../business/FriendshipManager.js';
 import titleManager, { TitleManager } from '../../business/TitleManager.js';
 import boosterManager from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
-import trophyManager, { DEFAULT_TROPHY_ICON } from '../../business/TrophyManager.js';
+import trophyManager, { DEFAULT_TROPHY_ICON, TrophyManager } from '../../business/TrophyManager.js';
 import TrophyDetail from '../components/TrophyDetail.js';
 import { decodeBinderCode } from '../../utils/BinderCode.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
@@ -1588,7 +1588,7 @@ export class SocialView {
       trophy.unlocked
         ? i18n.t('trophy.unlocked')
         : i18n.t('social.favorite.trophy.progress', {
-          percent: Math.round((trophy.progress ?? 0) * 100),
+          percent: TrophyManager.progressPercent(trophy.progress ?? 0),
         })
     ));
     comparison.appendChild(rows);

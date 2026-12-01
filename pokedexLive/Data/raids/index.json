@@ -1,6 +1,36 @@
 {
   "files": [
     {
+      "filename": "raid-2026-11-30-21-56-12.json",
+      "bossName": "\u00C9oko",
+      "date": "2026-11-30 21:56:12"
+    },
+    {
+      "filename": "raid-2026-11-30-21-23-42.json",
+      "bossName": "Vigoroth",
+      "date": "2026-11-30 21:23:42"
+    },
+    {
+      "filename": "raid-2026-11-30-21-04-12.json",
+      "bossName": "Avaltout",
+      "date": "2026-11-30 21:04:12"
+    },
+    {
+      "filename": "raid-2026-11-30-20-14-42.json",
+      "bossName": "Poussifeu",
+      "date": "2026-11-30 20:14:42"
+    },
+    {
+      "filename": "raid-2026-11-28-23-42-33.json",
+      "bossName": "Cam\u00E9rupt",
+      "date": "2026-11-28 23:42:33"
+    },
+    {
+      "filename": "raid-2026-11-28-22-54-33.json",
+      "bossName": "Spinda",
+      "date": "2026-11-28 22:54:33"
+    },
+    {
       "filename": "raid-2026-11-28-22-31-33.json",
       "bossName": "S\u00E9l\u00E9roc",
       "date": "2026-11-28 22:31:33"

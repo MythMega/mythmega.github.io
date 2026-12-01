@@ -57,30 +57,21 @@ Preuves :
 
 ## 4. Exports et fonctions sans appel externe
 
-### 4.1 Confirmés morts
+### 4.1 Confirmés morts — supprimés
 
-| Symbole | Fichier | Preuve | Recommandation |
-|---|---|---|---|
-| `TypeIcons.getUrl` | `js/core/pokemon.js` | 0 appel ; seul `TypeIcons.load()` est utilisé | supprimer, ou utiliser réellement pour afficher les icônes |
-| `Cosmetics.renderCosmeticsUI` | `js/features/settings/cosmetics.js` | fonction définie mais **absente de l'objet retourné** ; aucun appel | supprimer (l'UI inline de `settings.html` la remplace) |
-| `Cosmetics.getByType` | `js/features/settings/cosmetics.js` | 0 appel externe | supprimer |
-| `Cosmetics.getUnlockedIds` | `js/features/settings/cosmetics.js` | 0 appel externe | supprimer |
-| `ChallengeStorage.getChallengeCompletion` | `js/data/challenge-storage.js` | 0 appel | supprimer |
-| `ChallengeManager.loadState` | `js/features/challenges/challenge-manager.js` | fonction interne, non exportée ; appelée uniquement dans `loadChallenges` | garder comme fonction privée, ne pas exposer |
-| `ChallengeManager.isGameActive` | idem | 0 appel | supprimer de l'export |
-| `ChallengeManager.reset` | idem | 0 appel | supprimer de l'export |
-| `ChallengeManager.computeTotalXP` | idem | exporté mais appelé uniquement en interne par `getPlayerLevel` | rendre privé |
-| `Dex.updateDexEntry` | `js/data/dex.js` | 0 appel externe ; utilisé en interne | rendre privé |
-| `js/features/marathon/game.js` `gameActive` | `js/features/marathon/game.js` | variable assignée 4 fois, jamais lue | supprimer |
-| `js/features/daily/daily.js` `cookieName` | `js/features/daily/daily.js` | constante jamais utilisée | supprimer |
-| `js/features/weekly/weekly.js` `cookieName` | `js/features/weekly/weekly.js` | constante jamais utilisée | supprimer |
-| `js/features/daily/daily.js` `resultToEmojiLine` | `js/features/daily/daily.js` | 1 occurrence (définition) | supprimer |
-| `js/features/daily/daily.js` `showAttemptGauge` | `js/features/daily/daily.js` | définie, jamais appelée | supprimer |
-| `js/features/weekly/weekly.js` `showAttemptGauge` | `js/features/weekly/weekly.js` | définie, jamais appelée | supprimer |
-| `js/features/daily/daily.js` / `js/features/weekly/weekly.js` `populateNamesList` | les deux | fonction no-op appelée | supprimer l'appel et la fonction |
-| `js/data/data-manager.js` `COOKIE_DAILY` | `js/data/data-manager.js` | constante jamais utilisée | supprimer |
-| `js/features/settings/profile.js` `COOKIE_NAME`, `ProfileInit`, helpers | `js/features/settings/profile.js` | fichier mort | supprimer le fichier |
-| `js/features/history/history-curve.js` rendu de `#historyList` | `js/features/history/history-curve.js` | doublon avec `js/features/history/history.js` ; les deux écrivent dans le même conteneur, ordre non déterministe | supprimer le rendu de liste, garder le graphique |
+Tous les symboles listés ici ont été retirés (ou rendus privés) :
+
+- `TypeIcons.getUrl` (`js/core/pokemon.js`) : supprimé, seul `TypeIcons.load()` reste exposé ;
+- `Cosmetics.renderCosmeticsUI`, `Cosmetics.getByType`, `Cosmetics.getUnlockedIds` : supprimés ;
+- `ChallengeStorage.getChallengeCompletion` : supprimé ;
+- `ChallengeManager.reset`, `isGameActive`, `computeTotalXP` : retirés de l'export (`computeTotalXP` reste privé, utilisé par `getPlayerLevel`) ;
+- `Dex.updateDexEntry` : rendu privé (utilisé par `markFound` et `addNewDexEntry`) ;
+- `gameActive` dans `js/features/marathon/game.js`, `cookieName` dans `daily.js` et `weekly.js`, `COOKIE_DAILY` dans `data-manager.js` : supprimés ;
+- `resultToEmojiLine`, `showAttemptGauge` (daily et weekly), `populateNamesList` (daily et weekly, avec ses appels) : supprimés ;
+- le rendu de `#historyList` dans `js/features/history/history-curve.js` : supprimé ; `history.js` est le seul à écrire la liste, `history-curve.js` ne tient plus que le compteur de jours et les dates triées.
+
+`tests/button-theme.html` utilisait `Cosmetics.getByType` : il filtre désormais
+`Cosmetics.getAll()`.
 
 ### 4.2 À confirmer avant suppression
 
@@ -294,9 +285,9 @@ Le JSON ne référence que les variantes `-a.png` pour les formes de base. Les v
 | `js/features/marathon/ui.js` est un composant de vue | il pourrait rejoindre `js/ui/` si un composant de manche partagé émerge |
 | les gros modules restent monolithiques | `daily` (1 174 lignes), `weekly` (1 033), `data-manager` (934), `stats` (917) |
 | les styles sont éclatés mais certains blocs sont dupliqués | `game-controls.css` et `history-details.css` redéfinissent la jauge et le responsive |
-| `js/features/settings/cosmetics.js` contient une UI morte | reliquat d'une ancienne page paramètres |
+| `js/features/settings/cosmetics.js` ne contient plus d'UI | `renderCosmeticsUI` supprimée, l'UI vit dans `profile.html` |
 | `data.html` vise `pokemons_wip.json` | reliquat d'un flux de travail WIP |
-| `js/features/history/history-curve.js` rend une liste écrasée | reliquat d'une ancienne page historique |
+| `#historyList` n'est plus rendu deux fois | `history-curve.js` ne rend que le graphique |
 | `prediction.html` duplique les algorithmes | outil interne jamais migré |
 | `docs/` et `.docs/` | deux documentations coexistent |
 
@@ -304,9 +295,9 @@ Le JSON ne référence que les variantes `-a.png` pour les formes de base. Les v
 
 ## 9. Ordre de nettoyage recommandé
 
-1. **Fait** : `js/features/settings/profile.js` supprimé avec sa balise, pages orphelines retirées. **Reste à faire** : supprimer les exports morts ; supprimer `cookieName`, `resultToEmojiLine`, `showAttemptGauge`, `populateNamesList`, `gameActive`, `COOKIE_DAILY`.
+1. **Fait** : `js/features/settings/profile.js` supprimé avec sa balise, pages orphelines retirées, tous les exports et fonctions morts du §4.1 supprimés. `npm run lint` et `npm run test:all` verts.
 2. **Sans risque après vérification** : supprimer les pages orphelines ou les déplacer dans `tools/` ; supprimer `data/backup*.json` et les logs.
-3. **Moyen** : supprimer le rendu de liste de `js/features/history/history-curve.js` ; supprimer `Cosmetics.renderCosmeticsUI` ; déplacer les sprites alternatifs dans `img/_unused/`.
+3. **Moyen** : **fait** pour le rendu de liste de `history-curve.js` et pour `Cosmetics.renderCosmeticsUI` ; reste à déplacer les sprites alternatifs dans `img/_unused/`.
 4. **Après tests** : fusionner Daily/Weekly, unifier la persistance, unifier l'XP.
 5. **En dernier** : supprimer `docs/` après archivage, une fois `.docs/` validé.
 

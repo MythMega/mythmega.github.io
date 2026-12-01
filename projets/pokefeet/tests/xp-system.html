@@ -222,24 +222,16 @@
       check('un historique vide vaut 0 XP', PokefeetXP.computeDailyXP({}) === 0 && PokefeetXP.computeWeeklyXP({}) === 0);
     }
 
-    // ── Marathon, mesuré à travers l'XP totale ─────────────────
-    // computeMarathonXP n'est pas exporté par PokefeetXP : on isole sa part en
-    // comparant des XP totales où seule l'entrée observée change. L'historique,
-    // les défis et les trophées restent identiques d'une mesure à l'autre.
+    // ── Marathon ───────────────────────────────────────────────
+    // computeMarathonXP est exporté : la part Marathon se lit directement, sans
+    // recalculer deux XP totales complètes (trophées et défis compris).
     async function checkMarathon() {
       setCookie('pk_best', SEED_BEST);
       setCookie('pk_best_streak', SEED_STREAK);
-      const withBest = await PokefeetXP.computeTotalXP();
+      const marathon = PokefeetXP.computeMarathonXP();
+      check('le meilleur score (30) et la série (12) donnent 42 XP', marathon === 42, marathon);
 
-      setCookie('pk_best', '0');
-      const withoutBest = await PokefeetXP.computeTotalXP();
-      check('le meilleur score apporte floor(150 / 5) = 30 XP', withBest - withoutBest === 30, withBest + ' - ' + withoutBest);
-
-      setCookie('pk_best_streak', '0');
-      const withoutStreak = await PokefeetXP.computeTotalXP();
-      check('la série apporte au moins 2 XP par round (6 rounds = 12 XP)', withoutBest - withoutStreak >= 12, withoutBest + ' - ' + withoutStreak);
-
-      return withBest;
+      return await PokefeetXP.computeTotalXP();
     }
 
     // ── Contenu du jeu face à la courbe ────────────────────────

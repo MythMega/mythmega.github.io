@@ -1,0 +1,498 @@
+/* match.css — Weekly Match public (page weekly-match.html) */
+
+/* Le plateau et ses cartes : côte à côte quand la place le permet, empilées
+   sinon. Sans `flex-wrap`, la carte de jeu était écrasée par le scoreboard
+   sous 800 px et le bouton « Actualiser le scoreboard » débordait de sa carte. */
+.game-area {
+  flex-wrap: wrap;
+}
+
+.match-card,
+.match-stats-card,
+.match-board-card {
+  flex: 1 1 300px;
+  min-width: 0;
+  max-width: 760px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.match-card {
+  padding: 20px;
+}
+
+.match-lobby,
+.match-gate {
+  text-align: center;
+}
+
+.match-lobby p,
+.match-gate p {
+  color: var(--muted-light);
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.match-gate-actions,
+.match-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.match-gate-actions a.small-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 8px 14px;
+}
+
+/* Chronomètre */
+.match-timer {
+  height: 10px;
+  margin: 12px 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.match-timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #fbbf24, #ef4444);
+  background-size: 300% 100%;
+  transition: width 100ms linear;
+}
+
+.match-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.4em;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.match-potential {
+  color: var(--accent-bright, #4ade80);
+  font-weight: 700;
+}
+
+.match-answer {
+  margin: 6px 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.match-hints {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  color: var(--muted-light);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.match-hints:empty {
+  margin: 0;
+}
+
+/* Résultats et statistiques */
+.match-result-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.match-result {
+  flex: 1 1 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+}
+
+.match-result span {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.match-result strong {
+  font-size: 20px;
+  color: #fff;
+}
+
+.match-status {
+  min-height: 1.3em;
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.match-status.is-error {
+  color: #f87171;
+}
+
+/* Scoreboard */
+.match-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.match-board-head h3,
+.match-stats-card h3,
+.match-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.match-board-head button {
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.match-week {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.match-board-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.match-board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.match-board th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--muted-light);
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.match-board td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+
+.match-board th:nth-child(3),
+.match-board th:nth-child(4),
+.match-board th:nth-child(5),
+.match-board td:nth-child(3),
+.match-board td:nth-child(4),
+.match-board td:nth-child(5) {
+  text-align: right;
+}
+
+.match-board tr.is-me td {
+  color: var(--accent-bright, #4ade80);
+  font-weight: 700;
+}
+
+.match-board td.match-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 16px 8px;
+}
+
+@media (max-width: 480px) {
+  .match-card,
+  .match-stats-card,
+  .match-board-card {
+    padding: 14px;
+  }
+
+  .match-result {
+    flex: 1 1 45%;
+  }
+}
+
+/* ── Match privé (page match.html) ─────────────────────────── */
+.scoreboard[hidden],
+.match-stats-card[hidden],
+.match-board-card[hidden],
+.match-card [hidden] {
+  display: none;
+}
+
+.cm-choose,
+.cm-create,
+.cm-code-box,
+.cm-over {
+  text-align: center;
+}
+
+.cm-hint {
+  color: var(--muted-light);
+  line-height: 1.6;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.cm-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.cm-join {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+
+.cm-join .autocomplete-wrap {
+  flex: 1 1 220px;
+}
+
+.cm-join input {
+  width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.cm-field > label,
+.cm-field .cm-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-light);
+}
+
+.cm-field input[type="number"] {
+  width: 120px;
+}
+
+.cm-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cm-mode label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  cursor: pointer;
+}
+
+.cm-mode input {
+  margin: 0;
+}
+
+.cm-pick-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.cm-pick-row .autocomplete-wrap {
+  flex: 1;
+}
+
+.cm-pick-row input {
+  width: 100%;
+}
+
+.cm-pick-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.cm-pick-list:empty {
+  display: none;
+}
+
+.cm-pick-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cm-pick-remove {
+  min-height: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--muted-light);
+}
+
+.cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.cm-actions a.small-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+}
+
+/* Le bouton « Créer le match » inactif laisse passer le clic vers son
+   conteneur : c'est lui qui ouvre la popup expliquant la raison. */
+.cm-create-wrap {
+  display: inline-flex;
+}
+
+#cmCreateBtn[disabled] {
+  pointer-events: none;
+}
+
+.cm-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.cm-popup-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+
+.cm-popup-title {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.cm-popup-text {
+  margin: 0 0 20px;
+  color: var(--muted-light);
+  line-height: 1.5;
+}
+
+.cm-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(22px, 5vw, 32px);
+  letter-spacing: 0.28em;
+  font-weight: 800;
+  color: var(--accent-bright);
+  padding: 14px 10px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  word-break: break-all;
+}
+
+.cm-gate {
+  color: #f87171;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.cm-lobby h3,
+.cm-choose h3,
+.cm-create h3,
+.cm-code-box h3,
+.cm-over h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+#cmDuration {
+  width: 100%;
+  accent-color: var(--accent-bright);
+}
+
+#cmDurationLabel {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Scoreboard sur les très petits écrans : à 320 px, la colonne « Meilleur
+   round » sortait de la carte et le tableau ne se lisait qu'en le faisant
+   défiler. Les en-têtes passent à la ligne pour tenir dans la largeur. */
+@media (max-width: 480px) {
+  .match-board {
+    font-size: 12px;
+  }
+
+  .match-board th,
+  .match-board td {
+    padding: 5px 5px;
+  }
+
+  .match-board th {
+    white-space: normal;
+    line-height: 1.25;
+  }
+}

@@ -217,6 +217,11 @@ const ChallengeManager = (function () {
             }
         }
 
+        // Réglage « Envoi automatique » : la sauvegarde part avec le challenge terminé.
+        if (typeof PokefeetCloudAutoSave !== 'undefined') {
+            PokefeetCloudAutoSave.afterGame('challenge');
+        }
+
         return {
             challenge: currentChallenge,
             completion: completion,
@@ -243,11 +248,8 @@ const ChallengeManager = (function () {
         getCurrentPokemon,
         checkAnswer,
         completeChallenge,
-        reset,
         getAllChallenges: () => allChallenges,
         getCurrentChallenge: () => currentChallenge,
-        isGameActive: () => gameActive,
-        computeTotalXP: computeTotalXP,
         get currentIndex() { return currentIndex; },
         get currentFails() { return currentFails; },
         get allPokemons() { return allPokemons; }

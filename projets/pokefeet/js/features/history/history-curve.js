@@ -11,7 +11,6 @@
   const weeklyCanvas     = document.getElementById('weeklyChart');
   const weeklyCtx        = weeklyCanvas ? weeklyCanvas.getContext('2d') : null;
   const weeklyChartStats = document.getElementById('weeklyChartStats');
-  const historyListEl = document.getElementById('historyList');
   const totalDaysEl = document.getElementById('totalDays');
   const chartStats = document.getElementById('chartStats');
   let dbInstance = null;
@@ -105,39 +104,12 @@
     }
   }
 
+  // Le compteur de jours et la liste triée des dates ; la liste elle-même est rendue par
+  // `history.js`, qui est le seul à écrire dans `#historyList`.
   function buildHistoryList(historyObj) {
-    // historyObj: map date -> { score, results }
-    const entries = Object.keys(historyObj).sort((a,b) => a.localeCompare(b)); // ascending by date
-    historyListEl.innerHTML = '';
-    if (entries.length === 0) {
-      historyListEl.textContent = Translator.get('history.emptyCurve', 'Aucun historique disponible.');
-      totalDaysEl.textContent = '0';
-      return [];
-    }
-    entries.reverse(); // newest first for display
-    entries.forEach((date, i) => {
-      const item = historyObj[date];
-      const div = document.createElement('div');
-      div.style.padding = '8px';
-      div.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
-      div.innerHTML = `<strong>${date}</strong> — score: <strong>${item.score ?? 0}</strong><br/><span style="color:var(--muted);font-size:13px;">${(item.results||[]).map(r => r ? (r.outcome==='win' ? (r.attempts===0 ? '🟩' : '🟧') : '🟥') : '🟥').join('')}</span>`;
-      historyListEl.appendChild(div);
-
-      // Séparateur mise à jour entre cette entrée (plus récente) et la suivante (plus ancienne)
-      const nextDate = entries[i + 1];
-      if (nextDate && versionData) {
-        versionData.forEach(v => {
-          if (v.deploy_date && v.deploy_date > nextDate && v.deploy_date <= date) {
-            const sep = document.createElement('div');
-            sep.style.cssText = 'padding:5px 12px;background:#a16207;color:#fef9c3;font-size:12px;font-weight:700;border-radius:6px;margin:3px 0;text-align:center;letter-spacing:.03em;';
-            sep.textContent = `↗ Mise à jour : ${v.Update_Name} (${v.deploy_date}) ↖`;
-            historyListEl.appendChild(sep);
-          }
-        });
-      }
-    });
-    totalDaysEl.textContent = String(entries.length);
-    return Object.keys(historyObj).sort((a,b) => a.localeCompare(b)); // ascending dates
+    const dates = Object.keys(historyObj).sort((a, b) => a.localeCompare(b));
+    if (totalDaysEl) totalDaysEl.textContent = String(dates.length);
+    return dates;
   }
 
   function getLastNScores(historyObj, n = 60) {

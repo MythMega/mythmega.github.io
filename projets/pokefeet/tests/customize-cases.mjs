@@ -8,8 +8,8 @@
  *  - profil : le panneau s'ouvre seul, la grille des fonds se remplit quand on
  *    choisit une catégorie, la barre Pokédollars affiche un solde et le
  *    sélecteur fonds/boutons bascule ;
- *  - paramètres : il ne reste que Paramètres, Profil et Données, sans panneau
- *    ni popup d'achat de cosmétiques.
+ *  - paramètres : il ne reste que Paramètres, Profil, Données et Développeur,
+ *    sans panneau ni popup d'achat de cosmétiques.
  */
 
 /** Panneau ouvert et les autres refermés. */
@@ -67,9 +67,9 @@ const SETTINGS_WITHOUT_CUSTOMIZE = {
   settle: "document.readyState === 'complete'",
   checks: [
     {
-      name: 'il ne reste que Paramètres, Profil et Données',
+      name: 'les onglets sont Paramètres, Profil, Notes de mise à jour, Données et Développeur',
       expression:
-        "(() => { const tabs = Array.from(document.querySelectorAll('.dm-tab-btn')).map(btn => btn.dataset.tab); return { ok: tabs.join(',') === 'params,profile,data', detail: tabs.join(',') }; })()"
+        "(() => { const tabs = Array.from(document.querySelectorAll('.dm-tab-btn')).map(btn => btn.dataset.tab); return { ok: tabs.join(',') === 'params,profile,notes,data,dev', detail: tabs.join(',') }; })()"
     },
     {
       name: 'aucun panneau ni popup de cosmétiques ne subsiste',
@@ -83,4 +83,118 @@ const SETTINGS_WITHOUT_CUSTOMIZE = {
   ]
 };
 
-export const CUSTOMIZE_CASES = [PROFILE_CUSTOMIZE_TAB, SETTINGS_WITHOUT_CUSTOMIZE];
+// Sélecteur d'icônes de la photo de profil : « Mes icônes » ne montre que ce
+// qui est débloqué (dresseur par défaut en tête), les onglets niveau et
+// challenge ne montrent que les verrouillées dont c'est la condition.
+const PROFILE_AVATAR_SELECTOR = {
+  name: 'profil — sélecteur d’icônes : débloquées, niveau et challenge',
+  page: '/profile.html',
+  setup: "document.getElementById('changeAvatarBtn').click()",
+  settle:
+    "(() => { const modal = document.getElementById('avatarModal'); return !!modal && !modal.hidden && document.querySelectorAll('#avatarGrid .avatar-item').length > 0; })()",
+  checks: [
+    {
+      name: '« Mes icônes » n’affiche que les icônes débloquées',
+      expression: `(() => {
+        document.querySelector('#avatarModal [data-avatar-tab="owned"]').click();
+        const icons = PokefeetProfileIcons.all();
+        const unlocked = icons.filter(function (icon) { return PokefeetProfileIcons.isUnlocked(icon); });
+        const expected = unlocked.map(function (icon) { return PokefeetProfileIcons.path(icon); });
+        const items = Array.from(document.querySelectorAll('#avatarGrid .avatar-item'));
+        const paths = items.map(function (item) { const img = item.querySelector('img'); return img ? img.getAttribute('src') : ''; });
+        const locked = document.querySelectorAll('#avatarGrid .avatar-item.locked').length;
+        const missing = expected.filter(function (path) { return paths.indexOf(path) === -1; }).length;
+        const extra = paths.filter(function (path) { return expected.indexOf(path) === -1; }).length;
+        return {
+          ok: unlocked.length > 1 && items.length === unlocked.length && locked === 0 && missing === 0 && extra === 0,
+          detail: items.length + ' affichée(s) / ' + unlocked.length + ' débloquée(s) · ' + locked + ' verrouillée(s) · ' + missing + ' manquante(s) · ' + extra + ' en trop'
+        };
+      })()`
+    },
+    {
+      name: 'le dresseur par défaut est en tête de « Mes icônes »',
+      expression: `(() => {
+        const first = document.querySelector('#avatarGrid .avatar-item');
+        const defaultIcon = PokefeetProfileIcons.byId('default');
+        const img = first ? first.querySelector('img') : null;
+        return {
+          ok: !!first && !!img && img.getAttribute('src') === PokefeetProfileIcons.path(defaultIcon),
+          detail: img ? 'première icône : ' + img.getAttribute('alt') : 'grille vide'
+        };
+      })()`
+    },
+    {
+      name: 'l’onglet niveau ne montre que les icônes verrouillées par le niveau',
+      expression: `(() => {
+        document.querySelector('#avatarModal [data-avatar-tab="level"]').click();
+        const icons = PokefeetProfileIcons.all();
+        const expected = icons.filter(function (icon) {
+          const reason = PokefeetProfileIcons.lockReason(icon);
+          return !PokefeetProfileIcons.isUnlocked(icon) && !!reason && reason.type === 'level';
+        });
+        const expectedPaths = expected.map(function (icon) { return PokefeetProfileIcons.path(icon); });
+        const items = Array.from(document.querySelectorAll('#avatarGrid .avatar-item'));
+        const paths = items.map(function (item) { const img = item.querySelector('img'); return img ? img.getAttribute('src') : ''; });
+        const unlockedShown = items.filter(function (item) { return !item.classList.contains('locked') || item.tagName !== 'DIV'; }).length;
+        const badHints = items.filter(function (item) {
+          const hint = (item.querySelector('.avatar-item-hint') || {}).textContent || '';
+          return !/Niveau \\d+ requis/.test(hint);
+        }).length;
+        const missing = expectedPaths.filter(function (path) { return paths.indexOf(path) === -1; }).length;
+        const extra = paths.filter(function (path) { return expectedPaths.indexOf(path) === -1; }).length;
+        return {
+          ok: expected.length > 0 && items.length === expected.length && unlockedShown === 0 && badHints === 0 && missing === 0 && extra === 0,
+          detail: items.length + ' verrouillée(s) niveau / ' + expected.length + ' attendue(s) · ' + unlockedShown + ' ouverte(s) · ' + badHints + ' indice(s) hors niveau · ' + missing + ' manquante(s) · ' + extra + ' en trop'
+        };
+      })()`
+    },
+    {
+      name: 'l’onglet challenge ne montre que les icônes verrouillées par un challenge, avec son nom',
+      expression: `(async () => {
+        document.querySelector('#avatarModal [data-avatar-tab="challenge"]').click();
+        const icons = PokefeetProfileIcons.all();
+        const expected = icons.filter(function (icon) {
+          const reason = PokefeetProfileIcons.lockReason(icon);
+          return !PokefeetProfileIcons.isUnlocked(icon) && !!reason && reason.type === 'challenge';
+        });
+        const expectedPaths = expected.map(function (icon) { return PokefeetProfileIcons.path(icon); });
+        const read = function () {
+          const items = Array.from(document.querySelectorAll('#avatarGrid .avatar-item'));
+          return items.map(function (item) {
+            const img = item.querySelector('img');
+            return {
+              item: item,
+              src: img ? img.getAttribute('src') : '',
+              hint: (item.querySelector('.avatar-item-hint') || {}).textContent || ''
+            };
+          });
+        };
+        let shown = read();
+        // Les noms des challenges arrivent après le catalogue : on attend qu’ils
+        // soient résolus avant de juger les indices.
+        for (let tries = 0; tries < 30 && shown.some(function (entry) { return /Challenge \\S+ à terminer/.test(entry.hint); }); tries++) {
+          await new Promise(function (resolve) { setTimeout(resolve, 100); });
+          shown = read();
+        }
+        const paths = shown.map(function (entry) { return entry.src; });
+        const unlockedShown = shown.filter(function (entry) { return !entry.item.classList.contains('locked') || entry.item.tagName !== 'DIV'; }).length;
+        const badHints = shown.filter(function (entry) { return !/Challenge .+ à terminer/.test(entry.hint); }).length;
+        const unnamed = shown.filter(function (entry) {
+          const icon = expected.find(function (candidate) { return PokefeetProfileIcons.path(candidate) === entry.src; });
+          if (!icon) return true;
+          const condition = (icon.UnlockConditions || []).find(function (c) { return String(c.Type) === 'challenge'; }) || {};
+          const name = PokefeetProfileIcons.challengeName(condition.Value);
+          return !name || entry.hint.indexOf(name) === -1;
+        }).length;
+        const missing = expectedPaths.filter(function (path) { return paths.indexOf(path) === -1; }).length;
+        const extra = paths.filter(function (path) { return expectedPaths.indexOf(path) === -1; }).length;
+        return {
+          ok: expected.length > 0 && shown.length === expected.length && unlockedShown === 0 && badHints === 0 && unnamed === 0 && missing === 0 && extra === 0,
+          detail: shown.length + ' verrouillée(s) challenge / ' + expected.length + ' attendue(s) · ' + unlockedShown + ' ouverte(s) · ' + unnamed + ' sans nom · ' + missing + ' manquante(s) · ' + extra + ' en trop' + (shown[0] ? ' · « ' + shown[0].hint + ' »' : '')
+        };
+      })()`
+    }
+  ]
+};
+
+export const CUSTOMIZE_CASES = [PROFILE_CUSTOMIZE_TAB, PROFILE_AVATAR_SELECTOR, SETTINGS_WITHOUT_CUSTOMIZE];

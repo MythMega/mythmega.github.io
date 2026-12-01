@@ -95,8 +95,24 @@ La `Value` correspond à l'`ID` du cosmétique dans `data/cosmetics/`.
 
 ### 2. Ajouter les scripts
 ```html
-<script src="business/challenge-storage.js"></script>
-<script src="cosmetics.js"></script>
+<body>
+  <script src="js/core/theme-boot.js"></script>
+  ...
+  <script src="business/challenge-storage.js"></script>
+  <script src="cosmetics.js"></script>
+```
+
+`theme-boot.js` est le premier script de `<body>` : il pose la classe de
+`pk_cosmetic_bg` sur `<body>` avant que le contenu soit rendu. Sans lui, le
+catalogue (chargé en asynchrone par `Cosmetics.load()`) laisse apparaître le
+thème par défaut le temps du chargement, à chaque changement de page.
+
+`Cosmetics.apply()` retire ensuite la classe posée au démarrage : si le
+cosmétique choisi n'existe plus dans le catalogue (entrée supprimée), la classe
+ne reste pas sur `<body>` et le cookie `pk_cosmetic_bg` est remis à `null`.
+Même nettoyage pour `pk_cosmetic_btn`.
+
+```html
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         if (typeof Cosmetics !== 'undefined') Cosmetics.load();

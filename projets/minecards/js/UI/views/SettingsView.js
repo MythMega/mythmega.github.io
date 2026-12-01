@@ -4858,6 +4858,9 @@ export class SettingsView {
     try {
       const result = await socialManager.deleteOnlineData();
       await tradeManager.refundAllEscrows();
+      // The secret code no longer exists online: repaint the account panel from the storage, so
+      // the old code does not stay on screen after the deletion.
+      await this.renderAccount();
       this.setFeedback('settings.save.deleteOnlineSuccess', 'info', {
         count: result.cancelled_trades,
       });

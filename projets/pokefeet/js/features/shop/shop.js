@@ -12,6 +12,7 @@
   let filter = 'Background';
   let preview = null;      // cosmétique actuellement en aperçu
   let pending = null;      // { id, timer } — achat en attente de confirmation
+  let profileIcons = [];   // icônes de profil en vente (condition "shop")
 
   function money(amount) { return PokefeetWallet.formatP(amount); }
 
@@ -222,13 +223,125 @@
     return card;
   }
 
+  // ── Photos de profil ─────────────────────────────────────
+  function buildIconCard(icon) {
+    const price = PokefeetProfileIcons.shopPrice(icon);
+    const owned = PokefeetProfileIcons.isUnlocked(icon);
+    const affordable = state.balance >= price;
+
+    const card = document.createElement('div');
+    card.className = 'shop-item';
+    card.dataset.iconId = icon.ID;
+    if (owned) card.classList.add('owned');
+    if (!owned && !affordable) card.classList.add('poor');
+
+    const thumb = document.createElement('div');
+    thumb.className = 'shop-thumb';
+    const img = document.createElement('img');
+    img.src = PokefeetProfileIcons.path(icon);
+    img.alt = PokefeetProfileIcons.name(icon);
+    img.loading = 'lazy';
+    img.onerror = function () { this.onerror = null; this.src = FALLBACK_ICON; };
+    thumb.appendChild(img);
+    if (owned) {
+      const tag = document.createElement('span');
+      tag.className = 'shop-thumb-tag';
+      tag.textContent = '\u2713 ' + T('shop.ownedShort', 'Obtenu');
+      thumb.appendChild(tag);
+    }
+    card.appendChild(thumb);
+
+    const name = document.createElement('div');
+    name.className = 'shop-item-name';
+    name.textContent = PokefeetProfileIcons.name(icon);
+    card.appendChild(name);
+
+    const type = document.createElement('div');
+    type.className = 'shop-item-type';
+    type.textContent = T('shop.typeIcon', 'Photo de profil');
+    card.appendChild(type);
+
+    const foot = document.createElement('div');
+    foot.className = 'shop-item-foot';
+
+    const amount = document.createElement('span');
+    amount.className = 'shop-item-price';
+    amount.textContent = money(price);
+    foot.appendChild(amount);
+
+    if (owned) {
+      const label = document.createElement('span');
+      label.className = 'shop-item-state';
+      label.textContent = T('shop.owned', 'Obtenu');
+      foot.appendChild(label);
+      card.appendChild(foot);
+      card.addEventListener('click', function () {
+        PokefeetProfileIcons.select(icon.ID);
+        notify(T('shop.iconEquipped', '{name} équipée comme photo de profil.')
+          .replace('{name}', PokefeetProfileIcons.name(icon)));
+      });
+      return card;
+    }
+
+    const buyBtn = document.createElement('button');
+    buyBtn.type = 'button';
+    buyBtn.className = 'shop-buy-btn';
+    buyBtn.textContent = T('shop.buy', 'Acheter');
+    buyBtn.disabled = !affordable;
+    buyBtn.title = affordable
+      ? T('shop.buyTitle', 'Acheter ce cosmétique')
+      : T('shop.tooExpensive', 'Solde insuffisant');
+    buyBtn.addEventListener('click', async function (event) {
+      event.stopPropagation();
+      buyBtn.disabled = true;
+      const result = await PokefeetProfileIcons.buy(icon.ID);
+      if (!result.ok) {
+        if (result.error === 'insufficient') {
+          const missing = price - (result.state ? result.state.balance : 0);
+          notify(T('shop.insufficient', 'Solde insuffisant : il manque {missing} P')
+            .replace('{missing}', PokefeetWallet.format(missing)), true);
+        } else {
+          notify(T('shop.buyFailed', 'Achat impossible.'), true);
+        }
+        await refreshWallet();
+        render();
+        return;
+      }
+      PokefeetProfileIcons.select(icon.ID);
+      notify(T('shop.iconBought', '{name} débloquée pour {price} !')
+        .replace('{name}', PokefeetProfileIcons.name(icon))
+        .replace('{price}', money(result.price)));
+      await refreshWallet();
+      render();
+    });
+    foot.appendChild(buyBtn);
+    card.appendChild(foot);
+
+    if (!affordable) {
+      const missing = document.createElement('div');
+      missing.className = 'shop-item-state poor';
+      missing.textContent = T('shop.missing', 'Il manque {amount}')
+        .replace('{amount}', money(price - state.balance));
+      card.appendChild(missing);
+    }
+    return card;
+  }
+
   function render() {
     const grid = $('shopGrid');
+    grid.innerHTML = '';
+
+    if (filter === 'ProfileIcon') {
+      const icons = profileIcons.filter(PokefeetProfileIcons.isShop);
+      icons.forEach(icon => grid.appendChild(buildIconCard(icon)));
+      $('shopEmpty').classList.toggle('hidden', icons.length > 0);
+      return;
+    }
+
     const items = catalog.filter(function (item) {
       return item.Type === filter && PokefeetWallet.isPurchasable(item);
     });
 
-    grid.innerHTML = '';
     items.forEach(item => grid.appendChild(buildCard(item)));
     $('shopEmpty').classList.toggle('hidden', items.length > 0);
   }
@@ -236,6 +349,14 @@
   // ── Init ───────────────────────────────────────────────────
   async function init() {
     catalog = await PokefeetWallet.loadCatalog();
+    if (typeof PokefeetProfileIcons !== 'undefined') {
+      try {
+        profileIcons = await PokefeetProfileIcons.load();
+      } catch (e) {
+        console.error('[Shop] photos de profil illisibles :', e);
+        profileIcons = [];
+      }
+    }
     // Reprend les cosmétiques que le joueur a équipés dans les préférences
     await Cosmetics.load();
 

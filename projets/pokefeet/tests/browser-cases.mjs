@@ -20,6 +20,9 @@
  * jusqu'au navigateur : les erreurs attrapées par le code restent de simples
  * messages console, elles ne font pas échouer le test.
  *
+ * Les parcours de bout en bout (functionalités et éditeur de sauvegarde) vivent
+ * dans `tests/features-cases.mjs` et `tests/save-editor-cases.mjs`.
+ *
  * Note sur data-files.js : un fichier de data/ manquant est toléré tant qu'un
  * autre fichier du même manifeste se charge (les entrées manquantes sont
  * simplement absentes), mais un manifeste absent ou invalide fait échouer le
@@ -31,6 +34,11 @@ import { LEVEL_CASES } from './challenge-level-cases.mjs';
 import { SHOP_CASES } from './shop-cases.mjs';
 import { WHATS_NEW_CASES } from './whats-new-cases.mjs';
 import { CUSTOMIZE_CASES } from './customize-cases.mjs';
+import { WALLET_CASES } from './wallet-cases.mjs';
+import { MATCH_CASES } from './match-cases.mjs';
+import { SETTINGS_CASES } from './settings-cases.mjs';
+import { FEATURE_CASES } from './features-cases.mjs';
+import { SAVE_EDITOR_CASES } from './save-editor-cases.mjs';
 
 const XP_SCALE_PAGE = {
   name: 'profil — barème d’XP cohérent avec la courbe',
@@ -245,7 +253,123 @@ const CHANGELOG_FILE_FAULT = {
   ]
 };
 
+const ADMIN_LOCK_CASE = {
+  name: 'admin — page verrouillée par mot de passe',
+  page: '/admin.html',
+  checks: [
+    {
+      name: 'le verrou est affiché et l’éditeur masqué',
+      expression: '(() => { const gate = document.getElementById("adminOverlay"); const app = document.getElementById("adminApp"); return { ok: !!gate && gate.hidden === false && !!app && app.hidden === true, detail: gate && app ? gate.hidden + " / " + app.hidden : "éléments absents" }; })()'
+    },
+    {
+      name: 'aucun module n’est rendu avant le déverrouillage',
+      expression: 'document.getElementById("adminModules").children.length === 0'
+    },
+    {
+      name: 'le mot de passe est demandé en clair à Web Crypto',
+      expression: 'typeof crypto !== "undefined" && !!crypto.subtle && typeof PokefeetSaveEditor === "object"'
+    },
+    {
+      name: 'un mot de passe faux est refusé',
+      expression: '(async () => { const input = document.getElementById("adminPassword"); input.value = "mot-de-passe-faux"; document.getElementById("adminGateBtn").click(); await new Promise(r => setTimeout(r, 700)); const gate = document.getElementById("adminOverlay"); const error = document.getElementById("adminGateError"); return { ok: gate.hidden === false && /incorrect/i.test(error.textContent) && document.getElementById("adminApp").hidden === true, detail: error.textContent.trim() }; })()'
+    }
+  ]
+};
+
+const ADMIN_CATALOG_CASE = {
+  name: 'admin — recherche par nom liée aux ID',
+  page: '/admin.html',
+  setup: 'window.__catalog = null; PokefeetSaveCatalog.load().then(function (data) { window.__catalog = data; });',
+  settle: '!!window.__catalog',
+  checks: [
+    {
+      name: 'les catalogues challenges, cosmétiques, photos et Pokémon sont chargés',
+      expression: '(() => { const d = window.__catalog; const counts = d ? [d.challenges.length, d.themes.length, d.icons.length, d.pokemons.length] : []; return { ok: !!d && counts.every(n => n > 0) && d.missing.length === 0, detail: counts.join(" / ") + " · manquants : " + (d ? d.missing.join(", ") : "?") }; })()'
+    },
+    {
+      name: 'un challenge se trouve par son nom français',
+      expression: '(() => { const hits = PokefeetSaveCatalog.search(window.__catalog.challenges, "Quizz Venimeux", 5); return { ok: hits.length > 0 && String(hits[0].id) === "6", detail: JSON.stringify(hits.slice(0, 2)) }; })()'
+    },
+    {
+      name: 'le même challenge se trouve par son nom anglais',
+      expression: '(() => { const hits = PokefeetSaveCatalog.search(window.__catalog.challenges, "Poisonous Quizz", 5); return { ok: hits.length > 0 && String(hits[0].id) === "6", detail: JSON.stringify(hits.slice(0, 2)) }; })()'
+    },
+    {
+      name: 'un cosmétique se trouve sans accent et garde son ID',
+      expression: '(() => { const hit = PokefeetSaveCatalog.search(window.__catalog.themes, "aurore boreale", 3)[0]; return { ok: !!hit && Number(hit.id) === 2000, detail: JSON.stringify(hit) }; })()'
+    },
+    {
+      name: 'une photo de profil se trouve par son nom anglais avec son prix',
+      expression: '(() => { const hit = PokefeetSaveCatalog.search(window.__catalog.icons, "Super Scout", 3)[0]; return { ok: !!hit && hit.id === "shop-scout-1" && hit.price === 25, detail: JSON.stringify(hit) }; })()'
+    },
+    {
+      name: 'un Pokémon se trouve par son nom et renvoie l’index du dex',
+      expression: '(() => { const fr = PokefeetSaveCatalog.search(window.__catalog.pokemons, "Bulbizarre", 3)[0]; const en = PokefeetSaveCatalog.search(window.__catalog.pokemons, "Bulbasaur", 3)[0]; return { ok: !!fr && !!en && fr.id === "1" && en.id === "1", detail: JSON.stringify([fr, en]) }; })()'
+    },
+    {
+      name: 'un ID saisi retrouve la même entrée',
+      expression: '(() => { const icon = PokefeetSaveCatalog.find(window.__catalog.icons, "shop-scout-1"); const theme = PokefeetSaveCatalog.find(window.__catalog.themes, 2000); return { ok: !!icon && icon.label === "Retro Bug Catcher" && !!theme && theme.label === "Aurore boréale", detail: (icon ? icon.label : "?") + " / " + (theme ? theme.label : "?") }; })()'
+    }
+  ]
+};
+
+// Import réel, dans le client, d'une sauvegarde dont les identifiants viennent
+// des catalogues : challenge, thème acheté, photo de profil payante, Pokémon
+// favori. Ce que la page admin produit doit se retrouver dans les cookies et
+// IndexedDB que le jeu lit ensuite.
+const SAVE_ROUNDTRIP_CASE = {
+  name: 'sauvegarde — import réel des ID choisis dans les catalogues',
+  page: '/settings.html',
+  checks: [
+    {
+      name: 'la sauvegarde importée écrit challenge, achats, photo, Pokémon et marathon',
+      expression: `(async () => {
+        const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); h >>>= 0; } return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
+        const results = [{ outcome: 'win', attempts: 0 }, { outcome: 'win', attempts: 1 }, { outcome: 'fail', attempts: 5 }, { outcome: 'win', attempts: 0 }, { outcome: 'win', attempts: 2 }];
+        const payload = {
+          account: { uuid: PokefeetAccount.get() },
+          daily: { '2026-04-01': { score: 36, results: results } },
+          weekly: { '2026-03-23': { score: 36, results: results } },
+          best: 321,
+          marathon: { bestScore: 321, bestStreak: 11 },
+          challenges: { '6': { challengeId: '6', completedAt: '2026-04-02T09:00:00.000Z', fails: 1 } },
+          purchases: [2000],
+          profile: { icon: 'shop-scout-1', purchases: [{ id: 'shop-scout-1', price: 25 }], pokefav: { index: '25', shiny: true } }
+        };
+        const json = JSON.stringify(payload);
+        const text = 'POKEFEET_SAVE v3\\nExported: 2026-04-03T00:00:00.000Z\\n---DATA---\\n' + json + '\\n---HASH---\\n' + fnv(json) + '\\n';
+        const imported = await DataManager.importSaveText(text);
+        const after = await DataManager.buildPayloadObj();
+        const completions = await ChallengeStorage.getAllCompletions();
+        const cookie = (name) => { const found = document.cookie.split('; ').find((part) => part.startsWith(name + '=')); return found ? decodeURIComponent(found.slice(name.length + 1)) : ''; };
+        const shopPurchases = cookie('pk_shop_purchases');
+        const iconPurchases = cookie('pk_profile_icon_purchases');
+        const checks = {
+          imported: imported && imported.ok === true,
+          challenge: !!completions['6'],
+          shop: shopPurchases.split(',').indexOf('2000') !== -1,
+          iconPurchase: iconPurchases.indexOf('shop-scout-1:25') !== -1,
+          icon: cookie('pk_profile_icon') === 'shop-scout-1',
+          favorite: cookie('pk_pokefav') === '25:1',
+          daily: !!after.daily['2026-04-01'] && after.daily['2026-04-01'].score === 36,
+          weekly: !!after.weekly['2026-03-23'] && after.weekly['2026-03-23'].score === 36,
+          marathon: !!after.marathon && after.marathon.bestScore === 321 && after.marathon.bestStreak === 11,
+          purchases: Array.isArray(after.purchases) && after.purchases.indexOf(2000) !== -1,
+          profile: !!after.profile && after.profile.icon === 'shop-scout-1' &&
+            after.profile.purchases.some((entry) => entry.id === 'shop-scout-1') &&
+            !!after.profile.pokefav && after.profile.pokefav.index === '25' && after.profile.pokefav.shiny === true
+        };
+        const bad = Object.keys(checks).filter((key) => !checks[key]);
+        return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') + ' · ' + JSON.stringify(checks) : 'toutes les données sont persistées' };
+      })()`
+    }
+  ]
+};
+
 export const BROWSER_CASES = [
+  ADMIN_LOCK_CASE,
+  ADMIN_CATALOG_CASE,
+  SAVE_ROUNDTRIP_CASE,
   XP_SCALE_PAGE,
   TROPHIES_MANIFEST_FAULT,
   REWARDS_MANIFEST_FAULT,
@@ -259,5 +383,10 @@ export const BROWSER_CASES = [
   ...LEVEL_CASES,
   ...SHOP_CASES,
   ...WHATS_NEW_CASES,
-  ...CUSTOMIZE_CASES
+  ...CUSTOMIZE_CASES,
+  ...WALLET_CASES,
+  ...MATCH_CASES,
+  ...SETTINGS_CASES,
+  ...FEATURE_CASES,
+  ...SAVE_EDITOR_CASES
 ];

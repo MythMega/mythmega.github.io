@@ -79,7 +79,7 @@
       const themedBtn = document.getElementById('themedBtn');
       const plainBtn = document.getElementById('plainBtn');
       const inlineBtn = document.getElementById('inlineBtn');
-      const themes = Cosmetics.getByType('Background-Buttons');
+      const themes = Cosmetics.getAll().filter(function (c) { return c.Type === 'Background-Buttons'; });
 
       check('au moins un thème de bouton est disponible', themes.length > 0, String(themes.length));
       check('bouton sans thème : aucun marqueur au départ', !plainBtn.classList.contains('has-button-theme'));

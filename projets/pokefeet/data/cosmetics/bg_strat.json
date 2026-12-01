@@ -51,6 +51,6 @@
         "Name": "Strat 6G",
         "Value": "strat-6g",
         "File": "strat-6g.png",
-        "RequiresUnlock": false
+        "RequiresUnlock": true
     }
 ]

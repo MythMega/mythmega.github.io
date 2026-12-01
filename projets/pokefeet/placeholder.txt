@@ -86,6 +86,9 @@ Emplacement :
 Valeur par défaut :
   - Captures réelles de la page d'accueil Pokefeet, générées depuis le serveur
     local, avec la barre d'actualités visible.
+  - Filigrane en bas à gauche : logo de l'identité (icons/new/pokefeet Icon.png,
+    agrandi x4 sans interpolation) + « Pokefeet » + accroche. Sur la capture
+    mobile, le filigrane est remonté au-dessus du pied de page.
 
 À remplacer si besoin :
   - Par de vraies captures de gameplay (Daily, Weekly, Marathon, Pokédex...).

@@ -170,3 +170,43 @@
   .dm-tabs { border-radius: var(--radius-md); }
   .dm-tab-btn { flex:1 1 40%; }
 }
+
+/* --- Popup de conflit de pseudo (sauvegarde en ligne) --- */
+.cloud-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.cloud-modal[hidden] { display: none; }
+
+.cloud-modal-box {
+  width: min(420px, 100%);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.cloud-modal-box h4 { margin: 0 0 6px 0; }
+
+.cloud-modal-box input {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Paramètres › Développeur : mot de passe de la base de test */
+.dev-password-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dev-password-box[hidden] { display: none; }
+.dev-password-box input { flex: 1 1 180px; min-width: 0; }

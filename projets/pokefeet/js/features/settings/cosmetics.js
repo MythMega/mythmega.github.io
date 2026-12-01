@@ -18,6 +18,12 @@ const Cosmetics = (function () {
         return v ? decodeURIComponent(v.pop()) : null;
     }
 
+  // data-files.js n'est pas chargé par toutes les pages (data_management.html
+  // par exemple) : sans catalogue il n'y a aucun cosmétique à appliquer.
+  function dataFilesAvailable() {
+    return typeof DataFiles !== 'undefined';
+  }
+
   // --- Load cosmetics data ---
   async function loadCosmeticsData() {
     try {
@@ -70,16 +76,28 @@ const Cosmetics = (function () {
     }
 
     // --- Get selected cosmetics ---
+    // Valeur brute du cookie : vide et `null` veulent dire « aucun cosmétique ».
+    function rawChoice(name) {
+        var val = getCookie(name);
+        return (!val || val === 'null') ? null : val;
+    }
+
+    function findValue(type, value) {
+        for (var i = 0; i < cosmeticsData.length; i++) {
+            var c = cosmeticsData[i];
+            if (c.Type === type && c.Value === value) return c;
+        }
+        return null;
+    }
+
     function getSelectedBg() {
-        var val = getCookie(COOKIE_BG);
-        if (!val || val === 'null' || val === 'default') return null;
-        return val;
+        var val = rawChoice(COOKIE_BG);
+        return (!val || val === 'default') ? null : val;
     }
 
     function getSelectedBtn() {
-        var val = getCookie(COOKIE_BTN);
-        if (!val || val === 'null' || val === 'default') return null;
-        return val;
+        var val = rawChoice(COOKIE_BTN);
+        return (!val || val === 'default') ? null : val;
     }
 
     // --- Apply the selected button theme to one element ---
@@ -146,26 +164,25 @@ const Cosmetics = (function () {
     // --- Apply cosmetics to the page ---
     function applyCosmetics() {
         var body = document.body;
+        var bgVal = rawChoice(COOKIE_BG);
+        var btnVal = rawChoice(COOKIE_BTN);
 
-        // Remove all cosmetic classes from body
+        // Retire les classes du catalogue et celle que `theme-boot.js` a posée
+        // avant le chargement : un cosmétique retiré du catalogue laissait sinon
+        // sa classe sur <body> pour toujours.
         for (var i = 0; i < cosmeticsData.length; i++) {
             var c = cosmeticsData[i];
-            if (c.Type === 'Background') {
-                body.classList.remove(c.Value);
-            }
+            if (c.Type === 'Background') body.classList.remove(c.Value);
         }
+        if (bgVal) body.classList.remove(bgVal);
 
-        // Apply selected background
-        var bgVal = getSelectedBg();
-        if (bgVal) {
-            for (var j = 0; j < cosmeticsData.length; j++) {
-                var c2 = cosmeticsData[j];
-                if (c2.Type === 'Background' && c2.Value === bgVal) {
-                    body.classList.add(c2.Value);
-                    break;
-                }
-            }
-        }
+        // Un choix qui n'existe plus dans le catalogue est oublié (cookie remis
+        // à `null`) au lieu de rester un thème fantôme.
+        var bg = findValue('Background', bgVal);
+        if (bg) body.classList.add(bg.Value);
+        else if (bgVal) setCookie(COOKIE_BG, 'null');
+
+        if (btnVal && !findValue('Background-Buttons', btnVal)) setCookie(COOKIE_BTN, 'null');
 
         applyButtonThemes();
     }
@@ -185,135 +202,16 @@ const Cosmetics = (function () {
     }
   }
 
-  // --- Render cosmetics UI (called from settings page) ---
-  function renderCosmeticsUI() {
-    var bgGrid = document.getElementById('cosmeticsBgGrid');
-    var btnGrid = document.getElementById('cosmeticsBtnGrid');
-    if (!bgGrid || !btnGrid) return;
-
-    var all = cosmeticsData;
-    var selectedBg = getSelectedBg();
-    var selectedBtn = getSelectedBtn();
-
-    function createCosmeticBtn(cosmetic, isSelected) {
-      var div = document.createElement('div');
-      div.className = 'cosmetic-btn';
-      if (isSelected) div.classList.add('active');
-
-      var unlocked = isUnlocked(cosmetic);
-      if (!unlocked) div.classList.add('locked');
-
-      var img = document.createElement('img');
-      img.src = 'img/cosmetics/' + (cosmetic.File || 'default.png');
-      img.alt = cosmetic.Name;
-      img.onerror = function() { this.src = './icon.png'; };
-      div.appendChild(img);
-
-      var nameSpan = document.createElement('span');
-      nameSpan.className = 'cosmetic-name';
-      nameSpan.textContent = cosmetic.Name;
-      div.appendChild(nameSpan);
-
-      if (!unlocked) {
-        var lock = document.createElement('span');
-        lock.className = 'cosmetic-lock';
-        lock.textContent = '🔒';
-        div.appendChild(lock);
-      } else if (isSelected) {
-        var check = document.createElement('span');
-        check.className = 'cosmetic-check';
-        check.textContent = '✓';
-        div.appendChild(check);
-      }
-
-      if (!unlocked) {
-        div.title = Translator.get('cosmetics.lockedHint', '🔒 {name} — À débloquer via un challenge').replace('{name}', cosmetic.Name);
-      } else {
-        div.title = cosmetic.Name;
-      }
-
-      if (unlocked) {
-        div.addEventListener('click', function() {
-          var type = cosmetic.Type;
-          var value = isSelected ? 'default' : cosmetic.Value;
-          selectCosmetic(type, value);
-        });
-      }
-
-      return div;
-    }
-
-    bgGrid.innerHTML = '';
-    btnGrid.innerHTML = '';
-
-    // Default option for Background
-    var defaultBg = document.createElement('div');
-    defaultBg.className = 'cosmetic-btn' + (!selectedBg ? ' active' : '');
-    defaultBg.title = Translator.get('cosmetics.default', 'Par défaut');
-    var defaultBgImg = document.createElement('img');
-    defaultBgImg.src = './icon.png';
-    defaultBgImg.alt = Translator.get('cosmetics.defaultShort', 'Défaut');
-    defaultBg.appendChild(defaultBgImg);
-    var defaultBgName = document.createElement('span');
-    defaultBgName.className = 'cosmetic-name';
-    defaultBgName.textContent = Translator.get('cosmetics.defaultShort', 'Défaut');
-    defaultBg.appendChild(defaultBgName);
-    if (!selectedBg) {
-      var check = document.createElement('span');
-      check.className = 'cosmetic-check';
-      check.textContent = '✓';
-      defaultBg.appendChild(check);
-    }
-    defaultBg.addEventListener('click', function() {
-      selectCosmetic('Background', 'default');
-    });
-    bgGrid.appendChild(defaultBg);
-
-    // Default option for Buttons
-    var defaultBtn = document.createElement('div');
-    defaultBtn.className = 'cosmetic-btn' + (!selectedBtn ? ' active' : '');
-    defaultBtn.title = Translator.get('cosmetics.default', 'Par défaut');
-    var defaultBtnImg = document.createElement('img');
-    defaultBtnImg.src = './icon.png';
-    defaultBtnImg.alt = Translator.get('cosmetics.defaultShort', 'Défaut');
-    defaultBtn.appendChild(defaultBtnImg);
-    var defaultBtnName = document.createElement('span');
-    defaultBtnName.className = 'cosmetic-name';
-    defaultBtnName.textContent = Translator.get('cosmetics.defaultShort', 'Défaut');
-    defaultBtn.appendChild(defaultBtnName);
-    if (!selectedBtn) {
-      var check2 = document.createElement('span');
-      check2.className = 'cosmetic-check';
-      check2.textContent = '✓';
-      defaultBtn.appendChild(check2);
-    }
-    defaultBtn.addEventListener('click', function() {
-      selectCosmetic('Background-Buttons', 'default');
-    });
-    btnGrid.appendChild(defaultBtn);
-
-    // Cosmetics items
-    for (var i = 0; i < all.length; i++) {
-      var c = all[i];
-      if (c.Type === 'Background') {
-        bgGrid.appendChild(createCosmeticBtn(c, selectedBg === c.Value));
-      } else if (c.Type === 'Background-Buttons') {
-        btnGrid.appendChild(createCosmeticBtn(c, selectedBtn === c.Value));
-      }
-    }
-  }
-
     // --- Main load function ---
     async function load() {
+        // Page sans data-files.js : on sort avant `applyCosmetics`, qui avec un
+        // catalogue vide prendrait le thème choisi pour une entrée disparue et
+        // effacerait le cookie. Le thème de base du CSS reste inchangé.
+        if (!dataFilesAvailable()) return;
         await loadCosmeticsData();
         await loadUnlockedCosmetics();
         applyCosmetics();
         watchDynamicButtons();
-    }
-
-    // --- Get cosmetics by type ---
-    function getByType(type) {
-        return cosmeticsData.filter(function (c) { return c.Type === type; });
     }
 
     // --- Get all cosmetics ---
@@ -321,21 +219,14 @@ const Cosmetics = (function () {
         return cosmeticsData;
     }
 
-    // --- Get unlocked IDs ---
-    function getUnlockedIds() {
-        return unlockedIds;
-    }
-
     return {
         load: load,
         apply: applyCosmetics,
         select: selectCosmetic,
-        getByType: getByType,
         getAll: getAll,
         isUnlocked: isUnlocked,
         isBuyable: isBuyable,
         getSelectedBg: getSelectedBg,
         getSelectedBtn: getSelectedBtn,
-        getUnlockedIds: getUnlockedIds
     };
 })();

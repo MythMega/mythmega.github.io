@@ -16,6 +16,7 @@
         "Cat": "Event",
         "Value": "halloween2026pumpkin",
         "File": "pumpkaboo_haloween2026.png",
+        "MustHideIfUnobtained": true,
         "RequiresUnlock": true
     },
     {
@@ -25,6 +26,7 @@
         "Cat": "Event",
         "Value": "halloween2026ghost",
         "File": "mimikyu_haloween2026.png",
+        "MustHideIfUnobtained": true,
         "RequiresUnlock": true
     },
     {

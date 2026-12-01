@@ -814,6 +814,8 @@ export class SocialManager {
     // The account row is gone: keeping the old code or the old follows would only produce 403s
     // and a list of players whose cards no longer answer.
     await storageRepository.setUserState(USER_STATE_KEYS.SOCIAL, buildDefaultSocialState());
+    // The Follow List drops the players and the cards of the account that no longer exists.
+    eventBus.emit(EVENTS.SOCIAL_RESET, null);
     return {
       deleted: response?.deleted !== false,
       cancelled_trades: Math.max(0, Math.trunc(Number(response?.cancelled_trades) || 0)),

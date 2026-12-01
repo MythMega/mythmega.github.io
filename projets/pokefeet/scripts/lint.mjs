@@ -139,12 +139,96 @@ if (!config || typeof config !== 'object' || Array.isArray(config)) {
       report(configPath, `${key} doit être un entier entre ${min} et ${max}`);
     }
   };
+  const number = (key, min, max) => {
+    const value = config[key];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+      report(configPath, `${key} doit être un nombre entre ${min} et ${max}`);
+    }
+  };
   integer('historyChartDays', 1, 3650);
   integer('oldDailyPageSize', 1, 500);
   integer('dexPageSize', 1, 500);
   integer('max3DRotate', 1, 90);
+  // Image de profil : cercle de la photo et sprite du Pokémon favori.
+  integer('profileRingWidth', 20, 100);
+  number('pokefavSpriteScale', 0.05, 2);
+  number('pokefavMinScale', 0.05, 1);
+  integer('pokefavMaxHeight', 1, 1000);
+  number('pokefavFrontRatio', 0.05, 1);
+  // Weekly Match : nombre de Pokémon, chronomètre, barème et scoreboard.
+  const matchKeys = [
+    ['pokemonCount', 1, 100],
+    ['roundSeconds', 5, 600],
+    ['pointsPerSecond', 0.1, 100],
+    ['perfectWindowSeconds', 0, 600],
+    ['hintPenaltySeconds', 0, 600],
+    ['extraPenaltySeconds', 0, 600],
+    ['leaderboardSize', 1, 100]
+  ];
+  const weeklyMatch = config.weeklyMatch;
+  if (!weeklyMatch || typeof weeklyMatch !== 'object' || Array.isArray(weeklyMatch)) {
+    report(configPath, 'weeklyMatch doit être un objet');
+  } else {
+    for (const [key, min, max] of matchKeys) {
+      const value = weeklyMatch[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+        report(configPath, `weeklyMatch.${key} doit être un nombre entre ${min} et ${max}`);
+      }
+    }
+    for (const key of Object.keys(weeklyMatch)) {
+      if (!matchKeys.some(([name]) => name === key)) {
+        report(configPath, `propriété inconnue : weeklyMatch.${key}`);
+      }
+    }
+  }
+  // Match privé : valeurs proposées à la création et crans du curseur.
+  const privateKeys = [
+    ['defaultPokemonCount', 1, 50],
+    ['maxPokemonCount', 1, 50],
+    ['defaultDurationHours', 1, 168]
+  ];
+  const privateMatch = config.privateMatch;
+  if (!privateMatch || typeof privateMatch !== 'object' || Array.isArray(privateMatch)) {
+    report(configPath, 'privateMatch doit être un objet');
+  } else {
+    for (const [key, min, max] of privateKeys) {
+      const value = privateMatch[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+        report(configPath, `privateMatch.${key} doit être un nombre entre ${min} et ${max}`);
+      }
+    }
+    const durations = privateMatch.durationHours;
+    if (!Array.isArray(durations) || durations.length < 2) {
+      report(configPath, 'privateMatch.durationHours doit lister au moins deux crans');
+    } else {
+      if (durations.some((hours) => !Number.isInteger(hours) || hours < 1 || hours > 168)) {
+        report(configPath, 'privateMatch.durationHours doit lister des entiers entre 1 et 168');
+      }
+      if (!durations.includes(privateMatch.defaultDurationHours)) {
+        report(configPath, 'privateMatch.defaultDurationHours doit être un cran de durationHours');
+      }
+    }
+    for (const key of Object.keys(privateMatch)) {
+      if (key !== 'durationHours' && !privateKeys.some(([name]) => name === key)) {
+        report(configPath, `propriété inconnue : privateMatch.${key}`);
+      }
+    }
+  }
+  const configKeys = [
+    'historyChartDays',
+    'oldDailyPageSize',
+    'dexPageSize',
+    'max3DRotate',
+    'profileRingWidth',
+    'pokefavSpriteScale',
+    'pokefavMinScale',
+    'pokefavMaxHeight',
+    'pokefavFrontRatio',
+    'weeklyMatch',
+    'privateMatch'
+  ];
   for (const key of Object.keys(config)) {
-    if (key !== 'historyChartDays' && key !== 'oldDailyPageSize' && key !== 'dexPageSize' && key !== 'max3DRotate') {
+    if (!configKeys.includes(key)) {
       report(configPath, `propriété inconnue : ${key}`);
     }
   }

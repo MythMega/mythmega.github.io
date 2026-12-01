@@ -1,0 +1,383 @@
+/* admin.css — page d'administration des sauvegardes */
+
+.admin-body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.admin-app {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.admin-app[hidden],
+.admin-gate[hidden] {
+  display: none;
+}
+
+.admin-head h1 {
+  font-size: 1.6rem;
+  margin: 0 0 6px;
+}
+
+.admin-sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.admin-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-module-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.admin-module-head h2 {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.admin-module-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.admin-load {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-paste,
+#adminPaste {
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.admin-status {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.admin-status[data-tone="ok"] { color: #4ade80; }
+.admin-status[data-tone="warn"] { color: #fbbf24; }
+.admin-status[data-tone="error"] { color: #f87171; }
+
+.admin-note {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin: 6px 0;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.admin-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-input {
+  min-width: 120px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.admin-input-num { width: 110px; }
+.admin-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8rem; }
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  margin: 4px 0 10px;
+  font-size: 0.85rem;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  vertical-align: middle;
+}
+
+.admin-actions-cell { text-align: right; }
+
+/* Les champs prennent la largeur de leur colonne : le tableau tient dans la
+   carte sans rogner la colonne « Résultats » sur un écran étroit. */
+.admin-table .admin-input {
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-table .admin-btn { padding: 6px 8px; }
+
+.admin-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: #052018;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.admin-btn:hover { background: var(--accent-bright); }
+
+.admin-btn-ghost,
+.admin-table .admin-btn,
+.admin-chip .admin-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.admin-btn-ghost:hover,
+.admin-table .admin-btn:hover,
+.admin-chip .admin-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Recherche liée à un ID : la liste de propositions flotte au-dessus du module. */
+.admin-combo {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 160px;
+}
+
+.admin-combo .admin-input { width: 100%; }
+
+.admin-suggest {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.admin-suggest[hidden] { display: none; }
+
+.admin-suggest-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-suggest-item:hover,
+.admin-suggest-item:focus-visible { background: rgba(255, 255, 255, 0.08); }
+
+.admin-suggest-label { font-size: 0.86rem; }
+
+.admin-suggest-hint {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.admin-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.admin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.admin-chip .admin-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --- verrou --- */
+.admin-gate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 8, 0.9);
+  z-index: 50;
+}
+
+.admin-gate-box {
+  width: min(360px, 92vw);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 26px 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.admin-gate-box h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.admin-gate-box p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.admin-gate-box input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.admin-gate-box button {
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #052018;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-gate-icon { font-size: 1.8rem; }
+
+.admin-error {
+  min-height: 1.2em;
+  color: #f87171;
+  font-size: 0.82rem;
+}
+
+.admin-shake {
+  animation: admin-shake 0.32s ease;
+  border-color: #f87171;
+}
+
+@keyframes admin-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.admin-load input[type="file"] {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.admin-load input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-load input[type="file"]::file-selector-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 640px) {
+  .admin-add .admin-input { flex: 1 1 120px; }
+}

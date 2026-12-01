@@ -10,7 +10,7 @@
 | **sessionStorage** | état d'un challenge bonus en cours, catégorie de cosmétiques | onglet |
 | **Fichier `.txt`** | export/import complet | manuel |
 
-Aucune donnée n'est envoyée à un serveur. Le changement d'origine (domaine, port, protocole) ou le nettoyage du navigateur fait perdre l'ensemble.
+Aucune donnée ne quitte l'appareil, sauf la sauvegarde envoyée à la demande au Worker de sauvegarde en ligne (§6.5). Le changement d'origine (domaine, port, protocole) ou le nettoyage du navigateur fait perdre l'ensemble.
 
 ---
 
@@ -75,6 +75,7 @@ Plusieurs modules implémentent un timeout de 5 s (`idbTimedOut`) et un handler 
 | `pk_pseudo` | chaîne ≤ 30 | `settings.html` (inline) | `js/features/stats/stats.js`, `custom-create-ui.js`, page crédits | 365 j |
 | `pk_cosmetic_bg` | `Value` ou `null`/`default` | `js/features/settings/cosmetics.js` | `js/features/settings/cosmetics.js` | 365 j |
 | `pk_cosmetic_btn` | `Value` ou `null`/`default` | `js/features/settings/cosmetics.js` | `js/features/settings/cosmetics.js` | 365 j |
+| `pk_account_uuid` | UUID v4 du compte | `js/data/account.js` | `js/data/account.js`, `js/data/data-manager.js`, `js/data/cloud-save.js` | 3650 j |
 | `pk_daily_result_v2` | JSON legacy | **plus personne** | `js/data/migration.js` (backup uniquement) | 3650 j |
 | `pk_weekly_result_v1` | JSON legacy | **plus personne** | personne | — |
 
@@ -129,7 +130,7 @@ Le `sessionStorage` des challenges n'est pas nettoyé à la fin : `completeChall
 ### 6.1 Format
 
 ```text
-POKEFEET_SAVE v2
+POKEFEET_SAVE v3
 Exported: <ISO>
 ---DATA---
 <JSON compact>
@@ -142,14 +143,15 @@ Exported: <ISO>
 - `daily_results` (tout le store) ;
 - `weekly_results` (tout le store) ;
 - cookies `pk_best`, `pk_best_streak` ;
-- `challenge_completions` (tout le store).
+- `challenge_completions` (tout le store) ;
+- `account.uuid` : l'UUID du compte (`js/data/account.js`), qui verrouille le fichier sur ce compte.
 
 Puis `createExportText()` sérialise et calcule le hash. Le fichier est téléchargé via un `Blob` et un `<a download>`.
 
 ### 6.2 Import de fichier
 
 1. `parseImportText()` sépare sur `---DATA---` puis `---HASH---`.
-2. Vérifie le hash FNV-1a.
+2. Vérifie le hash FNV-1a et l'appartenance du fichier : `payload.account.uuid` doit être celui du compte courant. Un fichier sans UUID est une ancienne sauvegarde, adoptée par le compte ; un UUID différent est refusé.
 3. `mergePayloadIntoCookies()` :
    - **Daily** : ajoute les dates absentes ; en cas de conflit (même date, contenu différent), demande confirmation par `confirm()` et garde fichier ou cookie ;
    - **Weekly** : ajoute uniquement les dates absentes ; **aucune résolution de conflit** ;
@@ -180,6 +182,61 @@ Commande spéciale : `!DEL:YYYY-MM-DD` dans la zone Daily supprime l'entrée cor
 - `deleteDailyBtn` : `store.clear()` sur `daily_results` uniquement.
 - Aucun bouton ne supprime `weekly_results`, le Dex ou les challenges.
 
+### 6.5 Sauvegarde en ligne
+
+Le bouton **Paramètres › Données › Sauvegarde en ligne** envoie le texte exporté
+au Worker `pokefeet-backend` (`POST /saves`), avec l'UUID du compte et un
+pseudo. `GET /saves?uuid=…` renvoie la dernière sauvegarde, que
+`DataManager.importSaveText()` valide et fusionne comme un fichier.
+
+- le Worker conserve les 5 derniers envois, sans les interpréter ;
+- un pseudo déjà pris par un autre UUID répond `409` : le jeu ouvre une popup
+  pour choisir un autre pseudo ou annuler, et rien n'est écrit ;
+- le pseudo peut être changé à chaque envoi, tant qu'il reste libre ;
+- `js/data/cloud-save.js` porte le plafond de 1 Mo, identique au Worker ;
+- l'UUID est le seul justificatif : le copier depuis l'onglet Profil est le seul moyen de retrouver le compte en ligne sur un autre appareil ; l'interface ne permet pas encore de saisir un UUID existant, donc un appareil neuf doit d'abord recevoir cet UUID (à prévoir si le transfert entre appareils devient un usage courant).
+
+### 6.6 Profil public (`userstats`) et amis
+
+Le bouton **Envoyer mon profil** (Paramètres › Données) et chaque envoi de
+sauvegarde en ligne appellent `POST /profile` avec `{ uuid, pseudo, stats }`.
+Le Worker crée ou met à jour **une seule ligne `userstats` par compte**
+(niveau, XP totale, photo de profil, compteurs Daily/Weekly/Marathon,
+challenges, Pokédex) ; il ne reçoit jamais le fichier de sauvegarde par cette
+route. Le couple `uuid`/`pseudo` suit les mêmes règles que `POST /saves`
+(pseudo unique, casse ignorée, popup de conflit côté jeu).
+
+La page `amis.html` (`js/features/friends/friends.js`) :
+
+- vérifie d'abord `GET /profile?uuid=…` ; sans profil publié, elle propose le
+  bouton **Envoyer mon profil** au lieu d'afficher la liste ;
+- ajoute un ami par pseudo (`POST /friends`), refuse de s'ajouter soi-même et
+  refuse une personne qui n'a pas publié son profil ;
+- affiche les amis en grille et ne télécharge que leur ligne `userstats`
+  (`GET /friends?uuid=…`), jamais leur sauvegarde ;
+- le bouton **Rafraîchir** relit ces résumés ; cliquer une carte ouvre le détail
+  et permet de **ne plus suivre** (`DELETE /friends`).
+
+Les erreurs du Worker (pseudo pris, pseudo inconnu, profil absent, serveur
+injoignable) sont affichées dans `PokefeetModal` (`js/ui/modal.js`).
+
+Le résumé porte aussi le Pokémon favori (`idpokefav`, `pokefavshiny`), affiché
+derrière la photo de profil du joueur et de ses amis.
+
+Les photos de profil et les icônes achetées sont ajoutées à l'export v3 sous
+`profile: { icon, purchases, pokefav }` ; un import fusionne les achats,
+rééquipe l'icône si elle est débloquée sur l'appareil et reprend le favori.
+
+### 6.7 Base de données de test
+
+**Paramètres › Développeur** propose « Utiliser la base de données de test ».
+La case demande le mot de passe de `prediction.html` à chaque activation (seul
+le hash SHA-256 est comparé, aucun accord n'est enregistré), puis toutes les
+requêtes du Worker de l'onglet portent `X-Pokefeet-Env: test` : sauvegardes,
+profil et amis passent alors par la base D1 `DB_TEST`. Le choix est stocké dans
+`sessionStorage` (`pk_test_db`) et disparaît à la fermeture de l'onglet ; sans
+l'en-tête, le Worker utilise la base de production.
+
 ---
 
 ## 7. Flux de données par fonctionnalité
@@ -192,6 +249,10 @@ Commande spéciale : `!DEL:YYYY-MM-DD` dans la zone Daily supprime l'entrée cor
 | Choix cosmétique | cookie `pk_cosmetic_*` | `data/cosmetics/` (via `data/cosmeticsfiles.json`), complétions |
 | Marathon correct | `localStorage` session, cookies best | session, cookies |
 | Import fichier | les 2 stores + challenges + cookies + Dex | fichier, bases |
+| Sauvegarde en ligne (envoi) | base D1 du Worker | stores, cookies, UUID |
+| Sauvegarde en ligne (réception) | même fusion qu'un import fichier | Worker, puis fichier |
+| Envoi du profil | base D1 `userstats` du Worker | niveau, photo de profil, compteurs, UUID |
+| Page Amis | aucune écriture locale | `GET /profile`, `GET /friends` |
 | Migration | upgrade des 3 bases | données existantes |
 
 ---

@@ -37,6 +37,7 @@ const REQUIREMENT_TYPES = new Set(['level', 'dexcount', 'trophy']);
 const REWARD_TYPES = new Set(['Experience', 'Cosmetic']);
 const REWARD_ITEM_TYPES = new Set(['Badge', 'Title', 'Currency', 'StreamdexCMD']);
 const COSMETIC_TYPES = new Set(['Background', 'Background-Buttons']);
+const PROFILE_UNLOCK_TYPES = new Set(['level', 'challenge', 'shop']);
 const CHANGELOG_TYPES = new Set(['Content', 'Fix', 'Quality Of Life', 'Feature']);
 const CHANGELOG_STAGES = new Set(['Release', 'Beta', 'Alpha']);
 const CREDIT_TYPES = new Set(['Coder', 'Artist', 'Data', 'Tester']);
@@ -49,6 +50,8 @@ const FAMILY_LABELS = {
   rewards: 'récompenses',
   challenges: 'défis',
   cosmetics: 'cosmétiques',
+  profileIcons: 'photos de profil',
+  enforced: 'listes imposées',
   credits: 'crédits',
   changelog: 'changelog',
   version: 'versions de données',
@@ -60,6 +63,7 @@ const uniques = new Map();
 const familyStats = new Map();
 const monsIndexes = new Set();
 const trophyIds = new Set();
+const challengeIds = new Set();
 const cosmeticIds = new Set();
 const creditTranslations = { fr: new Map(), en: new Map() };
 
@@ -87,6 +91,17 @@ function assetExists(value) {
   if (!isText(value) || !value.startsWith('./')) return false;
   const target = path.resolve(ROOT, value);
   return target.startsWith(ROOT + path.sep) && fs.existsSync(target);
+}
+
+// Chemin local d'un fichier ou d'un dossier (un `path` en « ./…/ » désigne un
+// dossier où chaque icône a son propre fichier). Contrairement à `assetExists`,
+// le chemin doit exister et rester dans le projet.
+function localPathExists(value) {
+  if (!isText(value) || !value.startsWith('./')) return false;
+  const target = path.resolve(ROOT, value);
+  if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return false;
+  if (!fs.existsSync(target)) return false;
+  return value.endsWith('/') ? fs.statSync(target).isDirectory() : fs.statSync(target).isFile();
 }
 
 function isIsoDate(value) {
@@ -143,6 +158,10 @@ function checkText(ctx, entry, at, field, options = {}) {
   }
   if (options.url && !isHttpUrl(value)) {
     report(ctx.file, at, field, `URL http(s) attendue « ${value} »`);
+  }
+  // Chemin d'image local relatif au site : il doit exister sur le disque.
+  if (options.urlOrLocal && !isHttpUrl(value) && !localPathExists(value)) {
+    report(ctx.file, at, field, `URL http(s) ou chemin local existant « ./… » attendu (reçu ${describe(value)})`);
   }
   if (options.date === 'iso' && !isIsoDate(value)) {
     report(ctx.file, at, field, `date inexistante ou mal formée « ${value} »`);
@@ -226,7 +245,12 @@ function identify(relative) {
   if (relative.startsWith('data/rewards/')) return { family: 'rewards' };
   if (relative.startsWith('data/bonus_challenges/')) return { family: 'challenges' };
   if (relative.startsWith('data/cosmetics/')) return { family: 'cosmetics' };
+  if (relative === 'data/profile_icons.json') return { family: 'profileIcons' };
   if (relative.startsWith('data/credits/')) return { family: 'credits' };
+  // Listes imposées : `daily.json` et `weekly.json` dans data/enforced_data/.
+  if (relative.startsWith('data/enforced_data/')) {
+    return { family: 'enforced', mode: path.basename(relative, '.json') };
+  }
   return { family: 'unknown' };
 }
 
@@ -284,6 +308,9 @@ for (const file of files) {
   }
   if (file.family === 'cosmetics') {
     for (const entry of file.value) if (isObject(entry) && Number.isInteger(entry.ID)) cosmeticIds.add(entry.ID);
+  }
+  if (file.family === 'challenges') {
+    for (const entry of file.value) if (isObject(entry) && Number.isInteger(entry.ID)) challengeIds.add(entry.ID);
   }
 }
 
@@ -537,6 +564,43 @@ function validateCosmetics(file) {
   });
 }
 
+function validateProfileIcons(file) {
+  const ctx = { file: file.relative };
+  file.value.forEach((entry, index) => {
+    const at = entryLabel(entry, index, ['ID']);
+    if (!isObject(entry)) return report(ctx.file, at, '—', 'objet attendu');
+
+    checkText(ctx, entry, at, 'ID', { pattern: /^[a-z0-9][a-z0-9-]*$/i });
+    if (isText(entry.ID)) claimUnique('profileIcons', ctx, at, 'ID', entry.ID);
+    checkText(ctx, entry, at, 'NameFR');
+    checkText(ctx, entry, at, 'NameEn');
+    checkText(ctx, entry, at, 'path', { urlOrLocal: true });
+    // Un `path` en dossier (`./`) n'est pas une image : le fichier réel porte
+    // l'ID de l'icône, exactement comme le résout `profile-icons.js`.
+    if (isText(entry.path) && entry.path.startsWith('./') && entry.path.endsWith('/') && isText(entry.ID)) {
+      const file = entry.path + entry.ID + '.png';
+      if (!assetExists(file)) report(ctx.file, at, 'path', `fichier introuvable « ${file} »`);
+    }
+
+    // `Value` dépend du type : niveau à atteindre, ID de challenge à terminer
+    // ou prix en Pokédollars. Un challenge cité doit exister.
+    const conditions = checkArray(ctx, entry, at, 'UnlockConditions', { min: 0 });
+    if (!conditions) return;
+    conditions.forEach((condition, i) => {
+      const conditionAt = `${at} › UnlockConditions[${i}]`;
+      if (!isObject(condition)) return report(ctx.file, conditionAt, '—', 'objet attendu');
+      checkText(ctx, condition, conditionAt, 'Type', { choices: PROFILE_UNLOCK_TYPES });
+      checkInt(ctx, condition, conditionAt, 'Value', { min: 0 });
+      if (condition.Type === 'level' && Number.isInteger(condition.Value) && condition.Value < 1) {
+        report(ctx.file, conditionAt, 'Value', 'niveau minimum 1');
+      }
+      if (condition.Type === 'challenge' && Number.isInteger(condition.Value) && !challengeIds.has(condition.Value)) {
+        report(ctx.file, conditionAt, 'Value', `challenge inconnu ${condition.Value}`);
+      }
+    });
+  });
+}
+
 function validateCredits(file) {
   const ctx = { file: file.relative };
   const value = file.value;
@@ -649,6 +713,59 @@ function validateVersion(file) {
   });
 }
 
+// Listes imposées : une entrée remplace le tirage au sort d'un daily (5
+// Pokémon) ou d'un weekly (10 Pokémon). `Date` est le jour du daily, ou le
+// lundi de la semaine du weekly ; `Id` la reprend avec un préfixe lisible.
+// L'ID et la date sont uniques dans leur fichier, chaque Index doit exister
+// dans les données, et une liste ne cite jamais deux fois le même Pokémon.
+function validateEnforced(file) {
+  const ctx = { file: file.relative };
+  const mode = file.mode;
+  if (mode !== 'daily' && mode !== 'weekly') {
+    report(ctx.file, '—', '—', `fichier inattendu « ${path.basename(file.relative)} » (daily.json ou weekly.json attendu)`);
+    return;
+  }
+  const size = mode === 'daily' ? 5 : 10;
+  const prefix = mode === 'daily' ? 'day' : 'week';
+
+  file.value.forEach((entry, index) => {
+    const at = entryLabel(entry, index, ['Id', 'Date']);
+    if (!isObject(entry)) return report(ctx.file, at, '—', 'objet attendu');
+
+    checkText(ctx, entry, at, 'Id', { pattern: new RegExp(`^${prefix}-\\d{4}-\\d{2}-\\d{2}$`) });
+    checkText(ctx, entry, at, 'Date', { date: 'iso' });
+    if (isText(entry.Id)) claimUnique(`enforced:${mode}`, ctx, at, 'Id', entry.Id);
+    if (isText(entry.Date)) claimUnique(`enforced:${mode}`, ctx, at, 'Date', entry.Date);
+
+    if (isIsoDate(entry.Date)) {
+      if (entry.Id !== `${prefix}-${entry.Date}`) {
+        report(ctx.file, at, 'Id', `« ${entry.Id} » ne reprend pas la date (attendu ${prefix}-${entry.Date})`);
+      }
+      const weekday = new Date(`${entry.Date}T00:00:00Z`).getUTCDay();
+      if (mode === 'weekly' && weekday !== 1) {
+        report(ctx.file, at, 'Date', `« ${entry.Date} » n'est pas un lundi`);
+      }
+    }
+
+    const feet = checkArray(ctx, entry, at, 'FeetList');
+    if (!feet) return;
+    if (feet.length !== size) {
+      report(ctx.file, at, 'FeetList', `${size} Pokémon attendus, ${feet.length} trouvé(s)`);
+    }
+    const seen = new Set();
+    feet.forEach((value, position) => {
+      const cell = `FeetList[${position}]`;
+      if (!isText(value)) {
+        report(ctx.file, at, cell, `Index attendu (reçu ${describe(value)})`);
+        return;
+      }
+      if (seen.has(value)) report(ctx.file, at, cell, `« ${value} » présent deux fois`);
+      seen.add(value);
+      if (!monsIndexes.has(value)) report(ctx.file, at, cell, `Pokémon inconnu « ${value} »`);
+    });
+  });
+}
+
 // ── Aiguillage ──────────────────────────────────────────────
 const VALIDATORS = {
   manifest: validateManifest,
@@ -657,6 +774,8 @@ const VALIDATORS = {
   rewards: validateRewards,
   challenges: validateChallenges,
   cosmetics: validateCosmetics,
+  profileIcons: validateProfileIcons,
+  enforced: validateEnforced,
   credits: validateCredits,
   changelog: validateChangelog,
   version: validateVersion

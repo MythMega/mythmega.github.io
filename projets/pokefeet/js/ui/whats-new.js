@@ -17,8 +17,6 @@
   /** Cookie qui retient la dernière version dont le changelog a été montré. */
   const SEEN_COOKIE = 'pk_changelog_seen';
 
-  /** Changelog, servi depuis la racine du site par toutes les pages. */
-  const CHANGELOG_URL = './data/changelog.json';
 
   /** Durée du cookie, en jours. */
   const COOKIE_DAYS = 3650;
@@ -55,24 +53,12 @@
   let closeButton = null;
 
   /**
-   * Langue courante du site.
-   * @returns {string} 'fr' ou 'en'.
-   */
-  function currentLanguage() {
-    if (typeof Translator !== 'undefined' && typeof Translator.getLanguage === 'function') {
-      const lang = Translator.getLanguage();
-      if (lang === 'fr' || lang === 'en') return lang;
-    }
-    return document.documentElement.lang === 'en' ? 'en' : 'fr';
-  }
-
-  /**
    * Texte traduit de la fenêtre.
    * @param {string} key - Clé courte : intro, close, link.
    * @returns {string} Le texte à afficher.
    */
   function text(key) {
-    const fallback = FALLBACK_TEXT[currentLanguage()][key] || '';
+    const fallback = FALLBACK_TEXT[PokefeetChangelog.language()][key] || '';
     if (typeof Translator === 'undefined' || typeof Translator.get !== 'function') return fallback;
     return Translator.get('whatsNew.' + key, fallback);
   }
@@ -110,57 +96,6 @@
     const base = [v.Major, v.Minor, v.Patch].map(function (part) { return Number(part) || 0; }).join('.');
     const stage = String(v.Stage || 'Release').toLowerCase();
     return stage === 'release' ? base : base + '-' + stage;
-  }
-
-  /**
-   * Étiquette de version affichée dans la popup.
-   * @param {object} version - Bloc `Version` du changelog.
-   * @returns {{className: string, label: string}} Classe de style et libellé.
-   */
-  function badgeFor(version) {
-    const v = version || {};
-    const stage = String(v.Stage || 'Release').toLowerCase();
-    if (stage === 'beta') return { className: 'beta', label: 'Beta ' + v.Major + '.' + v.Minor };
-    if (stage === 'alpha') return { className: 'alpha', label: 'Alpha ' + v.Major + '.' + v.Minor };
-    return { className: 'release', label: 'v' + v.Major + '.' + v.Minor + '.' + v.Patch };
-  }
-
-  /**
-   * Convertit une date JJ/MM/AAAA en valeur comparable.
-   * @param {string} date - Date du changelog.
-   * @returns {number} Horodatage, 0 si la date est illisible.
-   */
-  function dateValue(date) {
-    const parts = String(date || '').split('/');
-    if (parts.length !== 3) return 0;
-    return Date.UTC(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-  }
-
-  /**
-   * Rang d'une version, pour départager deux entrées du même jour.
-   * @param {object} version - Bloc `Version` du changelog.
-   * @returns {number} Rang croissant.
-   */
-  function versionRank(version) {
-    const v = version || {};
-    const stage = String(v.Stage || 'Release').toLowerCase();
-    const base = (Number(v.Major) || 0) * 1000000 + (Number(v.Minor) || 0) * 1000 + (Number(v.Patch) || 0);
-    if (stage === 'beta') return -2000000000 + base;
-    if (stage === 'alpha') return -3000000000 + base;
-    return base;
-  }
-
-  /**
-   * Entrée la plus récente, triée comme la page changelog.
-   * @param {Array<object>} entries - Toutes les entrées du changelog.
-   * @returns {object|null} La dernière version publiée.
-   */
-  function newestEntry(entries) {
-    return entries.slice().sort(function (a, b) {
-      const byDate = dateValue(b.Date) - dateValue(a.Date);
-      if (byDate !== 0) return byDate;
-      return versionRank(b.Version) - versionRank(a.Version);
-    })[0] || null;
   }
 
   /**
@@ -223,25 +158,6 @@
       if ((await countRows(dbName, storeName)) > 0) return true;
     }
     return false;
-  }
-
-  /**
-   * Texte d'une ligne du changelog dans la langue courante.
-   * @param {object} item - Ligne du changelog.
-   * @returns {string} Le texte à afficher.
-   */
-  function translatedItem(item) {
-    const key = currentLanguage() === 'en' ? 'Translation_EN' : 'Translation_FR';
-    return item[key] || item.Translation_EN || item.Translation_FR || '';
-  }
-
-  /**
-   * Classe de style d'un type de modification, comme sur la page changelog.
-   * @param {string} type - Type de la ligne (Feature, Fix, etc.).
-   * @returns {string} Classe CSS `type-…`.
-   */
-  function typeClass(type) {
-    return 'type-' + String(type || '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   }
 
   /**
@@ -314,7 +230,7 @@
    * @returns {void}
    */
   function render(entry) {
-    const badge = badgeFor(entry.Version);
+    const badge = PokefeetChangelog.badgeFor(entry.Version);
     const badgeEl = overlay.querySelector('.whats-new__badge');
     badgeEl.className = 'whats-new__badge whats-new__badge--' + badge.className;
     badgeEl.textContent = badge.label;
@@ -326,8 +242,8 @@
     list.textContent = '';
     (entry.Changelog || []).forEach(function (item) {
       const line = document.createElement('li');
-      line.className = 'whats-new__item ' + typeClass(item.Type) + ' severity-' + item.Severity;
-      line.textContent = translatedItem(item);
+      line.className = 'whats-new__item ' + PokefeetChangelog.typeClass(item.Type) + ' severity-' + item.Severity;
+      line.textContent = PokefeetChangelog.translatedItem(item);
       list.appendChild(line);
     });
 
@@ -361,18 +277,17 @@
    * @returns {Promise<void>} Résolue quand la décision est prise.
    */
   async function start() {
+    if (typeof PokefeetChangelog === 'undefined') return;
+
     let entries;
     try {
-      const response = await fetch(CHANGELOG_URL);
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      entries = await response.json();
-      if (!Array.isArray(entries)) throw new Error('tableau attendu dans ' + CHANGELOG_URL);
+      entries = await PokefeetChangelog.load();
     } catch (error) {
       console.warn('[WhatsNew] changelog illisible :', error);
       return;
     }
 
-    const entry = newestEntry(entries);
+    const entry = PokefeetChangelog.newest(entries);
     if (!entry) return;
     if (readCookie(SEEN_COOKIE) === versionKey(entry.Version)) return;
     if (!(await hasPlayerData())) return;

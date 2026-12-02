@@ -15,7 +15,7 @@ import test from 'node:test';
 
 import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
 import Card from '../../js/classes/Card.js';
-import { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
+import { accountManager, USER_STATE_KEYS } from '../../js/business/AccountManager.js';
 import boosterManager, { BoosterManager } from '../../js/business/BoosterManager.js';
 import dateSyncManager from '../../js/business/DateSyncManager.js';
 import { TrophyManager } from '../../js/business/TrophyManager.js';
@@ -179,6 +179,41 @@ test('a real booster opening keeps the crafting and friendship counters', async 
   assert.equal(stats.boostersOpened, 3);
   assert.equal(stats.boostersOpenedBySet[setId], 1);
   assert.equal(stats.drawsByCard[card.uniqueKey], 1);
+});
+
+test('a crafted total lost behind its detail is read from that detail', () => {
+  // The regression behind "the craft medals only read 0 % or 100 %": a version that rebuilt
+  // `stats` from scratch left `itemsCrafted` at 0 while `craftedByResult` still counted every
+  // craft. The detail is the source of the total, so it wins when it is larger.
+  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 0, craftedByResult: { pearl: 5 } }), 5);
+  assert.equal(TrophyManager.readCraftedTotal({ craftedByResult: { pearl: 5, sparks: 3 } }), 8);
+  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 12, craftedByResult: { pearl: 5 } }), 12);
+  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 7 }), 7);
+  assert.equal(TrophyManager.readCraftedTotal({}), 0);
+  assert.equal(TrophyManager.readCraftedTotal(null), 0);
+});
+
+test('ensureStatistics repairs a crafted total left below its detail', async () => {
+  // A save written by a version that lost the total is healed at boot, once, so the medals read
+  // their real history again instead of staying at 0 %.
+  resetStorage({
+    user_state: {
+      [USER_STATE_KEYS.STATS]: {
+        itemsCrafted: 0,
+        craftedByResult: { pearl: 5 },
+        questsCompleted: 0,
+        daysConnected: 0,
+        cardsSold: 0,
+        friendsPeak: 0,
+      },
+    },
+  });
+
+  assert.equal(await accountManager.ensureStatistics(), true);
+  assert.equal(readState(USER_STATE_KEYS.STATS).itemsCrafted, 5);
+
+  // A save that is already consistent is left untouched.
+  assert.equal(await accountManager.ensureStatistics(), false);
 });
 
 test('normalizeStats drops nothing from a record it does not know', () => {

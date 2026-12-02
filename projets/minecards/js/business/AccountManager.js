@@ -815,7 +815,9 @@ export class AccountManager {
    *   - `friendsPeak` starts at the number of distinct followed players the save already has (it
    *     is a record, so `SocialManager` only ever raises it afterwards).
    *
-   * Only a MISSING counter is filled: an existing zero is a real value and is never replaced.
+   * Only a MISSING counter is filled: an existing zero is a real value and is never replaced -
+   * except `itemsCrafted`, whose detail (`craftedByResult`) is authoritative: a total below that
+   * detail is a counter an older version lost, and it is raised back to the sum.
    *
    * @returns {Promise<boolean>} True when a counter was written.
    * @throws {Error} When the state cannot be read or written.
@@ -855,8 +857,12 @@ export class AccountManager {
         stats.craftedByResult = {};
         changed = true;
       }
-      if (!Number.isInteger(stats.itemsCrafted) || stats.itemsCrafted < 0) {
-        stats.itemsCrafted = AccountManager.sumCraftedByResult(stats.craftedByResult);
+      // The ONE counter a zero cannot be trusted for: `itemsCrafted` is only ever the sum of the
+      // detail next to it, so a total left behind by an older version (a booster opening rebuilt
+      // `stats` from scratch and lost it) is repaired instead of freezing the medals at zero.
+      const craftedTotal = AccountManager.sumCraftedByResult(stats.craftedByResult);
+      if (!Number.isInteger(stats.itemsCrafted) || stats.itemsCrafted < craftedTotal) {
+        stats.itemsCrafted = craftedTotal;
         changed = true;
       }
       // The record of friends starts at the list the save already has: an old account adopts its

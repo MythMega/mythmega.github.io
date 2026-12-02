@@ -75,8 +75,15 @@ const DEFAULT_DAILY_FREE_BOOSTERS = 3;
  *     blocked by CORS from a browser: it is kept last for environments where it does answer.
  *
  * The list stays fully configurable: reorder `timeSync.providers` in `settings/config.json`.
+ *
+ * OUR OWN WORKER COMES FIRST (see `settings/config.json`): `GET /time` answers `{ now }` in
+ * milliseconds, from the same origin pool the social features already talk to. It is one request
+ * to a host the page has already reached for its trades, instead of a third-party provider whose
+ * availability and CORS rules are out of our hands; `requestTimeoutMs` still guards it, and the
+ * providers below keep answering when the worker is unreachable (an offline start, a deployment).
  */
 const DEFAULT_PROVIDERS = Object.freeze([
+  Object.freeze({ url: 'https://minecard-backend.jordanmorindev.workers.dev/time', format: 'json', field: 'now', unit: 'milliseconds' }),
   Object.freeze({ url: 'https://timeapi.io/api/Time/current/zone?timeZone=UTC', format: 'json', field: 'dateTime', unit: 'iso' }),
   Object.freeze({ url: 'https://cloudflare.com/cdn-cgi/trace', format: 'trace', field: 'ts', unit: 'seconds' }),
   Object.freeze({ url: 'index.html', format: 'headers', field: 'date', unit: 'http-date' }),

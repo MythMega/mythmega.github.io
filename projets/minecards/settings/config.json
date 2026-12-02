@@ -266,8 +266,15 @@
 
   "timeSync": {
     "comment": "Providers are tried in order. 'format' tells DateSyncManager how to read the payload: json (object), trace (key=value lines), headers (HTTP response headers). Order is driven by browser reachability: a provider without Access-Control-Allow-Origin cannot be read from a page. See js/business/DateSyncManager.js.",
-    "providers": [
-      { "url": "https://timeapi.io/api/Time/current/zone?timeZone=UTC", "format": "json", "field": "dateTime", "unit": "iso" },
+     "providers": [
+  {
+   "url": "https://minecard-backend.jordanmorindev.workers.dev/time",
+   "format": "json",
+   "field": "now",
+   "unit": "milliseconds"
+  },
+  {
+   "url": "https://timeapi.io/api/Time/current/zone?timeZone=UTC", "format": "json", "field": "dateTime", "unit": "iso" },
       { "url": "https://cloudflare.com/cdn-cgi/trace", "format": "trace", "field": "ts", "unit": "seconds" },
       { "url": "index.html", "format": "headers", "field": "date", "unit": "http-date" },
       { "url": "https://worldtimeapi.org/api/timezone/Etc/UTC", "format": "json", "field": "unixtime", "unit": "seconds" }

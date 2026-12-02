@@ -571,11 +571,8 @@ export class TrophyManager {
       TrophyManager.readFriendshipPeak(friendshipState)
     );
     // Crafting: the total is written by `CraftManager` with the per-result detail, which is the
-    // fallback when an imported save only carries the detail.
-    const crafted =
-      Number.isInteger(stats?.itemsCrafted) && stats.itemsCrafted >= 0
-        ? stats.itemsCrafted
-        : AccountManager.sumCraftedByResult(stats?.craftedByResult);
+    // fallback when an imported save only carries the detail (see `readCraftedTotal`).
+    const crafted = TrophyManager.readCraftedTotal(stats);
 
     return {
       sets,
@@ -1176,6 +1173,25 @@ export class TrophyManager {
   static displayProgress(trophy) {
     if (trophy?.unlocked) return 1;
     return Math.min(Math.max(Number(trophy?.progress) || 0, 0), 1);
+  }
+
+  /**
+   * Reads the number of items crafted out of a `stats` record.
+   *
+   * Two counters describe the same history: `itemsCrafted` (the total) and `craftedByResult` (the
+   * detail it is the sum of). A version that rebuilt `stats` from scratch could leave the total at
+   * zero next to a detail that still counts every craft, which froze the "objets fabriqués" medals
+   * at 0 % as soon as one of them had been earned. The detail therefore WINS when it is larger: the
+   * medals read the history the save actually kept.
+   *
+   * @param {unknown} stats - Contents of `user_state["stats"]`.
+   * @returns {number} The number of crafted items, 0 when nothing can be read.
+   */
+  static readCraftedTotal(stats) {
+    const source = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
+    const total =
+      Number.isInteger(source.itemsCrafted) && source.itemsCrafted >= 0 ? source.itemsCrafted : 0;
+    return Math.max(total, AccountManager.sumCraftedByResult(source.craftedByResult));
   }
 
   /**

@@ -503,8 +503,8 @@
       "Terrestre"
     ],
     "pokefeet_data_version": 1,
-    "Sprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Nidoran Female_normal.gif",
-    "SpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Nidoran Female_shiny.gif"
+    "Sprite": "https://img.pokemondb.net/sprites/black-white/anim/normal/nidoran-f.gif",
+    "SpriteShiny": "https://img.pokemondb.net/sprites/black-white/anim/shiny/nidoran-f.gif"
   },
   {
     "Generation": 1,
@@ -555,8 +555,8 @@
       "Terrestre"
     ],
     "pokefeet_data_version": 1,
-    "Sprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Nidoran Male_normal.gif",
-    "SpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Nidoran Male_shiny.gif"
+    "Sprite": "https://img.pokemondb.net/sprites/black-white/anim/normal/nidoran-m.gif",
+    "SpriteShiny": "https://img.pokemondb.net/sprites/black-white/anim/shiny/nidoran-m.gif"
   },
   {
     "Generation": 1,
@@ -1431,8 +1431,8 @@
       "Terrestre"
     ],
     "pokefeet_data_version": 1,
-    "Sprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Farfetchd_normal.gif",
-    "SpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Farfetchd_shiny.gif"
+    "Sprite": "https://img.pokemondb.net/sprites/black-white/anim/normal/farfetchd.gif",
+    "SpriteShiny": "https://img.pokemondb.net/sprites/black-white/anim/shiny/farfetchd.gif"
   },
   {
     "Index": "84",

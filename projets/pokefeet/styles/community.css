@@ -600,15 +600,15 @@
   isolation: isolate;
 }
 
-/* Photo et couche de rognage occupent le même cercle, collé à gauche. */
+/* Photo et couche de rognage occupent le même cercle, centré dans la pile. */
 .avatar-stack-icon,
 .avatar-stack-clip {
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 50%;
   width: var(--avatar-ring, 80%);
   height: var(--avatar-ring, 80%);
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .avatar-stack-icon {
@@ -634,11 +634,15 @@
   image-rendering: pixelated;
 }
 
-/* Petit Pokémon (passé devant la photo) : en bas, centré horizontalement. */
+/* Petit Pokémon (passé devant la photo) : en bas du cercle, centré
+   horizontalement. Les deux bords sont posés et les marges se partagent la
+   place restante, pour que le sprite reste centré même si une transformation
+   est appliquée ailleurs (rotation, animation). */
 .avatar-stack-clip.is-front .avatar-stack-sprite {
-  right: auto;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
+  left: 0;
+  margin-inline: auto;
+  transform: none;
 }
 
 /* Sans Pokémon favori, l'image restée dans le HTML ne doit rien afficher. */

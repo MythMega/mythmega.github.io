@@ -892,6 +892,47 @@ export class SocialManager {
   }
 
   /**
+   * Reads the collection of another player, from their newest online save.
+   *
+   * The worker cannot know the catalogue (a save holds collection keys, not card data), so it returns
+   * the keys the save owns and the caller maps them onto the LOCAL catalogue itself. `exists: false`
+   * means the player never uploaded a save through this account: no collection can be shown for them.
+   *
+   * The route is the one the trade dialog already reads its partner's cards from.
+   *
+   * @param {string} uuid - UUID of the followed player.
+   * @returns {Promise<{exists: boolean, cards: string[]}>} Their owned collection keys.
+   * @throws {SocialError} When no local account exists, or when this browser never published a card.
+   * @throws {SocialError} On a network error or a refused request.
+   */
+  async getPlayerCards(uuid) {
+    const target = normalizeUuid(uuid);
+    if (!target) return { exists: false, cards: [] };
+    const own = await accountManager.getUuid();
+    if (!own) {
+      throw new SocialError(SOCIAL_ERROR_CODES.NO_ACCOUNT, 'No local account exists.');
+    }
+    const authCode = await this.getAuthCode();
+    if (!authCode) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.NO_ACCOUNT,
+        'The trainer card has never been published on this browser.'
+      );
+    }
+    const payload = await this.request('/trades/missing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uuid: own, auth_code: authCode, partner_uuid: target }),
+    });
+    return {
+      exists: payload?.exists === true,
+      cards: Array.isArray(payload?.cards)
+        ? payload.cards.filter((key) => typeof key === 'string' && key.trim() !== '')
+        : [],
+    };
+  }
+
+  /**
    * Reads the followed cards that are older than the configured delay.
    *
    * A card younger than `settings.socialRefreshMinutes` is reused from the persisted cache, so

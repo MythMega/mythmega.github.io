@@ -73,7 +73,7 @@ import {
 } from '../components/CardEffectsToggle.js';
 import cardSourceManager, { createCardVisual } from '../../utils/CardSourceManager.js';
 import wishlistManager, { WISHLIST_MAX, WISHLIST_ERRORS } from '../../business/WishlistManager.js';
-import { CARD_RARITY, CARD_STYLE, getRarityLabel } from '../../classes/Card.js';
+import { CARD_RARITY, CARD_STYLE, getRarityLabel, readRarity } from '../../classes/Card.js';
 
 /** Icon of the Sparks currency, relative to the application root. */
 export const SPARKS_ICON_PATH = 'assets/img/sparks.png';
@@ -1430,7 +1430,12 @@ export class CollectionView {
       } else if (filters.sets.size > 0 && !filters.sets.has(entry.set)) {
         return false;
       }
-      if (filters.rarities.size > 0 && !filters.rarities.has(String(entry.rarity ?? ''))) return false;
+      // A rarity the entry does not carry matches no pressed filter: the card stays visible, like in
+      // the collection of a friend (see `readRarity()`).
+      if (filters.rarities.size > 0) {
+        const rarity = readRarity(entry.rarity);
+        if (rarity !== null && !filters.rarities.has(String(rarity))) return false;
+      }
       if (filters.style && entry.style !== filters.style) return false;
       // The wishlist is a set of keys the player picked by hand: it is read from the live state,
       // so adding or removing a wish repaints the same grid without reloading the collection.

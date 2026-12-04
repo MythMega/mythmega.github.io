@@ -1,4 +1,60 @@
 {
     "Booster": "A2",
-    "CollectionTitle": []
+    "CollectionTitle": [
+        {
+            "CollectionTrophy": "Expedition",
+            "UnlockedTitle": [
+                {
+                    "id": "collection-A2-1",
+                    "text": {
+                        "fr": "Chaud Touriste.",
+                        "en": "Hot Tourist."
+                    }
+                }
+            ]
+        },
+        {
+            "CollectionTrophy": "Last Tear",
+            "UnlockedTitle": [
+                {
+                    "id": "collection-A2-2",
+                    "text": {
+                        "fr": "Joyeux.",
+                        "en": "Happy."
+                    }
+                },
+                {
+                    "id": "collection-A2-3",
+                    "text": {
+                        "fr": "Triste.",
+                        "en": "Sad."
+                    }
+                }
+            ]
+        },
+        {
+            "CollectionTrophy": "Serious Dedication",
+            "UnlockedTitle": [
+                {
+                    "id": "collection-A2-4",
+                    "text": {
+                        "fr": "(Très) Bien Équipé.",
+                        "en": "(Very) Well Stuffed."
+                    }
+                }
+            ]
+        },
+        {
+            "CollectionTrophy": "Cover me in Debris",
+            "UnlockedTitle": [
+                {
+                    "id": "collection-A2-5",
+                    "text": {
+                        "fr": "Couvert de débris.",
+                        "en": "Covered in Debris."
+                    }
+                }
+            ]
+        }
+    ]
 }

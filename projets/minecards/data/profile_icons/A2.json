@@ -1,4 +1,23 @@
 {
     "Booster": "A2",
-    "CollectionTrophy": []
+    "CollectionTrophy": [
+        {
+            "CollectionTrophy": "Melting Mobs",
+            "UnlockedIcon": [
+                "Piglin Brute"
+            ]
+        },
+        {
+            "CollectionTrophy": "Expedition",
+            "UnlockedIcon": [
+                "Strider"
+            ]
+        },
+        {
+            "CollectionTrophy": "Last Tear",
+            "UnlockedIcon": [
+                "Dried Ghast"
+            ]
+        }
+    ]
 }

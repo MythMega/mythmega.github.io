@@ -10,5 +10,17 @@
     {
         "file": "./assets/img/profile/unlockable/A1/gold_enderman.png",
         "name": "Gold Enderman"
+    },
+    {
+        "file": "./assets/img/profile/unlockable/A2/strider.webp",
+        "name": "Strider"
+    },
+    {
+        "file": "./assets/img/profile/unlockable/A2/brute.webp",
+        "name": "Piglin Brute"
+    },
+    {
+        "file": "./assets/img/profile/unlockable/A2/dried.webp",
+        "name": "Dried Ghast"
     }
 ]

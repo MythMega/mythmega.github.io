@@ -264,8 +264,8 @@ Vue : popup de `MineBlockView`, logique via `TraderManager`, réglages dans la s
 `js/business/SparksManager.js`, réglages `sparks`.
 
 - **Gains** : `boosterReward` (5) à chaque booster ouvert, vente de cartes (`sellPrice` : 1/3/10/25/
-  100 pour les raretés 1 à 5), codes et cadeaux.
-- **Dépenses** : achat de cartes (`buyPrice` : 10/25/100/500/2500), booster supplémentaire (1500),
+  100/250 pour les raretés 1 à 6), codes et cadeaux.
+- **Dépenses** : achat de cartes (`buyPrice` : 10/25/100/500/2500/10000), booster supplémentaire (1500),
   pioche supplémentaire (1000), layout Full Art (1000), couleurs de titre de carte et de pseudo
   (125 par défaut, 300 pour un dégradé), couleurs de contour de carte (500 pour une couleur unie,
   800 pour un dégradé), les six tailles d'icône de profil autres que « normale » et les quatre
@@ -332,7 +332,7 @@ Vue : popup de `MineBlockView`, logique via `TraderManager`, réglages dans la s
   `useritemCode` ; `js/business/UserItemCode.js` les vérifie et les décode. Un code peut accorder
   des cartes (y compris promo), des Sparks, des boosters bonus, etc.
 - **Carte au hasard** : une récompense peut être `RandomCard-List` (clés de collection) ou
-  `RandomCard-Filter` (`Rarities`, `layouts`, `Sets`, `BePromo`), écrite avec les clés `Type` /
+  `RandomCard-Filter` (`Rarities`, `layouts`, `Sets`), écrite avec les clés `Type` /
   `Qte` / `Data` comme une récompense de connexion. `RandomCardReward` prend jusqu'à 10 cartes
   distinctes des impressions sorties, en tire une uniformément et construit la bande ; la carte
   est créditée dans la transaction du claim, puis `CardRoulettePopup` la révèle (roulette de cinq

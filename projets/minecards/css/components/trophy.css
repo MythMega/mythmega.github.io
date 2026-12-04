@@ -504,6 +504,11 @@
   gap: var(--space-1);
   font-size: var(--font-size-xs);
   text-align: center;
+  /* A grid row stretches its items to its tallest one. The name of every card reserves two lines
+     (see `.trophy-card__name`), which already makes the row uniform; `start` keeps it that way if a
+     card ever grows taller than its siblings, because the illustration is what would otherwise
+     absorb the leftover height and lose its ratio. */
+  align-self: start;
   animation: trophy-tile-in 320ms var(--easing-standard) backwards;
   animation-delay: calc(var(--tile-index, 0) * 20ms);
 }
@@ -526,6 +531,11 @@
   overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  /* TWO lines are ALWAYS reserved, even for a name that fits on one. The row is as tall as its
+     tallest card, so a single wrapped name ("Cube de magma") used to make every card of the row
+     taller, and the illustrations - which take whatever height is left - were stretched or squashed
+     into absurdly long cards. A fixed box gives every card of the row the same height. */
+  min-height: calc(2em * var(--line-height-base));
   color: var(--color-text-muted);
 }
 

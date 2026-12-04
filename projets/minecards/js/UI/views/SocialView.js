@@ -27,6 +27,11 @@ import TrophyDetail from '../components/TrophyDetail.js';
 import { decodeBinderCode } from '../../utils/BinderCode.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
 import { ProfileCard } from '../components/ProfileCard.js';
+import { FriendCollectionDialog } from '../components/FriendCollectionDialog.js';
+import { friendLabel } from '../../utils/FriendLabel.js';
+import CrewGallery from '../components/CrewGallery.js';
+import FriendBinderDialog from '../components/FriendBinderDialog.js';
+import LikeHistoryDialog from '../components/LikeHistoryDialog.js';
 import renamePseudoDialog from '../components/RenamePseudoDialog.js';
 import cardDetailPopup from '../components/CardDetailPopup.js';
 import { buildFriendshipLevel } from '../components/FriendshipLevel.js';
@@ -99,7 +104,8 @@ export class SocialView {
     this.detailFavorites = query('[data-social-detail-favorites]');
     this.detailBinder = query('[data-social-detail-binder]');
     this.detailWishlistButton = query('[data-social-detail-wishlist]');
-    this.detailTrade = query('[data-social-detail-trade]');
+    this.detailStats = query('[data-social-detail-stats]');
+    this.detailCollection = query('[data-social-detail-collection]');
     /** @type {Array<{key: string, card: object|null, quantity: number}>} Wishlist of the opened friend. */
     this.detailWishlistEntries = [];
     this.detailCloseButtons = this.root.querySelectorAll('[data-social-detail-close]');
@@ -109,6 +115,14 @@ export class SocialView {
     this.binderPage = query('[data-social-binder-page]');
     this.binderSlots = query('[data-social-binder-slots]');
     this.binderCloseButtons = this.root.querySelectorAll('[data-social-binder-close]');
+    /** Binder of the opened friend, drawn by its own module (`components/FriendBinderDialog.js`). */
+    this.binder = new FriendBinderDialog({
+      modal: this.binderModal,
+      title: this.binderTitle,
+      page: this.binderPage,
+      slots: this.binderSlots,
+      closeButtons: this.binderCloseButtons,
+    });
 
     this.likeAllButton = query('[data-social-like-all]');
     this.likeAllModal = query('[data-social-like-all-modal]');
@@ -126,6 +140,27 @@ export class SocialView {
     this.historyCloseButtons = this.root.querySelectorAll('[data-social-history-close]');
     this.historyTabs = [...this.root.querySelectorAll('[data-social-history-tab]')];
     this.historyPanels = [...this.root.querySelectorAll('[data-social-history-panel]')];
+    /** Like history, drawn by its own module (`components/LikeHistoryDialog.js`). */
+    this.likeHistory = new LikeHistoryDialog(
+      {
+        modal: this.historyModal,
+        received: this.historyReceived,
+        sent: this.historySent,
+        feedback: this.historyFeedback,
+        tabs: this.historyTabs,
+        panels: this.historyPanels,
+      },
+      {
+        isFriend: (uuid) => this.following.includes(uuid),
+        follow: (uuid) => this.followLiker(uuid),
+        recordFriendship: (history) => this.recordHistoryFriendship(history),
+        formatDate: (value) => this.formatDate(value),
+        isBusy: () => this.isBusy,
+        setBusy: (busy) => {
+          this.isBusy = busy;
+        },
+      }
+    );
 
     this.unfollowModal = query('[data-social-unfollow-modal]');
     this.unfollowTitle = query('[data-social-unfollow-title]');
@@ -136,6 +171,25 @@ export class SocialView {
 
     this.tradePanel = query('[data-social-panel="trade"]');
     this.tradeView = null;
+
+    this.crewGallery = query('[data-social-crew-gallery]');
+    this.crewEmpty = query('[data-social-crew-empty]');
+    this.crewFeedback = query('[data-social-crew-feedback]');
+    /**
+     * Trainer cards of the followed players (`components/CrewGallery.js`): the view hands it the
+     * list and drops it when that list changes.
+     */
+    this.crew = new CrewGallery({
+      gallery: this.crewGallery,
+      empty: this.crewEmpty,
+      feedback: this.crewFeedback,
+      friends: () => this.following.map((uuid) => this.cards.get(uuid)).filter(Boolean),
+    });
+    /**
+     * Collection of the opened friend, in its own overlay (`components/FriendCollectionDialog.js`):
+     * the view only opens and closes it.
+     */
+    this.friendCollection = new FriendCollectionDialog();
     this.activeTab = 'follows';
 
     this.cards = new Map();
@@ -160,10 +214,7 @@ export class SocialView {
     this.likedTargets = new Set();
     /** True while the "Like tout le monde" batch runs: the button and the dialog follow it. */
     this.likeAllRunning = false;
-    /** True while the history request runs: the button refuses a second opening. */
-    this.isHistoryLoading = false;
-    /** Last history read from the worker, kept so a follow can repaint the dialog in place. */
-    this.likeHistory = { received: [], sent: [] };
+
     /**
      * Rows of the Follow List with the text each one answers to, rebuilt by `renderList()`.
      *
@@ -225,6 +276,11 @@ export class SocialView {
       ['[data-social-detail-friendship]', this.detailFriendship],
       ['[data-social-detail-like]', this.detailLike],
       ['[data-social-detail-trade]', this.detailTrade],
+      ['[data-social-detail-stats]', this.detailStats],
+      ['[data-social-detail-collection]', this.detailCollection],
+      ['[data-social-crew-gallery]', this.crewGallery],
+      ['[data-social-crew-empty]', this.crewEmpty],
+      ['[data-social-crew-feedback]', this.crewFeedback],
       ['[data-social-detail-favorites]', this.detailFavorites],
       ['[data-social-detail-binder]', this.detailBinder],
       ['[data-social-binder-modal]', this.binderModal],
@@ -291,6 +347,10 @@ export class SocialView {
       void this.tradeView.activate();
       return;
     }
+    if (this.activeTab === 'crew') {
+      void this.crew.render();
+      return;
+    }
     void this.reload();
   }
 
@@ -312,15 +372,15 @@ export class SocialView {
     );
     this.listen(this.updateButton, 'click', () => void this.publish());
     this.listen(this.likeAllButton, 'click', () => void this.openLikeAll());
-    this.listen(this.historyButton, 'click', () => void this.openLikeHistory());
+    this.listen(this.historyButton, 'click', () => void this.likeHistory.open());
     this.historyTabs.forEach((tab) => {
-      this.listen(tab, 'click', () => this.showHistoryTab(tab.dataset.socialHistoryTab));
+      this.listen(tab, 'click', () => this.likeHistory.showTab(tab.dataset.socialHistoryTab));
     });
     this.historyCloseButtons.forEach((button) => {
-      this.listen(button, 'click', () => this.closeLikeHistory());
+      this.listen(button, 'click', () => this.likeHistory.close());
     });
     this.listen(this.historyModal, 'click', (event) => {
-      if (event.target === this.historyModal) this.closeLikeHistory();
+      if (event.target === this.historyModal) this.likeHistory.close();
     });
     this.likeAllCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeLikeAll());
@@ -334,6 +394,14 @@ export class SocialView {
         ? event.target.closest('[data-social-friend]')
         : null;
       if (button) void this.openFriend(button.dataset.socialFriend);
+    });
+    // A card of the Crew Gallery opens the SAME dialog as the row of the Follow List: the same
+    // button, so the trade, the like, the collection and the unfollow stay one code path.
+    this.listen(this.crewGallery, 'click', (event) => {
+      const button = event.target instanceof Element
+        ? event.target.closest('[data-social-crew-friend]')
+        : null;
+      if (button) void this.openFriend(button.dataset.socialCrewFriend);
     });
 
     this.listen(this.addForm, 'submit', (event) => {
@@ -358,7 +426,9 @@ export class SocialView {
     });
 
     this.listen(this.detailWishlistButton, 'click', () => this.openDetailWishlist());
-    this.listen(this.detailTrade, 'click', () => void this.startTradeWithFriend());
+    this.listen(this.detailCollection, 'click', () =>
+      void this.friendCollection.open(this.cards.get(this.openFriendUuid))
+    );
     this.listen(this.detailFavorites, 'click', (event) => {
       if (!(event.target instanceof Element)) return;
       const card = event.target.closest('[data-social-favorite-card]');
@@ -377,7 +447,7 @@ export class SocialView {
         ? event.target.closest('[data-social-history-follow]')
         : null;
       if (button) {
-        void this.followFromHistory(button.dataset.socialHistoryFollow, button);
+        void this.likeHistory.followFromHistory(button.dataset.socialHistoryFollow, button);
       }
     });
 
@@ -385,13 +455,13 @@ export class SocialView {
       const button = event.target instanceof Element
         ? event.target.closest('[data-social-binder-open]')
         : null;
-      if (button) this.openFriendBinder();
+      if (button) this.binder.open(this.openBinderPayload);
     });
     this.binderCloseButtons.forEach((button) => {
-      this.listen(button, 'click', () => this.closeFriendBinder());
+      this.listen(button, 'click', () => this.binder.close());
     });
     this.listen(this.binderModal, 'click', (event) => {
-      if (event.target === this.binderModal) this.closeFriendBinder();
+      if (event.target === this.binderModal) this.binder.close();
     });
 
     this.unfollowCloseButtons.forEach((button) => {
@@ -405,11 +475,11 @@ export class SocialView {
     this.listen(document, 'keydown', (event) => {
       if (event.key !== 'Escape') return;
       if (!this.historyModal.hidden) {
-        this.closeLikeHistory();
+        this.likeHistory.close();
       } else if (!this.likeAllModal.hidden) {
         this.closeLikeAll();
       } else if (!this.binderModal.hidden) {
-        this.closeFriendBinder();
+        this.binder.close();
       } else if (!this.unfollowModal.hidden) {
         this.closeUnfollowConfirmation();
       } else if (!this.detailModal.hidden) {
@@ -468,6 +538,10 @@ export class SocialView {
    * @returns {void}
    */
   handleSocialReset() {
+    // The collection dialog reads the save that just disappeared, and the gallery still holds the
+    // cards of the friends that are gone: both go before the lists are cleared.
+    this.friendCollection.close();
+    this.crew.clear();
     this.following = [];
     this.cards = new Map();
     this.likes = new Map();
@@ -497,6 +571,8 @@ export class SocialView {
       panel.hidden = panel.dataset.socialPanel !== name;
     });
     this.activeTab = name;
+    // The gallery draws its cards when its tab opens, and only once per list.
+    if (name === 'crew') await this.crew.render();
     // The trade tab owns its own loading: switching to it must not perform a Follow List read.
     if (this.tradeView) {
       // `activate()` loads the tab asynchronously: awaiting it lets a caller open the trade dialog
@@ -542,6 +618,9 @@ export class SocialView {
       await this.syncFriendship();
       await this.renderList();
       this.refreshLikeAllButton();
+      // The gallery draws the cards of the list that just changed: they are dropped here, where it
+      // is hidden, and rebuilt when its tab opens again.
+      this.crew.clear();
       const missing = following.filter((uuid) => !this.cards.has(uuid)).length;
       if (following.length === 0) {
         this.setFeedback(null);
@@ -656,6 +735,54 @@ export class SocialView {
     }
     this.detailFriendship.appendChild(buildFriendshipLevel(this.friendshipProgress(uuid)));
     this.detailFriendship.hidden = false;
+  }
+
+  /**
+   * Builds one counter of a card: its formatted value over its label.
+   *
+   * Shared by the Follow List row and by the card dialog (`renderDetailStats()`), so the counters of
+   * a friend read the same in both places.
+   *
+   * @param {string} labelKey - Translation key of the label.
+   * @param {unknown} value - Raw counter.
+   * @returns {HTMLElement} The counter.
+   */
+  buildStat(labelKey, value) {
+    const stat = document.createElement('span');
+    stat.className = 'social__stat';
+    const amount = document.createElement('strong');
+    amount.className = 'social__stat-value';
+    amount.textContent = this.formatNumber(value);
+    const label = document.createElement('span');
+    label.className = 'social__stat-label';
+    label.textContent = i18n.t(labelKey);
+    stat.append(amount, label);
+    return stat;
+  }
+
+  /**
+   * Writes the three counters of the opened friend UNDER their card.
+   *
+   * They are the numbers of the Follow List row (distinct cards, opened boosters, account value), put
+   * where the player reads the card they came for. The quantity of each card is deliberately absent:
+   * the counter of the row already says how many there are.
+   *
+   * @param {object|null} card - Public card of the followed player.
+   * @returns {void}
+   */
+  renderDetailStats(card) {
+    if (!this.detailStats) return;
+    this.detailStats.textContent = '';
+    if (!card) {
+      this.detailStats.hidden = true;
+      return;
+    }
+    [
+      ['social.stat.cards', card.different_cards],
+      ['social.stat.boosters', card.open_booster],
+      ['social.stat.points', card.points],
+    ].forEach(([labelKey, value]) => this.detailStats.appendChild(this.buildStat(labelKey, value)));
+    this.detailStats.hidden = false;
   }
 
   /**
@@ -803,18 +930,7 @@ export class SocialView {
       ['social.stat.cards', card.different_cards],
       ['social.stat.boosters', card.open_booster],
       ['social.stat.points', card.points],
-    ].forEach(([labelKey, value]) => {
-      const stat = document.createElement('span');
-      stat.className = 'social__stat';
-      const amount = document.createElement('strong');
-      amount.className = 'social__stat-value';
-      amount.textContent = this.formatNumber(value);
-      const label = document.createElement('span');
-      label.className = 'social__stat-label';
-      label.textContent = i18n.t(labelKey);
-      stat.append(amount, label);
-      stats.appendChild(stat);
-    });
+    ].forEach(([labelKey, value]) => stats.appendChild(this.buildStat(labelKey, value)));
 
     const updated = document.createElement('span');
     updated.className = 'social__updated';
@@ -837,10 +953,7 @@ export class SocialView {
 
     button.setAttribute(
       'aria-label',
-      i18n.t('social.friend.aria', {
-        name: name.textContent,
-        level: String(Math.max(1, Math.trunc(Number(card.level) || 1))),
-      })
+      i18n.t('social.friend.aria', friendLabel(name.textContent, card.level))
     );
     button.append(avatar, identity, chevron);
     item.appendChild(button);
@@ -927,6 +1040,24 @@ export class SocialView {
   }
 
   /**
+   * Adds a liker of the history to the Follow List, then refreshes what is on screen.
+   *
+   * The dialog paints its own rows afterwards: this only owns the list, the counter and the
+   * reload the new friend needs.
+   *
+   * @param {string} uuid - UUID of the liker.
+   * @returns {Promise<void>} Resolves once the new follow is counted.
+   */
+  async followLiker(uuid) {
+    await socialManager.addFollow(uuid);
+    this.following = await socialManager.getFollowing();
+    await this.renderCount();
+    // The Follow List showed the friend without their card: a full reload paints it below the
+    // dialog, exactly like a follow added from the toolbar.
+    void this.reload();
+  }
+
+  /**
    * Validates, checks and saves a followed player, typed as a pseudo or a UUID.
    *
    * @returns {Promise<void>} Resolves once the flow finishes.
@@ -1004,6 +1135,7 @@ export class SocialView {
     // only pushed the name the player came to read to the right of a redundant word.
     this.detailTitle.textContent = card.username || i18n.t('profile.anonymous');
     this.renderDetailFriendship(uuid);
+    this.renderDetailStats(card);
     const updated = typeof card.updated_at === 'string' ? card.updated_at.replace(' ', ' · ') : '-';
     this.detailMeta.textContent = i18n.t('social.detail.updated', { date: updated });
     // The header already read the authenticated state: reusing it avoids a second claim just for
@@ -1068,12 +1200,14 @@ export class SocialView {
    * @returns {void}
    */
   closeFriend() {
-    this.closeFriendBinder();
+    this.binder.close();
     this.detailModal.hidden = true;
     this.openFriendUuid = '';
     this.detailLikes.textContent = '';
     this.detailFriendship.textContent = '';
     this.detailFriendship.hidden = true;
+    this.detailStats.textContent = '';
+    this.detailStats.hidden = true;
     this.detailFavorites.textContent = '';
     this.detailFavorites.hidden = true;
     this.detailBinder.textContent = '';
@@ -1288,80 +1422,6 @@ export class SocialView {
     button.setAttribute('aria-label', i18n.t('social.binder.openAria', { name: label }));
     host.appendChild(button);
     host.hidden = false;
-  }
-
-  /**
-   * Opens the binder of the friend whose card is shown.
-   *
-   * The page is drawn from the decoded code alone: the cover card is the backdrop and every slot
-   * holds the illustration of its card. The identity of the dialog stays the friend's card: the
-   * `user` block of the code is ignored on purpose.
-   *
-   * @returns {void}
-   */
-  openFriendBinder() {
-    const payload = this.openBinderPayload;
-    if (!payload || !this.binderModal) return;
-
-    const cards = Array.isArray(payload.cards) ? payload.cards : [];
-    const slots = Array.isArray(payload.slots) ? payload.slots : [];
-    const name = typeof payload.name === 'string' ? payload.name.trim() : '';
-    this.binderTitle.textContent = name !== '' ? name : i18n.t('social.binder.untitled');
-
-    // The backdrop is the `Background` of the representative card, exactly like the read-only page
-    // of a shared binder.
-    const cover = cards[payload.cover ?? -1];
-    if (typeof cover?.b === 'string' && cover.b !== '') {
-      this.binderPage.style.setProperty('--binder-backdrop', `url("${cover.b}")`);
-    } else {
-      this.binderPage.style.removeProperty('--binder-backdrop');
-    }
-
-    this.binderSlots.textContent = '';
-    slots.forEach((index) => {
-      const master = index === null || index === undefined ? null : cards[index] ?? null;
-      const item = document.createElement('li');
-      item.className = 'social__binder-slot';
-      if (!master) {
-        item.classList.add('is-empty');
-      } else {
-        const image = document.createElement('img');
-        image.className = 'social__binder-card';
-        image.src = i18n.resolveImagePath(String(master.l ?? ''));
-        image.alt = this.binderCardName(master);
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        item.dataset.rarity = String(master.r ?? 1);
-        item.appendChild(image);
-      }
-      this.binderSlots.appendChild(item);
-    });
-
-    this.binderModal.hidden = false;
-    this.binderCloseButtons[0]?.focus();
-    this.log('Binder of the opened player displayed.');
-  }
-
-  /**
-   * Closes the binder dialog.
-   *
-   * @returns {void}
-   */
-  closeFriendBinder() {
-    if (!this.binderModal || this.binderModal.hidden) return;
-    this.binderModal.hidden = true;
-  }
-
-  /**
-   * Picks the display name of a card of a decoded binder.
-   *
-   * @param {object} master - Compact card of the share code.
-   * @returns {string} The name in the active language, falling back to the card id.
-   */
-  binderCardName(master) {
-    const names = master?.n && typeof master.n === 'object' ? master.n : {};
-    const lang = i18n.getLang();
-    return names[lang] || names.fr || names.en || Object.values(names)[0] || String(master?.i ?? '');
   }
 
   /**
@@ -1814,270 +1874,6 @@ export class SocialView {
   }
 
   /**
-   * Opens the like history: the ten last likes received and the ten last likes sent.
-   *
-   * The history comes from `like_daily_target`, read by the worker in one authenticated request.
-   * A liker this account does not follow yet carries a button of its own: following is a decision,
-   * never a side effect of opening the dialog.
-   *
-   * @returns {Promise<void>} Resolves once the dialog is drawn (or its error is shown).
-   */
-  async openLikeHistory() {
-    if (this.isHistoryLoading) return;
-    this.isHistoryLoading = true;
-    this.historyModal.hidden = false;
-    this.setHistoryFeedback(null);
-    this.renderHistoryPlaceholder();
-
-    try {
-      this.likeHistory = await likesManager.getHistory();
-      await this.recordHistoryFriendship(this.likeHistory);
-      this.renderHistory();
-    } catch (error) {
-      console.warn('[SocialView] The like history could not be loaded.', error);
-      this.likeHistory = { received: [], sent: [] };
-      this.renderHistory();
-      this.setHistoryFeedback(
-        error?.code === LIKES_ERROR_CODES.NO_ACCOUNT
-          ? 'social.history.noAccount'
-          : 'social.history.error',
-        'error'
-      );
-    } finally {
-      this.isHistoryLoading = false;
-    }
-  }
-
-  /**
-   * Follows the liker whose button was clicked, then repaints the history in place.
-   *
-   * The player stays free to ignore a liker: nothing here runs on its own. A refusal (a full Follow
-   * List, a vanished card) only reports itself in the dialog.
-   *
-   * @param {string} uuid - UUID of the liker.
-   * @param {HTMLButtonElement} button - Button that was clicked (disabled while the call runs).
-   * @returns {Promise<void>} Resolves once the row is repainted (or the refusal shown).
-   */
-  async followFromHistory(uuid, button) {
-    if (uuid === '' || this.isBusy) return;
-    this.isBusy = true;
-    button.disabled = true;
-    const name = this.likeHistory.received
-      .find((entry) => entry.uuid === uuid)?.username
-      || i18n.t('profile.anonymous');
-    try {
-      await socialManager.addFollow(uuid);
-      this.following = await socialManager.getFollowing();
-      await this.renderCount();
-      this.renderHistory();
-      this.setHistoryFeedback('social.history.followed', 'info', { name });
-      // The Follow List showed the friend without their card: a full reload paints it below the
-      // dialog, exactly like a follow added from the toolbar.
-      void this.reload();
-    } catch (error) {
-      console.warn('[SocialView] The liker could not be followed.', error);
-      this.setHistoryFeedback(getSocialErrorMessageKey(error), 'error');
-      button.disabled = false;
-    } finally {
-      this.isBusy = false;
-    }
-  }
-
-  /**
-   * Shows one side of the like history.
-   *
-   * Both lists are painted on every read, so switching tabs is instant and never re-asks the
-   * worker: only the visibility of the panels changes.
-   *
-   * @param {string} name - `data-social-history-tab` value (`received` or `sent`).
-   * @returns {void}
-   */
-  showHistoryTab(name) {
-    if (typeof name !== 'string') return;
-    this.historyTabs.forEach((tab) => {
-      const active = tab.dataset.socialHistoryTab === name;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-    });
-    this.historyPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.socialHistoryPanel !== name;
-    });
-  }
-
-  /**
-   * Paints both sides of the last 25 likes from the last response.
-   *
-   * Only the received side offers to add a liker: a heart received from a stranger must never
-   * become a friend without a click.
-   *
-   * @returns {void}
-   */
-  renderHistory() {
-    this.renderHistoryList(
-      this.historyReceived,
-      this.likeHistory.received,
-      'social.history.received.empty',
-      { offerFollow: true }
-    );
-    this.renderHistoryList(this.historySent, this.likeHistory.sent, 'social.history.sent.empty');
-  }
-
-  /**
-   * Closes the like history dialog.
-   *
-   * @returns {void}
-   */
-  closeLikeHistory() {
-    if (!this.historyModal || this.historyModal.hidden) return;
-    this.historyModal.hidden = true;
-    this.setHistoryFeedback(null);
-  }
-
-  /**
-   * Paints a loading row on both sides of the history.
-   *
-   * @returns {void}
-   */
-  renderHistoryPlaceholder() {
-    [this.historyReceived, this.historySent].forEach((host) => {
-      if (!host) return;
-      host.textContent = '';
-      const item = document.createElement('li');
-      item.className = 'social__history-empty';
-      item.textContent = i18n.t('social.history.loading');
-      host.appendChild(item);
-    });
-  }
-
-  /**
-   * Paints one side of the history.
-   *
-   * @param {HTMLElement|null} host - List to fill.
-   * @param {object[]} entries - Normalized entries.
-   * @param {string} emptyKey - Translation key shown when there is nothing to list.
-   * @param {object} [options] - Row options.
-   * @param {boolean} [options.offerFollow=false] - Offers to add the likers that are not friends.
-   * @returns {void}
-   */
-  renderHistoryList(host, entries, emptyKey, { offerFollow = false } = {}) {
-    if (!host) return;
-    host.textContent = '';
-    if (entries.length === 0) {
-      const item = document.createElement('li');
-      item.className = 'social__history-empty';
-      item.textContent = i18n.t(emptyKey);
-      host.appendChild(item);
-      return;
-    }
-    entries.forEach((entry) => host.appendChild(this.buildHistoryRow(entry, { offerFollow })));
-  }
-
-  /**
-   * Builds one row of the history: the avatar of the other player, their name, the moment of the
-   * like, and, when they are not a friend, either an "add as friend" button or a badge.
-   *
-   * @param {{uuid: string, username: string, profilePicture: string, rarity: number, day: string,
-   *   likedAt: string}} entry - Normalized entry.
-   * @param {object} [options] - Row options.
-   * @param {boolean} [options.offerFollow=false] - Draws the button instead of the badge.
-   * @returns {HTMLLIElement} The row.
-   */
-  buildHistoryRow(entry, { offerFollow = false } = {}) {
-    const item = document.createElement('li');
-    item.className = 'social__history-item';
-    item.dataset.rarity = String(entry.rarity);
-
-    const avatar = document.createElement('span');
-    avatar.className = 'social__history-avatar';
-    avatar.dataset.rarity = String(entry.rarity);
-    const path = safeSocialAssetPath(entry.profilePicture);
-    if (path !== '') {
-      const image = document.createElement('img');
-      image.className = 'social__history-avatar-image';
-      image.src = i18n.resolveImagePath(path);
-      image.alt = '';
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      image.addEventListener('error', () => image.remove());
-      avatar.appendChild(image);
-    } else {
-      const fallback = document.createElement('span');
-      fallback.textContent = (entry.username || '?').slice(0, 1).toUpperCase();
-      avatar.appendChild(fallback);
-    }
-
-    const identity = document.createElement('span');
-    identity.className = 'social__history-identity';
-    const name = document.createElement('span');
-    name.className = 'social__history-name';
-    name.textContent = entry.username || i18n.t('profile.anonymous');
-    const date = document.createElement('span');
-    date.className = 'social__history-date';
-    date.textContent = this.formatDateTime(entry.likedAt) || this.formatDate(entry.day);
-    identity.append(name, date);
-
-    item.append(avatar, identity);
-    if (!this.following.includes(entry.uuid)) {
-      if (offerFollow && entry.username !== '') {
-        const follow = document.createElement('button');
-        follow.type = 'button';
-        follow.className = 'btn btn--ghost social__history-follow';
-        follow.dataset.socialHistoryFollow = entry.uuid;
-        follow.textContent = i18n.t('social.history.addFriend');
-        follow.setAttribute('aria-label', i18n.t('social.history.addFriendNamed', { name: entry.username }));
-        item.appendChild(follow);
-      } else {
-        const badge = document.createElement('span');
-        badge.className = 'social__history-badge';
-        badge.textContent = i18n.t('social.history.notFriend');
-        item.appendChild(badge);
-      }
-    }
-    return item;
-  }
-
-  /**
-   * Formats the worker timestamp of a like, with its time.
-   *
-   * @param {unknown} value - Raw `liked_at` (`YYYY-MM-DD HH:MM:SS`, UTC).
-   * @returns {string} A localized date and time, or an empty string.
-   */
-  formatDateTime(value) {
-    if (typeof value !== 'string' || value === '') return '';
-    const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
-      ? `${value.replace(' ', 'T')}Z`
-      : value;
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(i18n.getLang(), {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(date);
-  }
-
-  /**
-   * Displays a feedback line inside the like history dialog.
-   *
-   * @param {string|null} key - Translation key, or null to clear.
-   * @param {'info'|'warning'|'error'} [tone='info'] - Visual tone.
-   * @param {object|null} [params=null] - Interpolation values.
-   * @returns {void}
-   */
-  setHistoryFeedback(key, tone = 'info', params = null) {
-    if (!this.historyFeedback) return;
-    if (!key) {
-      this.historyFeedback.hidden = true;
-      this.historyFeedback.textContent = '';
-      this.historyFeedback.removeAttribute('data-tone');
-      return;
-    }
-    this.historyFeedback.hidden = false;
-    this.historyFeedback.textContent = i18n.t(key, params);
-    this.historyFeedback.dataset.tone = tone;
-  }
-
-  /**
    * Opens the confirmation dialog before removing the followed player shown in the card dialog.
    *
    * @returns {void}
@@ -2169,6 +1965,8 @@ export class SocialView {
    * @returns {void}
    */
   destroy() {
+    this.friendCollection.close();
+    this.crew.clear();
     this.tradeView?.destroy();
     this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
     this.bindings = [];

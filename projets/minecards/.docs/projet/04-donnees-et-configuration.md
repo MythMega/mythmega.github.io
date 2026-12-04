@@ -96,7 +96,7 @@ Les achats sont écrits dans `user_state["purchases"]` sous deux préfixes disti
       "Name_EN": "White Wool",
       "Desc_FR": "…",
       "Desc_EN": "…",
-      "Rarity": 1,                       // 1 à 5
+      "Rarity": 1,                       // 1 à 6
       "Style": "Press Start 2P (Pixel)", // style d'impression de l'illustration
       "Layout": "classic",               // "classic" | "fullart"
       "Path": "./cards/A1/<lang>/SERIE-A1 _ W001_classic.png",
@@ -310,10 +310,10 @@ serveur.Un fichier absent n'est jamais une erreur bloquante (une médaille retom
 - **Notes de mise à jour** : chaque version a un `Id` positif unique, un numéro unique, et un titre
   traduit dans chaque langue du jeu quand `Titles` est présent ; chaque note a un `Type` et un texte
   dans chaque langue du jeu (avertissement pour une langue manquante, erreur pour un doublon).
-- **Économie** : les prix en Sparks couvrent les cinq raretés, `shop.itemsValues` ne nomme que des
+- **Économie** : les prix en Sparks couvrent les six raretés, `shop.itemsValues` ne nomme que des
   ressources réellement minées, une offre épinglée n'est payée qu'en ressources connues et sur une
   fenêtre non vide, et les blocs de la mine ont un poids, une dureté et des récompenses valides ;
-  une table de rareté tire des raretés 1-5 et ses poids totalisent 1.
+  une table de rareté tire des raretés 1-6 et ses poids totalisent 1.
 - **Fichiers référencés** : le linter avertit quand une illustration, une médaille ou un son cité par
   un fichier de données est absent (le jeu a un repli, donc c'est un avertissement, pas une erreur).
 - **Chemins** : les chemins de données commencent par `./` ou `assets/` ; ils sont normalisés à la

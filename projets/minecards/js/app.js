@@ -102,6 +102,7 @@ import { installErrorReporter, setErrorPresenter, reportError } from './utils/Er
 import { installLocalResourceWatch } from './utils/LocalResourceWatch.js';
 import { installConsoleGate, setDeveloperConsole } from './utils/ConsoleGate.js';
 import errorLog from './utils/ErrorLog.js';
+import { isStaleBuildError } from './utils/BootErrors.js';
 
 /** Id of the boot overlay removed once the application is ready. */
 export const BOOT_OVERLAY_ID = 'app-boot';
@@ -403,18 +404,14 @@ export class App {
   /**
    * Tells whether an error comes from a page mixing two releases of the game.
    *
-   * The views verify their markup (`ProfileView markup is incomplete…`) and the browser refuses to
-   * load a module that changed under its feet: both mean that `index.html` and one of the modules
-   * do not belong to the same release, which is exactly what a clean reload fixes.
+   * The rule itself lives in `js/utils/BootErrors.js`, a pure module (no DOM, no storage), so the
+   * table of `tools/tests/boot_errors.test.mjs` exercises the very code the boot runs.
    *
    * @param {unknown} error - Error raised by the boot.
    * @returns {boolean} True when reloading is worth a try.
    */
   static isStaleBuildError(error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return /markup is incomplete|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
-      message
-    );
+    return isStaleBuildError(error);
   }
 
   /**
@@ -671,9 +668,13 @@ export class App {
     // already displayed.
     this.bindHeader();
     this.bindHeaderIdentity();
-    // The trusted clock is a network round trip to a third party: it runs BESIDE the header
-    // refreshes below and is awaited by the first step that reads a date, not by the binding.
-    const timeSync = this.startTimeSync();
+    // The trusted clock has two halves. The LOCAL one (providers, stored anchor, quota) is an
+    // IndexedDB read every view depends on, so the boot awaits it. The NETWORK half is a round trip
+    // to the clock worker: it runs beside the rest of the boot and no view waits for it. A screen
+    // opened before the answer shows the last known day - which is safe, since every reset is
+    // guarded by `isTimeTrusted()` - and follows `QUOTA_UPDATED` / `CLOCK_TICK` once the clock lands.
+    await dateSyncManager.initLocal();
+    const timeSync = this.synchronizeClock();
     await this.refreshHeaderSparks();
     await this.refreshHeaderEnderEyes();
     void this.refreshHeaderLikes();
@@ -685,21 +686,11 @@ export class App {
     this.bindViewLifecycle();
     this.startViewHelp();
     this.startInfoHints();
-    // Every step below reads a date (a released extension, a daily chapter): the clock is trusted
-    // before they run, as it was before, but the wait overlapped the header refreshes.
-    await timeSync;
-    // The quests listen to the events of the other features: they must be attached before the
-    // first screen lets the player act, not when the quests dialog is first opened.
-    illagerQuestManager.start();
-    autosaveManager.start();
-    // The two dots of the menu are a decoration: their files (the daily chapter, the changelog)
-    // are read beside the boot and light the dot when they arrive, never before the player can act.
-    void this.refreshDailyRewardBadge();
-    void this.refreshLevelRewardBadge();
-    // The views read their own data (extension catalogues, shop, cosmetics) and each await was a
-    // network round trip taken one after the other. Views that share nothing are wired together:
-    // the catalogues they have in common are fetched once, and the last one no longer waits for
-    // every `await` before it.
+    // The views are what the player is waiting for: they start here, on the last known day, without
+    // the provider answer. Each one reads its own data (extension catalogues, shop, cosmetics) and
+    // each read used to be a network round trip taken one after the other; views that share nothing
+    // are wired together, so the catalogues they have in common are fetched once and the last view
+    // no longer waits for every `await` before it.
     await Promise.all([
       this.startOpeningView(),
       this.startCollectionView(),
@@ -710,6 +701,18 @@ export class App {
       this.startTitlesView(),
       this.startMinePickView(),
     ]);
+    // Everything below WRITES a day (a released extension, a daily chapter, a quest, the autosave):
+    // the clock is trusted before it runs, as it was before, but that wait no longer holds the first
+    // screen back.
+    await timeSync;
+    // The quests listen to the events of the other features: they must be attached before the
+    // first screen lets the player act, not when the quests dialog is first opened.
+    illagerQuestManager.start();
+    autosaveManager.start();
+    // The two dots of the menu are a decoration: their files (the daily chapter, the changelog)
+    // are read beside the boot and light the dot when they arrive, never before the player can act.
+    void this.refreshDailyRewardBadge();
+    void this.refreshLevelRewardBadge();
     // The conversion of the expired currencies runs BEFORE the mine view reads the shop: it is what
     // captures what the player lost while away, so the popup of the boot can name it.
     await this.collectExpiredCurrencies();
@@ -1817,17 +1820,19 @@ export class App {
   }
 
   /**
-   * Starts the trusted UTC clock and the booster quota (step 2).
+   * Asks the providers for the trusted UTC time, beside the boot.
    *
-   * `DateSyncManager` owns the single one-second timer of the application and publishes every tick
-   * through `CLOCK_TICK`; the views read the trusted date from it.
+   * `DateSyncManager.initLocal()` already read the stored anchor and the quota: this is the NETWORK
+   * half, and the views never await it. Nothing can be granted on a clock that is not trusted yet
+   * (every reset is guarded by `isTimeTrusted()`), so a screen opened before the answer simply shows
+   * the last known day and follows `QUOTA_UPDATED` / `CLOCK_TICK` when the clock lands.
    *
    * @returns {Promise<boolean>} True when the trusted clock is available.
    */
-  async startTimeSync() {
+  async synchronizeClock() {
     try {
-      await dateSyncManager.init();
-      return dateSyncManager.isTimeTrusted();
+      const { online } = await dateSyncManager.synchronize();
+      return online;
     } catch (error) {
       console.error('[App] Time synchronization failed.', error);
       return false;
@@ -3207,10 +3212,12 @@ installPrompt.start();
 // the game stays one visible edit instead of a silent behaviour change.
 //
 // A page that was already controlled is showing the previous release: when the freshly installed
-// worker takes over (`skipWaiting` + `claim` in `sw.js`), a single reload is what actually paints the
-// new views, instead of waiting for the player's next visit. The first visit is left alone on
-// purpose: there was no controller, the page already runs the version that worker just precached,
-// and reloading would restart the onboarding under the player's hands.
+// worker takes over (`skipWaiting` + `claim` in `sw.js`), a reload is what actually paints the new
+// views. It is NOT automatic once the game is up: the install of a new shell (several hundred files,
+// fetched before `skipWaiting()`) finishes SECONDS after the load on a phone, so the reload used to
+// land in the middle of a session and restart the boot under the player's hands. Only a page that
+// is still on the boot overlay reloads - nothing has been shown or touched there - and a running
+// session keeps the release it loaded: the next launch paints the new one.
 if ('serviceWorker' in navigator) {
   const wasControlled = Boolean(navigator.serviceWorker.controller);
   let reloadingForUpdate = false;
@@ -3218,6 +3225,10 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!wasControlled || reloadingForUpdate) return;
     reloadingForUpdate = true;
+    if (!document.getElementById(BOOT_OVERLAY_ID)) {
+      console.info('[PWA] A new release is installed: the next launch will paint it.');
+      return;
+    }
     console.info('[PWA] New service worker in control: reloading for the new version.');
     window.location.reload();
   });

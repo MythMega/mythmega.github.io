@@ -28,7 +28,7 @@ import { truncatePercent } from '../../utils/Percent.js';
 import collectionManager from '../../business/CollectionManager.js';
 import boosterManager, { SAVED_OPENINGS_SIZE } from '../../business/BoosterManager.js';
 import { storageRepository, STORES } from '../../models/StorageRepository.js';
-import { USER_STATE_KEYS } from '../../business/AccountManager.js';
+import { AccountManager, USER_STATE_KEYS } from '../../business/AccountManager.js';
 import minePickManager from '../../business/MinePickManager.js';
 import {
   SPARKS_EARNED_SOURCES,
@@ -361,10 +361,10 @@ export class StatsView {
       Number.isInteger(stats?.likesReceived) && stats.likesReceived >= 0 ? stats.likesReceived : 0;
     this.likesSentElement.textContent = String(likesSent);
     this.likesReceivedElement.textContent = String(likesReceived);
-    // Items crafted in the crafting table, every result type together (`CraftManager`).
-    const crafted =
-      Number.isInteger(stats?.itemsCrafted) && stats.itemsCrafted >= 0 ? stats.itemsCrafted : 0;
-    this.craftedElement.textContent = String(crafted);
+    // Items crafted in the crafting table, every result type together (`CraftManager`). Read through
+    // `AccountManager`: the raw total can lag behind its per-result detail (see
+    // `readCraftedTotal`), and this page must show the same number as the medals.
+    this.craftedElement.textContent = String(AccountManager.readCraftedTotal(stats));
   }
 
   /**

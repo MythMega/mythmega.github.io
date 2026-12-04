@@ -1,5 +1,45 @@
 {
   "Serie": "Promo A2",
   "Name": "Promo A2",
-  "Card": []
+  "Card": [
+    {
+      "Index": "PROMO-A2 / D01",
+      "Name_FR": "Coffre de Noël",
+      "Name_EN": "Christmas Chest",
+      "Desc_FR": "Easter egg de Minecraft : ce coffre n’apparaît que les 24 et 25 décembre.",
+      "Desc_EN": "A Minecraft easter egg: this chest only appears on 24 and 25 December.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D01_fullart.webp"
+    },
+    {
+      "Index": "PROMO-A2 / D02",
+      "Name_FR": "Double Coffre de Noël",
+      "Name_EN": "Double Christmas Chest",
+      "Desc_FR": "Easter egg de Minecraft : ce double coffre n’apparaît que les 24 et 25 décembre.",
+      "Desc_EN": "A Minecraft easter egg: this double chest only appears on 24 and 25 December.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D02_fullart.webp"
+    },
+    {
+      "Index": "PROMO-A2 / D03",
+      "Name_FR": "Nether Core",
+      "Name_EN": "Nether Core",
+      "Desc_FR": "Dans les premières versions de Minecraft Pocket Edition, le Nether Core remplaçait le Nether.",
+      "Desc_EN": "In the early versions of Minecraft Pocket Edition, the Nether Core replaced the Nether.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D03_fullart.webp"
+    }
+  ]
 }

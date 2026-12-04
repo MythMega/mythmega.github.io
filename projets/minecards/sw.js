@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v226';
+const VERSION = 'v234';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -190,6 +190,10 @@ const PRECACHE_URLS = [
   './js/UI/components/InstallPrompt.js',
   './js/UI/components/ChangelogPopup.js',
   './js/UI/components/NotificationCenter.js',
+  './js/UI/components/FriendCollectionDialog.js',
+  './js/UI/components/CrewGallery.js',
+  './js/UI/components/FriendBinderDialog.js',
+  './js/UI/components/LikeHistoryDialog.js',
   './js/UI/components/ProfileCard.js',
   './js/UI/components/RenamePseudoDialog.js',
   './js/UI/components/FriendshipLevel.js',
@@ -261,6 +265,8 @@ const PRECACHE_URLS = [
   './js/models/StorageRepository.js',
   './js/utils/AnimationManager.js',
   './js/utils/BinderCode.js',
+  './js/utils/FriendLabel.js',
+  './js/utils/BootErrors.js',
   './js/utils/BoosterCode.js',
   './js/utils/BoosterRenderManager.js',
   './js/utils/CardGenerateManager.js',

@@ -11,7 +11,13 @@
       "id": "A2",
       "releaseDate": "2026-12-05",
       "promo": true,
-      "trade": true
+      "trade": false
+    },
+    {
+      "id": "A3",
+      "releaseDate": "2027-01-16",
+      "promo": true,
+      "trade": false
     }
   ]
 }

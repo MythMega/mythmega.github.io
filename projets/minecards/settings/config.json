@@ -147,7 +147,7 @@
 
     "godpackChancePercent": 0.5,
     "historySize": 10,
-    "upcomingPreviewDays": 60,
+    "upcomingPreviewDays": 30,
     "releaseAnnouncementDays": 7
   },
 

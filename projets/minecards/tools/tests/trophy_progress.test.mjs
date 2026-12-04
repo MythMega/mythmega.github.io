@@ -15,7 +15,7 @@ import test from 'node:test';
 
 import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
 import Card from '../../js/classes/Card.js';
-import { accountManager, USER_STATE_KEYS } from '../../js/business/AccountManager.js';
+import { accountManager, AccountManager, USER_STATE_KEYS } from '../../js/business/AccountManager.js';
 import boosterManager, { BoosterManager } from '../../js/business/BoosterManager.js';
 import dateSyncManager from '../../js/business/DateSyncManager.js';
 import { TrophyManager } from '../../js/business/TrophyManager.js';
@@ -185,12 +185,12 @@ test('a crafted total lost behind its detail is read from that detail', () => {
   // The regression behind "the craft medals only read 0 % or 100 %": a version that rebuilt
   // `stats` from scratch left `itemsCrafted` at 0 while `craftedByResult` still counted every
   // craft. The detail is the source of the total, so it wins when it is larger.
-  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 0, craftedByResult: { pearl: 5 } }), 5);
-  assert.equal(TrophyManager.readCraftedTotal({ craftedByResult: { pearl: 5, sparks: 3 } }), 8);
-  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 12, craftedByResult: { pearl: 5 } }), 12);
-  assert.equal(TrophyManager.readCraftedTotal({ itemsCrafted: 7 }), 7);
-  assert.equal(TrophyManager.readCraftedTotal({}), 0);
-  assert.equal(TrophyManager.readCraftedTotal(null), 0);
+  assert.equal(AccountManager.readCraftedTotal({ itemsCrafted: 0, craftedByResult: { pearl: 5 } }), 5);
+  assert.equal(AccountManager.readCraftedTotal({ craftedByResult: { pearl: 5, sparks: 3 } }), 8);
+  assert.equal(AccountManager.readCraftedTotal({ itemsCrafted: 12, craftedByResult: { pearl: 5 } }), 12);
+  assert.equal(AccountManager.readCraftedTotal({ itemsCrafted: 7 }), 7);
+  assert.equal(AccountManager.readCraftedTotal({}), 0);
+  assert.equal(AccountManager.readCraftedTotal(null), 0);
 });
 
 test('ensureStatistics repairs a crafted total left below its detail', async () => {

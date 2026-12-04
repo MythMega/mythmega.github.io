@@ -8,7 +8,7 @@
  *
  *   { "Type": "RandomCard-List",   "Qte": 1, "Data": { "ListCard": ["SERIE-A1 _ W001_classic", ...] } }
  *   { "Type": "RandomCard-Filter", "Qte": 1, "Data": { "Rarities": [4], "layouts": ["fullart"],
- *                                                       "Sets": ["A1"], "BePromo": false } }
+ *                                                       "Sets": ["A1"] } }
  *
  *   - `RandomCard-List` names printings by `uniqueKey` (`<id>_<layout>`, the key the collection
  *     stores). A list may be empty and then declare `DefaultLayout`: the reward is then "any card
@@ -16,14 +16,19 @@
  *     no `DefaultLayout` means every released printing.
  *   - `RandomCard-Filter` keeps the cards whose rarity is one of `Rarities`, whose layout is one of
  *     `layouts` (`classic`, `fullart`, or `normal` for `classic`) and that belong to one of `Sets`.
- *     A set may be written as its extension id (`A1`) or as a promo group (`A1-Promo`,
- *     `PROMO-A1`). `BePromo` states whether the reward is a PROMO card: true keeps the promo
- *     printings only, false the regular ones only. An absent or empty filter keeps everything.
+ *     A set is written as its extension id (`A1`); a promo group written there (`A1-Promo`,
+ *     `PROMO-A1`) designates that extension, so an old data file keeps matching. An absent or empty
+ *     filter keeps everything.
  *
  * THE POOL
- * Up to `RANDOM_CARD_POOL_LIMIT` DISTINCT printings, shuffled, among the released sets only - a
- * reward can never hand out content before its release, exactly like a `Card` reward. Every
- * distinct card of the pool has the SAME chance: the draw is a uniform pick, never a weighted one.
+ * Up to `RANDOM_CARD_POOL_LIMIT` DISTINCT printings, shuffled, among the released EXTENSIONS only - a
+ * reward can never hand out content before its release, exactly like a `Card` reward. Every distinct
+ * card of the pool has the SAME chance: the draw is a uniform pick, never a weighted one.
+ *
+ * NO PROMO CARD, EVER
+ * A promo printing is named by a `Card` reward, a code or a trade; a roulette never draws one, and
+ * the pool is built from the extension catalogues alone. A filter that names a promo group still
+ * designates its extension, so the reward simply draws the regular cards of that extension.
  *
  * THE REEL
  * The wheel of the roulette always shows at least `RANDOM_CARD_REEL_MIN_TILES` tiles: a pool of
@@ -37,8 +42,6 @@
  */
 
 import boosterManager from './BoosterManager.js';
-import promoManager from './PromoManager.js';
-import { isPromoSetId, PROMO_SET_SUFFIX } from './PromoSet.js';
 import { CARD_RARITY } from '../classes/Card.js';
 
 /** Reward `Type` values handled here, as the data files spell them. */
@@ -115,23 +118,21 @@ function normalizeLayout(value) {
 }
 
 /**
- * Normalizes one extension id of a filter, and tells whether it designates a promo group.
+ * Normalizes one extension id of a filter.
+ *
+ * A promo group name (`A1-Promo`, `PROMO-A1`) designates its extension: promo printings are never
+ * drawn, so asking for them is asking for the regular cards of `A1`.
  *
  * @param {unknown} value - Raw set id (`A1`, `A1-Promo`, `PROMO-A1`).
- * @returns {{parentSetId: string, promo: boolean}|null} The extension and its promo flag, or null.
+ * @returns {string|null} The extension id, or null when the value designates nothing.
  */
 function normalizeSet(value) {
   if (!isFilled(value)) return null;
-  let setId = value.trim();
-  let promo = false;
-  if (isPromoSetId(setId)) {
-    setId = setId.slice(0, -PROMO_SET_SUFFIX.length);
-    promo = true;
-  } else if (/^promo[-_ ]/i.test(setId)) {
-    setId = setId.replace(/^promo[-_ ]+/i, '');
-    promo = true;
-  }
-  return setId === '' ? null : { parentSetId: setId.toUpperCase(), promo };
+  const setId = value
+    .trim()
+    .replace(/^promo[-_ ]+/i, '')
+    .replace(/[-_ ]?promo$/i, '');
+  return setId === '' ? null : setId.toUpperCase();
 }
 
 /**
@@ -169,7 +170,7 @@ function readNumberList(value) {
  *
  * @param {unknown} raw - Reward object (`{ Type, Qte, Data }`).
  * @returns {{mode: 'list'|'filter', list: string[], layouts: string[], rarities: number[],
- *   sets: string[], promoOnly: boolean, defaultLayout: string|null, maxRarity: number}|null}
+ *   sets: string[], defaultLayout: string|null, maxRarity: number}|null}
  *   The spec, or null when the reward is not a random card one.
  */
 export function parseRandomCardSpec(raw) {
@@ -193,9 +194,7 @@ export function parseRandomCardSpec(raw) {
     list: readStringList(data.ListCard),
     layouts: Array.from(new Set(layouts)),
     rarities: Array.from(new Set(rarities)),
-    sets: Array.from(new Set(sets.map((entry) => entry.parentSetId))),
-    // A set written as a promo group is a promo reward too, whatever `BePromo` says.
-    promoOnly: data.BePromo === true || sets.some((entry) => entry.promo),
+    sets: Array.from(new Set(sets)),
     defaultLayout: normalizeLayout(data.DefaultLayout),
     maxRarity: rarities.length > 0 ? Math.max(...rarities) : 0,
   };
@@ -216,13 +215,12 @@ function matchesSet(row, spec) {
 /**
  * True when a catalogue row satisfies a filter.
  *
- * @param {{card: object, parentSetId: string, promo: boolean}} row - Catalogue row.
+ * @param {{card: object, parentSetId: string}} row - Catalogue row.
  * @param {object} spec - Normalized spec.
  * @returns {boolean} True when the row is part of the pool.
  */
 function matchesFilter(row, spec) {
   if (!matchesSet(row, spec)) return false;
-  if (spec.promoOnly && !row.promo) return false;
   if (spec.rarities.length > 0 && !spec.rarities.includes(row.card.rarity)) return false;
   if (spec.layouts.length > 0 && !spec.layouts.includes(row.card.style)) return false;
   return true;
@@ -234,12 +232,13 @@ let catalogPromise = null;
 /**
  * Reads the printings every random card reward can draw from.
  *
- * Only the RELEASED sets are read (`listBoosterSets()` and `listPromoSets()` both leave an
- * extension that is not out yet), and the result is cached: a roulette, a board redraw and a claim
- * all walk the same list.
+ * Only the RELEASED extensions are read (`listBoosterSets()` leaves an extension that is not out
+ * yet), and the result is cached: a roulette, a board redraw and a claim all walk the same list.
  *
- * @returns {Promise<Array<{card: object, setId: string, parentSetId: string, promo: boolean}>>}
- *   The rows, regular extensions first, then the promo groups.
+ * Promo groups are deliberately absent: a promo card is a gift, a code reward or a trade, never
+ * something a roulette can hand out.
+ *
+ * @returns {Promise<Array<{card: object, setId: string, parentSetId: string}>>} The rows.
  * @throws {Error} When an extension catalogue cannot be read.
  */
 export function loadRandomCardCatalog() {
@@ -250,23 +249,8 @@ export function loadRandomCardCatalog() {
     for (const summary of await boosterManager.listBoosterSets()) {
       const set = await boosterManager.getBoosterSet(summary.setId);
       for (const card of set.cards ?? []) {
-        rows.push({ card, setId: summary.setId, parentSetId: summary.setId, promo: false });
+        rows.push({ card, setId: summary.setId, parentSetId: summary.setId });
       }
-    }
-    try {
-      for (const group of await promoManager.listPromoSets()) {
-        for (const card of group.cards ?? []) {
-          rows.push({
-            card,
-            setId: group.setId,
-            parentSetId: group.parentSetId,
-            promo: true,
-          });
-        }
-      }
-    } catch (error) {
-      // A broken promo file must cost the promo printings, never the whole reward.
-      console.warn('[RandomCardReward] The promo cards could not be read.', error);
     }
     return rows;
   })().catch((error) => {

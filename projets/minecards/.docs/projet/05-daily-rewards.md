@@ -102,17 +102,16 @@ Toute la mécanique vit dans `js/business/RandomCardReward.js`, partagée avec l
   "Data": { "ListCard": ["SERIE-A1 _ W001_classic", "SERIE-A1 _ W002_classic"] } }
 
 { "Type": "RandomCard-Filter", "Qte": 1,
-  "Data": { "Rarities": [4], "layouts": ["fullart"], "Sets": ["A1"], "BePromo": false } }
+  "Data": { "Rarities": [4], "layouts": ["fullart"], "Sets": ["A1"] } }
 ```
 
 | Champ de `Data` | Rôle |
 |---|---|
 | `ListCard` | clés de collection (`<id>_<layout>`, la clé que stocke `collection`), pas des `Index` |
 | `DefaultLayout` | liste vide : « n'importe quelle carte imprimée ainsi » (`classic` ou `fullart`) ; sans lui, toutes les impressions sorties |
-| `Rarities` | raretés acceptées (1 à 5) ; vide = toutes |
+| `Rarities` | raretés acceptées (1 à 6) ; vide = toutes |
 | `layouts` | `classic`, `fullart` (`normal` accepté pour `classic`) ; vide = les deux |
-| `Sets` | extensions, écrites `A1`, `A1-Promo` ou `PROMO-A1` ; vide = toutes |
-| `BePromo` | `true` : uniquement les cartes promo ; `false` : uniquement celles des extensions. Un set écrit sous sa forme promo force les promos |
+| `Sets` | extensions, écrites `A1`, `A1-Promo` ou `PROMO-A1` ; vide = toutes. Un nom de groupe promo désigne son extension : **aucune carte promo n'est jamais tirée** |
 
 **Le tirage** : jusqu'à 10 cartes **distinctes** parmi les impressions sorties qui correspondent
 (mélangées, jamais les dix premières du catalogue), puis une carte tirée **uniformément** : chaque
@@ -294,7 +293,7 @@ deux fois, une fenêtre absente, vide ou dans le mauvais ordre, une date qui n'e
 entrées pour le même `Day`, plusieurs entrées par défaut, un `Qte` non positif, un `Type` inconnu,
 un `CardID` qu'aucun catalogue ne déclare, un `UniqueID` réutilisé, un `Unique` sans identifiant ou
 sans remplacement, une clé de `ListCard` qui ne correspond à aucune impression, une `Rarities` hors de
-1 à 5, un `layouts` inconnu, un `Mode` qui n'est ni `progressive` ni `defined`, un
+1 à 6, un `layouts` inconnu, un `Mode` qui n'est ni `progressive` ni `defined`, un
 `HiddenBeforeUnlock` non booléen, une `Image` vide ou pointant un fichier absent du projet. Elle
 avertit sur un jour manquant dans la numérotation.
 

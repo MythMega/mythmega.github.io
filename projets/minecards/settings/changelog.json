@@ -1366,5 +1366,47 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 17,
+        "Version": "1.0.16",
+        "Titles": {
+            "Fr": "Crew Gallery & Collection des amis",
+            "En": "Crew Gallery & Friends Collection"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Crew Gallery : voir les cartes de profil de ses amis directement, dans un nouvel onglet du menu social.",
+                    "En": "Crew Gallery: see your friends' profile cards right away, from a new tab of the social menu."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Friend's Collection : voir la collection complète de ses amis, depuis leur carte.",
+                    "En": "Friend's Collection: browse a friend's complete collection from their card."
+                }
+            },
+            {
+                "Type": "Hotfix",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Gacha : suppression de la possibilité d'obtenir une promo lors d'un gacha mythique.",
+                    "En": "Gacha: a mythic gacha can no longer hand out a promo card."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

@@ -63,6 +63,21 @@
         "requiredLevel": 15
     },
     {
+        "file": "./assets/img/profile/default/Magma_Cube.webp",
+        "name": "Magma Cube",
+        "requiredLevel": 18
+    },
+    {
+        "file": "./assets/img/profile/default/Happy_Ghast.webp",
+        "name": "Happy Ghast",
+        "requiredLevel": 21
+    },
+    {
+        "file": "./assets/img/profile/default/Wither_face.png",
+        "name": "Wither face",
+        "requiredLevel": 24
+    },
+    {
         "file": "./assets/img/profile/buyable/chicken_gold.png",
         "name": "Chicken Gold",
         "price": 150
@@ -81,5 +96,10 @@
         "file": "./assets/img/profile/buyable/ArmorStandFace.webp",
         "name": "Headless",
         "price": 225
+    },
+    {
+        "file": "./assets/img/profile/buyable/FriendlyWither.webp",
+        "name": "Friendly Wither",
+        "price": 250
     }
 ]

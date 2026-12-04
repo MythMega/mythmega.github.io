@@ -860,8 +860,8 @@ export class AccountManager {
       // The ONE counter a zero cannot be trusted for: `itemsCrafted` is only ever the sum of the
       // detail next to it, so a total left behind by an older version (a booster opening rebuilt
       // `stats` from scratch and lost it) is repaired instead of freezing the medals at zero.
-      const craftedTotal = AccountManager.sumCraftedByResult(stats.craftedByResult);
-      if (!Number.isInteger(stats.itemsCrafted) || stats.itemsCrafted < craftedTotal) {
+      const craftedTotal = AccountManager.readCraftedTotal(stats);
+      if (stats.itemsCrafted !== craftedTotal) {
         stats.itemsCrafted = craftedTotal;
         changed = true;
       }
@@ -880,6 +880,26 @@ export class AccountManager {
       await context.put(STORES.USER_STATE, stats, USER_STATE_KEYS.STATS);
       return true;
     });
+  }
+
+  /**
+   * Reads the number of items crafted out of a `stats` record.
+   *
+   * Two counters describe the same history: `itemsCrafted` (the total) and `craftedByResult` (the
+   * detail the total is the sum of). A version that rebuilt `stats` from scratch could leave the
+   * total at zero next to a detail that still counts every craft, which froze the "objets
+   * fabriqués" medals at 0 % as soon as one of them had been earned. The detail therefore WINS when
+   * it is larger: the medals, the statistics page and the next craft all read the history the save
+   * actually kept, and `ensureStatistics()` writes that total back once.
+   *
+   * @param {unknown} stats - Contents of `user_state["stats"]`.
+   * @returns {number} The number of crafted items, 0 when nothing can be read.
+   */
+  static readCraftedTotal(stats) {
+    const source = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
+    const total =
+      Number.isInteger(source.itemsCrafted) && source.itemsCrafted >= 0 ? source.itemsCrafted : 0;
+    return Math.max(total, AccountManager.sumCraftedByResult(source.craftedByResult));
   }
 
   /**

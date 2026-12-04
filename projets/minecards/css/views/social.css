@@ -422,12 +422,22 @@
   margin-top: 0.1rem;
 }
 
-.social__detail-card {
-  display: block;
-  align-self: center;
-  width: fit-content;
-  max-width: 100%;
+/* The stage clips the empty margins of the card's 360 px box, exactly like the profile page
+   (`css/views/profile.css`); the surface inside is the card's own footprint, which is what the tilt
+   rotates: rotating the stage would carry its empty strip around with the card, and clipping the
+   surface instead would cut the corners the tilt swings out. */
+.social__detail-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
   overflow: hidden;
+}
+
+.social__detail-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: fit-content;
 }
 
 /* Followed card dialog: the destructive action sits away from the neutral close button. */
@@ -1612,4 +1622,118 @@
   margin-top: var(--space-3);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+/* =============================================================================
+   Followed card, Crew Gallery and the collection of a followed player.
+
+   The tiles reuse `.trade__card` (the card of the trade dialogs) and the gallery hosts the shared
+   `ProfileCard` component, so a card reads the same wherever the player meets it.
+   ============================================================================= */
+
+/* The three counters of the opened friend, under their card. */
+.social__detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.social__detail-stats[hidden] {
+  display: none;
+}
+
+/* Crew Gallery: three trainer cards per row. Each cell hosts one `ProfileCard`, which fits itself
+   to the width of its host and only ever scales DOWN (see `ProfileCard.applyStage()`). */
+.social__gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social__gallery-item {
+  min-width: 0;
+}
+
+/* A card opens the dialog of its player, like the row of the Follow List. */
+.social__gallery-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.social__gallery-open:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.social__gallery-card {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Collection of a followed player, opened by the "View collection" button of their card. */
+.social-collection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.social-collection__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.social-collection__count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.social-collection__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  max-height: min(50vh, 26rem);
+  margin: 0;
+  padding: 0 var(--space-1) var(--space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.social-collection__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.social-collection__name {
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* A card the friend does not own keeps its name and is greyed: hiding it would make an incomplete
+   collection look complete. */
+.social-collection__item[data-state='missing'] .trade__card-image {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.social-collection__item[data-state='missing'] .social-collection__name {
+  color: var(--color-text-muted);
 }

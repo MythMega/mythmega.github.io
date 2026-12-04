@@ -39,6 +39,25 @@ export const LEGACY_STYLE_NORMAL = 'normal';
 export const CARD_RARITY = Object.freeze({ MIN: 1, MAX: 6 });
 
 /**
+ * Reads the rarity a collection entry carries, as a number of the catalogue.
+ *
+ * Tolerant on purpose: a value stored as text (`"3"`) reads as `3`, and anything the catalogue does
+ * not know (an absent value, an empty one, an old label) reads as `null` instead of `0` —
+ * `Number(null)` is `0`, which would silently file a card under a rarity that does not exist.
+ *
+ * A filter must keep the cards it cannot classify: filtering narrows a list, it never makes a card
+ * unreachable.
+ *
+ * @param {unknown} value - Rarity of a collection entry.
+ * @returns {number|null} The rarity (`CARD_RARITY.MIN` … `CARD_RARITY.MAX`), or null.
+ */
+export function readRarity(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const rarity = Number(value);
+  return rarity >= CARD_RARITY.MIN && rarity <= CARD_RARITY.MAX ? rarity : null;
+}
+
+/**
  * Resolves the translated display name of a rarity (`rarity.1` … `rarity.6`).
  *
  * The translation lives in the `settings/i18n/*.json` dictionaries, NOT in this module

@@ -1,4 +1,93 @@
 {
     "Booster": "A2",
-    "TrophyList": []
+    "TrophyList": [
+        {
+                "Name": "Cover me in Debris",
+                "Rarity": "emerald",
+                "MusthaveAllRequirementsCompleted": true,
+                "Requirements": {
+                    "RequirementType": "CardList",
+                    "Type": "any",
+                    "Items": [
+                        "SERIE-A2 / E001",
+                        "SERIE-A2 / E002",
+                        "SERIE-A2 / E003",
+                        "SERIE-A2 / E004"
+                    ]
+                },
+                "Experience": null,
+                "Icon": "./assets/img/trophy/A2/custom/CoveredDebris.webp"
+            },
+            {
+                "Name": "Serious Dedication",
+                "Rarity": "emerald",
+                "MusthaveAllRequirementsCompleted": true,
+                "Requirements": {
+                    "RequirementType": "CardList",
+                    "Type": "any",
+                    "Items": [
+                        "SERIE-A2 / E006",
+                        "SERIE-A2 / E007",
+                        "SERIE-A2 / E008",
+                        "SERIE-A2 / E009"
+                    ]
+                },
+                "Experience": null,
+                "Icon": "./assets/img/trophy/A2/custom/SeriousDedication.webp"
+            },
+            {
+                "Name": "Expedition",
+                "Rarity": "emerald",
+                "MusthaveAllRequirementsCompleted": true,
+                "Requirements": {
+                    "RequirementType": "CardList",
+                    "Type": "any",
+                    "Items": [
+                        "SERIE-A2 / Z001",
+                        "SERIE-A2 / Z002",
+                        "SERIE-A2 / Z003",
+                        "SERIE-A2 / Z004",
+                        "SERIE-A2 / Z005"
+                    ]
+                },
+                "Experience": null,
+                "Icon": "./assets/img/trophy/A2/custom/Expedition.webp"
+            },
+            {
+                "Name": "Melting Mobs",
+                "Rarity": "emerald",
+                "MusthaveAllRequirementsCompleted": true,
+                "Requirements": {
+                    "RequirementType": "CardList",
+                    "Type": "any",
+                    "Items": [
+                        "SERIE-A2 / C001",
+                        "SERIE-A2 / C002",
+                        "SERIE-A2 / C003",
+                        "SERIE-A2 / C004",
+                        "SERIE-A2 / C005",
+                        "SERIE-A2 / C006",
+                        "SERIE-A2 / C007",
+                        "SERIE-A2 / C008"
+                    ]
+                },
+                "Experience": null,
+                "Icon": "./assets/img/trophy/A2/custom/MeltingMobs.webp"
+            },
+            {
+                "Name": "Last Tear",
+                "Rarity": "emerald",
+                "MusthaveAllRequirementsCompleted": true,
+                "Requirements": {
+                    "RequirementType": "CardList",
+                    "Type": "any",
+                    "Items": [
+                        "SERIE-A2 / M001",
+                        "SERIE-A2 / M002"
+                    ]
+                },
+                "Experience": null,
+                "Icon": "./assets/img/trophy/A2/custom/Ghast.webp"
+            }
+    ]
 }

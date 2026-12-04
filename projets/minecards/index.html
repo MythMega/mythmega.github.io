@@ -261,20 +261,20 @@
   <link rel="stylesheet" href="css/views/stats.css?v=8c9b1e5211">
   <link rel="stylesheet" href="css/views/minepick.css?v=ed9120335b">
   <link rel="stylesheet" href="css/views/mineblock.css?v=a6a86514ec">
-  <link rel="stylesheet" href="css/views/craft.css?v=83b8ce4f2c">
+  <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
-  <link rel="stylesheet" href="css/components/trophy.css?v=d96b6ad453">
-  <link rel="stylesheet" href="css/views/settings.css?v=7c455f2eba">
+  <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
+  <link rel="stylesheet" href="css/views/settings.css?v=0d489cd69d">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
   <link rel="stylesheet" href="css/views/legal.css?v=9a3a75e8b6">
-  <link rel="stylesheet" href="css/views/social.css?v=711d4ea912">
+  <link rel="stylesheet" href="css/views/social.css?v=45f99bc187">
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
   <link rel="stylesheet" href="css/components/app-menu.css?v=db6cbdefac">
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
-  <link rel="stylesheet" href="css/components/card-reveal.css?v=f897fa4934">
+  <link rel="stylesheet" href="css/components/card-reveal.css?v=50cc25b85a">
   <link rel="stylesheet" href="css/components/card-shine.css?v=8a3ac2a48e">
   <link rel="stylesheet" href="css/components/generated-card.css?v=a58e907671">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
@@ -283,8 +283,8 @@
   <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
-  <link rel="stylesheet" href="css/components/level-reward.css?v=dd08ed3262">
-  <link rel="stylesheet" href="css/components/card-roulette.css?v=a22e30bd46">
+  <link rel="stylesheet" href="css/components/level-reward.css?v=224ec4e105">
+  <link rel="stylesheet" href="css/components/card-roulette.css?v=8d1e9bac98">
   <link rel="stylesheet" href="css/components/error-popup.css?v=6639af2fdc">
   <link rel="stylesheet" href="css/components/image-loader.css?v=40c1405fc5">
   <link rel="stylesheet" href="css/components/notifications.css?v=c902ce7950">
@@ -2816,6 +2816,7 @@
         <div class="social__tabs" role="tablist" data-social-tabs data-i18n-aria-label="social.tabs.label" aria-label="Sections sociales">
           <button type="button" class="social__tab is-active" id="social-tab-follows" role="tab" data-social-tab="follows" aria-controls="social-panel-follows" aria-selected="true" data-i18n="social.followTab">Amis</button>
           <button type="button" class="social__tab" id="social-tab-trade" role="tab" data-social-tab="trade" aria-controls="social-panel-trade" aria-selected="false" tabindex="-1" data-i18n="social.tradeTab">Échanges</button>
+          <button type="button" class="social__tab" id="social-tab-crew" role="tab" data-social-tab="crew" aria-controls="social-panel-crew" aria-selected="false" tabindex="-1" data-i18n="social.crewTab">Crew Gallery</button>
         </div>
 
         <div class="social__panel" id="social-panel-follows" role="tabpanel" aria-labelledby="social-tab-follows" data-social-panel="follows">
@@ -2842,6 +2843,15 @@
             <ul class="social__list" data-social-list></ul>
             <p class="social__empty" data-social-empty data-i18n="social.empty">Aucun joueur suivi pour le moment. Ajoutez l'UUID d'un joueur qui a publié sa carte.</p>
           </section>
+        </div>
+
+        <!-- Crew Gallery: the trainer card of every followed player, three per row (see
+             `css/views/social.css`). The cards are built when the tab opens, never with the
+             Follow List: a card is heavy to draw. -->
+        <div class="social__panel" id="social-panel-crew" role="tabpanel" aria-labelledby="social-tab-crew" data-social-panel="crew" hidden>
+          <p class="feedback" data-social-crew-feedback role="status" hidden></p>
+          <ul class="social__gallery" data-social-crew-gallery></ul>
+          <p class="placeholder" data-social-crew-empty hidden data-i18n="social.crew.empty">Aucun de vos amis n'a encore publié sa carte.</p>
         </div>
 
         <!-- Trades: the Ender Eyes balance and the incoming/outgoing requests, plus the history
@@ -2928,7 +2938,10 @@
           <h2 class="modal__title" id="social-detail-title" data-social-detail-title></h2>
           <div class="modal__body">
             <div class="social__detail-friendship" data-social-detail-friendship></div>
-            <div class="social__detail-card" data-social-detail-card></div>
+            <div class="social__detail-stage">
+              <div class="social__detail-card" data-social-detail-card></div>
+            </div>
+            <div class="social__detail-stats" data-social-detail-stats></div>
             <p class="social__detail-likes" data-social-detail-likes></p>
             <div class="social__detail-favorites" data-social-detail-favorites hidden></div>
             <div class="social__detail-binder" data-social-detail-binder hidden></div>
@@ -2937,7 +2950,7 @@
           <div class="modal__actions social__detail-actions">
             <button type="button" class="btn btn--ghost" data-social-detail-trade data-i18n="social.detail.trade">Proposer un échange</button>
             <button type="button" class="btn btn--ghost" data-social-detail-wishlist hidden></button>
-            <button type="button" class="btn btn--ghost" data-social-detail-trade data-i18n="social.detail.trade">Proposer un échange</button>
+            <button type="button" class="btn btn--ghost" data-social-detail-collection data-i18n="social.detail.collection">Voir collection</button>
             <button type="button" class="btn btn--primary" data-social-detail-like data-i18n="social.like.action">Liker (+1)</button>
             <button type="button" class="btn btn--danger" data-social-detail-unfollow data-i18n="social.detail.unfollow">Ne plus suivre</button>
             <button type="button" class="btn btn--ghost" data-social-detail-close data-i18n="social.detail.close">Fermer</button>
@@ -3775,7 +3788,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=fd61de5c21"></script>
+  <script type="module" src="js/app.js?v=63a2b2fdf5"></script>
 
 </body>
 </html>

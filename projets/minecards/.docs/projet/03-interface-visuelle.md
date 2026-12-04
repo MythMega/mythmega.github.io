@@ -78,13 +78,15 @@ posant `data-theme` sur `<html>` **et** `<body>` (les deux sélecteurs doivent r
   résolu par la langue active.
 - **Dos de carte** : `assets/img/card_back.webp`, partagé jeu/overlay.
 - **Halo de rareté (léger)** : liseré violet fin pour une **super rare** (3), or fin pour une
-  **légendaire** (4), halo orange un peu plus large pour une **mythique** (5)
-  (`css/components/card-shine.css`, classes `card-glow--super-rare/legendary/mythic`, posées par
-  `applyCardGlow()` de `js/utils/Shine.js`). Une carte manquante (silhouette) n'en a pas. Le halo est
-  volontairement discret et sans réglage, contrairement à celui des trophées.
-- **Foil** : trois raretés portent un motif (`SHINE_MODIFIER_BY_RARITY`) — fine trame diagonale pour
+  **légendaire** (4), halo orange un peu plus large pour une **mythique** (5), halo orange brûlé et
+  le plus large de tous pour l'**unique** (6) (`css/components/card-shine.css`, classes
+  `card-glow--super-rare/legendary/mythic/unique`, posées par `applyCardGlow()` de
+  `js/utils/Shine.js`). Une carte manquante (silhouette) n'en a pas. Le halo est volontairement
+  discret et sans réglage, contrairement à celui des trophées.
+- **Foil** : quatre raretés portent un motif (`SHINE_MODIFIER_BY_RARITY`) — fine trame diagonale pour
   la super rare, voile sur grille embossée pour la légendaire, traitement complet (nid d'abeilles,
-  reflets croisés, bascule 3D) pour la mythique. Les raretés 1 et 2 n'en ont aucun.
+  reflets croisés, bascule 3D) pour la mythique, même traitement complet sur une rosette de losanges
+  répétée, dans les cuivres, pour l'unique. Les raretés 1 et 2 n'en ont aucun.
 - **Deux réglages** (panneau « Foil ») : **Intensité du foil** (`--foil-intensity`, motifs) et
   **Brillance** (`--glare-intensity`, ligne qui balaie la carte via `.card-shine__gleam`). Bornes et
   défaut : 0–100 par pas de 5, défaut 100. Une valeur hors bornes est ramenée dans la plage. À 0 sur

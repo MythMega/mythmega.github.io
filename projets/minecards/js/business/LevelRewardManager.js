@@ -389,7 +389,6 @@ export class LevelRewardManager {
           rarities:
             Number.isInteger(rarity) && rarity >= 1 && rarity <= MAX_RARITY ? [rarity] : [],
           sets: isFilled(data.Serie) ? [data.Serie.trim().toUpperCase()] : [],
-          promoOnly: false,
           defaultLayout: null,
           maxRarity:
             Number.isInteger(rarity) && rarity >= 1 && rarity <= MAX_RARITY ? rarity : 0,
@@ -491,7 +490,6 @@ export class LevelRewardManager {
       layouts: [],
       rarities: [],
       sets: [],
-      promoOnly: false,
       defaultLayout: null,
       maxRarity: 0,
     });

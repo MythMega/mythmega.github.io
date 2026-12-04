@@ -24,7 +24,7 @@
  */
 
 import { storageRepository, STORES } from '../models/StorageRepository.js';
-import { USER_STATE_KEYS } from './AccountManager.js';
+import { AccountManager, USER_STATE_KEYS } from './AccountManager.js';
 import miningManager, { RESOURCE_TEXTURE_DIRECTORY } from './MiningManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
 import enderPearlManager, { PEARL_ITEM_ID, PEARL_TEXTURE } from './EnderPearlManager.js';
@@ -417,8 +417,9 @@ export class CraftManager {
           recipe.result.type === CRAFT_RESULT_TYPES.SPARKS ? 1 : recipe.result.quantity;
         const stored = await context.get(STORES.USER_STATE, USER_STATE_KEYS.STATS);
         const stats = stored && typeof stored === 'object' && !Array.isArray(stored) ? { ...stored } : {};
-        const previousTotal =
-          Number.isInteger(stats.itemsCrafted) && stats.itemsCrafted > 0 ? stats.itemsCrafted : 0;
+        // The history the save kept, detail included: a total lost by an older version must not
+        // restart the count (see `AccountManager.readCraftedTotal`).
+        const previousTotal = AccountManager.readCraftedTotal(stats);
         const byResult =
           stats.craftedByResult && typeof stats.craftedByResult === 'object' && !Array.isArray(stats.craftedByResult)
             ? { ...stats.craftedByResult }

@@ -102,8 +102,7 @@
                     "Data": {
                         "Rarities": [ 4 ],
                         "layouts": [ "fullart" ],
-                        "Sets": [ "A1" ],
-                        "BePromo": false
+                        "Sets": [ "A1" ]
                     }
                 }
             },
@@ -341,8 +340,7 @@
                     "Qte": 1,
                     "Data": {
                         "Rarities": [ 4 ],
-                        "Sets": [ "A1" ],
-                        "BePromo": false
+                        "Sets": [ "A1" ]
                     }
                 }
             },
@@ -376,8 +374,7 @@
                     "Qte": 1,
                     "Data": {
                         "Rarities": [ 5 ],
-                        "Sets": [ "A1" ],
-                        "BePromo": false
+                        "Sets": [ "A1" ]
                     }
                 }
             }
@@ -577,6 +574,319 @@
                     "Type": "Card",
                     "Qte": 1,
                     "CardID": "PROMO-A2 / D02"
+                }
+            }
+        ]
+    },
+    {
+        "_comment": "Melting : même déroulé que Genesis Departure, sur les cartes de A2. Les 16 laines A1 (SERIE-A1 / W001 à W016) deviennent les 16 premiers blocs du Nether (SERIE-A2 / B001 à B016), toutes les roulettes sont restreintes à A2, et la monnaie Allays est remplacée par 1 Spark (en attendant une monnaie custom).",
+        "ID": "dailyconnectreward_4",
+        "RewardListName": "Melting",
+        "Mode": "progressive",
+        "HiddenBeforeUnlock": false,
+        "Image": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/waste.webp",
+        "Dates": {
+            "Start": "05-12-2026",
+            "End": "10-01-2027"
+        },
+        "Days": [
+            {
+                "Day": 1,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 3
+                }
+            },
+            {
+                "Day": 2,
+                "Reward": {
+                    "Type": "Stone Dust",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 3,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 4,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 5,
+                "Reward": {
+                    "Type": "RandomCard-List",
+                    "Qte": 1,
+                    "Data": {
+                        "ListCard": [
+                            "SERIE-A2 _ B001_classic",
+                            "SERIE-A2 _ B002_classic",
+                            "SERIE-A2 _ B003_classic",
+                            "SERIE-A2 _ B004_classic",
+                            "SERIE-A2 _ B005_classic",
+                            "SERIE-A2 _ B006_classic",
+                            "SERIE-A2 _ B007_classic",
+                            "SERIE-A2 _ B008_classic",
+                            "SERIE-A2 _ B009_classic",
+                            "SERIE-A2 _ B010_classic",
+                            "SERIE-A2 _ B011_classic",
+                            "SERIE-A2 _ B012_classic",
+                            "SERIE-A2 _ B013_classic",
+                            "SERIE-A2 _ B014_classic",
+                            "SERIE-A2 _ B015_classic",
+                            "SERIE-A2 _ B016_classic"
+                        ]
+                    }
+                }
+            },
+            {
+                "Day": 6,
+                "Reward": {
+                    "Type": "Stone Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 7,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 8,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 15
+                }
+            },
+            {
+                "Day": 9,
+                "Reward": {
+                    "Type": "Stone Dust",
+                    "Qte": 15
+                }
+            },
+            {
+                "Day": 10,
+                "Reward": {
+                    "Type": "RandomCard-Filter",
+                    "Qte": 1,
+                    "Data": {
+                        "Rarities": [
+                            4
+                        ],
+                        "layouts": [
+                            "fullart"
+                        ],
+                        "Sets": [
+                            "A2"
+                        ]
+                    }
+                }
+            },
+            {
+                "Day": 11,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 12,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 20
+                }
+            },
+            {
+                "Day": 13,
+                "Reward": {
+                    "Type": "Sculk Dust",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 14,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 15,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 16,
+                "Reward": {
+                    "Type": "Sculk Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 17,
+                "Reward": {
+                    "Type": "RandomCard-List",
+                    "Qte": 1,
+                    "Data": {
+                        "ListCard": [
+                            "SERIE-A2 _ B001_classic",
+                            "SERIE-A2 _ B002_classic",
+                            "SERIE-A2 _ B003_classic",
+                            "SERIE-A2 _ B004_classic",
+                            "SERIE-A2 _ B005_classic",
+                            "SERIE-A2 _ B006_classic",
+                            "SERIE-A2 _ B007_classic",
+                            "SERIE-A2 _ B008_classic",
+                            "SERIE-A2 _ B009_classic",
+                            "SERIE-A2 _ B010_classic",
+                            "SERIE-A2 _ B011_classic",
+                            "SERIE-A2 _ B012_classic",
+                            "SERIE-A2 _ B013_classic",
+                            "SERIE-A2 _ B014_classic",
+                            "SERIE-A2 _ B015_classic",
+                            "SERIE-A2 _ B016_classic"
+                        ]
+                    }
+                }
+            },
+            {
+                "Day": 18,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 19,
+                "Reward": {
+                    "Type": "Glowstone Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 20,
+                "Reward": {
+                        "Type": "RandomCard-Filter",
+                        "Qte": 1,
+                        "Data": {
+                            "layouts": [
+                                "classic"
+                            ],
+                            "Sets": [
+                                "A2"
+                            ]
+                        }
+                }
+            },
+            {
+                "Day": 21,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 22,
+                "Reward": {
+                    "Type": "Bundle",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 23,
+                "Reward": {
+                    "Type": "Void Dust",
+                    "Qte": 5
+                }
+            },
+            {
+                "Day": 24,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 25
+                }
+            },
+            {
+                "Day": 25,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 26,
+                "Reward": {
+                    "Type": "RandomCard-List",
+                    "Qte": 1,
+                    "Data": {
+                        "ListCard": [
+                            "SERIE-A2 _ B001_classic",
+                            "SERIE-A2 _ B002_classic",
+                            "SERIE-A2 _ B003_classic",
+                            "SERIE-A2 _ B004_classic",
+                            "SERIE-A2 _ B005_classic",
+                            "SERIE-A2 _ B006_classic",
+                            "SERIE-A2 _ B007_classic",
+                            "SERIE-A2 _ B008_classic",
+                            "SERIE-A2 _ B009_classic",
+                            "SERIE-A2 _ B010_classic",
+                            "SERIE-A2 _ B011_classic",
+                            "SERIE-A2 _ B012_classic",
+                            "SERIE-A2 _ B013_classic",
+                            "SERIE-A2 _ B014_classic",
+                            "SERIE-A2 _ B015_classic",
+                            "SERIE-A2 _ B016_classic"
+                        ]
+                    }
+                }
+            },
+            {
+                "Day": 27,
+                "Reward": {
+                    "Type": "Void Dust",
+                    "Qte": 10
+                }
+            },
+            {
+                "Day": 28,
+                "Reward": {
+                    "Type": "Booster",
+                    "Qte": 1
+                }
+            },
+            {
+                "Day": 29,
+                "Reward": {
+                    "Type": "Ender Pearl",
+                    "Qte": 2
+                }
+            },
+            {
+                "Day": 30,
+                "Reward": {
+                    "_comment": "Quand on a une récompense de type Card, on donne une carte, on spécifie son index. Par défaut, on trouve l'index, et si on trouve une normal + une fullart, on préfère la fullart",
+                    "Type": "Card",
+                    "Qte": 1,
+                    "CardID": "PROMO-A2 / D03"
+                }
+            },
+            {
+                "_comment": "Day null, donc c'est l'element par défaut (utilisé pour les jours où l'on dépasse le max (31 & + dans ce cas)",
+                "Day": null,
+                "Reward": {
+                    "Type": "Sparks",
+                    "Qte": 15
                 }
             }
         ]

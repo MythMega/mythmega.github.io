@@ -266,10 +266,6 @@ function checkRandomCardData(data, keys, fail) {
       fail(`Data.DefaultLayout is ${JSON.stringify(data.DefaultLayout)}, expected classic or fullart`);
     }
   }
-
-  if (data.BePromo !== undefined && typeof data.BePromo !== 'boolean') {
-    fail('Data.BePromo must be a boolean');
-  }
 }
 
 /**

@@ -29,7 +29,7 @@
  *                   `DailyRewardManager.advanceRun`);
  *   - a reward may also use the spelling of a daily chapter (`Type`, `Qte`, `Data`), which is how
  *                   a "random card" is declared: `RandomCard-List` (card keys) and
- *                   `RandomCard-Filter` (`Rarities`, `layouts`, `Sets`, `BePromo`) are resolved by
+ *                   `RandomCard-Filter` (`Rarities`, `layouts`, `Sets`) are resolved by
  *                   `js/business/RandomCardReward.js` when the code is claimed, and granted as a
  *                   card with the strip the roulette of `CardRoulettePopup` spins;
  *   - `Quantity`  : integer > 0;

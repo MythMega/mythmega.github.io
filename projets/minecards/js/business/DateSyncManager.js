@@ -304,9 +304,41 @@ export class DateSyncManager {
    * @throws {Error} When the stored state cannot be read.
    */
   async init() {
+    await this.initLocal();
+    return this.synchronize();
+  }
+
+  /**
+   * Reads everything the clock needs from the LOCAL side: the provider list, the stored anchor and
+   * the booster quota.
+   *
+   * No network here on purpose: this is the half the screens depend on (every view reads the quota),
+   * so it is what the boot awaits. `synchronize()` is the round trip, and runs beside the boot.
+   *
+   * @returns {Promise<void>} Resolves once the configuration and the stored state are read.
+   * @throws {Error} When `settings/config.json` or the stored state cannot be read.
+   */
+  async initLocal() {
     await this.loadSettings();
     await this.restoreAnchor();
+    // The clock ticks from here on, on the last known UTC value: the header shows a real time while
+    // the provider round trip of `synchronize()` runs, and `applyAnchor()` replaces that value when
+    // the answer lands. Without an anchor at all, the tick reads `--:--:--` (see `renderHeaderClock`).
+    this.startClock();
+  }
 
+  /**
+   * Asks the providers for the UTC time and finishes the initialization: daily reset, migration of
+   * the bought boosters, network listeners, quota event.
+   *
+   * The NETWORK half of `init()`, split out so a boot no longer waits for a provider before it
+   * builds its views: until a provider answers, the time stays frozen on the last known UTC value,
+   * and every reset is refused by `isTimeTrusted()`.
+   *
+   * @returns {Promise<{online: boolean, trusted: boolean, reset: boolean}>} The result.
+   * @throws {Error} When the stored state cannot be written back.
+   */
+  async synchronize() {
     const online = await this.syncTime('init');
     const reset = await this.ensureDailyReset();
     // Older versions stored bought boosters in a separate `purchased` bucket. They are now kept in
@@ -317,7 +349,6 @@ export class DateSyncManager {
       console.warn('[DateSyncManager] The purchased boosters could not be migrated to bonus.', error);
     }
 
-    this.startClock();
     this.bindNetworkEvents();
     this.isInitialized = true;
 

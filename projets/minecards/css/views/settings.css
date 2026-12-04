@@ -501,6 +501,10 @@ body[data-connection="offline"] .settings__clock-value {
   color: var(--color-accent);
 }
 
+.changelog__note[data-type="hotfix"] .changelog__badge {
+  color: var(--color-error);
+}
+
 .changelog__note.is-important {
   border-left-color: var(--color-warning);
 }

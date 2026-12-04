@@ -224,8 +224,14 @@ Le résumé porte aussi le Pokémon favori (`idpokefav`, `pokefavshiny`), affich
 derrière la photo de profil du joueur et de ses amis.
 
 Les photos de profil et les icônes achetées sont ajoutées à l'export v3 sous
-`profile: { icon, purchases, pokefav }` ; un import fusionne les achats,
-rééquipe l'icône si elle est débloquée sur l'appareil et reprend le favori.
+`profile: { icon, purchases, pokefav, pokefavLayout }` ; un import fusionne les
+achats, rééquipe l'icône si elle est débloquée sur l'appareil, reprend le favori
+et sa mise en page.
+
+`pokefavLayout` reprend le cookie `pk_pokefav_layout`
+(`{ zoom, front, x, y }`, `null` = automatique) : le zoom, le plan et l'ancrage
+du sprite voyagent donc avec la sauvegarde et sont réappliqués à l'import, y
+compris quand un axe revient à `auto`.
 
 ### 6.7 Base de données de test
 

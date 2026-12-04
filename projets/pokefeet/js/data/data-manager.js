@@ -314,14 +314,19 @@ const DataManager = (function () {
       ? PokefeetWallet.getPurchasedIds()
       : [];
 
-    // Photo de profil : sélection courante, icônes achetées (identifiant + prix)
-    // et Pokémon favori (index du Pokédex + forme shiny).
+    // Photo de profil : sélection courante, icônes achetées (identifiant + prix),
+    // Pokémon favori (index du Pokédex + forme shiny) et mise en page de son
+    // sprite (zoom, plan, ancrage) — elle voyage avec le profil.
     const favorite = (typeof PokefeetPokefav !== 'undefined') ? PokefeetPokefav.getSelected() : null;
-    const profile = (typeof PokefeetProfileIcons !== 'undefined' || favorite)
+    const pokefavLayout = (typeof PokefeetPokefav !== 'undefined')
+      ? PokefeetPokefav.getStyle()
+      : null;
+    const profile = (typeof PokefeetProfileIcons !== 'undefined' || favorite || pokefavLayout)
       ? {
           icon: (typeof PokefeetProfileIcons !== 'undefined') ? PokefeetProfileIcons.getSelectedId() : null,
           purchases: (typeof PokefeetProfileIcons !== 'undefined') ? PokefeetProfileIcons.getPurchases() : [],
-          pokefav: favorite
+          pokefav: favorite,
+          pokefavLayout: pokefavLayout
         }
       : null;
 
@@ -547,10 +552,18 @@ const DataManager = (function () {
       }
     }
 
-    // Pokémon favori : la sauvegarde importée impose son choix.
-    if (payload.profile && payload.profile.pokefav && typeof PokefeetPokefav !== 'undefined') {
+    // Pokémon favori et mise en page : la sauvegarde importée impose ses choix.
+    if (payload.profile && typeof PokefeetPokefav !== 'undefined') {
       const favorite = payload.profile.pokefav;
       if (favorite && favorite.index) PokefeetPokefav.select(favorite.index, Boolean(favorite.shiny));
+      // `pokefavLayout` absent (ancien fichier) : le réglage courant est gardé.
+      if (payload.profile.pokefavLayout) {
+        try {
+          PokefeetPokefav.setStyle(payload.profile.pokefavLayout);
+        } catch (e) {
+          console.error('Error restoring pokefav layout', e);
+        }
+      }
     }
 
     // Thèmes achetés à la Poké-Boutique : fusion par union,

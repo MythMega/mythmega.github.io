@@ -120,7 +120,21 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
     ${unlockPrelude('__e2eEditor')}
     const unlocked = document.getElementById('adminOverlay').hidden === true && document.getElementById('adminApp').hidden === false;
     const results = [{ outcome: 'win', attempts: 0 }, { outcome: 'win', attempts: 0 }, { outcome: 'win', attempts: 1 }, { outcome: 'win', attempts: 0 }, { outcome: 'win', attempts: 0 }];
-    const json = JSON.stringify({ account: { uuid: '11111111-1111-4111-8111-111111111111' }, daily: { '2026-04-01': { score: 48, results } }, weekly: {}, best: 12, marathon: { bestScore: 12, bestStreak: 2 }, challenges: {}, purchases: [], profile: null });
+    const json = JSON.stringify({
+      account: { uuid: '11111111-1111-4111-8111-111111111111' },
+      daily: { '2026-04-01': { score: 48, results } },
+      weekly: {},
+      best: 12,
+      marathon: { bestScore: 12, bestStreak: 2 },
+      challenges: {},
+      purchases: [],
+      profile: {
+        icon: 'default',
+        purchases: [],
+        pokefav: { index: '25', shiny: false },
+        pokefavLayout: { zoom: false, front: null, x: null, y: null }
+      }
+    });
     const text = PokefeetSaveEditor.HEADER + '\\nExported: 2026-04-02T00:00:00.000Z\\n---DATA---\\n' + json + '\\n---HASH---\\n' + PokefeetSaveEditor.hash(json) + '\\n';
     document.getElementById('adminPaste').value = text;
     document.getElementById('adminLoadPaste').click();
@@ -129,6 +143,14 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
     const statusText = document.getElementById('adminStatus').textContent.trim();
     const cards = Array.from(document.querySelectorAll('#adminModules .admin-module'));
     const dailyCard = cards.find((card) => { const title = card.querySelector('h2'); return !!title && title.textContent.trim() === 'Daily'; });
+    const profileCard = cards.find((card) => { const title = card.querySelector('h2'); return !!title && title.textContent.trim() === 'Photo de profil'; });
+    const layoutSelects = profileCard ? Array.from(profileCard.querySelectorAll('select')) : [];
+    const layoutBefore = layoutSelects.map((select) => select.value);
+    // Listes : plan, position horizontale, position verticale.
+    if (layoutSelects[1]) {
+      layoutSelects[1].value = '2';
+      layoutSelects[1].dispatchEvent(new Event('change', { bubbles: true }));
+    }
     const numberInput = dailyCard ? dailyCard.querySelector('input[type="number"]') : null;
     if (numberInput) {
       numberInput.value = '30';
@@ -153,6 +175,8 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
       editedResults: parsed.ok ? parsed.payload.daily['2026-04-01'].results.length : null,
       hashOk: Boolean(parsed.ok && parsed.hashOk),
       downloadStatus: document.getElementById('adminDownloadStatus').textContent.trim(),
+      layoutBefore: layoutBefore,
+      layoutAfter: parsed.ok && parsed.payload.profile ? parsed.payload.profile.pokefavLayout : null,
       header: out.slice(0, 16)
     };
   })()`,
@@ -176,6 +200,10 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
     {
       name: 'l’interface confirme le téléchargement',
       expression: `(() => { const state = window.__e2eEditor; return { ok: /^Téléchargé/.test(state.downloadStatus) && /re-signé/.test(state.downloadStatus), detail: state.downloadStatus }; })()`
+    },
+    {
+      name: 'l’éditeur admin expose et écrit la mise en page du favori',
+      expression: `(() => { const state = window.__e2eEditor; const before = state.layoutBefore || []; const after = state.layoutAfter; return { ok: before.length === 3 && before[0] === 'auto' && before[1] === 'auto' && !!after && after.x === 2 && after.y === null && after.zoom === false && after.front === null, detail: 'listes ' + JSON.stringify(before) + ' · ' + JSON.stringify(after) }; })()`
     }
   ]
 };

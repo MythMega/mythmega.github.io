@@ -90,6 +90,10 @@ const PokefeetProfileSummary = (function () {
     const favorite = (typeof PokefeetPokefav !== 'undefined')
       ? PokefeetPokefav.getSelected()
       : null;
+    // Mise en page du sprite choisie sur cet appareil (`null` = auto).
+    const layout = (typeof PokefeetPokefav !== 'undefined')
+      ? PokefeetPokefav.getStyle()
+      : null;
 
     return {
       level: level,
@@ -97,6 +101,10 @@ const PokefeetProfileSummary = (function () {
       profile_icon: icon,
       idpokefav: favorite ? favorite.index : null,
       pokefavshiny: favorite ? favorite.shiny : false,
+      avatar_zoom: layout ? layout.zoom : false,
+      sprite_front: layout ? layout.front : null,
+      sprite_x_pos: layout ? layout.x : null,
+      sprite_y_pos: layout ? layout.y : null,
       daily_played: Object.keys(daily).length,
       daily_completed: countCompleted(daily, DAILY_COUNT),
       daily_perfects: countPerfect(daily, DAILY_MAX),

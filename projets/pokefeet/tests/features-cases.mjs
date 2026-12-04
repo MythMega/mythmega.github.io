@@ -615,6 +615,113 @@ const FRIENDS_JOURNEY = {
   ]
 };
 
+// Placement du sprite du favori et recherche du sélecteur, sur la page Profil.
+// Le Worker est injoignable : l'envoi du profil doit échouer proprement, sans
+// empêcher l'enregistrement local de la mise en page.
+const POKEFAV_STYLE_JOURNEY = {
+  name: 'profil — placement du sprite et recherche FR/EN du favori',
+  page: '/profile.html',
+  cookies: { pk_pokefav: '1:0' },
+  settle: `!!(window.__e2ePokefav && !window.__e2ePokefav.pending)`,
+  setup: `(async () => {
+    if (window.__e2ePokefav) return;
+    const button = document.getElementById('pokefavStyleBtn');
+    const modal = document.getElementById('pokefavStyleModal');
+    if (!button || !modal) return;
+    window.__e2ePokefav = { pending: true };
+
+    // 1. Placement : une flèche à droite, une flèche vers le haut.
+    let broadcast = null;
+    document.addEventListener('pokefav:style', (event) => { broadcast = event.detail; }, { once: true });
+    button.click();
+    await new Promise((r) => setTimeout(r, 300));
+    modal.querySelector('[data-pokefav-x="1"]').click();
+    modal.querySelector('[data-pokefav-y="1"]').click();
+    const preview = {
+      x: document.getElementById('pokefavStyleXValue').textContent.trim(),
+      y: document.getElementById('pokefavStyleYValue').textContent.trim()
+    };
+    document.getElementById('pokefavStyleDone').click();
+    await new Promise((r) => setTimeout(r, 400));
+    const stored = document.cookie.split('; ').find((part) => part.startsWith('pk_pokefav_layout=')) || '';
+    const saved = decodeURIComponent(stored.slice('pk_pokefav_layout='.length));
+
+    // 2. Recherche : trois sprites disponibles dans le Pokédex.
+    await new Promise((resolve) => {
+      const req = indexedDB.open('PokefeetDexDB', 4);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('dex_entries')) {
+          db.createObjectStore('dex_entries', { keyPath: 'index' });
+        }
+      };
+      req.onerror = () => resolve();
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('dex_entries', 'readwrite');
+        [{ index: '1', count: 3 }, { index: '4', count: 2 }, { index: '7', count: 1 }]
+          .forEach((row) => tx.objectStore('dex_entries').put(row));
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); resolve(); };
+      };
+    });
+    document.getElementById('changePokefavBtn').click();
+    await new Promise((r) => setTimeout(r, 1200));
+    const grid = document.getElementById('pokefavGrid');
+    const search = document.getElementById('pokefavSearch');
+    const total = grid ? grid.children.length : -1;
+    const filter = (value) => {
+      search.value = value;
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    filter('bulbasaur');
+    await new Promise((r) => setTimeout(r, 250));
+    const english = { count: grid.children.length, text: grid.textContent };
+    filter('salamèche');
+    await new Promise((r) => setTimeout(r, 250));
+    const french = { count: grid.children.length, text: grid.textContent };
+    filter('zzz');
+    await new Promise((r) => setTimeout(r, 250));
+    const none = { count: grid.children.length, text: grid.textContent };
+
+    window.__e2ePokefav = {
+      preview: preview,
+      saved: saved,
+      broadcast: broadcast,
+      total: total,
+      english: english,
+      french: french,
+      none: none
+    };
+  })()`,
+  checks: [
+    {
+      name: 'les flèches annoncent la nouvelle position',
+      expression: `(() => { const state = window.__e2ePokefav; return { ok: /droite/.test(state.preview.x) && /haut|au-dessus/.test(state.preview.y), detail: state.preview.x + ' · ' + state.preview.y }; })()`
+    },
+    {
+      name: 'la fermeture enregistre la mise en page et la diffuse au front',
+      expression: `(() => { const state = window.__e2ePokefav; const event = state.broadcast || {}; return { ok: state.saved === '0|auto|1|-1' && event.x === 1 && event.y === -1 && event.zoom === false, detail: 'cookie ' + state.saved + ' · événement ' + JSON.stringify(event) }; })()`
+    },
+    {
+      name: 'le sélecteur liste tous les sprites disponibles',
+      expression: `(() => { const state = window.__e2ePokefav; return { ok: state.total === 3, detail: state.total + ' sprite(s)' }; })()`
+    },
+    {
+      name: 'la recherche trouve par nom anglais',
+      expression: `(() => { const state = window.__e2ePokefav; return { ok: state.english.count === 1 && /Bulbizarre|Bulbasaur/i.test(state.english.text), detail: state.english.count + ' · ' + state.english.text.trim().slice(0, 80) }; })()`
+    },
+    {
+      name: 'la recherche trouve par nom français, accents compris',
+      expression: `(() => { const state = window.__e2ePokefav; return { ok: state.french.count === 1 && /Salam/i.test(state.french.text), detail: state.french.count + ' · ' + state.french.text.trim().slice(0, 80) }; })()`
+    },
+    {
+      name: 'une recherche sans résultat affiche le message dédié',
+      expression: `(() => { const state = window.__e2ePokefav; return { ok: state.none.count === 1 && /Aucun Pokémon/i.test(state.none.text), detail: state.none.text.trim().slice(0, 80) }; })()`
+    }
+  ]
+};
+
 export const FEATURE_CASES = [
   HOME_JOURNEY,
   DAILY_JOURNEY,
@@ -628,5 +735,6 @@ export const FEATURE_CASES = [
   SETTINGS_JOURNEY,
   DATA_MANAGEMENT_JOURNEY,
   PROFILE_TABS_JOURNEY,
+  POKEFAV_STYLE_JOURNEY,
   FRIENDS_JOURNEY
 ];

@@ -334,7 +334,12 @@ const SAVE_ROUNDTRIP_CASE = {
           marathon: { bestScore: 321, bestStreak: 11 },
           challenges: { '6': { challengeId: '6', completedAt: '2026-04-02T09:00:00.000Z', fails: 1 } },
           purchases: [2000],
-          profile: { icon: 'shop-scout-1', purchases: [{ id: 'shop-scout-1', price: 25 }], pokefav: { index: '25', shiny: true } }
+          profile: {
+            icon: 'shop-scout-1',
+            purchases: [{ id: 'shop-scout-1', price: 25 }],
+            pokefav: { index: '25', shiny: true },
+            pokefavLayout: { zoom: true, front: false, x: 2, y: -1 }
+          }
         };
         const json = JSON.stringify(payload);
         const text = 'POKEFEET_SAVE v3\\nExported: 2026-04-03T00:00:00.000Z\\n---DATA---\\n' + json + '\\n---HASH---\\n' + fnv(json) + '\\n';
@@ -351,13 +356,19 @@ const SAVE_ROUNDTRIP_CASE = {
           iconPurchase: iconPurchases.indexOf('shop-scout-1:25') !== -1,
           icon: cookie('pk_profile_icon') === 'shop-scout-1',
           favorite: cookie('pk_pokefav') === '25:1',
+          layout: cookie('pk_pokefav_layout') === '1|0|2|-1',
           daily: !!after.daily['2026-04-01'] && after.daily['2026-04-01'].score === 36,
           weekly: !!after.weekly['2026-03-23'] && after.weekly['2026-03-23'].score === 36,
           marathon: !!after.marathon && after.marathon.bestScore === 321 && after.marathon.bestStreak === 11,
           purchases: Array.isArray(after.purchases) && after.purchases.indexOf(2000) !== -1,
           profile: !!after.profile && after.profile.icon === 'shop-scout-1' &&
             after.profile.purchases.some((entry) => entry.id === 'shop-scout-1') &&
-            !!after.profile.pokefav && after.profile.pokefav.index === '25' && after.profile.pokefav.shiny === true
+            !!after.profile.pokefav && after.profile.pokefav.index === '25' && after.profile.pokefav.shiny === true,
+          layoutRoundTrip: !!after.profile && !!after.profile.pokefavLayout &&
+            after.profile.pokefavLayout.zoom === true &&
+            after.profile.pokefavLayout.front === false &&
+            after.profile.pokefavLayout.x === 2 &&
+            after.profile.pokefavLayout.y === -1
         };
         const bad = Object.keys(checks).filter((key) => !checks[key]);
         return { ok: bad.length === 0, detail: bad.length ? bad.join(', ') + ' · ' + JSON.stringify(checks) : 'toutes les données sont persistées' };

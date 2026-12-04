@@ -86,6 +86,33 @@ const PokefeetSaveEditor = (function () {
     return seen;
   }
 
+  // Ancre du sprite : -2 … 2, ou null pour « automatique ».
+  function normalizePosition(value) {
+    if (value === null || value === undefined || value === '' || value === 'auto') return null;
+    const parsed = toInt(value, null);
+    return (parsed !== null && parsed >= -2 && parsed <= 2) ? parsed : null;
+  }
+
+  // Mêmes règles que `PokefeetPokefav.normalizeStyle` : seuls `true`/`1` et
+  // `false`/`0` comptent (une chaîne `"0"` ne doit pas devenir `true`).
+  function normalizeFlag(value) {
+    if (value === true || value === 1 || value === '1') return true;
+    if (value === false || value === 0 || value === '0') return false;
+    return null;
+  }
+
+  // Mise en page du sprite du favori (zoom, plan, ancrage), telle que la popup
+  // du profil l'écrit dans la sauvegarde. Absente d'un ancien fichier : null.
+  function normalizePokefavLayout(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    return {
+      zoom: normalizeFlag(raw.zoom) === true,
+      front: normalizeFlag(raw.front),
+      x: normalizePosition(raw.x),
+      y: normalizePosition(raw.y)
+    };
+  }
+
   function normalizeProfile(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const purchases = Array.isArray(raw.purchases) ? raw.purchases.filter(function (entry) {
@@ -99,7 +126,8 @@ const PokefeetSaveEditor = (function () {
       purchases: purchases,
       pokefav: (favorite && favorite.index !== undefined && favorite.index !== null)
         ? { index: String(favorite.index), shiny: Boolean(favorite.shiny) }
-        : null
+        : null,
+      pokefavLayout: normalizePokefavLayout(raw.pokefavLayout)
     };
   }
 

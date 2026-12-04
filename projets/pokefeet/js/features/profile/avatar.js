@@ -368,15 +368,37 @@
     applyPokefav(index, false);
   }
 
+  // Recherche du sélecteur : accents et casse ignorés, en français comme en
+  // anglais (`Bulbizarre` et `Bulbasaur` trouvent le même sprite).
+  function normalizeText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function matchesQuery(entry, query) {
+    if (!query) return true;
+    const names = PokefeetPokefav.names({ index: String(entry.index) });
+    return normalizeText([names.fr, names.en, entry.index].join(' ')).indexOf(query) !== -1;
+  }
+
   async function renderPokefavGrid() {
     const grid = $('pokefavGrid');
     if (!grid) return;
     grid.innerHTML = '';
-    const entries = await loadPokefavEntries();
+    const search = $('pokefavSearch');
+    const query = normalizeText(search ? search.value : '');
+    const entries = (await loadPokefavEntries()).filter(function (entry) {
+      return matchesQuery(entry, query);
+    });
     if (!entries.length) {
       const empty = document.createElement('p');
       empty.className = 'avatar-empty';
-      empty.textContent = T('pokefav.empty', 'Aucun Pokémon débloqué pour le moment.');
+      empty.textContent = query
+        ? T('pokefav.searchEmpty', 'Aucun Pokémon ne correspond à la recherche.')
+        : T('pokefav.empty', 'Aucun Pokémon débloqué pour le moment.');
       grid.appendChild(empty);
       return;
     }
@@ -417,8 +439,144 @@
   function openPokefav() {
     const modal = $('pokefavModal');
     if (!modal) return;
+    const search = $('pokefavSearch');
+    if (search) search.value = '';
     modal.hidden = false;
     renderPokefavGrid();
+  }
+
+  // ── Mise en page du sprite ─────────────────────────────────
+  // Le crayon de la photo ouvre cette popup. Chaque flèche modifie le
+  // brouillon `styleDraft`, prévisualisé sur place ; à la fermeture la
+  // configuration part vers le reste du front (cookie + événement) et le profil
+  // est renvoyé en ligne.
+  let styleDraft = null;
+
+  function currentStyle() {
+    return styleDraft || PokefeetPokefav.getStyle();
+  }
+
+  function axisLabel(axis, value) {
+    if (value === null) return T('pokefav.auto', 'Automatique');
+    if (axis === 'x') {
+      return [
+        T('pokefav.alignLeft', 'Aligné à gauche'),
+        T('pokefav.slightLeft', 'Un peu à gauche'),
+        T('pokefav.center', 'Centré'),
+        T('pokefav.slightRight', 'Un peu à droite'),
+        T('pokefav.alignRight', 'Aligné à droite')
+      ][value + 2];
+    }
+    return [
+      T('pokefav.alignBottom', 'Aligné en bas'),
+      T('pokefav.justAboveBottom', 'Juste au-dessus du bas'),
+      T('pokefav.center', 'Centré'),
+      T('pokefav.slightTop', 'Un peu plus haut'),
+      T('pokefav.alignTop', 'Aligné en haut')
+    ][value + 2];
+  }
+
+  function previewStyle(style) {
+    const sprite = $('pokefavStyleSprite');
+    if (!sprite || sprite.hidden || typeof PokefeetPokefav === 'undefined') return;
+    PokefeetPokefav.sizeSprite(sprite, style);
+  }
+
+  function renderStyleState() {
+    const style = currentStyle();
+    const xValue = $('pokefavStyleXValue');
+    const yValue = $('pokefavStyleYValue');
+    if (xValue) xValue.textContent = axisLabel('x', style.x);
+    if (yValue) yValue.textContent = axisLabel('y', style.y);
+    const zoom = $('pokefavStyleZoom');
+    if (zoom) zoom.checked = style.zoom;
+    document.querySelectorAll('#pokefavStyleModal [data-pokefav-front]').forEach(function (button) {
+      const value = button.dataset.pokefavFront;
+      const active = value === 'auto'
+        ? style.front === null
+        : style.front === (value === '1');
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    previewStyle(style);
+  }
+
+  function changeStyle(change) {
+    styleDraft = Object.assign({}, currentStyle(), change);
+    renderStyleState();
+  }
+
+  // Depuis « auto », la flèche part du centre (horizontal) ou du bas
+  // (vertical) : une seule flèche ne saute jamais d'un bord à l'autre.
+  function stepPosition(axis, delta) {
+    const style = currentStyle();
+    const base = style[axis] === null ? (axis === 'x' ? 0 : -2) : style[axis];
+    const change = {};
+    change[axis] = Math.max(-2, Math.min(2, base + delta));
+    changeStyle(change);
+  }
+
+  async function prepareStylePreview() {
+    const sprite = $('pokefavStyleSprite');
+    const icon = $('pokefavStyleIcon');
+    if (!sprite || !icon) return;
+    const iconId = (typeof PokefeetProfileIcons !== 'undefined')
+      ? PokefeetProfileIcons.getSelectedIcon()
+      : null;
+    icon.src = (typeof PokefeetProfileIcons !== 'undefined' && PokefeetProfileIcons.path)
+      ? PokefeetProfileIcons.path(iconId)
+      : './icon.png';
+    icon.alt = '';
+    sprite.hidden = true;
+    if (typeof PokefeetPokefav === 'undefined') return;
+    const favorite = PokefeetPokefav.getSelected();
+    if (!favorite) return;
+    await PokefeetPokefav.load();
+    const url = PokefeetPokefav.spriteUrl(favorite);
+    if (!url) return;
+    sprite.src = url;
+    sprite.alt = PokefeetPokefav.displayName(favorite);
+    sprite.title = sprite.alt;
+    sprite.hidden = false;
+    previewStyle(currentStyle());
+  }
+
+  function openPokefavStyle() {
+    const modal = $('pokefavStyleModal');
+    if (!modal || typeof PokefeetPokefav === 'undefined') return;
+    styleDraft = PokefeetPokefav.getStyle();
+    modal.hidden = false;
+    renderStyleState();
+    prepareStylePreview();
+  }
+
+  // À la fermeture : le cookie est écrit, toutes les piles de la page sont
+  // mises à jour, puis le profil part en ligne avec le nouveau réglage.
+  function closePokefavStyle() {
+    const modal = $('pokefavStyleModal');
+    if (modal) modal.hidden = true;
+    const style = styleDraft;
+    styleDraft = null;
+    if (!style || typeof PokefeetPokefav === 'undefined') return;
+    PokefeetPokefav.setStyle(style);
+    publishProfile();
+  }
+
+  // Le bouton « Envoyer mon profil » garde la gestion du pseudo, du statut et
+  // des conflits ; hors de la page Profil, l'envoi se fait directement.
+  function publishProfile() {
+    const button = $('sendProfileBtn');
+    if (button) {
+      if (!button.disabled) button.click();
+      return;
+    }
+    if (typeof PokefeetCloudProfile === 'undefined') return;
+    const stored = document.cookie.match('(^|;)\\s*pk_pseudo\\s*=\\s*([^;]+)');
+    const pseudo = stored ? decodeURIComponent(stored.pop()) : '';
+    if (!pseudo) return;
+    PokefeetCloudProfile.send(pseudo).catch(function (error) {
+      console.error('[Avatar] envoi du profil impossible :', error);
+    });
   }
 
   function init() {
@@ -436,6 +594,54 @@
 
     const pokefavBtn = $('changePokefavBtn');
     if (pokefavBtn) pokefavBtn.addEventListener('click', openPokefav);
+
+    const pokefavSearch = $('pokefavSearch');
+    if (pokefavSearch) {
+      pokefavSearch.addEventListener('input', function () { renderPokefavGrid(); });
+    }
+
+    const styleBtn = $('pokefavStyleBtn');
+    if (styleBtn) {
+      styleBtn.title = T('pokefav.styleOpen', 'Placer le Pokémon');
+      styleBtn.setAttribute('aria-label', styleBtn.title);
+      styleBtn.addEventListener('click', openPokefavStyle);
+    }
+
+    const styleModal = $('pokefavStyleModal');
+    const styleClose = $('pokefavStyleClose');
+    const styleDone = $('pokefavStyleDone');
+    if (styleClose) styleClose.addEventListener('click', closePokefavStyle);
+    if (styleDone) styleDone.addEventListener('click', closePokefavStyle);
+    if (styleModal) {
+      styleModal.addEventListener('click', function (event) {
+        if (event.target === styleModal) closePokefavStyle();
+      });
+      styleModal.querySelectorAll('[data-pokefav-x]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          stepPosition('x', Number(button.dataset.pokefavX));
+        });
+      });
+      styleModal.querySelectorAll('[data-pokefav-y]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          stepPosition('y', Number(button.dataset.pokefavY));
+        });
+      });
+      styleModal.querySelectorAll('[data-pokefav-front]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const value = button.dataset.pokefavFront;
+          changeStyle({ front: value === 'auto' ? null : value === '1' });
+        });
+      });
+      styleModal.querySelectorAll('[data-pokefav-reset]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const change = {};
+          change[button.dataset.pokefavReset] = null;
+          changeStyle(change);
+        });
+      });
+    }
+    const styleZoom = $('pokefavStyleZoom');
+    if (styleZoom) styleZoom.addEventListener('change', function () { changeStyle({ zoom: styleZoom.checked }); });
 
     const pokefavModal = $('pokefavModal');
     const pokefavClose = $('pokefavClose');
@@ -475,6 +681,10 @@
 
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') return;
+      if (styleModal && !styleModal.hidden) {
+        closePokefavStyle();
+        return;
+      }
       if (shinyModal && !shinyModal.hidden) {
         closeShinyChoice();
         return;

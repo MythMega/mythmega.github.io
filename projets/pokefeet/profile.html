@@ -486,6 +486,9 @@
         <div class="profile-avatar-actions">
           <button type="button" id="changeAvatarBtn" class="profile-avatar-edit" data-i18n="avatar.change">Changer dresseur</button>
           <button type="button" id="changePokefavBtn" class="profile-avatar-edit" data-i18n="avatar.changePokefav">Changer Poké</button>
+          <button type="button" id="pokefavStyleBtn" class="profile-avatar-edit profile-avatar-pen" title="Placer le Pokémon">
+            <img src="img/ui/pen.svg" alt="" />
+          </button>
           <button type="button" id="sendProfileBtn" class="profile-avatar-edit" data-send-profile data-status="sendProfileStatus" data-pseudo-text="statsPseudo" data-i18n="cloud.sendProfile">Envoyer mon profil</button>
         </div>
         <div id="sendProfileStatus" class="dm-result"></div>
@@ -711,6 +714,9 @@
       <div class="pk-modal-box avatar-modal-box" role="dialog" aria-modal="true" aria-labelledby="pokefavTitle">
         <button type="button" class="pk-modal-close" id="pokefavClose" aria-label="Fermer">&times;</button>
         <h4 id="pokefavTitle" data-i18n="pokefav.pickTitle">Choisir un Pokémon</h4>
+        <input type="search" id="pokefavSearch" class="pokefav-search"
+               placeholder="Rechercher un Pokémon…"
+               data-i18n-attr="placeholder:pokefav.searchPlaceholder" />
         <div id="pokefavGrid" class="avatar-grid"></div>
       </div>
     </div>
@@ -722,6 +728,71 @@
         <p data-i18n="pokefav.shinyChoice">Normal ou chromatique ?</p>
         <div id="pokefavShinyChoices" class="pokefav-choice-row"></div>
         <button type="button" class="secondary" id="pokefavShinyCancel" data-i18n="pokefav.cancel">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Placement du sprite : flèches, plan et zoom, prévisualisés en direct -->
+    <div id="pokefavStyleModal" class="pk-modal" hidden>
+      <div class="pk-modal-box pokefav-style-box" role="dialog" aria-modal="true" aria-labelledby="pokefavStyleTitle">
+        <button type="button" class="pk-modal-close" id="pokefavStyleClose" aria-label="Fermer">&times;</button>
+        <h4 id="pokefavStyleTitle" data-i18n="pokefav.styleTitle">Placer le Pokémon</h4>
+        <p class="pk-modal-details" data-i18n="pokefav.styleHint">Les flèches déplacent le sprite dans le cercle. Fermer la fenêtre enregistre le réglage et envoie votre profil.</p>
+
+        <div class="pokefav-style-preview">
+          <div class="avatar-stack">
+            <div class="avatar-stack-clip">
+              <img id="pokefavStyleSprite" class="avatar-stack-sprite" alt="" hidden />
+            </div>
+            <img id="pokefavStyleIcon" class="avatar-stack-icon" alt="" />
+          </div>
+        </div>
+
+        <div class="pokefav-style-row">
+          <span class="pokefav-style-label" data-i18n="pokefav.styleX">Horizontal</span>
+          <div class="pokefav-style-controls">
+            <button type="button" class="pokefav-arrow" data-pokefav-x="-1"
+                    aria-label="Déplacer à gauche" data-i18n-attr="aria-label:pokefav.left">&#8592;</button>
+            <span class="pokefav-style-value" id="pokefavStyleXValue">Automatique</span>
+            <button type="button" class="pokefav-arrow" data-pokefav-x="1"
+                    aria-label="Déplacer à droite" data-i18n-attr="aria-label:pokefav.right">&#8594;</button>
+            <button type="button" class="pokefav-auto" data-pokefav-reset="x"
+                    data-i18n="pokefav.autoShort">Auto</button>
+          </div>
+        </div>
+
+        <div class="pokefav-style-row">
+          <span class="pokefav-style-label" data-i18n="pokefav.styleY">Vertical</span>
+          <div class="pokefav-style-controls">
+            <button type="button" class="pokefav-arrow" data-pokefav-y="-1"
+                    aria-label="Descendre" data-i18n-attr="aria-label:pokefav.down">&#8595;</button>
+            <span class="pokefav-style-value" id="pokefavStyleYValue">Automatique</span>
+            <button type="button" class="pokefav-arrow" data-pokefav-y="1"
+                    aria-label="Monter" data-i18n-attr="aria-label:pokefav.up">&#8593;</button>
+            <button type="button" class="pokefav-auto" data-pokefav-reset="y"
+                    data-i18n="pokefav.autoShort">Auto</button>
+          </div>
+        </div>
+
+        <div class="pokefav-style-row">
+          <span class="pokefav-style-label" data-i18n="pokefav.styleFront">Plan</span>
+          <div class="pokefav-front-toggle">
+            <button type="button" data-pokefav-front="auto" aria-pressed="true"
+                    data-i18n="pokefav.autoShort">Auto</button>
+            <button type="button" data-pokefav-front="0" aria-pressed="false"
+                    data-i18n="pokefav.frontBack">Derrière</button>
+            <button type="button" data-pokefav-front="1" aria-pressed="false"
+                    data-i18n="pokefav.frontFront">Devant</button>
+          </div>
+        </div>
+
+        <label class="pokefav-style-row pokefav-zoom-row">
+          <input type="checkbox" id="pokefavStyleZoom" />
+          <span data-i18n="pokefav.styleZoom">Agrandir le sprite</span>
+        </label>
+
+        <div class="pk-modal-actions">
+          <button type="button" class="secondary" id="pokefavStyleDone" data-i18n="common.close">Fermer</button>
+        </div>
       </div>
     </div>
 

@@ -650,3 +650,127 @@
 
 .profile-avatar-stack { --avatar-size: 104px; }
 
+/* ── Recherche du sélecteur de Pokémon ───────────────────── */
+.pokefav-search {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 14px;
+}
+
+.pokefav-search:focus {
+  outline: none;
+  border-color: var(--accent, #22c55e);
+}
+
+/* ── Placement du sprite (popup du crayon) ───────────────── */
+.pokefav-style-preview {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 18px;
+}
+
+.pokefav-style-preview .avatar-stack { --avatar-size: 116px; }
+
+.pokefav-style-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pokefav-style-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-light, #cbd5e1);
+}
+
+.pokefav-style-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pokefav-arrow,
+.pokefav-auto,
+.pokefav-front-toggle button {
+  min-height: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Les glyphes ← et ↓ n'ont pas la même largeur : une largeur fixe garde les
+   deux lignes (horizontal / vertical) alignées au pixel. */
+.pokefav-arrow {
+  width: 34px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.pokefav-arrow:hover,
+.pokefav-auto:hover,
+.pokefav-front-toggle button:hover {
+  border-color: var(--accent, #22c55e);
+  color: #fff;
+}
+
+.pokefav-front-toggle {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pokefav-front-toggle button.active {
+  background: var(--accent, #22c55e);
+  border-color: var(--accent, #22c55e);
+  color: #052018;
+}
+
+.pokefav-style-value {
+  min-width: 132px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+}
+
+.pokefav-zoom-row {
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted-light, #cbd5e1);
+}
+
+.pokefav-zoom-row input { min-height: 0; }
+
+/* Le crayon du sprite : icône seule, à la même hauteur que les autres
+   boutons de la photo. */
+.profile-avatar-pen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+}
+
+.profile-avatar-pen img {
+  display: block;
+  width: 15px;
+  height: 15px;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+}
+
+.profile-avatar-pen:hover img { opacity: 1; }
+

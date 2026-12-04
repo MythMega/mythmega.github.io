@@ -12,6 +12,8 @@
   const $ = function (id) { return document.getElementById(id); };
   const state = { payload: null, hashOk: null, origin: '', catalog: null };
   const EMPTY_CATALOG = { challenges: [], themes: [], icons: [], pokemons: [], missing: [] };
+  // Mise en page par défaut du sprite du favori (`auto` = null).
+  const EMPTY_LAYOUT = { zoom: false, front: null, x: null, y: null };
 
   async function sha256hex(text) {
     const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -65,6 +67,19 @@
     input.checked = Boolean(checked);
     input.addEventListener('change', function () { onChange(input.checked); });
     return input;
+  }
+
+  // Liste déroulante simple : `options` = [{ value, label }].
+  function selectField(options, value, onChange) {
+    const select = el('select', 'admin-input');
+    options.forEach(function (option) {
+      const node = el('option', null, option.label);
+      node.value = option.value;
+      if (option.value === value) node.selected = true;
+      select.appendChild(node);
+    });
+    select.addEventListener('change', function () { onChange(select.value); });
+    return select;
   }
 
   // Champ de recherche lié à un ID : on tape un nom (français ou anglais), les
@@ -486,11 +501,16 @@
   function profileModule() {
     const icons = catalogData().icons;
     const pokemons = catalogData().pokemons;
-    const card = moduleCard('Photo de profil', state.payload.profile ? 'icône, Pokémon favori, achats' : 'aucun profil');
+    const card = moduleCard('Photo de profil', state.payload.profile ? 'icône, Pokémon favori, mise en page, achats' : 'aucun profil');
     if (!state.payload.profile) {
       card.appendChild(el('p', 'admin-note', 'Cette sauvegarde ne contient pas de profil.'));
       card.appendChild(button('Créer un profil', function () {
-        state.payload.profile = { icon: 'default', purchases: [], pokefav: null };
+        state.payload.profile = {
+          icon: 'default',
+          purchases: [],
+          pokefav: null,
+          pokefavLayout: Object.assign({}, EMPTY_LAYOUT)
+        };
         render();
         status(describe(), 'ok');
       }));
@@ -524,10 +544,69 @@
     }));
     shinyLabel.appendChild(el('span', null, 'Chromatique'));
 
+    // Mise en page du sprite du favori : mêmes valeurs que la popup du profil
+    // (`auto` = null) et que les colonnes `avatar_zoom`/`sprite_*` du Worker.
+    const layout = profile.pokefavLayout || EMPTY_LAYOUT;
+    const updateLayout = function (change) {
+      profile.pokefavLayout = Object.assign({}, profile.pokefavLayout || EMPTY_LAYOUT, change);
+    };
+
+    // Case à cocher : sur la première ligne, avec les autres cases, pour que les
+    // trois listes de mise en page partagent la même ligne de libellés.
+    const zoomLabel = el('label', 'admin-field admin-check');
+    zoomLabel.appendChild(checkboxField(layout.zoom, function (checked) {
+      updateLayout({ zoom: checked });
+    }));
+    zoomLabel.appendChild(el('span', null, 'Agrandir le sprite'));
+
     row.appendChild(iconLabel);
     row.appendChild(favoriteLabel);
     row.appendChild(shinyLabel);
+    row.appendChild(zoomLabel);
     card.appendChild(row);
+
+    const layoutRow = el('div', 'admin-row');
+
+    const frontLabel = el('label', 'admin-field');
+    frontLabel.appendChild(el('span', null, 'Plan du sprite'));
+    frontLabel.appendChild(selectField([
+      { value: 'auto', label: 'Automatique' },
+      { value: '0', label: 'Derrière la photo' },
+      { value: '1', label: 'Devant la photo' }
+    ], layout.front === null ? 'auto' : (layout.front ? '1' : '0'), function (value) {
+      updateLayout({ front: value === 'auto' ? null : value === '1' });
+    }));
+
+    const xLabel = el('label', 'admin-field');
+    xLabel.appendChild(el('span', null, 'Position horizontale'));
+    xLabel.appendChild(selectField([
+      { value: 'auto', label: 'Automatique' },
+      { value: '-2', label: 'Aligné à gauche' },
+      { value: '-1', label: 'Un peu à gauche' },
+      { value: '0', label: 'Centré' },
+      { value: '1', label: 'Un peu à droite' },
+      { value: '2', label: 'Aligné à droite' }
+    ], layout.x === null ? 'auto' : String(layout.x), function (value) {
+      updateLayout({ x: value === 'auto' ? null : Number(value) });
+    }));
+
+    const yLabel = el('label', 'admin-field');
+    yLabel.appendChild(el('span', null, 'Position verticale'));
+    yLabel.appendChild(selectField([
+      { value: 'auto', label: 'Automatique' },
+      { value: '-2', label: 'Aligné en bas' },
+      { value: '-1', label: 'Juste au-dessus du bas' },
+      { value: '0', label: 'Centré' },
+      { value: '1', label: 'Un peu plus haut' },
+      { value: '2', label: 'Aligné en haut' }
+    ], layout.y === null ? 'auto' : String(layout.y), function (value) {
+      updateLayout({ y: value === 'auto' ? null : Number(value) });
+    }));
+
+    layoutRow.appendChild(frontLabel);
+    layoutRow.appendChild(xLabel);
+    layoutRow.appendChild(yLabel);
+    card.appendChild(layoutRow);
 
     const table = el('table', 'admin-table');
     table.appendChild(tableHead(['Photo', 'ID', 'Prix', '']));

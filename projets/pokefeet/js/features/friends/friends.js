@@ -93,7 +93,13 @@
       : null;
 
     if (typeof PokefeetPokefav !== 'undefined') {
-      const stack = PokefeetPokefav.createStack(src, favorite, 'friend-avatar');
+      // Chaque ami garde la mise en page qu'il a publiée avec son profil.
+      const stack = PokefeetPokefav.createStack(
+        src,
+        favorite,
+        'friend-avatar',
+        PokefeetPokefav.styleFromStats(friend)
+      );
       stack.classList.add('friend-avatar-stack');
       return stack;
     }

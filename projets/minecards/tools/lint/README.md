@@ -22,7 +22,7 @@ Two levels, and the difference matters:
 
 - **error** — the project is broken or inconsistent *today*. The run fails.
 - **warning** — something is expected and not there yet, and the game copes with it (a medal that
-  falls back to `assets/img/trophy/default.png`, an artwork reference the screen hides). The run
+  falls back to `assets/img/trophy/default.webp`, an artwork reference the screen hides). The run
   succeeds; `npm run lint:strict` is what turns them into a failure.
 
 There is no third level and no silencing mechanism: a rule that no longer matches the project is

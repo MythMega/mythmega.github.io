@@ -12,9 +12,10 @@
  *          owned), `distinctCards: true` measures every printing separately.
  *        - `boosterStats`      : N boosters of that extension must have been opened
  *          (`stats.boostersOpenedBySet`, written by `BoosterManager`).
- *   2. `global`  — account-wide, declared in `settings/global_trophy.json`: total cards owned,
- *      boosters opened, distinct cards of the collection, the blocks mined (all of them, or one
- *      block at a time), the cards kept in the Mine Pick (all of them, or one card rarity at a
+ *   2. `global`  — account-wide, declared in `settings/global_trophy.json`: total cards obtained
+ *      (sold copies included), boosters opened, distinct cards of the collection, the blocks mined
+ *      (all of them, or one block at a time), the cards kept in the Mine Pick (all of them, or one
+ *      card rarity at a
  *      time), completed quests, connection days, cards sold, completed trades, the record of
  *      friends and the player level.
  *   3. `collection` — declared in `data/trophies/<setId>.json`: a list of card indexes to own
@@ -166,6 +167,7 @@ export const TROPHY_CARD_TYPES = Object.freeze({
  * trophies again; that key still names the folder of the medals, verbatim.
  */
 export const GLOBAL_TROPHY_STATS = Object.freeze({
+  /** Copies the account ever obtained, kept or sold back to the shop (see `buildContext`). */
   TOTAL_CARDS: 'totalcards',
   BOOSTERS: 'boosters',
   DIFFERENT_CARDS: 'differentcards',
@@ -207,8 +209,8 @@ export const GLOBAL_TROPHY_STATS = Object.freeze({
  *
  * Two layouts, both under `Global/` and named after the counter of
  * `settings/global_trophy.json`:
- *   - every block together: `Global/miningAllBlock/<rarity>.png`;
- *   - one block at a time:    `Global/miningEachBlock/<blockId>/<rarity>.png`, the folder being the
+ *   - every block together: `Global/miningAllBlock/<rarity>.webp`;
+ *   - one block at a time:    `Global/miningEachBlock/<blockId>/<rarity>.webp`, the folder being the
  *     raw `ID` of `settings/mining.json` (`material.stone`, dot included).
  */
 export const MINING_TROPHY_ICON_FOLDERS = Object.freeze({
@@ -220,8 +222,8 @@ export const MINING_TROPHY_ICON_FOLDERS = Object.freeze({
  * Directory of the Mine Pick medals, relative to `TROPHY_ICON_DIRECTORY`.
  *
  * Both folders live under `Global/`, like every account-wide counter:
- *   - every pick together: `Global/minepickTotalPicks/<rarity>.png`;
- *   - one card rarity at a time: `Global/minepickSpecificPicks/<cardRarity>/<rarity>.png`, the
+ *   - every pick together: `Global/minepickTotalPicks/<rarity>.webp`;
+ *   - one card rarity at a time: `Global/minepickSpecificPicks/<cardRarity>/<rarity>.webp`, the
  *     folder being the rarity value used by the card files (`1` = common … `5` = mythic).
  */
 export const MINEPICK_TROPHY_ICON_FOLDERS = Object.freeze({
@@ -485,7 +487,9 @@ export class TrophyManager {
 
     const rows = Array.isArray(ownedRows) ? ownedRows.filter((row) => row && typeof row.key === 'string') : [];
     const ownedKeys = new Set(rows.map((row) => row.key));
-    const totalCards = rows.reduce(
+    // Copies sitting in the collection right now. The copies SOLD are added below, once their counter
+    // is read: see `totalCards`.
+    const ownedCards = rows.reduce(
       (sum, row) => sum + (Number.isInteger(row.quantity) && row.quantity > 0 ? row.quantity : 0),
       0
     );
@@ -537,6 +541,11 @@ export class TrophyManager {
             (sum, count) => sum + (Number.isInteger(count) && count > 0 ? count : 0),
             0
           );
+    // The Collectionite counter reads the copies the account ever OBTAINED, not only the ones it
+    // keeps: a sold copy still counts, which is what stops the tier yoyo (own one, sell it, fall
+    // back under the medal, draw one, climb again). `cardsSold` is written in the sale transaction
+    // of `SparksManager`, next to the collection row, so the two cannot drift apart.
+    const totalCards = ownedCards + cardsSold;
     // Trades completed: the counter `TradeManager` writes when a trade reaches its end. A save
     // that never traded (or predates the statistics) simply reads zero.
     const completedTrades =
@@ -1126,7 +1135,7 @@ export class TrophyManager {
           setName: null,
           titleKey: `trophy.global.${slug}.title`,
           descriptionKey: `trophy.global.${slug}.desc`,
-          // `Global/minepickSpecificPicks/<cardRarity>/<trophyRarity>.png`: the folder is the rarity
+          // `Global/minepickSpecificPicks/<cardRarity>/<trophyRarity>.webp`: the folder is the rarity
           // value of the card files, exactly like the folders of this repository.
           icon: buildGlobalFamilyIconPath(
             `${MINEPICK_TROPHY_ICON_FOLDERS.SPECIFIC}/${cardRarity}`,

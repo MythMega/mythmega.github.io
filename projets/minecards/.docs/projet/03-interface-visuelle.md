@@ -212,7 +212,7 @@ Cinq modes, déclarés dans `animations.list` de `config.json` et portés par `d
 - Les icônes purement décoratives sont `aria-hidden` ; un emoji ou un glyphe ne porte jamais seul une
   information.
 - Les images manquantes sont masquées proprement (`onerror` → `hidden`) et une médaille de trophée
-  absente retombe sur `assets/img/trophy/default.png`.
+  absente retombe sur `assets/img/trophy/default.webp`.
 
 ## 3.9 Raccourcis clavier
 
@@ -301,8 +301,8 @@ empilée, qu'un champ de saisie a le focus ou qu'une action est en cours.
     défaut et resterait juste après un changement de thème.
 - Avatars de profil en **pixel art** (6×6, 8×8, 48×48, 192×192) rendus avec
   `image-rendering: pixelated` partout (profil, sélecteur, trophée, binder partagé).
-- Médailles de trophées : `assets/img/trophy/<setId>/<famille>/<rareté>.png`,
-  `assets/img/trophy/Global/<compteur>/<rareté>.png`, et repli `assets/img/trophy/default.png`.
+- Médailles de trophées : `assets/img/trophy/<setId>/<famille>/<rareté>.webp`,
+  `assets/img/trophy/Global/<compteur>/<rareté>.webp`, et repli `assets/img/trophy/default.webp`.
 - Blocs de la mine : `assets/img/blocks/<bloc>.webp`, fissures `assets/img/blocks/break/<n>.png`,
   poussières `assets/img/dusts/<slug>.png`.
 - Booster 3D : `assets/boostermodel.glb` ; textures par extension `assets/boosters/<setId>.png`.

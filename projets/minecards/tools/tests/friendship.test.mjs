@@ -327,3 +327,43 @@ test('the best friend trophy reads the friendship XP, not only its mirror in the
     });
   }
 });
+
+test('the Collectionite counter adds the copies sold, so a sale cannot take a tier back', async () => {
+  // The counter used to read the collection alone: a player could cross the bronze tier, sell a
+  // duplicate, fall back under it and climb again. Sold copies now count, which is what stops it.
+  const stubs = [
+    [boosterManager, 'init', async () => {}],
+    [boosterManager, 'listBoosterSets', async () => []],
+    [miningManager, 'getState', async () => ({ totalMined: 0, blocksMined: {} })],
+    [miningManager, 'listBlocks', async () => []],
+    [minePickManager, 'getState', async () => ({ totalPicks: 0, picksByRarity: {} })],
+    [profileManager, 'getProfile', async () => ({ name: 'Test' })],
+    [profileManager, 'getLimits', async () => ({ defaultName: 'Test' })],
+  ];
+  const saved = stubs.map(([target, key]) => [target, key, target[key]]);
+  stubs.forEach(([target, key, value]) => {
+    target[key] = value;
+  });
+  const CARD_KEY = 'SERIE-A1 _ W001_classic';
+  const seed = (quantity, cardsSold) => {
+    resetStorage({
+      collection: { [CARD_KEY]: { key: CARD_KEY, cardId: 'SERIE-A1 _ W001', quantity } },
+      user_state: { [USER_STATE_KEYS.STATS]: { cardsSold } },
+    });
+  };
+  try {
+    seed(3, 7);
+    const context = await trophyManager.buildContext();
+    // 3 copies kept + 7 sold, and the distinct-card counter keeps reading the collection only.
+    assert.equal(context.totalCards, 10);
+    assert.equal(context.distinctOwned, 1);
+
+    // Selling two duplicates moves the copies from the collection to the sold counter: same total.
+    seed(1, 9);
+    assert.equal((await trophyManager.buildContext()).totalCards, 10);
+  } finally {
+    saved.forEach(([target, key, value]) => {
+      target[key] = value;
+    });
+  }
+});

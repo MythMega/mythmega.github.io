@@ -366,17 +366,20 @@ Vue : popup de `MineBlockView`, logique via `TraderManager`, réglages dans la s
 - **Familles** :
   - paliers récurrents par extension (`settings/boosters_trophy.json`) : complétion et boosters
     ouverts ;
-  - paliers globaux (`settings/global_trophy.json`) : cartes possédées, boosters ouverts, cartes
-    différentes, **blocs minés au total** et **par sorte**, **pioches Mine Pick** et **par rareté de
-    carte**, **quêtes terminées**, **jours de connexion**, **cartes vendues** et **niveau de
-    joueur** (ce dernier calculé après les autres familles, puisque le niveau dépend de leur XP) ;
+  - paliers globaux (`settings/global_trophy.json`) : cartes obtenues, possédées comme vendues,
+    boosters ouverts, cartes différentes, **blocs minés au total** et **par sorte**, **pioches Mine
+    Pick** et **par rareté de carte**, **quêtes terminées**, **jours de connexion**, **cartes
+    vendues** et **niveau de joueur** (ce dernier calculé après les autres familles, puisque le
+    niveau dépend de leur XP) ;
   - trophées de collection par extension (`data/trophies/<setId>.json`), avec des listes d'index
     (`RequirementType: "CardList"`) et un layout (`classic`/`fullart`/`any`).
 - **Raretés** : `bronze`, `silver`, `gold`, `diamond`, `emerald` ; XP par défaut dans
   `ExperiencePerTrophy`.
 - **Halo** : rayon et couleur selon la rareté, intensité réglable par le joueur (niveau 0–5,
   défaut 2) via `GlowManager` (`--trophy-glow-scale`). Un trophée non obtenu ne brille jamais.
-- **Déblocage définitif** : revendre des cartes ne reprend jamais un trophée.
+- **Déblocage définitif** : revendre des cartes ne reprend jamais un trophée, et le compteur de
+  Collectionnite additionne les copies possédées **et** les copies vendues (`stats.cardsSold`) :
+  vendre un doublon puis en regagner un ne fait donc plus yoyo autour d'un palier.
 - **Épinglage** : `profile.defaultFeaturedTrophies` (1) au départ, puis jusqu'à
   `profile.maxFeaturedTrophies` (5) avec les emplacements achetés ; bouton d'épingle sur les tuiles
   débloquées et dans la modale de détail. Une liste pleine propose d'acheter le slot suivant puis
@@ -388,7 +391,7 @@ Vue : popup de `MineBlockView`, logique via `TraderManager`, réglages dans la s
 - Le catalogue des trophées est filtrable par famille et statut, et ne montre jamais les trente
   trophées d'un coup. La Mine forme une seule famille : ses paliers par bloc restent groupés dans
   la liste, mais ne sont pas proposés comme filtres séparés.
-- **Bon goût des données** : une médaille absente retombe sur `assets/img/trophy/default.png` ; un
+- **Bon goût des données** : une médaille absente retombe sur `assets/img/trophy/default.webp` ; un
   palier malformé retombe sur la valeur livrée.
 
 ## 15. Titres de joueur

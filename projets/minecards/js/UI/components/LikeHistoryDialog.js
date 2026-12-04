@@ -161,7 +161,6 @@ export class LikeHistoryDialog {
    */
   renderPlaceholder() {
     [this.received, this.sent].forEach((host) => {
-      if (!host) return;
       host.textContent = '';
       const item = document.createElement('li');
       item.className = 'social__history-empty';

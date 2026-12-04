@@ -1200,6 +1200,9 @@ export class SocialView {
    * @returns {void}
    */
   closeFriend() {
+    // The collection of the friend is an overlay of its own, above this dialog: closing the card
+    // without it would leave a popup reading a friend the screen no longer shows.
+    this.friendCollection.close();
     this.binder.close();
     this.detailModal.hidden = true;
     this.openFriendUuid = '';

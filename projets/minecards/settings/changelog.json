@@ -12,8 +12,8 @@
         "Id": 2,
         "Version": "1.0.1",
         "Titles": {
-            "Fr": "Update de stockage",
-            "En": "Storage Update"
+            "Fr": "Stash & Slot Update",
+            "En": "Stash & Slot Update"
         },
         "Notes": [
             {
@@ -70,8 +70,8 @@
         "Id": 3,
         "Version": "1.0.2",
         "Titles": {
-            "Fr": "Mise à jour Rock'n'Roulette",
-            "En": "Rock'n'Roulette Update"
+            "Fr": "Spin & Style Update",
+            "En": "Spin & Style Update"
         },
         "Notes": [
             {
@@ -192,8 +192,8 @@
         "Id": 4,
         "Version": "1.0.3",
         "Titles": {
-            "Fr": "Mise à jour Rock'n'Roulette P2",
-            "En": "Rock'n'Roulette Update Part. 2"
+            "Fr": "Wheel & Win Update",
+            "En": "Wheel & Win Update"
         },
         "Notes": [
             {
@@ -218,8 +218,8 @@
         "Id": 5,
         "Version": "1.0.4",
         "Titles": {
-            "Fr": "Mise à jour des Illageois",
-            "En": "Illagers Update"
+            "Fr": "Raid & Reward Update",
+            "En": "Raid & Reward Update"
         },
         "Notes": [
             {
@@ -331,8 +331,8 @@
         "Id": 6,
         "Version": "1.0.5",
         "Titles": {
-            "Fr": "Mise à jour de correction Nettoyage de Rouille",
-            "En": "Rust cleaning Update Fix"
+            "Fr": "Patch & Polish Update",
+            "En": "Patch & Polish Update"
         },
         "Notes": [
             {
@@ -381,8 +381,8 @@
         "Id": 7,
         "Version": "1.0.6",
         "Titles": {
-            "Fr": "Mise à jour Des Quêtes des Illageois",
-            "En": "Illager's Quests Update"
+            "Fr": "Quest & Quick Update",
+            "En": "Quest & Quick Update"
         },
         "Notes": [
             {
@@ -519,8 +519,8 @@
         "Id": 8,
         "Version": "1.0.7",
         "Titles": {
-            "Fr": "La Spyglass Update",
-            "En": "The Spyglass Update"
+            "Fr": "Scope & Shine Update",
+            "En": "Scope & Shine Update"
         },
         "Notes": [
             {
@@ -601,8 +601,8 @@
         "Id": 9,
         "Version": "1.0.8",
         "Titles": {
-            "Fr": "La Bundle Update",
-            "En": "The Bundle Update"
+            "Fr": "Bundle & Block Update",
+            "En": "Bundle & Block Update"
         },
         "Notes": [
             {
@@ -691,8 +691,8 @@
         "Id": 10,
         "Version": "1.0.9",
         "Titles": {
-            "Fr": "La Dev Update",
-            "En": "The Dev Update"
+            "Fr": "Build & Blend Update",
+            "En": "Build & Blend Update"
         },
         "Notes": [
             {
@@ -733,8 +733,8 @@
         "Id": 11,
         "Version": "1.0.10",
         "Titles": {
-            "Fr": "Collect Together Update",
-            "En": "Collect Together Update"
+            "Fr": "Swap & Social Update",
+            "En": "Swap & Social Update"
         },
         "Notes": [
             {
@@ -968,8 +968,8 @@
         "Id": 12,
         "Version": "1.0.11",
         "Titles": {
-            "Fr": "Confort Ensemble Update",
-            "En": "Confort Together Update"
+            "Fr": "Bond & Boost Update",
+            "En": "Bond & Boost Update"
         },
         "Notes": [
             {
@@ -1114,8 +1114,8 @@
         "Id": 13,
         "Version": "1.0.12",
         "Titles": {
-            "Fr": "Ender Vizion Update",
-            "En": "Ender Vizion Update"
+            "Fr": "Pearl & Pack Update",
+            "En": "Pearl & Pack Update"
         },
         "Notes": [
             {
@@ -1140,8 +1140,8 @@
         "Id": 14,
         "Version": "1.0.13",
         "Titles": {
-            "Fr": "Crafting Update",
-            "En": "Crafting Update"
+            "Fr": "Craft & Claim Update",
+            "En": "Craft & Claim Update"
         },
         "Notes": [
             {
@@ -1247,8 +1247,8 @@
         "Id": 15,
         "Version": "1.0.14",
         "Titles": {
-            "Fr": "Easy-Trader Update",
-            "En": "Easy-Trader Update"
+            "Fr": "Swap & Seen Update",
+            "En": "Swap & Seen Update"
         },
         "Notes": [
             {
@@ -1371,8 +1371,8 @@
         "Id": 17,
         "Version": "1.0.16",
         "Titles": {
-            "Fr": "Crew Gallery & Collection des amis",
-            "En": "Crew Gallery & Friends Collection"
+            "Fr": "Crew & Collection Update",
+            "En": "Crew & Collection Update"
         },
         "Notes": [
             {
@@ -1397,6 +1397,56 @@
                 "Text": {
                     "Fr": "Gacha : suppression de la possibilité d'obtenir une promo lors d'un gacha mythique.",
                     "En": "Gacha: a mythic gacha can no longer hand out a promo card."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
+    },
+    {
+        "Id": 18,
+        "Version": "1.1.0",
+        "Titles": {
+            "Fr": "Blaze & Burn Update",
+            "En": "Blaze & Burn Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Nouveau booster : Melting Ground (A2).",
+                    "En": "New booster: Melting Ground (A2)."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Les Pillager repartent en patrouille le 7 décembre, pendant un peu de temps.",
+                    "En": "Pillagers return to patrol December 7th, until a little time."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Les quêtes des Illagers disparaissent le 6 décembre, pendant un peu de temps.",
+                    "En": "Illager's quests disappear December 6th, until a little time."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Les Allays Sparks s'essoufflent, ils disparaîtront le 7 décembre, laissant 20 sparks classiques derrière eux.",
+                    "En": "Allay Sparks are running out of steam: they'll disappear on December 7, leaving behind 20 classic Sparks."
                 }
             },
             {

@@ -1,7 +1,7 @@
 {
     "_comment": "thoses stats are overall computed.",
     "totalCards": {
-        "_comment": "number of total cards",
+        "_comment": "number of total cards obtained (copies kept + copies sold back to the shop)",
         "bronze": 100,
         "silver": 250,
         "gold": 500,

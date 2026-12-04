@@ -158,7 +158,7 @@ Sauvegarde `.save` : toutes les données → JSON → `CompressionStream('deflat
 ### G bis. Trophées & Niveau
 
 Catalogue déclaré dans `settings/boosters_trophy.json` (paliers récurrents sur chaque extension :
-complétion et boosters ouverts), `settings/global_trophy.json` (paliers globaux : cartes possédées,
+complétion et boosters ouverts), `settings/global_trophy.json` (paliers globaux : cartes obtenues, possédées comme vendues,
 boosters ouverts, cartes différentes, **blocs minés au total** et **blocs minés par sorte**,
 **cartes piochées en Mine Pick** et **piochées par rareté de carte**) et
 `data/trophies/<setId>.json` (succès de collection, listes d'index `RequirementType: "CardList"`,
@@ -179,7 +179,7 @@ trophées par rareté (`1` commune … `5` mythique), chacun avec son propre gro
 (`rarity.1` … `rarity.5`) résolue par la modale de détail : changer de langue relabelle le trophée.
 La combo « Famille » gagne une entrée **Mine Pick** pour les deux familles d'un coup.
 
-Chaque trophée a une **médaille** : les paliers récurrents d'une extension la prennent dans `assets/img/trophy/<setId>/<famille>/<rareté>.png`, les paliers globaux dans `assets/img/trophy/Global/<compteur>/<rareté>.png` (le `<compteur>` est la clé de `settings/global_trophy.json` : `totalCards`, `boosters`, `differentCards`), les deux familles de la mine dans `assets/img/trophy/Global/miningAllBlock/<rareté>.png` et `assets/img/trophy/Global/miningEachBlock/<bloc>/<rareté>.png` (le `<bloc>` est l'`ID` brut de `settings/mining.json`, point compris : `material.stone/bronze.png`), celles du Mine Pick dans `assets/img/trophy/Global/minepickTotalPicks/<rareté>.png` et `assets/img/trophy/Global/minepickSpecificPicks/<raretéDeCarte>/<rareté>.png`, et les trophées de collection dans le champ `Icon` de leur entrée dans `data/trophies/<setId>.json` — n'importe quelle extension, le GIF animé `QuinteFlushRoyale.gif` compris. Un trophée dont le catalogue ne déclare aucune image, ou dont le fichier ne se charge pas, retombe sur `assets/img/trophy/default.png`.
+Chaque trophée a une **médaille** : les paliers récurrents d'une extension la prennent dans `assets/img/trophy/<setId>/<famille>/<rareté>.webp`, les paliers globaux dans `assets/img/trophy/Global/<compteur>/<rareté>.webp` (le `<compteur>` est la clé de `settings/global_trophy.json` : `totalCards`, `boosters`, `differentCards`), les deux familles de la mine dans `assets/img/trophy/Global/miningAllBlock/<rareté>.webp` et `assets/img/trophy/Global/miningEachBlock/<bloc>/<rareté>.webp` (le `<bloc>` est l'`ID` brut de `settings/mining.json`, point compris : `material.stone/bronze.webp`), celles du Mine Pick dans `assets/img/trophy/Global/minepickTotalPicks/<rareté>.webp` et `assets/img/trophy/Global/minepickSpecificPicks/<raretéDeCarte>/<rareté>.webp`, et les trophées de collection dans le champ `Icon` de leur entrée dans `data/trophies/<setId>.json` — n'importe quelle extension, le GIF animé `QuinteFlushRoyale.gif` compris. Un trophée dont le catalogue ne déclare aucune image, ou dont le fichier ne se charge pas, retombe sur `assets/img/trophy/default.webp`.
 
 **Halo des médailles.** Chaque médaille porte un halo dont le **rayon et la couleur dépendent de la
 rareté du trophée** : aucun pour `bronze`, léger et blanc pour `silver`, léger et doré pour `gold`,
@@ -826,7 +826,7 @@ node tools/lint.mjs --only i18n/ --json
 
 Deux niveaux, et rien d'autre : **erreur** (le projet est cassé ou incohérent aujourd'hui, la
 vérification échoue) et **avertissement** (quelque chose est attendu et pas encore là, le jeu s'en
-sort tout seul : une médaille absente retombe sur `assets/img/trophy/default.png`, une illustration
+sort tout seul : une médaille absente retombe sur `assets/img/trophy/default.webp`, une illustration
 référencée par un fichier de données est masquée). Aucun mécanisme de silence n'existe : une règle
 qui ne correspond plus au projet se corrige ou se supprime, elle ne se met jamais en sourdine.
 

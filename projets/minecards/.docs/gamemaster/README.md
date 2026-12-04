@@ -56,7 +56,7 @@ Exemple de structure (basée sur l'extension existante `A1.json`) :
 - `Index` : identifiant unique de la carte
 - `Name_FR` / `Name_EN` : nom dans chaque langue
 - `Desc_FR` / `Desc_EN` : description
-- `Rarity` : rareté (1 = commun → 5 = légendaire)
+- `Rarity` : rareté (1 = commun → 6 = unique)
 - `Layout` : `classic` ou `fullart`
 - `Path` : chemin de l'illustration (avec `<lang>` remplacé à l'exécution)
 

@@ -108,6 +108,10 @@ export class AutosaveManager {
     this.unsubscribers.push(
       eventBus.on(EVENTS.CARDS_OBTAINED, (payload) => this.handleCardsObtained(payload)),
       eventBus.on(EVENTS.BOOSTER_OPENED, () => this.schedule(AUTOSAVE_ACTIONS.BOOSTER)),
+      // The friend packs arrive from the worker and are written in the save: uploading right away is
+      // what lets the OTHER device see them without waiting for a pick. Its own switch, like every
+      // source: a player who does not want this upload can silence it alone.
+      eventBus.on(EVENTS.FRIEND_PICKS_UPDATED, () => this.schedule(AUTOSAVE_ACTIONS.FRIEND_PICK)),
       eventBus.on(EVENTS.TRADE_COMPLETED, () => this.schedule(AUTOSAVE_ACTIONS.TRADE)),
       // A manual upload is the proof the account is online: no need to ask the worker again.
       eventBus.on(EVENTS.SAVE_UPLOADED, () => {

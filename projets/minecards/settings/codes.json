@@ -232,5 +232,21 @@
         ],
         "Availabilities" : null,
         "Repeatable": false
+    },
+    {
+        "_comment": "Code à usage unique : 1 booster A2. Disponible à partir du 5 décembre 2026, sans date de fin.",
+        "Code": "SP1D3RPIGL1N",
+        "Rewards": [
+            {
+                "RewardType": "Booster",
+                "Quantity": 1,
+                "ItemId": "A2"
+            }
+        ],
+        "Availabilities" : {
+            "StartDate": "2026-12-05",
+            "EndDate": null
+        },
+        "Repeatable": false
     }
 ]

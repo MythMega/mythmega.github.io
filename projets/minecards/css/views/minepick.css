@@ -181,6 +181,47 @@
   color: var(--color-text);
 }
 
+/* --- The pack of a friend: whose it is ------------------------------------ */
+
+.minepick__friend {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.minepick__friend-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: var(--color-surface-alt);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.minepick__friend-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.minepick__friend-name {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .minepick__row-state {
   margin: 0;
   font-size: var(--font-size-xs);

@@ -41,6 +41,7 @@ import { buildBoosterCode } from '../utils/BoosterCode.js';
 import { createSeededRandom } from '../utils/SeededRandom.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 import { wishlistManager } from './WishlistManager.js';
+import { trustedUtcDay } from './SetSchedule.js';
 
 /** Default directory of the extension JSON files (overridable through `boosters.directory`). */
 export const BOOSTER_DIRECTORY = 'data/boosters';
@@ -305,9 +306,7 @@ export class BoosterManager {
    * @returns {string} An ISO day (`YYYY-MM-DD`).
    */
   static getTrustedUtcDay() {
-    const trusted = dateSyncManager.getCurrentUtcDay?.();
-    if (typeof trusted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(trusted)) return trusted;
-    return new Date().toISOString().slice(0, 10);
+    return trustedUtcDay();
   }
 
   /**

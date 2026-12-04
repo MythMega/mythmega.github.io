@@ -113,8 +113,10 @@
 
 /* --- Last openings --------------------------------------------------------- */
 
+/* Full width, in a grid as in the multi-column layout of the wide screens (`column-span`). */
 .stats__panel--history {
   grid-column: 1 / -1;
+  column-span: all;
 }
 
 .stats__history {
@@ -266,6 +268,7 @@
    wide screen. */
 .stats__panel--minepick {
   grid-column: 1 / -1;
+  column-span: all;
 }
 
 .stats__history--minepick {
@@ -300,11 +303,30 @@
   overflow-wrap: anywhere;
 }
 
+/* Two columns of panels that PACK. The panels have very different heights ("Sparks" carries a
+   dozen bars, "Sold cards" five), and a grid shares the height of a row with every panel of that
+   row: the short one kept a hole under it as tall as its neighbour. Multi-column layout is the
+   masonry that works in every browser today — each panel is appended to the shortest column, so
+   the next one comes up immediately — and `break-inside: avoid` keeps a panel whole instead of
+   cutting it across the two columns. The panels that must keep the full width use
+   `column-span: all`, the multicol counterpart of `grid-column: 1 / -1`.
+   The reading order becomes column-major (down the left column, then the right): these panels are
+   independent blocks, so nothing depends on it. */
 @media (min-width: 768px) {
   .stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    display: block;
+    column-count: 2;
+    column-gap: var(--space-4);
+  }
+
+  .stats > .stats__panel {
+    break-inside: avoid;
+    /* Multicol has no row gap: the margin is what keeps the panels apart. */
+    margin-bottom: var(--space-4);
+  }
+
+  .stats > .stats__panel:last-child {
+    margin-bottom: 0;
   }
 }
 

@@ -180,3 +180,35 @@ test('deleting the online data clears the code and the Follow List but keeps the
   // The friendship is local: refollowing the same players brings the stars back.
   assert.equal((await friendshipManager.getXpMap())[FRIEND], FRIEND_XP);
 });
+
+test('a worker that never answers is given up on at its deadline', async () => {
+  const original = globalThis.fetch;
+  /** @type {AbortSignal|null} The signal the request handed to `fetch`. */
+  let received = null;
+  globalThis.fetch = (_url, init) =>
+    new Promise((_resolve, reject) => {
+      received = init?.signal ?? null;
+      received?.addEventListener(
+        'abort',
+        () => {
+          const error = new Error('aborted');
+          error.name = 'AbortError';
+          reject(error);
+        },
+        { once: true }
+      );
+    });
+
+  try {
+    await assert.rejects(
+      () => socialManager.request('/picks/friends', { method: 'POST', timeoutMs: 20 }),
+      (error) =>
+        error.code === SOCIAL_ERROR_CODES.NETWORK && /did not answer in time/.test(error.message)
+    );
+    // The deadline is a real abort, not a race: the hanging socket is closed.
+    assert.ok(received instanceof AbortSignal);
+    assert.equal(received.aborted, true);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

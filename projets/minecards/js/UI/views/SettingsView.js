@@ -61,6 +61,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
+import { formatChangelogAge } from '../../utils/ChangelogDate.js';
 import themeManager from '../../utils/ThemeManager.js';
 import animationManager from '../../utils/AnimationManager.js';
 import glowManager from '../../utils/GlowManager.js';
@@ -246,6 +247,7 @@ export class SettingsView {
       title: query('[data-settings-notification-title]'),
       quest: query('[data-settings-notification-quest]'),
       trade: query('[data-settings-notification-trade]'),
+      friend: query('[data-settings-notification-friend]'),
     };
     this.notificationStateElements = {
       collection: query('[data-settings-notification-collection-state]'),
@@ -253,6 +255,7 @@ export class SettingsView {
       title: query('[data-settings-notification-title-state]'),
       quest: query('[data-settings-notification-quest-state]'),
       trade: query('[data-settings-notification-trade-state]'),
+      friend: query('[data-settings-notification-friend-state]'),
     };
     this.demoStage = query('[data-animation-demo-stage]');
     this.demoTiles = query('[data-animation-demo-tiles]');
@@ -415,7 +418,14 @@ export class SettingsView {
     /** @type {number} Duration of one notification, in seconds. */
     this.notificationDuration = 3;
     /** @type {Record<string, boolean>} Allowed notification kinds. */
-    this.notificationTypes = { collection: true, experience: true, title: true, quest: true, trade: true };
+    this.notificationTypes = {
+      collection: true,
+      experience: true,
+      title: true,
+      quest: true,
+      trade: true,
+      friend: true,
+    };
     /** @type {string} Speed of the automatic mining (`normal`, `fast` or `veryFast`). */
     this.mineSpeed = DEFAULT_MINE_SPEED;
     /** @type {number} Minimum delay between two reads of a followed card, in minutes. */
@@ -533,6 +543,7 @@ export class SettingsView {
       ['[data-settings-notification-title]', this.notificationToggles.title],
       ['[data-settings-notification-quest]', this.notificationToggles.quest],
       ['[data-settings-notification-trade]', this.notificationToggles.trade],
+      ['[data-settings-notification-friend]', this.notificationToggles.friend],
       ['[data-animation-demo-stage]', this.demoStage],
       ['[data-animation-demo-tiles]', this.demoTiles],
       ['[data-animation-demo-play]', this.demoPlayButton],
@@ -2286,8 +2297,8 @@ export class SettingsView {
   /**
    * Builds one folded version of the changelog, with its notes.
    *
-   * @param {{version: string, title: Record<string, string>, notes: Array<object>}} version -
-   *   Version to draw.
+   * @param {{version: string, date: string|null, title: Record<string, string>,
+   *   notes: Array<object>}} version - Version to draw.
    * @param {boolean} open - Whether the block starts unfolded (the newest one does).
    * @param {string} lang - Active language.
    * @returns {HTMLElement} The `<details>` block.
@@ -2306,6 +2317,18 @@ export class SettingsView {
     summary.className = 'changelog__summary';
     summary.textContent = i18n.t('settings.changelog.version', { version: version.version });
     if (title !== '') summary.textContent += ` · ${title}`;
+    // The date and its age sit under the title, in the summary: a folded version still tells when
+    // it came out, which is the question a changelog is opened to answer.
+    const date = typeof version.date === 'string' ? version.date : '';
+    if (date !== '') {
+      const meta = document.createElement('span');
+      meta.className = 'changelog__date';
+      meta.textContent = `${i18n.formatUtcDay(date, 'short')} · ${formatChangelogAge(
+        date,
+        (key, params) => i18n.t(key, params)
+      )}`;
+      summary.append(meta);
+    }
     block.append(summary);
 
     if (version.notes.length === 0) {

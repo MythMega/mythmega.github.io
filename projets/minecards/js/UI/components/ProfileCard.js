@@ -30,6 +30,7 @@ import titleManager, { TitleManager } from '../../business/TitleManager.js';
 import { formatAccountValue } from '../../business/AccountValueManager.js';
 import { resolveTrophyIcon } from '../../business/TrophyManager.js';
 import TrophyDetail from './TrophyDetail.js';
+import { getRarityAppearance } from '../../utils/CardGenerateManager.js';
 
 /** Layouts of the card, in the order the switch offers them. */
 export const PROFILE_CARD_LAYOUTS = Object.freeze({
@@ -128,7 +129,9 @@ const WASH_CACHE = new Map();
  * Card rarities, mirroring `external/cardmakerz/js/bulk/RarityDef.js` (1 = Commune … 6 = Unique).
  *
  * The card maker is a classic script (`class RarityDef`), not a module: it cannot be imported, so
- * the three fields the card actually needs (symbol, CSS class, translation key) are copied here.
+ * the CSS class and the translation key are copied here. The SYMBOL is not: the medal reads it from
+ * the custom card builder (`cardGenerate`), so the portrait wears the very glyph the player chose
+ * for that rarity, and the constant only carries the fallback.
  */
 export const PROFILE_CARD_RARITIES = Object.freeze({
   1: Object.freeze({ symbol: '★', className: 'rarity-common', labelKey: 'rarity.1' }),
@@ -391,7 +394,9 @@ export class ProfileCard {
     const rarity = PROFILE_CARD_RARITIES[model.rarity] ?? PROFILE_CARD_RARITIES[1];
     this.cardElement.classList.remove(...Object.values(PROFILE_CARD_RARITIES).map((r) => r.className));
     this.cardElement.classList.add(rarity.className);
-    this.rarityElement.textContent = rarity.symbol;
+    // The medal wears the symbol of the custom card builder (shipped: 👑 for the legendary one),
+    // exactly like the rarity picker of the panel: the card and its choices never disagree.
+    this.rarityElement.textContent = getRarityAppearance(model.rarity).symbol || rarity.symbol;
     this.rarityElement.title = i18n.t(rarity.labelKey);
 
     this.renderTitleColor(model);

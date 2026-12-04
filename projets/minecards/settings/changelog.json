@@ -1,6 +1,7 @@
 [
     {
         "Id": 1,
+        "Date": "30-10-2026",
         "Version": "1.0.",
         "Titles": {
             "Fr": "Release",
@@ -10,6 +11,7 @@
     },
     {
         "Id": 2,
+        "Date": "01-11-2026",
         "Version": "1.0.1",
         "Titles": {
             "Fr": "Stash & Slot Update",
@@ -68,6 +70,7 @@
     },
     {
         "Id": 3,
+        "Date": "02-11-2026",
         "Version": "1.0.2",
         "Titles": {
             "Fr": "Spin & Style Update",
@@ -190,6 +193,7 @@
     },
     {
         "Id": 4,
+        "Date": "09-11-2026",
         "Version": "1.0.3",
         "Titles": {
             "Fr": "Wheel & Win Update",
@@ -216,6 +220,7 @@
     },
     {
         "Id": 5,
+        "Date": "09-11-2026",
         "Version": "1.0.4",
         "Titles": {
             "Fr": "Raid & Reward Update",
@@ -329,6 +334,7 @@
     },
     {
         "Id": 6,
+        "Date": "09-11-2026",
         "Version": "1.0.5",
         "Titles": {
             "Fr": "Patch & Polish Update",
@@ -379,6 +385,7 @@
     },
     {
         "Id": 7,
+        "Date": "09-11-2026",
         "Version": "1.0.6",
         "Titles": {
             "Fr": "Quest & Quick Update",
@@ -517,6 +524,7 @@
     },
     {
         "Id": 8,
+        "Date": "11-11-2026",
         "Version": "1.0.7",
         "Titles": {
             "Fr": "Scope & Shine Update",
@@ -599,6 +607,7 @@
     },
     {
         "Id": 9,
+        "Date": "11-11-2026",
         "Version": "1.0.8",
         "Titles": {
             "Fr": "Bundle & Block Update",
@@ -689,6 +698,7 @@
     },
     {
         "Id": 10,
+        "Date": "20-11-2026",
         "Version": "1.0.9",
         "Titles": {
             "Fr": "Build & Blend Update",
@@ -731,6 +741,7 @@
     },
     {
         "Id": 11,
+        "Date": "23-11-2026",
         "Version": "1.0.10",
         "Titles": {
             "Fr": "Swap & Social Update",
@@ -966,6 +977,7 @@
     },
     {
         "Id": 12,
+        "Date": "25-11-2026",
         "Version": "1.0.11",
         "Titles": {
             "Fr": "Bond & Boost Update",
@@ -1112,6 +1124,7 @@
     },
     {
         "Id": 13,
+        "Date": "27-11-2026",
         "Version": "1.0.12",
         "Titles": {
             "Fr": "Pearl & Pack Update",
@@ -1138,6 +1151,7 @@
     },
     {
         "Id": 14,
+        "Date": "28-11-2026",
         "Version": "1.0.13",
         "Titles": {
             "Fr": "Craft & Claim Update",
@@ -1245,6 +1259,7 @@
     },
     {
         "Id": 15,
+        "Date": "30-11-2026",
         "Version": "1.0.14",
         "Titles": {
             "Fr": "Swap & Seen Update",
@@ -1287,6 +1302,7 @@
     },
     {
         "Id": 16,
+        "Date": "01-12-2026",
         "Version": "1.0.15",
         "Titles": {
             "Fr": "Chill & Cheer Update",
@@ -1369,6 +1385,7 @@
     },
     {
         "Id": 17,
+        "Date": "04-12-2026",
         "Version": "1.0.16",
         "Titles": {
             "Fr": "Crew & Collection Update",
@@ -1411,6 +1428,7 @@
     },
     {
         "Id": 18,
+        "Date": "05-12-2026",
         "Version": "1.1.0",
         "Titles": {
             "Fr": "Blaze & Burn Update",
@@ -1423,6 +1441,30 @@
                 "Text": {
                     "Fr": "Nouveau booster : Melting Ground (A2).",
                     "En": "New booster: Melting Ground (A2)."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Mine Pick : les 5 premières lignes peuvent être de vrais boosters ouverts par tes amis dans les 72 dernières heures.",
+                    "En": "Mine Pick: the first five rows can be real boosters opened by your friends in the last 72 hours."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Un pack pioché chez un ami rapporte l'XP d'amitié aux DEUX joueurs, et prévient le propriétaire : « X, ton ami, a pioché <carte> depuis ton booster ».",
+                    "En": "A pack picked at a friend's place gives friendship XP to BOTH players, and tells the owner: “X, your friend, picked <card> from your booster”."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Statistiques et Paramètres : fluidification de la mise en page.",
+                    "En": "Statistics and Settings: Page style fix."
                 }
             },
             {
@@ -1447,6 +1489,14 @@
                 "Text": {
                     "Fr": "Les Allays Sparks s'essoufflent, ils disparaîtront le 7 décembre, laissant 20 sparks classiques derrière eux.",
                     "En": "Allay Sparks are running out of steam: they'll disappear on December 7, leaving behind 20 classic Sparks."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Un p'tit code pour un booster gratos ? SP1D3RPIGL1N",
+                    "En": "A tiny code for a free booster? SP1D3RPIGL1N"
                 }
             },
             {

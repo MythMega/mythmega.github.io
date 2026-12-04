@@ -1331,28 +1331,44 @@ export class SocialManager {
   /**
    * Performs one worker request and normalizes its failures.
    *
+   * `timeoutMs` gives the request a deadline: a worker that never answers must not hold the caller
+   * forever (the board of the Mine Pick waits for the friend packs, and a request hanging there
+   * blocks the picks with it).
+   *
    * @param {string} path - Path beginning with `/`, query string included when there is one.
-   * @param {RequestInit} [options] - Fetch options.
+   * @param {RequestInit & {timeoutMs?: number}} [options] - Fetch options, plus the deadline in ms.
    * @returns {Promise<object>} The parsed JSON payload.
-   * @throws {SocialError} On a network failure or a non-2xx response.
+   * @throws {SocialError} On a network failure, a timeout or a non-2xx response.
    */
   async request(path, options = {}) {
-    const method = String(options.method ?? 'GET').toUpperCase();
+    const { timeoutMs = 0, ...init } = options;
+    const method = String(init.method ?? 'GET').toUpperCase();
     const requestLine = `${method} ${path.split('?')[0]}`;
+    const controller = timeoutMs > 0 ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     let response;
     try {
       response = await fetch(`${SOCIAL_API_BASE_URL}${path}`, {
         cache: 'no-store',
-        ...options,
+        ...init,
+        ...(controller ? { signal: controller.signal } : {}),
       });
     } catch (error) {
+      const timedOut = controller !== null && controller.signal.aborted;
       const failure = new SocialError(
         SOCIAL_ERROR_CODES.NETWORK,
-        'The social server is unreachable.',
+        timedOut
+          ? 'The social server did not answer in time.'
+          : 'The social server is unreachable.',
         { status: null }
       );
-      this.reportRequestFailure(failure, `${requestLine} → aucune réponse`);
+      this.reportRequestFailure(
+        failure,
+        `${requestLine} → ${timedOut ? 'délai dépassé' : 'aucune réponse'}`
+      );
       throw failure;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
     }
 
     let payload = null;

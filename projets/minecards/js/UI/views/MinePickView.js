@@ -54,6 +54,7 @@ import { getRarityLabel } from '../../classes/Card.js';
 import animationManager from '../../utils/AnimationManager.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
+import { safeSocialAssetPath } from '../../business/SocialManager.js';
 
 /** View name, matching `data-view="minepick"` in `index.html`. */
 export const MINE_PICK_VIEW_NAME = 'minepick';
@@ -157,6 +158,8 @@ export class MinePickView {
     this.isInitialized = false;
     /** @type {boolean} True when the view is the active one. */
     this.isActive = false;
+    /** @type {boolean} True while `reload()` is reading the board. */
+    this.isReloading = false;
     /** @type {Record<string, object>} Boosters already used today, by board index. */
     this.picksByBooster = {};
     /** @type {number} Remaining picks of the day, as last read from the manager. */
@@ -332,6 +335,18 @@ export class MinePickView {
         });
       })
     );
+    // Everything the board shows for a day goes through this event: the packs that land, and the
+    // rollover announced at UTC midnight with no pack. The rows therefore follow the day without
+    // the player leaving the view. A pack being played is left alone (its cards own the screen, and
+    // `backToBoard()` rebuilds the list), and a reload already in flight will show the day itself.
+    this.unsubscribers.push(
+      eventBus.on(EVENTS.FRIEND_PICKS_UPDATED, () => {
+        if (!this.isActive || this.isReloading || this.boosterIndex !== null) return;
+        void this.reload().catch((error) => {
+          console.warn('[MinePickView] The friend packs could not be shown.', error);
+        });
+      })
+    );
     // An imported save carries ANOTHER uuid: the board of the day changes with it.
     this.unsubscribers.push(
       eventBus.on(EVENTS.SAVE_IMPORTED, () => {
@@ -348,6 +363,7 @@ export class MinePickView {
    * @throws {Error} When the board or the state cannot be read.
    */
   async reload() {
+    this.isReloading = true;
     this.setFeedback(null);
     this.setLoading(true);
     try {
@@ -365,6 +381,7 @@ export class MinePickView {
       console.error('[MinePickView] The Mine Pick board could not be loaded.', error);
       this.setFeedback('minepick.error.board', 'error');
     } finally {
+      this.isReloading = false;
       this.setLoading(false);
     }
   }
@@ -497,6 +514,9 @@ export class MinePickView {
     title.className = 'minepick__booster-name';
     // The ten packs often share one extension: the number is what tells two lines apart.
     title.textContent = i18n.t('minepick.stage.title', { index: entry.index + 1, name });
+    // A pack of a friend says whose it is: the avatar and the pseudo are the whole point of the row,
+    // and the player must know who the XP goes to before spending a pick on it.
+    if (entry.friend) head.appendChild(this.buildFriendLine(entry.friend));
     const stateLine = document.createElement('p');
     stateLine.className = 'minepick__row-state';
     stateLine.textContent = selected
@@ -557,6 +577,64 @@ export class MinePickView {
       return i18n.t('minepick.board.locked');
     }
     return i18n.t('minepick.board.count', { cards: entry.cards.length });
+  }
+
+  /**
+   * Builds the identity line of a pack that comes from a followed player.
+   *
+   * The avatar path is untrusted (it comes from a published card, through the worker), so it goes
+   * through `safeSocialAssetPath`, exactly like the avatar of the Follow List; a dead path leaves
+   * the initial of the pseudo instead of a broken image. Nothing here is clickable: the row itself
+   * is the interaction, and the name is only information.
+   *
+   * @param {{uuid: string, username: string, avatar: string}} friend - Player the pack comes from.
+   * @returns {HTMLElement} The `<p>` of the row.
+   */
+  buildFriendLine(friend) {
+    const line = document.createElement('p');
+    line.className = 'minepick__friend';
+
+    const avatar = document.createElement('span');
+    avatar.className = 'minepick__friend-avatar';
+    const path = safeSocialAssetPath(friend?.avatar);
+    if (path !== '') {
+      const image = document.createElement('img');
+      image.className = 'minepick__friend-image';
+      image.src = path;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      // A path can be usable and the file gone (an icon removed from the assets): the row must then
+      // show the initial too, instead of an empty circle or the browser's broken-image glyph.
+      image.addEventListener('error', () => {
+        image.remove();
+        MinePickView.showInitial(avatar, friend?.username);
+      });
+      avatar.appendChild(image);
+    } else {
+      MinePickView.showInitial(avatar, friend?.username);
+    }
+
+    const name = document.createElement('span');
+    name.className = 'minepick__friend-name';
+    name.textContent = i18n.t('minepick.friend.label', {
+      name: friend?.username || i18n.t('minepick.friend.unknown'),
+    });
+
+    line.append(avatar, name);
+    return line;
+  }
+
+  /**
+   * Writes the initial of a pseudo inside the avatar circle: the fallback of a missing icon.
+   *
+   * @param {HTMLElement} avatar - The avatar element of the friend line.
+   * @param {string} username - Pseudo of the player the pack comes from.
+   * @returns {void}
+   */
+  static showInitial(avatar, username) {
+    avatar.textContent = String(username ?? '').trim().charAt(0).toUpperCase() || '?';
+    avatar.classList.add('minepick__friend-avatar--initial');
   }
 
   /**
@@ -1247,6 +1325,14 @@ export class MinePickView {
     const parts = [i18n.t('minepick.result.kept', { name, rarity })];
     if (result.isNew) parts.push(i18n.t('minepick.result.new'));
     if (result.godpack) parts.push(i18n.t('minepick.result.godpack'));
+    if (result.friend && Number.isFinite(result.friendXp) && result.friendXp > 0) {
+      parts.push(
+        i18n.t('minepick.result.friend', {
+          name: result.friend.username || i18n.t('minepick.friend.unknown'),
+          xp: result.friendXp,
+        })
+      );
+    }
     parts.push(i18n.t('minepick.result.remaining', { count: result.remaining }));
     this.resultElement.textContent = parts.join(' · ');
     this.resultElement.hidden = false;

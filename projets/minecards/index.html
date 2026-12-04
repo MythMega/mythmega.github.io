@@ -258,14 +258,14 @@
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
   <link rel="stylesheet" href="css/views/collection.css?v=f51fbd617d">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
-  <link rel="stylesheet" href="css/views/stats.css?v=8c9b1e5211">
-  <link rel="stylesheet" href="css/views/minepick.css?v=ed9120335b">
+  <link rel="stylesheet" href="css/views/stats.css?v=1030facd62">
+  <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
   <link rel="stylesheet" href="css/views/mineblock.css?v=a6a86514ec">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
-  <link rel="stylesheet" href="css/views/settings.css?v=0d489cd69d">
+  <link rel="stylesheet" href="css/views/settings.css?v=aa465aefc4">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
@@ -279,7 +279,7 @@
   <link rel="stylesheet" href="css/components/generated-card.css?v=a58e907671">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
   <link rel="stylesheet" href="css/components/price.css?v=fc40f47afd">
-  <link rel="stylesheet" href="css/components/changelog-popup.css?v=06e68710c7">
+  <link rel="stylesheet" href="css/components/changelog-popup.css?v=486d932eba">
   <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
@@ -2190,6 +2190,13 @@
                   <span class="switch__state" data-settings-notification-trade-state></span>
                 </button>
               </div>
+              <div class="settings__toggle">
+                <span class="settings__toggle-label" data-i18n="settings.notifications.friend">Picks d'amis</span>
+                <button type="button" class="switch" data-settings-notification-friend role="switch" aria-checked="true" data-i18n-aria-label="settings.notifications.friend">
+                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                  <span class="switch__state" data-settings-notification-friend-state></span>
+                </button>
+              </div>
             </div>
             <p class="settings__help" data-info-hint="settings-notifications" data-i18n="settings.notifications.help">Choisissez ce que le jeu annonce en haut de l'écran. Les messages d'action (un achat, une sauvegarde) ne sont pas concernés.</p>
             <!-- Moved after the panel help so both sentences read in order inside the "i" popover;
@@ -3788,7 +3795,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=63a2b2fdf5"></script>
+  <script type="module" src="js/app.js?v=8f8f87df18"></script>
 
 </body>
 </html>

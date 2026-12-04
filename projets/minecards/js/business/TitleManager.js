@@ -42,6 +42,7 @@
 
 import { configLoader } from '../utils/ConfigLoader.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
+import { announceUnreleasedSets, splitSetsByRelease } from './SetSchedule.js';
 
 /** Sources of a title, and therefore of its unlock condition. */
 export const TITLE_SOURCES = Object.freeze({
@@ -149,9 +150,9 @@ export class TitleManager {
    * @throws {Error} When the level list cannot be read.
    */
   async readCatalog() {
-    const [{ defaultPath, directory }, { sets }] = await Promise.all([
+    const [{ defaultPath, directory }, cardSets] = await Promise.all([
       configLoader.getTitleSettings(),
-      configLoader.getBoosterSettings(),
+      configLoader.getCardSets(),
     ]);
 
     const levelRaw = await TitleManager.fetchJson(defaultPath);
@@ -163,7 +164,12 @@ export class TitleManager {
     const byTrophy = new Map();
     const collection = [];
 
-    for (const setId of sets) {
+    // A set still to come ships no title file on purpose: one INFO says why, instead of a warning
+    // about a catalogue that is missing by design.
+    const { released, upcoming } = splitSetsByRelease(cardSets);
+    announceUnreleasedSets('TitleManager', upcoming, 'its unlockable titles');
+
+    for (const setId of released) {
       const path = `${directory}/${setId}.json`;
       let file = null;
       try {

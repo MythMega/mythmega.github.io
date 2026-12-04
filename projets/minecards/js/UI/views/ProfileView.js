@@ -40,6 +40,7 @@ import { decodeBinderCode } from '../../utils/BinderCode.js';
 import TrophyDetail, { TROPHY_UNPIN_ICON } from '../components/TrophyDetail.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
+import { getRarityAppearance } from '../../utils/CardGenerateManager.js';
 import ProfileCard, {
   PROFILE_CARD_DEFAULT_LAYOUT,
   PROFILE_CARD_LAYOUT_ORDER,
@@ -2859,7 +2860,10 @@ export class ProfileView {
 
       const symbol = document.createElement('span');
       symbol.className = 'profile-card-panel__rarity-symbol';
-      symbol.textContent = rarity.symbol;
+      // The symbol is the one the custom card builder gives that rarity (shipped: 👑 for the
+      // legendary one), so the choice shows the very symbol the card will wear. The constant of
+      // `ProfileCard` is only the fallback of a configuration that cannot be read.
+      symbol.textContent = getRarityAppearance(entry.rarity).symbol || rarity.symbol;
       symbol.setAttribute('aria-hidden', 'true');
       button.appendChild(symbol);
 

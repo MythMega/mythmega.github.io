@@ -12,6 +12,14 @@
  *   already picked from stays in the list with the card that was kept and can not be picked again
  *   the same day, so the choices really run out before the ten rows do.
  *
+ * THE PACKS OF THE FRIENDS
+ *   The first rows of the board may be packs a FOLLOWED player really opened (see
+ *   `FriendPickManager`): they replace the simulated packs of the top of the list, never add rows, so
+ *   the board keeps `boosterCount` entries and the same three picks. A friend pack is played exactly
+ *   like any other row, and the card that comes out of it credits the friendship with that player
+ *   with `1 + rarity` XP (`FriendshipManager.recordPackPicks()`). The simulated packs the friend packs
+ *   replaced keep filling what is left: fewer than five friend packs still give ten rows.
+ *
  * THE PACKS ARE REAL
  *   A simulated pack is drawn by the SAME `GachaEngine`, with the SAME rarity table (including the
  *   per-extension override) and the SAME `boosters.cardsPerBooster` / `boosters.godpackChancePercent`
@@ -54,6 +62,43 @@ import { CARD_RARITY } from '../classes/Card.js';
 
 /** Source carried by the `CARDS_OBTAINED` event of a picked card. */
 export const MINE_PICK_SOURCE = 'minepick';
+
+/**
+ * Modules of the friend picks, loaded on demand.
+ *
+ * They are NOT imported at the top of this file on purpose. `FriendPickManager` reaches the social
+ * hub (`SocialManager`), which already depends on the binders and on the trophies, and the trophies
+ * depend on THIS manager: a static import closes that cycle, and the singleton of `BinderManager`
+ * then runs before `TrophyManager` is initialized (a test importing this file crashed on it). A
+ * dynamic import keeps the dependency one-way and costs one promise the first time.
+ *
+ * @type {Promise<object>|null}
+ */
+let friendPicksModule = null;
+
+/** @type {Promise<object>|null} */
+let friendshipModule = null;
+
+/**
+ * Loads `FriendPickManager` (the packs of the followed players).
+ *
+ * @returns {Promise<object>} The shared manager.
+ */
+async function loadFriendPickManager() {
+  if (!friendPicksModule) friendPicksModule = import('./FriendPickManager.js');
+  return (await friendPicksModule).default;
+}
+
+/**
+ * Loads `FriendshipManager` (the XP a pack of a friend pays).
+ *
+ * @returns {Promise<{manager: object, FriendshipManager: object}>} The manager and its class.
+ */
+async function loadFriendship() {
+  if (!friendshipModule) friendshipModule = import('./FriendshipManager.js');
+  const module = await friendshipModule;
+  return { manager: module.default, FriendshipManager: module.FriendshipManager };
+}
 
 /** Error codes raised by this manager. */
 export const MINE_PICK_ERRORS = Object.freeze({
@@ -332,27 +377,108 @@ export class MinePickManager {
     await this.init();
     const day = this.getDay();
     const uuid = await accountManager.getUuid();
+    // The friend packs are read BEFORE the cache check: they are part of what the board shows, so
+    // the day arriving from the worker must rebuild the rows that were simulated until then.
+    const friends = await this.loadFriendEntries();
+    const signature = MinePickManager.buildBoardSignature({ day, uuid, friends });
 
     if (force) {
       this.boardCache = null;
       this.boardPromise = null;
     }
-    if (this.boardCache && this.boardCache.day === day && this.boardCache.uuid === uuid) {
+    if (this.boardCache && this.boardCache.signature === signature) {
       return this.boardCache.board;
     }
     if (this.boardPromise) return this.boardPromise;
 
     this.boardPromise = this.buildBoard({ day, uuid })
       .then((board) => {
-        this.boardCache = { day, uuid, board };
+        // The friend packs take the first rows of the SIMULATED board: the count never changes, so
+        // what is left over still fills the list up to `boosterCount`.
+        const merged = MinePickManager.applyFriendPicks(board, friends);
+        this.boardCache = { signature, board: merged };
         this.boardPromise = null;
-        return board;
+        return merged;
       })
       .catch((error) => {
         this.boardPromise = null;
         throw error;
       });
     return this.boardPromise;
+  }
+
+  /**
+   * Identifies what a board shows, to decide whether the cached one is still valid.
+   *
+   * The seeded packs only depend on the day and the account, but the friend packs arrive from the
+   * worker (and are dropped at midnight): the identifier therefore carries their codes too, so a
+   * board built before they were read is rebuilt once they land.
+   *
+   * @param {object} options - Board identity.
+   * @param {string|null} options.day - Trusted UTC day.
+   * @param {string|null} options.uuid - Account UUID.
+   * @param {Array<object>} options.friends - Friend entries of the board.
+   * @returns {string} The signature.
+   */
+  static buildBoardSignature({ day, uuid, friends }) {
+    const stamps = (Array.isArray(friends) ? friends : []).map(
+      (entry) => `${entry?.friend?.uuid ?? ''}:${entry?.code ?? ''}`
+    );
+    return `${day ?? 'unknown-day'}|${uuid ?? 'no-account'}|${stamps.join(',')}`;
+  }
+
+  /**
+   * Reads the friend packs of the day, resolving them into board entries.
+   *
+   * A failure is not fatal by design: the board is playable with its simulated packs alone.
+   *
+   * @returns {Promise<Array<object>>} The entries, or an empty list when none can be read.
+   */
+  async loadFriendEntries() {
+    try {
+      const friendPickManager = await loadFriendPickManager();
+      return await friendPickManager.getBoardPicks();
+    } catch (error) {
+      console.warn('[MinePickManager] The friend packs could not be read.', error);
+      return [];
+    }
+  }
+
+  /**
+   * Puts the friend packs on top of a simulated board.
+   *
+   * The friend packs REPLACE the first rows instead of being added to them: the board keeps its
+   * `boosterCount` rows, its three picks and its layout, and a day with two friend packs still shows
+   * ten boosters (the remaining eight are simulated). Each entry is given its own seeded shuffle
+   * order, so a reload deals the same friend pack the same way.
+   *
+   * @param {Array<object>} board - Simulated board, in display order.
+   * @param {Array<object>} friends - Entries returned by `FriendPickManager.getBoardPicks()`.
+   * @returns {Array<object>} The board to display.
+   */
+  static applyFriendPicks(board, friends) {
+    const entries = (Array.isArray(friends) ? friends : []).filter(
+      (entry) => entry && Array.isArray(entry.cards) && entry.cards.length > 0
+    );
+    if (!Array.isArray(board) || board.length === 0 || entries.length === 0) return board;
+
+    const limit = Math.min(entries.length, board.length);
+    const merged = board.slice();
+    for (let index = 0; index < limit; index += 1) {
+      const entry = entries[index];
+      merged[index] = {
+        ...entry,
+        index,
+        order:
+          Array.isArray(entry.order) && entry.order.length === entry.cards.length
+            ? entry.order
+            : MinePickManager.buildShuffleOrder(
+                entry.cards.length,
+                createSeededRandom(hashSeed(`${entry.code ?? entry.setId}|order|${index}`))
+              ),
+      };
+    }
+    return merged;
   }
 
   /**
@@ -474,9 +600,11 @@ export class MinePickManager {
    * @param {number} boosterIndex - Position of the booster on the board (0-based).
    * @param {number} cardIndex - Position of the card inside that booster (0-based).
    * @returns {Promise<{card: object, isNew: boolean, quantity: number, remaining: number,
-   *   setId: string, setName: string, revealed: Array<object>, order: number[], godpack: boolean}>}
+   *   setId: string, setName: string, revealed: Array<object>, order: number[], godpack: boolean,
+   *   friend: {uuid: string, username: string, avatar: string}|null, friendXp: number}>}
    *   The committed pick. `revealed` lists the whole pack and `order` the position of each card on
-   *   screen, so the view can turn the other cards over where they stand.
+   *   screen, so the view can turn the other cards over where they stand. `friend` and `friendXp`
+   *   are set when the pack came from a followed player (the XP it just credited them).
    * @throws {MinePickError} With `NO_PICK_LEFT`, `ALREADY_PICKED`, `UNKNOWN_BOOSTER` or
    *   `UNKNOWN_CARD`.
    * @throws {Error} When the transaction fails.
@@ -615,6 +743,43 @@ export class MinePickManager {
     // Pick never shows the post-trade dialog.
     await wishlistManager.consumeGained([card.uniqueKey]);
 
+    // A pack of a friend pays the friendship behind it (`1 + rarity`). The pick is already
+    // committed, so this is bookkeeping: a failure is logged and never turns the pick into an
+    // error the player could not do anything about.
+    let friendXp = 0;
+    if (entry.friend) {
+      try {
+        const { manager: friendshipManager, FriendshipManager } = await loadFriendship();
+        const friendPickManager = await loadFriendPickManager();
+        const stored = await friendshipManager.recordPackPicks([
+          { uuid: entry.friend.uuid, rarity: card.rarity },
+        ]);
+        if (!stored) {
+          // Nothing is announced and nothing is reported: the owner must not gain an XP this side
+          // never got, the two halves of a friendship stay equal.
+          console.warn('[MinePickManager] The friendship XP of the friend pack was not stored.');
+        } else {
+          // Only once the XP is really stored: announcing an amount the save does not hold would
+          // show the player a gain they did not get.
+          friendXp = FriendshipManager.packXp(card.rarity);
+          // The pack belongs to somebody else: the pick is reported so the owner is told what left
+          // their pack and credits THEIR side of the same friendship with the same amount.
+          await friendPickManager.recordPick({
+            owner: entry.friend.uuid,
+            code: entry.code,
+            card: { key: card.uniqueKey, name: card.name, rarity: card.rarity },
+            // What this side just credited: the report aligns it on the amount the worker stores.
+            xp: friendXp,
+          });
+        }
+      } catch (error) {
+        console.warn(
+          '[MinePickManager] The friendship XP of the friend pack could not be stored.',
+          error
+        );
+      }
+    }
+
     return {
       card,
       isNew: result.isNew,
@@ -625,6 +790,8 @@ export class MinePickManager {
       revealed: entry.cards,
       order: entry.order,
       godpack: entry.godpack,
+      friend: entry.friend ?? null,
+      friendXp,
     };
   }
 

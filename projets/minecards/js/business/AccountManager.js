@@ -83,6 +83,10 @@ export const USER_STATE_KEYS = Object.freeze({
   // Friendship XP per followed player (see `FriendshipManager`): the trade and like bond behind
   // the friendship stars and the `bestfriend` trophy. Kept in `user_state` so a `.save` carries it.
   FRIENDSHIP: 'friendship',
+  // Packs of the friends the player follows, taken from their recent openings (see
+  // `FriendPickManager`): the five packs of the day, and the identifiers of the ones already
+  // received in the last five days. Kept in `user_state` so a `.save` carries them.
+  FRIEND_PICKS: 'friendPicks',
   // Trades with followed players (see `TradeManager`): the cached Ender Eyes balance, the cards
   // and Sparks currently escrowed, and the statuses already announced.
   TRADES: 'trades',
@@ -273,6 +277,7 @@ export const AUTOSAVE_ACTIONS = Object.freeze({
   CODE: 'redeem',
   TRADE: 'trade',
   MINE_PICK: 'minepick',
+  FRIEND_PICK: 'friendpick',
 });
 
 /** Every autosave trigger, in the order the developer options list them. */

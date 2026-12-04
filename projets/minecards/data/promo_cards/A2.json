@@ -30,14 +30,14 @@
     },
     {
       "Index": "PROMO-A2 / D03",
-      "Name_FR": "Nether Core",
-      "Name_EN": "Nether Core",
-      "Desc_FR": "Dans les premières versions de Minecraft Pocket Edition, le Nether Core remplaçait le Nether.",
-      "Desc_EN": "In the early versions of Minecraft Pocket Edition, the Nether Core replaced the Nether.",
+      "Name_FR": "Nether Reactor",
+      "Name_EN": "Nether Reactor",
+      "Desc_FR": "Dans les premières versions de Minecraft Pocket Edition, le Nether Reactor remplaçait le Nether. Son activation plaçait un chunk du Nether dans l'Overworld.",
+      "Desc_EN": "In the early versions of Minecraft Pocket Edition, the Nether Reactor replaced the Nether. It's activation placed a Nether chunk in Overworld",
       "Rarity": 5,
       "Style": "Press Start 2P (Pixel)",
-    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
-    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/waste-cropped.webp",
+    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/reactor.webp",
       "Layout": "fullart",
       "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D03_fullart.webp"
     }

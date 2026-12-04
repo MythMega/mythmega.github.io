@@ -55,6 +55,8 @@ export const NOTIFICATION_TYPES = Object.freeze({
   QUEST: 'quest',
   /** A trade was proposed, answered, accepted, closed or expired. */
   TRADE: 'trade',
+  /** A followed player took a card from one of the packs of this account. */
+  FRIEND: 'friend',
 });
 
 /** Visual variants, exposed as `data-variant` (an extra accent on top of the type). */

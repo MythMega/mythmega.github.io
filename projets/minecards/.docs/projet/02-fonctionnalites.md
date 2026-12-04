@@ -197,6 +197,26 @@ Vue : `js/UI/views/MinePickView.js`, état via `MinePickManager`. Onglet « Pick
   épuisés ; stockée dans `bonusPicks`, elle survit au reset et n'est dépensée qu'en dernier.
 - La carte gardée est écrite avec l'état de la pioche dans **une seule transaction** et annoncée
   par `CARDS_OBTAINED` (source `minepick`) ; la feature ne touche jamais `stats`.
+- **Packs d'amis** : au premier chargement du jour (ou à minuit UTC), `FriendPickManager` tire cinq
+  amis parmi les joueurs suivis (un même joueur peut revenir) et demande au worker un pack **réel**
+  de chacun, ouvert il y a **moins de 72 h**. Ils prennent les **lignes 1 à 5** et remplacent les
+  packs simulés — le plateau garde ses dix lignes, donc ses trois pioches et sa mise en page. Chaque
+  ligne porte l'avatar et le pseudo du joueur ; piocher dedans crédite `1 + rareté` XP à cette
+  amitié (`FriendshipManager.recordPackPicks`). Le pack se joue sur l'appareil du pioché, mais
+  appartient à l'autre : la pioche est **rapportée** au worker (`POST /picks/selected`, une carte par
+  pack et par joueur), qui refuse un code qui n'est pas une ouverture du propriétaire et stocke l'XP
+  (`1 + rareté`). La rareté est celle que l'ouverture a enregistrée **avec** la carte, jamais celle
+  du corps de la pioche : un client qui gonfle la rareté ne gagne rien. Le propriétaire lit ses pioches (`GET /picks/selected`), crédite **la même** XP
+  d'amitié — celle stockée, jamais recalculée — reçoit la notification « X, ton ami, a pioché <carte>
+  depuis ton booster » (`FRIEND_PICK_TAKEN`, type de notification `friend`) puis acquitte
+  (`POST /picks/selected/read`). Un rapport qui ne peut pas partir attend dans `friendPicks.outbox`
+  et repart au démarrage suivant ; un refus définitif (4xx) est abandonné.
+- **Mémoire des packs reçus** : leurs codes sont gardés **cinq jours** et renvoyés au worker, qui ne
+  propose jamais deux fois le même pack. Le worker n'ayant pas accès à la sauvegarde en ligne (un
+  blob déflaté), le client lui envoie ses dix dernières ouvertures (`POST /picks/openings`, écriture
+  idempotente par `(uuid, code)`) à chaque ouverture et au démarrage.
+- **Sauvegarde** : l'état du jour est écrit dans `user_state["friendPicks"]`, puis poussé en ligne par
+  la sauvegarde automatique, avec son propre interrupteur (`friendpick`) dans les options développeur.
 
 ## 7. Mine
 

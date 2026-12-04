@@ -613,7 +613,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS = Object.freeze({
   // `AccountManager.updateSettings()` even though the settings screen offers it, which is what made
   // the "quest" and "trade" switches answer "settings could not be saved": the shipped list has to
   // follow the file it validates.
-  types: Object.freeze(['collection', 'experience', 'title', 'quest', 'trade']),
+  types: Object.freeze(['collection', 'experience', 'title', 'quest', 'trade', 'friend']),
 });
 
 /**
@@ -1720,8 +1720,8 @@ export class ConfigLoader {
    *
    * @param {object} [options] - Load options.
    * @param {boolean} [options.force=false] - Re-fetch the file even when a cached copy exists.
-   * @returns {Promise<Array<{id: number, version: string, title: Record<string, string>,
-   *   notes: Array<{type: string, label: string, important: boolean,
+   * @returns {Promise<Array<{id: number, date: string|null, version: string,
+   *   title: Record<string, string>, notes: Array<{type: string, label: string, important: boolean,
    *   text: Record<string, string>}>}>>} The versions, newest first.
    * @throws {Error} When the file cannot be fetched or is not valid JSON.
    */
@@ -1771,8 +1771,8 @@ export class ConfigLoader {
    * Cleans a raw release-note payload and orders it from the newest version to the oldest.
    *
    * @param {unknown} payload - Parsed content of `settings/changelog.json`.
-   * @returns {Array<{id: number, version: string, title: Record<string, string>,
-   *   notes: Array<object>}>} The versions.
+   * @returns {Array<{id: number, date: string|null, version: string,
+   *   title: Record<string, string>, notes: Array<object>}>} The versions.
    */
   static normalizeChangelog(payload) {
     const entries = Array.isArray(payload) ? payload : [];
@@ -1790,6 +1790,7 @@ export class ConfigLoader {
       versions.push({
         // `Id` orders the versions; a file that forgets one still keeps its declaration order.
         id: Number.isInteger(entry.Id) ? entry.Id : position + 1,
+        date: ConfigLoader.normalizeChangelogDay(entry.Date),
         version,
         title: ConfigLoader.normalizeChangelogTitle(entry.Titles),
         notes: rawNotes.map((note) => ConfigLoader.normalizeChangelogNote(note)).filter(Boolean),
@@ -1819,6 +1820,37 @@ export class ConfigLoader {
       localized[key] = value.trim();
     });
     return localized;
+  }
+
+  /**
+   * Reads the release day of one changelog version.
+   *
+   * The file dates its versions `DD-MM-YYYY` (the form its first two versions carry); `YYYY-MM-DD`
+   * and slashes are accepted too, so a note written by hand cannot fail over punctuation. The day
+   * comes back as `YYYY-MM-DD`, the shape `I18n.formatUtcDay()` and the release age work on; a day
+   * that does not exist (`2026-02-31`) is refused instead of rolling into March.
+   *
+   * @param {unknown} value - Raw `Date` of a version.
+   * @returns {string|null} The day, or null when it is missing or unreadable.
+   */
+  static normalizeChangelogDay(value) {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (text === '') return null;
+
+    const yearFirst = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+    const dayFirst = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text);
+    let year;
+    let month;
+    let day;
+    if (yearFirst) [, year, month, day] = yearFirst;
+    else if (dayFirst) [, day, month, year] = dayFirst;
+    else return null;
+
+    const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    const time = Date.parse(`${iso}T00:00:00.000Z`);
+    if (!Number.isFinite(time)) return null;
+    // A day the calendar does not hold would be shown as the month after: refuse it instead.
+    return new Date(time).toISOString().slice(0, 10) === iso ? iso : null;
   }
 
   /**

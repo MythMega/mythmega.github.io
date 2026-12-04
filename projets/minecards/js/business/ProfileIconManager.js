@@ -31,6 +31,7 @@
 
 import { configLoader } from '../utils/ConfigLoader.js';
 import boosterManager from './BoosterManager.js';
+import { announceUnreleasedSets, splitSetsByRelease } from './SetSchedule.js';
 
 /** Sources of an avatar: the ones everyone has, and the ones a trophy grants. */
 export const PROFILE_ICON_SOURCES = Object.freeze({
@@ -155,9 +156,9 @@ export class ProfileIconManager {
    * @throws {Error} When a shared list cannot be read.
    */
   async readCatalog() {
-    const [{ defaultPath, unlockablePath, directory }, { sets }] = await Promise.all([
+    const [{ defaultPath, unlockablePath, directory }, cardSets] = await Promise.all([
       configLoader.getProfileIconSettings(),
-      configLoader.getBoosterSettings(),
+      configLoader.getCardSets(),
     ]);
 
     const [defaultRaw, unlockableRaw] = await Promise.all([
@@ -165,8 +166,13 @@ export class ProfileIconManager {
       ProfileIconManager.fetchJson(unlockablePath),
     ]);
 
+    // A set still to come ships no icon file on purpose: one INFO says why, instead of a warning
+    // about a catalogue that is missing by design.
+    const { released, upcoming } = splitSetsByRelease(cardSets);
+    announceUnreleasedSets('ProfileIconManager', upcoming, 'its unlockable icons');
+
     const trophies = new Map();
-    for (const setId of sets) {
+    for (const setId of released) {
       const path = `${directory}/${setId}.json`;
       let file = null;
       try {

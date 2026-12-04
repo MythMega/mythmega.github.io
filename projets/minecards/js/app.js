@@ -89,6 +89,7 @@ import autoClaimManager from './business/AutoClaimManager.js';
 import dailyRewardManager from './business/DailyRewardManager.js';
 import levelRewardManager from './business/LevelRewardManager.js';
 import autosaveManager from './business/AutosaveManager.js';
+import friendPickManager from './business/FriendPickManager.js';
 import changelogManager from './business/ChangelogManager.js';
 import socialManager from './business/SocialManager.js';
 import tradeManager, { TRADE_MAX_ENDER_EYES } from './business/TradeManager.js';
@@ -709,6 +710,10 @@ export class App {
     // first screen lets the player act, not when the quests dialog is first opened.
     illagerQuestManager.start();
     autosaveManager.start();
+    // The friend packs of the Mine Pick: the openings of this account travel to the worker (the
+    // last ten are sent again at boot, so a missed upload repairs itself), and the packs of the
+    // day are read on the first load of the day.
+    friendPickManager.start();
     // The two dots of the menu are a decoration: their files (the daily chapter, the changelog)
     // are read beside the boot and light the dot when they arrive, never before the player can act.
     void this.refreshDailyRewardBadge();

@@ -189,6 +189,9 @@ export class GameNotifier {
       this.unsubscribers.push(
         eventBus.on(EVENTS.ILLAGER_QUEST_AVAILABLE, (payload) => this.handleQuestAvailable(payload))
       );
+      this.unsubscribers.push(
+        eventBus.on(EVENTS.FRIEND_PICK_TAKEN, (payload) => this.handleFriendPickTaken(payload))
+      );
       this.log('Event subscriptions registered.');
     }
 
@@ -221,6 +224,37 @@ export class GameNotifier {
     this.level = null;
     this.center.clear();
     this.log('Notifications released.');
+  }
+
+  /**
+   * Announces a card a followed player took from one of the packs of this account.
+   *
+   * The pack was opened by somebody else, so this is news and not a gain the player made: the
+   * wording says who took what, and the friendship XP it pays was already credited by
+   * `FriendPickManager` before the event was emitted.
+   *
+   * @param {object} payload - `FRIEND_PICK_TAKEN` payload.
+   * @param {{uuid: string, username: string}} [payload.picker] - Player who took the card.
+   * @param {string} [payload.cardName] - Card they took, already resolved in the reader's language.
+   * @returns {void}
+   */
+  handleFriendPickTaken(payload) {
+    const name =
+      typeof payload?.picker?.username === 'string' ? payload.picker.username.trim() : '';
+    const card =
+      typeof payload?.cardName === 'string' && payload.cardName.trim() !== ''
+        ? payload.cardName.trim()
+        : i18n.t('notif.friend.unknownCard');
+
+    // Without a known pseudo the sentence needs its anonymous shape: a placeholder like "Un ami"
+    // in the `{name}` slot would read "Un ami, ton ami, a pioché …".
+    this.center.push({
+      type: NOTIFICATION_TYPES.FRIEND,
+      title:
+        name === ''
+          ? i18n.t('notif.friend.pickAnonymous', { card })
+          : i18n.t('notif.friend.pick', { name, card }),
+    });
   }
 
   /**

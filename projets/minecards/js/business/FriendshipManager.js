@@ -38,6 +38,9 @@ export const FRIENDSHIP_XP_PER_RARITY = 10;
 /** XP granted by one like, sent or received. */
 export const FRIENDSHIP_LIKE_XP = 1;
 
+/** Base XP of a card picked from the pack of a friend (`1 + rarity`, see `packXp()`). */
+export const FRIENDSHIP_PACK_XP = 1;
+
 /** Tiers used when `settings/global_trophy.json` cannot be read. */
 export const DEFAULT_FRIENDSHIP_TIERS = Object.freeze([
   Object.freeze({ rarity: 'bronze', target: 25 }),
@@ -445,6 +448,89 @@ export class FriendshipManager {
       state.tradeIds = trimTradeIds(state.tradeIds);
       return changed;
     });
+  }
+
+  /**
+   * XP a card picked from the pack of a friend pays: `1 + rarity`.
+   *
+   * Pure arithmetic, so the Mine Pick can announce the exact gain it asked for while
+   * `recordPackPicks()` credits the very same number: a legendary is worth more than a common, one
+   * pack per day per friend at most, and the tiers are the ones of the trades.
+   *
+   * @param {unknown} rarity - Rarity of the picked card (1 to 6).
+   * @returns {number} The XP granted, at least 1.
+   */
+  static packXp(rarity) {
+    const value = Math.max(0, Math.trunc(Number(rarity) || 0));
+    return FRIENDSHIP_PACK_XP + value;
+  }
+
+  /**
+   * Credits the cards picked from the packs of the followed players.
+   *
+   * A Mine Pick row that comes from a friend pays `1 + rarity` XP to THEIR friendship: the pack is
+   * a gift they made without knowing it, and the stars of the friendship are what that gesture
+   * feeds. The same balance as a trade ("best XP of the account") is raised by `persist()`, so the
+   * `bestfriend` trophy follows without any extra counter.
+   *
+   * `persist()` logs a failed write instead of throwing, so the gains are checked against what the
+   * save really holds. A caller that ANNOUNCES the amount (the Mine Pick, the card taken from a
+   * pack) therefore has to wait for `true`: showing an XP the save does not carry would promise the
+   * player a gain they never got.
+   *
+   * @param {Array<{uuid: string, rarity: number, xp?: number}>} entries - Picks to credit. `xp` is
+   *   the amount the worker stored for that pick; it wins over `1 + rarity` so the two players of a
+   *   friendship always add the very same number, even if the formula changes later.
+   * @returns {Promise<boolean>} True when every gain is stored.
+   */
+  async recordPackPicks(entries) {
+    // The gains are worked out ONCE: the write and the check that follows use the same numbers.
+    const gains = (Array.isArray(entries) ? entries : [])
+      .filter((entry) => entry && typeof entry.uuid === 'string' && entry.uuid.trim() !== '')
+      .map(({ uuid, rarity, xp }) => ({
+        id: uuid.trim(),
+        gain: Number.isInteger(xp) && xp > 0 ? xp : FriendshipManager.packXp(rarity),
+      }));
+    if (gains.length === 0) return false;
+
+    const before = await this.getXpMap();
+    await this.mutate((state) => {
+      gains.forEach(({ id, gain }) => {
+        state.xp[id] = (state.xp[id] ?? 0) + gain;
+      });
+      return true;
+    });
+    const after = await this.getXpMap();
+    return gains.every(({ id, gain }) => (after[id] ?? 0) >= (before[id] ?? 0) + gain);
+  }
+
+  /**
+   * Aligns this side of a friendship on the amount the worker stored for a pick.
+   *
+   * The picker credits its own catalogue rarity BEFORE the report leaves the device (`1 + rarity`),
+   * so the pick never waits for the network. A pack the worker prices differently, typically one
+   * uploaded before the rarities travelled with its cards and therefore paid the floor, would leave
+   * the two players of the friendship with different totals: this shift is what brings them back to
+   * the very same number, which is what the feature promises.
+   *
+   * @param {string} uuid - Player whose friendship with this account is aligned.
+   * @param {number} delta - Signed difference to apply, in XP.
+   * @returns {Promise<boolean>} True when the shifted total is really stored.
+   */
+  async alignPackXp(uuid, delta) {
+    const id = typeof uuid === 'string' ? uuid.trim() : '';
+    const change = Math.trunc(Number(delta));
+    if (id === '' || !Number.isInteger(change) || change === 0) return false;
+
+    const before = await this.getXpMap();
+    // A friendship never goes negative: a pack cannot ask for more than it gave.
+    const target = Math.max(0, (before[id] ?? 0) + change);
+    await this.mutate((state) => {
+      state.xp[id] = target;
+      return true;
+    });
+    const after = await this.getXpMap();
+    return (after[id] ?? 0) === target;
   }
 
   /**

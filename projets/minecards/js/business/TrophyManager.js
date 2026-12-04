@@ -43,6 +43,7 @@ import { storageRepository, STORES } from '../models/StorageRepository.js';
 import { configLoader } from '../utils/ConfigLoader.js';
 import { truncatePercent } from '../utils/Percent.js';
 import boosterManager, { buildCollectionTimestamp } from './BoosterManager.js';
+import { announceUnreleasedSets, splitSetsByRelease } from './SetSchedule.js';
 import miningManager from './MiningManager.js';
 import minePickManager from './MinePickManager.js';
 import profileManager from './ProfileManager.js';
@@ -375,9 +376,9 @@ export class TrophyManager {
    * @throws {Error} When a shared tier file cannot be read.
    */
   async readCatalog() {
-    const [{ directory, boostersConfigPath, globalConfigPath }, { sets }] = await Promise.all([
+    const [{ directory, boostersConfigPath, globalConfigPath }, cardSets] = await Promise.all([
       configLoader.getTrophySettings(),
-      configLoader.getBoosterSettings(),
+      configLoader.getCardSets(),
     ]);
 
     const [boosters, global] = await Promise.all([
@@ -385,8 +386,13 @@ export class TrophyManager {
       TrophyManager.fetchJson(globalConfigPath),
     ]);
 
+    // A set that is not released yet ships no trophy file on purpose: its catalogue is read from
+    // its release day, and the skip is announced instead of warned about.
+    const { released, upcoming } = splitSetsByRelease(cardSets);
+    announceUnreleasedSets('TrophyManager', upcoming, 'its collection trophies');
+
     const collection = new Map();
-    for (const setId of sets) {
+    for (const setId of released) {
       const path = `${directory}/${setId}.json`;
       try {
         collection.set(setId, await TrophyManager.fetchJson(path));
@@ -396,7 +402,7 @@ export class TrophyManager {
     }
 
     this.log(
-      `Catalogue loaded: ${sets.length} extension(s) of collection trophies, ` +
+      `Catalogue loaded: ${released.length} extension(s) of collection trophies, ` +
         `${Object.keys(global ?? {}).filter((key) => key !== '_comment').length} global counter(s).`
     );
     return { boosters: boosters ?? {}, global: global ?? {}, collection, directory };

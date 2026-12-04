@@ -13,6 +13,7 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import { formatChangelogAge } from '../../utils/ChangelogDate.js';
 
 /** Kinds of note the game can translate; anything else falls back to the label of the file. */
 const CHANGELOG_TYPES = ['feature', 'fix', 'hotfix', 'qol', 'info'];
@@ -31,6 +32,8 @@ export class ChangelogPopup {
     this.notesElement = null;
     /** @type {HTMLParagraphElement|null} Badge above the title. */
     this.badgeElement = null;
+    /** @type {HTMLElement|null} Release day and its age, under the title. */
+    this.dateElement = null;
     /** @type {HTMLHeadingElement|null} Title (the version). */
     this.titleElement = null;
     /** @type {HTMLParagraphElement|null} Sentence under the title. */
@@ -158,6 +161,10 @@ export class ChangelogPopup {
     title.className = 'modal__title changelog-popup__title';
     title.id = 'changelog-popup-title';
 
+    const date = document.createElement('p');
+    date.className = 'changelog-popup__date';
+    date.hidden = true;
+
     const intro = document.createElement('p');
     intro.className = 'changelog-popup__intro';
 
@@ -178,7 +185,7 @@ export class ChangelogPopup {
     okButton.addEventListener('click', () => this.close());
 
     actions.append(moreButton, okButton);
-    dialog.append(closeButton, badge, title, intro, notes, actions);
+    dialog.append(closeButton, badge, title, date, intro, notes, actions);
     root.appendChild(dialog);
     document.body.appendChild(root);
 
@@ -189,6 +196,7 @@ export class ChangelogPopup {
     this.notesElement = notes;
     this.badgeElement = badge;
     this.titleElement = title;
+    this.dateElement = date;
     this.introElement = intro;
   }
 
@@ -198,8 +206,8 @@ export class ChangelogPopup {
    * The labels are rewritten on every opening: the interface language may have changed since the
    * last time, and the notes themselves are picked per language with a fallback chain.
    *
-   * @param {{version: string, title: Record<string, string>, notes: Array<object>}} version -
-   *   Version to announce.
+   * @param {{version: string, date: string|null, title: Record<string, string>,
+   *   notes: Array<object>}} version - Version to announce.
    * @returns {void}
    */
   render(version) {
@@ -213,6 +221,17 @@ export class ChangelogPopup {
     this.badgeElement.textContent = i18n.t('changelogpopup.badge');
     this.titleElement.textContent = i18n.t('changelogpopup.title', { version: version.version });
     if (title !== '') this.titleElement.textContent += ` · ${title}`;
+
+    const date = typeof version.date === 'string' ? version.date : '';
+    this.dateElement.textContent =
+      date === ''
+        ? ''
+        : `${i18n.formatUtcDay(date, 'short')} · ${formatChangelogAge(
+            date,
+            (key, params) => i18n.t(key, params)
+          )}`;
+    this.dateElement.hidden = date === '';
+
     this.introElement.textContent = i18n.t('changelogpopup.intro');
     this.moreButton.textContent = i18n.t('changelogpopup.more');
     this.okButton.textContent = i18n.t('changelogpopup.close');

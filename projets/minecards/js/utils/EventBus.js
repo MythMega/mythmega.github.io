@@ -138,6 +138,15 @@ export const EVENTS = Object.freeze({
    * pick and whenever the daily allowance rolls over: the Mine Pick screen and the dedicated
    * statistics repaint. The card itself is announced through `CARDS_OBTAINED` (`source: 'minepick'`). */
   MINE_PICK_UPDATED: 'MINE_PICK_UPDATED',
+  /** Payload: `{ day, picks }`. Emitted by `FriendPickManager` once the friend packs of the day are
+   * read from the worker and stored in the save: the Mine Pick board rebuilds its first rows, and
+   * the automatic upload (its own switch) is scheduled. Emitted once per UTC day at most. */
+  FRIEND_PICKS_UPDATED: 'FRIEND_PICKS_UPDATED',
+  /** Payload: `{ picker, cardName, xp }`. Emitted by `FriendPickManager` when the worker returns a
+   * card a followed player took from a pack of THIS account: the friendship of the two players was
+   * credited with the same `xp` on both sides, and `GameNotifier` announces it ("X, ton ami, a pioché
+   * … depuis ton booster"). */
+  FRIEND_PICK_TAKEN: 'FRIEND_PICK_TAKEN',
   /** Payload: `{ recipeId, result, crafted, total }`. Emitted by `CraftManager` once a craft is
    * committed: the crafting table clears its grid and repaints its inventory from it. The Sparks
    * it may grant go through `SPARKS_UPDATED`, the resources and the pearls through

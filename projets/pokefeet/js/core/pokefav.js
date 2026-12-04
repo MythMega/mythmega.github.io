@@ -5,16 +5,18 @@
 // est celui du Pokédex (`data/mons/`) ; le sprite vient des propriétés
 // `Sprite` et `SpriteShiny` de la fiche, et il est rendu sans interpolation.
 //
-// La mise en page du sprite (zoom, plan, ancrage horizontal et vertical) vit
-// dans le cookie `pk_pokefav_layout`, au format `zoom|front|x|y`. Chaque valeur
-// `auto` garde la règle historique ; une valeur entière vient de la popup de
-// placement du profil (-2 … 2, voir `profile.html`).
+// La mise en page de la photo de profil vit dans le cookie
+// `pk_pokefav_layout`, au format `zoom|front|x|y|spriteZoom` : `zoom` agrandit
+// le dresseur, `spriteZoom` le Pokémon. Chaque valeur `auto` garde la règle
+// historique ; une valeur entière vient de la popup de mise en page du profil
+// (-2 … 2, voir `profile.html`).
 const PokefeetPokefav = (function () {
   const COOKIE = 'pk_pokefav';
   const LAYOUT_COOKIE = 'pk_pokefav_layout';
   // Nombre de rencontres nécessaires avant de pouvoir choisir la forme shiny.
   const SHINY_ENCOUNTERS = 5;
-  // Agrandissement du sprite quand `avatar_zoom` est activé.
+  // Agrandissement de la photo du dresseur (`avatar_zoom`) ou du sprite du
+  // Pokémon (`sprite_zoom`) quand leur zoom est activé.
   const ZOOM_SCALE = 1.35;
   // Événement émis quand la mise en page change : le reste du front (autres
   // piles de la page) se met à jour par `setStyle`.
@@ -165,11 +167,14 @@ const PokefeetPokefav = (function () {
     return entry ? { fr: entry.nameFR, en: entry.nameEN } : { fr: '', en: '' };
   }
 
-  // Nettoie une mise en page : `front` vaut true, false ou null (auto) ;
-  // `x`/`y` valent -2 … 2 ou null (auto).
+  // Nettoie une mise en page : `zoom` agrandit le dresseur, `spriteZoom` le
+  // Pokémon ; `front` vaut true, false ou null (auto) ; `x`/`y` valent -2 … 2 ou
+  // null (auto).
   function normalizeStyle(style) {
     const source = style || {};
-    const zoom = source.zoom === true || source.zoom === 1 || source.zoom === '1';
+    const flag = function (value) {
+      return value === true || value === 1 || value === '1';
+    };
     const front = source.front;
     const readPosition = function (value) {
       if (value === undefined || value === null || value === '' || value === 'auto') return null;
@@ -177,7 +182,8 @@ const PokefeetPokefav = (function () {
       return Number.isInteger(parsed) && parsed >= -2 && parsed <= 2 ? parsed : null;
     };
     return {
-      zoom: zoom,
+      zoom: flag(source.zoom),
+      spriteZoom: flag(source.spriteZoom),
       front: front === true || front === 1 || front === '1'
         ? true
         : (front === false || front === 0 || front === '0' ? false : null),
@@ -192,16 +198,25 @@ const PokefeetPokefav = (function () {
       normalized.zoom ? '1' : '0',
       normalized.front === null ? 'auto' : (normalized.front ? '1' : '0'),
       normalized.x === null ? 'auto' : String(normalized.x),
-      normalized.y === null ? 'auto' : String(normalized.y)
+      normalized.y === null ? 'auto' : String(normalized.y),
+      normalized.spriteZoom ? '1' : '0'
     ].join('|');
   }
 
-  // Mise en page choisie sur cet appareil (`zoom|front|x|y`).
+  // Mise en page choisie sur cet appareil (`zoom|front|x|y|spriteZoom`). Un
+  // cookie écrit avant le zoom du Pokémon n'a que quatre champs : son zoom
+  // reste celui du dresseur et le sprite démarre sans agrandissement.
   function getStyle() {
     const raw = getCookie(LAYOUT_COOKIE);
     if (!raw) return normalizeStyle({});
     const parts = raw.split('|');
-    return normalizeStyle({ zoom: parts[0], front: parts[1], x: parts[2], y: parts[3] });
+    return normalizeStyle({
+      zoom: parts[0],
+      front: parts[1],
+      x: parts[2],
+      y: parts[3],
+      spriteZoom: parts[4]
+    });
   }
 
   // Mise en page publiée par un autre joueur (`GET /friends`).
@@ -209,6 +224,7 @@ const PokefeetPokefav = (function () {
     const row = stats || {};
     return normalizeStyle({
       zoom: row.avatar_zoom,
+      spriteZoom: row.sprite_zoom,
       front: row.sprite_front,
       x: row.sprite_x_pos,
       y: row.sprite_y_pos
@@ -222,6 +238,9 @@ const PokefeetPokefav = (function () {
     setCookie(LAYOUT_COOKIE, styleToCookie(normalized));
     document.querySelectorAll('.avatar-stack-sprite').forEach(function (img) {
       sizeSprite(img, normalized);
+    });
+    document.querySelectorAll('.avatar-stack-icon').forEach(function (img) {
+      sizeIcon(img, normalized);
     });
     document.dispatchEvent(new CustomEvent(STYLE_EVENT, { detail: normalized }));
     return normalized;
@@ -249,7 +268,7 @@ const PokefeetPokefav = (function () {
     const settings = profileSettings();
     const base = Math.min(1, img.naturalHeight / settings.maxSpriteHeight);
     const ratio = Math.max(base * settings.spriteScale, settings.minScale) *
-      (layout.zoom ? ZOOM_SCALE : 1);
+      (layout.spriteZoom ? ZOOM_SCALE : 1);
     img.style.height = (ratio * 100).toFixed(1) + '%';
     const clip = img.closest('.avatar-stack-clip');
     const front = layout.front === null ? base <= settings.frontRatio : layout.front;
@@ -260,7 +279,7 @@ const PokefeetPokefav = (function () {
   // Taille et placement du sprite : hauteur proportionnelle au fichier source
   // (`pokefavMaxHeight`) et à la part du cercle voulue (`pokefavSpriteScale`),
   // jamais sous `pokefavMinScale` pour que les petits fichiers restent
-  // lisibles, puis agrandissement optionnel (`avatar_zoom`). Sous
+  // lisibles, puis agrandissement optionnel (`sprite_zoom`). Sous
   // `pokefavFrontRatio`, la couche passe devant la photo tant que
   // `sprite_front` reste automatique.
   function sizeSprite(img, style) {
@@ -277,6 +296,14 @@ const PokefeetPokefav = (function () {
       img.addEventListener('load', apply);
       img.addEventListener('error', function () { img.style.visibility = ''; });
     }
+  }
+
+  // Photo du dresseur : `avatar_zoom` l'agrandit, la couche
+  // `.avatar-stack-icon-clip` la rogne au cercle de la photo.
+  function sizeIcon(img, style) {
+    if (!img) return;
+    const layout = normalizeStyle(style || getStyle());
+    img.style.transform = layout.zoom ? 'scale(' + ZOOM_SCALE + ')' : '';
   }
 
   // Image du sprite : `.avatar-stack-sprite` est ancrée par `sizeSprite`.
@@ -322,7 +349,13 @@ const PokefeetPokefav = (function () {
       this.onerror = null;
       this.src = (typeof PokefeetProfileIcons !== 'undefined') ? PokefeetProfileIcons.defaultPath() : './icon.png';
     };
-    stack.appendChild(icon);
+    // La photo vit dans une couche au cercle de la pile : son zoom est rogné au
+    // bord au lieu de déborder sur la page.
+    const iconClip = document.createElement('div');
+    iconClip.className = 'avatar-stack-icon-clip';
+    iconClip.appendChild(icon);
+    stack.appendChild(iconClip);
+    sizeIcon(icon, layout);
 
     return stack;
   }
@@ -342,6 +375,7 @@ const PokefeetPokefav = (function () {
     setStyle: setStyle,
     styleFromStats: styleFromStats,
     sizeSprite: sizeSprite,
+    sizeIcon: sizeIcon,
     createStack: createStack,
     SHINY_ENCOUNTERS: SHINY_ENCOUNTERS
   };

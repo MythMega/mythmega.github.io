@@ -229,9 +229,10 @@ achats, rééquipe l'icône si elle est débloquée sur l'appareil, reprend le f
 et sa mise en page.
 
 `pokefavLayout` reprend le cookie `pk_pokefav_layout`
-(`{ zoom, front, x, y }`, `null` = automatique) : le zoom, le plan et l'ancrage
-du sprite voyagent donc avec la sauvegarde et sont réappliqués à l'import, y
-compris quand un axe revient à `auto`.
+(`{ zoom, spriteZoom, front, x, y }`, `null` = automatique) : le zoom du
+dresseur, celui du Pokémon, le plan et l'ancrage voyagent donc avec la
+sauvegarde et sont réappliqués à l'import, y compris quand un axe revient à
+`auto`.
 
 ### 6.7 Base de données de test
 

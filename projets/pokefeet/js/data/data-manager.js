@@ -315,8 +315,9 @@ const DataManager = (function () {
       : [];
 
     // Photo de profil : sélection courante, icônes achetées (identifiant + prix),
-    // Pokémon favori (index du Pokédex + forme shiny) et mise en page de son
-    // sprite (zoom, plan, ancrage) — elle voyage avec le profil.
+    // Pokémon favori (index du Pokédex + forme shiny) et mise en page de la
+    // photo (zoom du dresseur et du Pokémon, plan, ancrage) — elle voyage avec
+    // le profil.
     const favorite = (typeof PokefeetPokefav !== 'undefined') ? PokefeetPokefav.getSelected() : null;
     const pokefavLayout = (typeof PokefeetPokefav !== 'undefined')
       ? PokefeetPokefav.getStyle()

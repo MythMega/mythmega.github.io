@@ -12,8 +12,8 @@
   const $ = function (id) { return document.getElementById(id); };
   const state = { payload: null, hashOk: null, origin: '', catalog: null };
   const EMPTY_CATALOG = { challenges: [], themes: [], icons: [], pokemons: [], missing: [] };
-  // Mise en page par défaut du sprite du favori (`auto` = null).
-  const EMPTY_LAYOUT = { zoom: false, front: null, x: null, y: null };
+  // Mise en page par défaut de la photo de profil (`auto` = null).
+  const EMPTY_LAYOUT = { zoom: false, spriteZoom: false, front: null, x: null, y: null };
 
   async function sha256hex(text) {
     const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -544,25 +544,17 @@
     }));
     shinyLabel.appendChild(el('span', null, 'Chromatique'));
 
-    // Mise en page du sprite du favori : mêmes valeurs que la popup du profil
-    // (`auto` = null) et que les colonnes `avatar_zoom`/`sprite_*` du Worker.
+    // Mise en page de la photo : mêmes valeurs que la popup du profil
+    // (`auto` = null) et que les colonnes `avatar_zoom`/`sprite_zoom`/`sprite_*`
+    // du Worker.
     const layout = profile.pokefavLayout || EMPTY_LAYOUT;
     const updateLayout = function (change) {
       profile.pokefavLayout = Object.assign({}, profile.pokefavLayout || EMPTY_LAYOUT, change);
     };
 
-    // Case à cocher : sur la première ligne, avec les autres cases, pour que les
-    // trois listes de mise en page partagent la même ligne de libellés.
-    const zoomLabel = el('label', 'admin-field admin-check');
-    zoomLabel.appendChild(checkboxField(layout.zoom, function (checked) {
-      updateLayout({ zoom: checked });
-    }));
-    zoomLabel.appendChild(el('span', null, 'Agrandir le sprite'));
-
     row.appendChild(iconLabel);
     row.appendChild(favoriteLabel);
     row.appendChild(shinyLabel);
-    row.appendChild(zoomLabel);
     card.appendChild(row);
 
     const layoutRow = el('div', 'admin-row');
@@ -607,6 +599,26 @@
     layoutRow.appendChild(xLabel);
     layoutRow.appendChild(yLabel);
     card.appendChild(layoutRow);
+
+    // Zooms, sur leur propre ligne : les trois listes gardent la même ligne de
+    // libellés et les deux cases restent alignées.
+    const zoomRow = el('div', 'admin-row');
+
+    const trainerZoomLabel = el('label', 'admin-field admin-check');
+    trainerZoomLabel.appendChild(checkboxField(layout.zoom, function (checked) {
+      updateLayout({ zoom: checked });
+    }));
+    trainerZoomLabel.appendChild(el('span', null, 'Agrandir le dresseur'));
+
+    const spriteZoomLabel = el('label', 'admin-field admin-check');
+    spriteZoomLabel.appendChild(checkboxField(layout.spriteZoom, function (checked) {
+      updateLayout({ spriteZoom: checked });
+    }));
+    spriteZoomLabel.appendChild(el('span', null, 'Agrandir le Pokémon'));
+
+    zoomRow.appendChild(trainerZoomLabel);
+    zoomRow.appendChild(spriteZoomLabel);
+    card.appendChild(zoomRow);
 
     const table = el('table', 'admin-table');
     table.appendChild(tableHead(['Photo', 'ID', 'Prix', '']));

@@ -132,7 +132,7 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
         icon: 'default',
         purchases: [],
         pokefav: { index: '25', shiny: false },
-        pokefavLayout: { zoom: false, front: null, x: null, y: null }
+        pokefavLayout: { zoom: false, spriteZoom: true, front: null, x: null, y: null }
       }
     });
     const text = PokefeetSaveEditor.HEADER + '\\nExported: 2026-04-02T00:00:00.000Z\\n---DATA---\\n' + json + '\\n---HASH---\\n' + PokefeetSaveEditor.hash(json) + '\\n';
@@ -203,7 +203,7 @@ const UNLOCK_EDIT_DOWNLOAD_JOURNEY = {
     },
     {
       name: 'l’éditeur admin expose et écrit la mise en page du favori',
-      expression: `(() => { const state = window.__e2eEditor; const before = state.layoutBefore || []; const after = state.layoutAfter; return { ok: before.length === 3 && before[0] === 'auto' && before[1] === 'auto' && !!after && after.x === 2 && after.y === null && after.zoom === false && after.front === null, detail: 'listes ' + JSON.stringify(before) + ' · ' + JSON.stringify(after) }; })()`
+      expression: `(() => { const state = window.__e2eEditor; const before = state.layoutBefore || []; const after = state.layoutAfter; return { ok: before.length === 3 && before[0] === 'auto' && before[1] === 'auto' && !!after && after.x === 2 && after.y === null && after.zoom === false && after.spriteZoom === true && after.front === null, detail: 'listes ' + JSON.stringify(before) + ' · ' + JSON.stringify(after) }; })()`
     }
   ]
 };

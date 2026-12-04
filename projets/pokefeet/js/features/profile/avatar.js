@@ -445,11 +445,11 @@
     renderPokefavGrid();
   }
 
-  // ── Mise en page du sprite ─────────────────────────────────
-  // Le crayon de la photo ouvre cette popup. Chaque flèche modifie le
-  // brouillon `styleDraft`, prévisualisé sur place ; à la fermeture la
-  // configuration part vers le reste du front (cookie + événement) et le profil
-  // est renvoyé en ligne.
+  // ── Mise en page de la photo ──────────────────────────────
+  // Le crayon de la photo ouvre cette popup. Chaque flèche (et chaque case de
+  // zoom) modifie le brouillon `styleDraft`, prévisualisé sur place ; à la
+  // fermeture la configuration part vers le reste du front (cookie + événement)
+  // et le profil est renvoyé en ligne.
   let styleDraft = null;
 
   function currentStyle() {
@@ -477,9 +477,10 @@
   }
 
   function previewStyle(style) {
+    if (typeof PokefeetPokefav === 'undefined') return;
     const sprite = $('pokefavStyleSprite');
-    if (!sprite || sprite.hidden || typeof PokefeetPokefav === 'undefined') return;
-    PokefeetPokefav.sizeSprite(sprite, style);
+    if (sprite && !sprite.hidden) PokefeetPokefav.sizeSprite(sprite, style);
+    PokefeetPokefav.sizeIcon($('pokefavStyleIcon'), style);
   }
 
   function renderStyleState() {
@@ -490,6 +491,8 @@
     if (yValue) yValue.textContent = axisLabel('y', style.y);
     const zoom = $('pokefavStyleZoom');
     if (zoom) zoom.checked = style.zoom;
+    const spriteZoom = $('pokefavStyleSpriteZoom');
+    if (spriteZoom) spriteZoom.checked = style.spriteZoom;
     document.querySelectorAll('#pokefavStyleModal [data-pokefav-front]').forEach(function (button) {
       const value = button.dataset.pokefavFront;
       const active = value === 'auto'
@@ -642,6 +645,12 @@
     }
     const styleZoom = $('pokefavStyleZoom');
     if (styleZoom) styleZoom.addEventListener('change', function () { changeStyle({ zoom: styleZoom.checked }); });
+    const styleSpriteZoom = $('pokefavStyleSpriteZoom');
+    if (styleSpriteZoom) {
+      styleSpriteZoom.addEventListener('change', function () {
+        changeStyle({ spriteZoom: styleSpriteZoom.checked });
+      });
+    }
 
     const pokefavModal = $('pokefavModal');
     const pokefavClose = $('pokefavClose');

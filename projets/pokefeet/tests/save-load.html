@@ -321,7 +321,7 @@
         icon: 'default',
         purchases: [{ id: 'x1', price: 120 }],
         pokefav: { index: '25', shiny: true },
-        pokefavLayout: { zoom: true, front: false, x: 2, y: -1 }
+        pokefavLayout: { zoom: true, spriteZoom: true, front: false, x: 2, y: -1 }
       };
 
       const builtText = PokefeetSaveEditor.serialize(built, '2026-03-03T00:00:00.000Z');
@@ -330,8 +330,8 @@
       check('l’éditeur re-signe le fichier qu’il produit', reread.ok && reread.hashOk === true, reread.error || reread.computedHash);
       const keptLayout = reread.payload.profile ? reread.payload.profile.pokefavLayout : null;
       check('l’éditeur conserve la mise en page du favori',
-        !!keptLayout && keptLayout.zoom === true && keptLayout.front === false &&
-          keptLayout.x === 2 && keptLayout.y === -1,
+        !!keptLayout && keptLayout.zoom === true && keptLayout.spriteZoom === true &&
+          keptLayout.front === false && keptLayout.x === 2 && keptLayout.y === -1,
         JSON.stringify(keptLayout));
       check('le barème de l’éditeur donne 38 points pour ggygr', PokefeetSaveEditor.scoreFromResults(dailyResults) === 38, String(PokefeetSaveEditor.scoreFromResults(dailyResults)));
       check('les résultats du code sont relus à l’identique', PokefeetSaveEditor.codeFromResults(dailyResults) === 'ggygr', PokefeetSaveEditor.codeFromResults(dailyResults));
@@ -362,18 +362,18 @@
           icon: 'default',
           purchases: [],
           pokefav: { index: '25', shiny: true },
-          pokefavLayout: { zoom: true, front: false, x: 2, y: -1 }
+          pokefavLayout: { zoom: true, spriteZoom: true, front: false, x: 2, y: -1 }
         }
       }, '2026-03-05T00:00:00.000Z');
       const layoutImport = await DataManager.importSaveText(layoutText);
       check('une sauvegarde avec mise en page s’importe', layoutImport.ok === true, JSON.stringify(layoutImport));
       check('la mise en page du favori est relue à l’import',
-        getCookie('pk_pokefav_layout') === '1|0|2|-1', String(getCookie('pk_pokefav_layout')));
+        getCookie('pk_pokefav_layout') === '1|0|2|-1|1', String(getCookie('pk_pokefav_layout')));
       const layoutPayload = await DataManager.buildPayloadObj();
       const layoutRound = layoutPayload.profile ? layoutPayload.profile.pokefavLayout : null;
       check('l’export relit la mise en page importée',
-        !!layoutRound && layoutRound.zoom === true && layoutRound.front === false &&
-          layoutRound.x === 2 && layoutRound.y === -1,
+        !!layoutRound && layoutRound.zoom === true && layoutRound.spriteZoom === true &&
+          layoutRound.front === false && layoutRound.x === 2 && layoutRound.y === -1,
         JSON.stringify(layoutRound));
 
       // 5c. Un fichier sans `pokefavLayout` (ancienne sauvegarde) ne touche pas
@@ -385,7 +385,7 @@
       const noLayoutImport = await DataManager.importSaveText(noLayoutText);
       check('une sauvegarde sans mise en page s’importe', noLayoutImport.ok === true, JSON.stringify(noLayoutImport));
       check('une sauvegarde sans pokefavLayout laisse la mise en page intacte',
-        getCookie('pk_pokefav_layout') === '1|0|2|-1', String(getCookie('pk_pokefav_layout')));
+        getCookie('pk_pokefav_layout') === '1|0|2|-1|1', String(getCookie('pk_pokefav_layout')));
 
       // 6. Ancienne sauvegarde sans UUID : elle rejoint le compte courant.
       await clearAllData();

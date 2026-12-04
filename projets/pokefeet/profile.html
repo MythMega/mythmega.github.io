@@ -481,12 +481,14 @@
           <div class="avatar-stack-clip">
             <img id="profilePokefav" class="avatar-stack-sprite" alt="" hidden />
           </div>
-          <img id="profileAvatar" class="profile-avatar avatar-stack-icon" alt="" />
+          <div class="avatar-stack-icon-clip">
+            <img id="profileAvatar" class="profile-avatar avatar-stack-icon" alt="" />
+          </div>
         </div>
         <div class="profile-avatar-actions">
           <button type="button" id="changeAvatarBtn" class="profile-avatar-edit" data-i18n="avatar.change">Changer dresseur</button>
           <button type="button" id="changePokefavBtn" class="profile-avatar-edit" data-i18n="avatar.changePokefav">Changer Poké</button>
-          <button type="button" id="pokefavStyleBtn" class="profile-avatar-edit profile-avatar-pen" title="Placer le Pokémon">
+          <button type="button" id="pokefavStyleBtn" class="profile-avatar-edit profile-avatar-pen" title="Mise en page de la photo">
             <img src="img/ui/pen.svg" alt="" />
           </button>
           <button type="button" id="sendProfileBtn" class="profile-avatar-edit" data-send-profile data-status="sendProfileStatus" data-pseudo-text="statsPseudo" data-i18n="cloud.sendProfile">Envoyer mon profil</button>
@@ -731,19 +733,21 @@
       </div>
     </div>
 
-    <!-- Placement du sprite : flèches, plan et zoom, prévisualisés en direct -->
+    <!-- Mise en page de la photo : flèches, plan et zooms, prévisualisés en direct -->
     <div id="pokefavStyleModal" class="pk-modal" hidden>
       <div class="pk-modal-box pokefav-style-box" role="dialog" aria-modal="true" aria-labelledby="pokefavStyleTitle">
         <button type="button" class="pk-modal-close" id="pokefavStyleClose" aria-label="Fermer">&times;</button>
-        <h4 id="pokefavStyleTitle" data-i18n="pokefav.styleTitle">Placer le Pokémon</h4>
-        <p class="pk-modal-details" data-i18n="pokefav.styleHint">Les flèches déplacent le sprite dans le cercle. Fermer la fenêtre enregistre le réglage et envoie votre profil.</p>
+        <h4 id="pokefavStyleTitle" data-i18n="pokefav.styleTitle">Mise en page de la photo</h4>
+        <p class="pk-modal-details" data-i18n="pokefav.styleHint">Les flèches déplacent le Pokémon dans le cercle ; les cases agrandissent le dresseur ou le Pokémon. Fermer la fenêtre enregistre le réglage et envoie votre profil.</p>
 
         <div class="pokefav-style-preview">
           <div class="avatar-stack">
             <div class="avatar-stack-clip">
               <img id="pokefavStyleSprite" class="avatar-stack-sprite" alt="" hidden />
             </div>
-            <img id="pokefavStyleIcon" class="avatar-stack-icon" alt="" />
+            <div class="avatar-stack-icon-clip">
+              <img id="pokefavStyleIcon" class="avatar-stack-icon" alt="" />
+            </div>
           </div>
         </div>
 
@@ -787,7 +791,12 @@
 
         <label class="pokefav-style-row pokefav-zoom-row">
           <input type="checkbox" id="pokefavStyleZoom" />
-          <span data-i18n="pokefav.styleZoom">Agrandir le sprite</span>
+          <span data-i18n="pokefav.styleZoomAvatar">Agrandir le dresseur</span>
+        </label>
+
+        <label class="pokefav-style-row pokefav-zoom-row">
+          <input type="checkbox" id="pokefavStyleSpriteZoom" />
+          <span data-i18n="pokefav.styleZoomSprite">Agrandir le Pokémon</span>
         </label>
 
         <div class="pk-modal-actions">

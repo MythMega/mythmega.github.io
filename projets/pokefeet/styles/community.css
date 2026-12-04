@@ -601,8 +601,8 @@
 }
 
 /* Photo et couche de rognage occupent le même cercle, centré dans la pile. */
-.avatar-stack-icon,
-.avatar-stack-clip {
+.avatar-stack-clip,
+.avatar-stack-icon-clip {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -611,10 +611,38 @@
   transform: translate(-50%, -50%);
 }
 
-.avatar-stack-icon {
+/* La couche de la photo la rogne au cercle : son zoom (`avatar_zoom`) reste
+   dans la photo au lieu de déborder sur la page. */
+.avatar-stack-icon-clip {
   z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Le cadre de la photo (fond, bordure verte, ombre) reste sur la couche de
+   rognage : le dresseur agrandi remplit le cercle sans faire disparaitre la
+   bordure de la photo. */
+.profile-avatar-stack .avatar-stack-icon-clip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(34, 197, 94, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.profile-avatar-stack .profile-avatar {
+  padding: 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.avatar-stack-icon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+  transform-origin: center;
 }
 
 .avatar-stack-clip {

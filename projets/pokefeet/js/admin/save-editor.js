@@ -101,12 +101,14 @@ const PokefeetSaveEditor = (function () {
     return null;
   }
 
-  // Mise en page du sprite du favori (zoom, plan, ancrage), telle que la popup
-  // du profil l'écrit dans la sauvegarde. Absente d'un ancien fichier : null.
+  // Mise en page de la photo de profil (zoom du dresseur et du Pokémon, plan,
+  // ancrage), telle que la popup du profil l'écrit dans la sauvegarde.
+  // Absente d'un ancien fichier : null.
   function normalizePokefavLayout(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     return {
       zoom: normalizeFlag(raw.zoom) === true,
+      spriteZoom: normalizeFlag(raw.spriteZoom) === true,
       front: normalizeFlag(raw.front),
       x: normalizePosition(raw.x),
       y: normalizePosition(raw.y)

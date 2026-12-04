@@ -100,11 +100,12 @@ lisible. Ces cinq réglages (`profileRingWidth`, `pokefavSpriteScale`,
 Le favori est publié avec le profil
 (`idpokefav`, `pokefavshiny`) et exporté sous `profile.pokefav`.
 
-Sa mise en page (popup du crayon : zoom, plan, ancrage -2 … 2) vit dans le
-cookie `pk_pokefav_layout` (`zoom|front|x|y`, `auto` pour la règle automatique)
-et voyage avec la sauvegarde sous `profile.pokefavLayout`. À l'import,
+Sa mise en page (popup du crayon : zoom du dresseur, zoom du Pokémon, plan,
+ancrage -2 … 2) vit dans le cookie `pk_pokefav_layout`
+(`zoom|front|x|y|spriteZoom`, `auto` pour la règle automatique) et voyage avec
+la sauvegarde sous `profile.pokefavLayout`. À l'import,
 `PokefeetPokefav.setStyle()` réécrit le cookie et met à jour les piles de la
-page ; l'éditeur admin (`admin.html`) expose les mêmes quatre réglages.
+page ; l'éditeur admin (`admin.html`) expose les mêmes cinq réglages.
 
 ### 2.6 `js/features/settings/profile.js` a été supprimé
 

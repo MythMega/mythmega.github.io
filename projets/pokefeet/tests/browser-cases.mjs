@@ -338,7 +338,7 @@ const SAVE_ROUNDTRIP_CASE = {
             icon: 'shop-scout-1',
             purchases: [{ id: 'shop-scout-1', price: 25 }],
             pokefav: { index: '25', shiny: true },
-            pokefavLayout: { zoom: true, front: false, x: 2, y: -1 }
+            pokefavLayout: { zoom: true, spriteZoom: true, front: false, x: 2, y: -1 }
           }
         };
         const json = JSON.stringify(payload);
@@ -356,7 +356,7 @@ const SAVE_ROUNDTRIP_CASE = {
           iconPurchase: iconPurchases.indexOf('shop-scout-1:25') !== -1,
           icon: cookie('pk_profile_icon') === 'shop-scout-1',
           favorite: cookie('pk_pokefav') === '25:1',
-          layout: cookie('pk_pokefav_layout') === '1|0|2|-1',
+          layout: cookie('pk_pokefav_layout') === '1|0|2|-1|1',
           daily: !!after.daily['2026-04-01'] && after.daily['2026-04-01'].score === 36,
           weekly: !!after.weekly['2026-03-23'] && after.weekly['2026-03-23'].score === 36,
           marathon: !!after.marathon && after.marathon.bestScore === 321 && after.marathon.bestStreak === 11,
@@ -366,6 +366,7 @@ const SAVE_ROUNDTRIP_CASE = {
             !!after.profile.pokefav && after.profile.pokefav.index === '25' && after.profile.pokefav.shiny === true,
           layoutRoundTrip: !!after.profile && !!after.profile.pokefavLayout &&
             after.profile.pokefavLayout.zoom === true &&
+            after.profile.pokefavLayout.spriteZoom === true &&
             after.profile.pokefavLayout.front === false &&
             after.profile.pokefavLayout.x === 2 &&
             after.profile.pokefavLayout.y === -1

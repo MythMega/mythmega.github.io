@@ -637,6 +637,9 @@ const POKEFAV_STYLE_JOURNEY = {
     await new Promise((r) => setTimeout(r, 300));
     modal.querySelector('[data-pokefav-x="1"]').click();
     modal.querySelector('[data-pokefav-y="1"]').click();
+    document.getElementById('pokefavStyleZoom').click();
+    document.getElementById('pokefavStyleSpriteZoom').click();
+    const previewZoom = document.getElementById('pokefavStyleIcon').style.transform;
     const preview = {
       x: document.getElementById('pokefavStyleXValue').textContent.trim(),
       y: document.getElementById('pokefavStyleYValue').textContent.trim()
@@ -645,6 +648,7 @@ const POKEFAV_STYLE_JOURNEY = {
     await new Promise((r) => setTimeout(r, 400));
     const stored = document.cookie.split('; ').find((part) => part.startsWith('pk_pokefav_layout=')) || '';
     const saved = decodeURIComponent(stored.slice('pk_pokefav_layout='.length));
+    const pageZoom = document.getElementById('profileAvatar').style.transform;
 
     // 2. Recherche : trois sprites disponibles dans le Pokédex.
     await new Promise((resolve) => {
@@ -688,6 +692,7 @@ const POKEFAV_STYLE_JOURNEY = {
       preview: preview,
       saved: saved,
       broadcast: broadcast,
+      zoom: { preview: previewZoom, page: pageZoom },
       total: total,
       english: english,
       french: french,
@@ -701,7 +706,11 @@ const POKEFAV_STYLE_JOURNEY = {
     },
     {
       name: 'la fermeture enregistre la mise en page et la diffuse au front',
-      expression: `(() => { const state = window.__e2ePokefav; const event = state.broadcast || {}; return { ok: state.saved === '0|auto|1|-1' && event.x === 1 && event.y === -1 && event.zoom === false, detail: 'cookie ' + state.saved + ' · événement ' + JSON.stringify(event) }; })()`
+      expression: `(() => { const state = window.__e2ePokefav; const event = state.broadcast || {}; return { ok: state.saved === '1|auto|1|-1|1' && event.x === 1 && event.y === -1 && event.zoom === true && event.spriteZoom === true, detail: 'cookie ' + state.saved + ' · événement ' + JSON.stringify(event) }; })()`
+    },
+    {
+      name: 'le zoom agrandit la photo du dresseur',
+      expression: `(() => { const state = window.__e2ePokefav; const zoom = state.zoom || {}; return { ok: zoom.preview === 'scale(1.35)' && zoom.page === 'scale(1.35)', detail: 'aperçu ' + zoom.preview + ' · profil ' + zoom.page }; })()`
     },
     {
       name: 'le sélecteur liste tous les sprites disponibles',

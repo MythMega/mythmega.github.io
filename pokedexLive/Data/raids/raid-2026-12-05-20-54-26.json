@@ -1,0 +1,320 @@
+{
+  "bossName": "Arcko",
+  "bossSprite": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Treecko_normal.gif",
+  "bossSpriteShiny": "https://raw.githubusercontent.com/MythMega/PkServData/refs/heads/master/img/sprite/poke/vanilla/Treecko_shiny.gif",
+  "bossRarity": "COMMON",
+  "shiny": false,
+  "pvMax": 70000,
+  "date": "2026-12-05 20:54:26",
+  "durationSec": 6275,
+  "players": [
+    {
+      "platform": "twitch",
+      "pseudo": "sansanhijab",
+      "damage": 52500,
+      "countAtk": 3,
+      "baseDmg": 46597,
+      "level": 20,
+      "raidCount": 1198,
+      "luck": 0.37556067
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "SawanCyberpotes",
+      "damage": 16740,
+      "countAtk": 1,
+      "baseDmg": 16740,
+      "level": 18,
+      "raidCount": 565,
+      "luck": 1
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "Etokalii",
+      "damage": 6947,
+      "countAtk": 3,
+      "baseDmg": 1293,
+      "level": 10,
+      "raidCount": 83,
+      "luck": 1.7909255
+    },
+    {
+      "platform": "twitch",
+      "pseudo": "Zarlo01",
+      "damage": 2725,
+      "countAtk": 1,
+      "baseDmg": 2725,
+      "level": 15,
+      "raidCount": 77,
+      "luck": 1
+    },
+    {
+      "platform": "youtube",
+      "pseudo": "Martimsousa-j2e",
+      "damage": 435,
+      "countAtk": 2,
+      "baseDmg": 193,
+      "level": 1,
+      "raidCount": 0,
+      "luck": 1.126943
+    },
+    {
+      "platform": "youtube",
+      "pseudo": "Sae-Itoshi-Fr",
+      "damage": 271,
+      "countAtk": 1,
+      "baseDmg": 271,
+      "level": 5,
+      "raidCount": 0,
+      "luck": 1
+    }
+  ],
+  "platformDmg": [
+    {
+      "platform": "twitch",
+      "damage": 78912
+    },
+    {
+      "platform": "youtube",
+      "damage": 706
+    }
+  ],
+  "funFacts": [
+    {
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 1,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 2,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 1,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "Martimsousa-j2e",
+      "platform": "youtube",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "Zarlo01",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "Sae-Itoshi-Fr",
+      "platform": "youtube",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    },
+    {
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "healPeople": 0,
+      "healSelf": 0,
+      "poisonOther": 0,
+      "ko": 0,
+      "para": 0,
+      "frozen": 0,
+      "burnt": 0,
+      "confused": 0,
+      "backWind": 0,
+      "asleep": 0,
+      "healing": 0,
+      "poisoned": 0,
+      "roundsUnderFx": 0
+    }
+  ],
+  "attackLog": [
+    {
+      "at": "2026-12-05 20:54:37",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 1293,
+      "pvAfter": 68707,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:05:46",
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "damages": 17500,
+      "pvAfter": 51207,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:07:10",
+      "pseudo": "Martimsousa-j2e",
+      "platform": "youtube",
+      "damages": 193,
+      "pvAfter": 51014,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:08:36",
+      "pseudo": "Martimsousa-j2e",
+      "platform": "youtube",
+      "damages": 242,
+      "pvAfter": 50772,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:09:00",
+      "pseudo": "Zarlo01",
+      "platform": "twitch",
+      "damages": 2725,
+      "pvAfter": 48047,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:10:52",
+      "pseudo": "Sae-Itoshi-Fr",
+      "platform": "youtube",
+      "damages": 271,
+      "pvAfter": 47776,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:31:30",
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "damages": 17500,
+      "pvAfter": 30276,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 21:34:55",
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "damages": 17500,
+      "pvAfter": 12776,
+      "heal": false,
+      "critical": false,
+      "statut": "ASLEEP",
+      "statusEffect": "Tu es endormis. Tes prochaines attaques seront faibles jusqu\u0027a revenir a la normale !"
+    },
+    {
+      "at": "2026-12-05 21:35:08",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 2828,
+      "pvAfter": 9948,
+      "heal": false,
+      "critical": false,
+      "statut": "FROZEN",
+      "statusEffect": "Tu as \u00E9t\u00E9 gel\u00E9. Tes attaques ne feront plus de d\u00E9gat jusqu\u0027a ce que tu d\u00E9g\u00E8le (30% de chance \u00E0 chaque tour) !"
+    },
+    {
+      "at": "2026-12-05 21:35:20",
+      "pseudo": "sansanhijab",
+      "platform": "twitch",
+      "damages": 0,
+      "pvAfter": 9948,
+      "heal": true,
+      "critical": false,
+      "statut": "",
+      "statusEffect": "sansanhijab a soign\u00E9 tout le monde ! ( 2 personne(s) )"
+    },
+    {
+      "at": "2026-12-05 22:07:28",
+      "pseudo": "Etokalii",
+      "platform": "twitch",
+      "damages": 2826,
+      "pvAfter": 7122,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    },
+    {
+      "at": "2026-12-05 22:39:01",
+      "pseudo": "SawanCyberpotes",
+      "platform": "twitch",
+      "damages": 16740,
+      "pvAfter": 0,
+      "heal": false,
+      "critical": false,
+      "statut": null,
+      "statusEffect": null
+    }
+  ]
+}

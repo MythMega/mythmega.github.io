@@ -1460,6 +1460,14 @@
                 }
             },
             {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Nouvelle rareté : Unique. Disponible aussi en carte de profil.",
+                    "En": "New card Rarity : Unique. Also available as profil card rarity."
+                }
+            },
+            {
                 "Type": "Fix",
                 "IsImportant": false,
                 "Text": {

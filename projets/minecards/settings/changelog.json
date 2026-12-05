@@ -1495,6 +1495,14 @@
                 "Type": "Info",
                 "IsImportant": true,
                 "Text": {
+                    "Fr": "Les trades de A2 seront actif deux semaines après la sortie du booster.",
+                    "En": "A2 Trades will become availble 2 weeks after the A2 booster release"
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": true,
+                "Text": {
                     "Fr": "Un p'tit code pour un booster gratos ? SP1D3RPIGL1N",
                     "En": "A tiny code for a free booster? SP1D3RPIGL1N"
                 }

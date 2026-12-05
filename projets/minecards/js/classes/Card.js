@@ -20,6 +20,12 @@
  *   `collection` key does not contain the extension. The resulting key is exactly the image
  *   file name, which keeps debugging trivial ("SERIE-A1 _ W001_classic" <-> the PNG).
  *
+ * ANIMATION OF THE LAYERS
+ *   The optional `Animate` field of a set entry (`{ Underlay?, Background? }`) freezes one layer of
+ *   the card the app builds: `false` stops the movement of that layer, while an absent field, a
+ *   `null` field or `true` keep it, which is the historical behaviour. Both layers are independent.
+ *   The flags are published on the `<card-print>` element; the final image (`Path`) never animates.
+ *
  * LOCALIZATION
  *   Names and descriptions exist in several languages; `getName(lang)` / `getDescription(lang)`
  *   resolve them with an explicit fallback chain, so a partially translated set never breaks
@@ -140,10 +146,12 @@ export class Card {
    * @param {string} [payload.underlay=''] - Raw `Underlay` image of the card data (the texture
    *   behind the illustration). Optional: it backs the profile card when a card has no
    *   `Background`. Empty when absent.
+   * @param {object|null} [payload.animate] - Raw `Animate` field of the set entry (`Underlay`,
+   *   `Background`). Optional: without it, both layers of the generated card may move.
    * @throws {TypeError|RangeError} When a field is missing or has an invalid type/range.
    */
   constructor(payload = {}) {
-    const { id, names, descriptions, rarity, style, illustration, set, background, underlay, index } =
+    const { id, names, descriptions, rarity, style, illustration, set, background, underlay, index, animate } =
       payload;
 
     this.id = assertNonEmptyString(id, 'id');
@@ -162,8 +170,29 @@ export class Card {
     // Same policy as `Background`: an absolute asset URL or an empty string, never a reason to
     // reject an otherwise valid card.
     this.underlay = typeof underlay === 'string' ? underlay.trim() : '';
+    // Per-layer movement of the card the app builds: read once here, so every renderer (the reveal,
+    // the detail, a grid) answers the same thing without looking at the raw payload again.
+    this.animate = Card.normalizeAnimate(animate);
 
     Object.freeze(this);
+  }
+
+  /**
+   * Reads the optional `Animate` field of a set entry.
+   *
+   * The field only ever says "do not move this layer": an absent field, a `null` field and a `true`
+   * value all keep the movement, so a catalogue written before the field existed behaves exactly as
+   * it used to. `false` freezes that layer alone; the two flags are independent.
+   *
+   * @param {unknown} raw - `Animate` value of the entry: `{ Underlay?, Background? }`, or nothing.
+   * @returns {{background: boolean, underlay: boolean}} Frozen per-layer flags.
+   */
+  static normalizeAnimate(raw) {
+    const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    return Object.freeze({
+      background: source.Background !== false,
+      underlay: source.Underlay !== false,
+    });
   }
 
   /**
@@ -368,6 +397,7 @@ export class Card {
       index: entry.Index,
       background: entry.Background,
       underlay: entry.Underlay,
+      animate: entry.Animate,
     });
   }
 
@@ -395,6 +425,7 @@ export class Card {
       index: raw.index,
       background: raw.background,
       underlay: raw.underlay,
+      animate: raw.animate ?? raw.Animate,
     });
   }
 

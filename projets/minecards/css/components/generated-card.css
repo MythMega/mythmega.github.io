@@ -383,7 +383,9 @@ html[data-card-source='generate'] .card-shine:has(card-print) > .card-shine__gle
   transform: scale(var(--card-underlay-still, 1));
 }
 
-:host([animated-layers][animated-layers-view]:not([effects-off]))
+/* `no-animate-background` / `no-animate-underlay` come from the card itself (`Animate` of its set
+   entry), set by `CardPrint`: a card may freeze one of its layers whatever the account prefers. */
+:host([animated-layers][animated-layers-view]:not([effects-off]):not([no-animate-background]))
   .profile-card-root
   .card-preview
   .card-art {
@@ -396,7 +398,7 @@ html[data-card-source='generate'] .card-shine:has(card-print) > .card-shine__gle
   will-change: transform, filter;
 }
 
-:host([animated-layers][animated-layers-view]:not([effects-off]))
+:host([animated-layers][animated-layers-view]:not([effects-off]):not([no-animate-underlay]))
   .profile-card-root
   .card-preview
   .card-underlay {

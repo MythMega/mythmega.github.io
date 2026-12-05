@@ -79,8 +79,9 @@ Note : pas de cookies. Tout est en IndexedDB. Seul un miroir `localStorage` de `
 - Les cartes sont **enregistrées en base dès le tirage** (avant la révélation).
 
 ### D. Structure des Cartes & JSON
-- Propriétés : `id`, `name`, `rarity` (1–6), `style` (`"normal"|"fullart"`), `illustration` (nom unique dans tous les fichiers), `set`, `background` (facultatif).
+- Propriétés : `id`, `name`, `rarity` (1–6), `style` (`"normal"|"fullart"`), `illustration` (nom unique dans tous les fichiers), `set`, `background` (facultatif), `animate` (facultatif).
 - **`Background`** (`Card.background`) : l'URL absolue de l'**illustration de fond** de la carte (`Background` du JSON, jamais localisée : ce n'est pas un chemin `<lang>`). Elle sert de **décor de binder** (section 3.H bis). Un `Background` absent ou illisible donne une chaîne vide, pas une erreur : une carte sans fond reste une carte valide.
+- **`Animate`** (`Card.animate`, facultatif) : `{ Underlay, Background }` fige le mouvement d'un calque de la **carte générée** (`<card-print>`). `false` arrête ce calque seul ; champ absent, `null` ou `true` conservent l'animation, et l'image finale (`Path`) n'est jamais animée. Schéma et règle d'écriture dans `projet/04-donnees-et-configuration.md` §4.2.
 - Clé unique : `${id}_${style}`. Les `id` doivent donc être uniques entre extensions.
 - Chemins d'illustration : `/fr/` ⇄ `/en/` selon la **langue des cartes** (indépendante de celle du site, voir 3.F).
 - **Format unique : 720 × 1000** (ratio 0,72), quelle que soit la rareté ou l'impression. Le ratio est déclaré une seule fois, `--card-ratio` dans `css/base.css` (et dans `css/overlay.css`, qui ne partage aucune feuille avec l'application), et **toute** boîte qui affiche une carte le reprend : vignette de collection, face de carte de l'ouverture, détail agrandi, carte du résumé, historique des Statistiques, pioche de la Mine Pick, cartes et icônes des trophées, vignettes de l'overlay. Une boîte au ratio approximatif (2/3, par exemple) laissait des bandes autour de l'illustration, et la fenêtre du foil (`css/components/card-shine.css`) se peignait alors au-delà de l'image.

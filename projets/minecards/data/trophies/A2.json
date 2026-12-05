@@ -3,7 +3,7 @@
     "TrophyList": [
         {
                 "Name": "Cover me in Debris",
-                "Rarity": "emerald",
+                "Rarity": "diamond",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
                     "RequirementType": "CardList",

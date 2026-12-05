@@ -333,6 +333,36 @@ function isDay(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+/**
+ * Validates the optional `Animate` field of a card entry.
+ *
+ * The field freezes one layer of the card the game builds, so a mistake in it is invisible: a
+ * misspelt key or a quoted `"false"` leaves the layer moving, exactly as if the field were absent.
+ * That silence is why the shape is a rule: the two documented layers, real booleans only, and a
+ * `null` value accepted because `Card.normalizeAnimate` reads it as "keep the animation".
+ *
+ * @param {unknown} value - Raw `Animate` of the entry.
+ * @param {string} label - Prefix of the messages ("card #3").
+ * @param {(message: string, severity?: string) => void} fail - Reporter of the calling rule.
+ * @returns {void}
+ */
+export function checkAnimateField(value, label, fail) {
+  if (value === undefined || value === null) return;
+  if (!isRecord(value)) {
+    fail(`${label} Animate must be an object with only Background and Underlay`);
+    return;
+  }
+  Object.keys(value).forEach((key) => {
+    if (key !== 'Background' && key !== 'Underlay') {
+      fail(`${label} Animate has an unknown key "${key}" (only Background and Underlay are read)`);
+      return;
+    }
+    if (typeof value[key] !== 'boolean') {
+      fail(`${label} Animate.${key} must be a boolean (received: ${JSON.stringify(value[key])})`);
+    }
+  });
+}
+
 export default [
   {
     id: 'data/card-catalogue',
@@ -453,6 +483,8 @@ export default [
               fail(`${label} ${field} is not an absolute http(s) URL`, 'warning');
             }
           });
+
+          checkAnimateField(card.Animate, label, fail);
         });
       });
     },

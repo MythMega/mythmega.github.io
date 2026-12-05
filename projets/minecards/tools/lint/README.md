@@ -50,7 +50,7 @@ that every file naming a card, a trophy, an icon or a resource names one that ex
 
 | Rule | What it refuses |
 | --- | --- |
-| `data/card-catalogue` | a card without index, layout, rarity, style, names or descriptions; an index outside the prefix of its set (`SERIE-A1 / `, `PROMO-A1 / `); an image path that does not match its index and layout; a backdrop that is not an absolute URL (warning) |
+| `data/card-catalogue` | an `Animate` field that is not an object of `Background` / `Underlay` booleans (unknown key, non-boolean value, scalar); a card without index, layout, rarity, style, names or descriptions; an index outside the prefix of its set (`SERIE-A1 / `, `PROMO-A1 / `); an image path that does not match its index and layout; a backdrop that is not an absolute URL (warning) |
 | `data/card-unique` | the same `Index` printed twice in the same `Layout`, in one catalogue or across two |
 | `data/card-references` | a code reward, a pinned offer or a trophy requirement naming a card no catalogue declares, or a printing that does not exist (warning for a code that only prefers it) |
 | `data/codes` | a code declared twice (compared case-insensitively, like the game reads it), an unknown reward type, a non-positive quantity, an availability window that is empty or not a real day |

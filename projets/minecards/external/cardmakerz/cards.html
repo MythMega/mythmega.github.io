@@ -88,6 +88,19 @@
     </div>
 
     <div class="form-group">
+      <label>Animation des calques</label>
+      <label class="toggle-row">
+        <input type="checkbox" id="input-animate-background" checked>
+        <span>Animer l'image de fond</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="input-animate-underlay" checked>
+        <span>Animer l'underlay</span>
+      </label>
+      <p class="form-hint">Une case décochée écrit <code>Animate</code> dans le JSON : le calque reste immobile sur la carte construite par le jeu. Les deux cases cochées n'ajoutent aucune propriété.</p>
+    </div>
+
+    <div class="form-group">
       <label for="input-image">URL de l'image de fond</label>
       <input type="text" id="input-image" value="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800" placeholder="https://...">
     </div>

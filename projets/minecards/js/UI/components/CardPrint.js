@@ -23,6 +23,11 @@
  *   The card carries the two foil layers of the card maker and one brilliance line. They read
  *   `--foil-intensity` and `--glare-intensity`, published on `<html>` by `FoilManager`, so moving
  *   either slider changes every visible generated card without rebuilding it.
+ *
+ * PER-CARD FREEZE
+ *   A card whose set entry declares `Animate: { Background: false }` freezes that layer alone: the
+ *   flag becomes an attribute of this element (`no-animate-background`), which the stylesheet reads
+ *   on top of the two account switches. The glare, the foil and the other layer keep moving.
  */
 
 import cardLanguage from '../../utils/CardLanguage.js';
@@ -47,7 +52,7 @@ const FULL_ART_MAX_SENTENCES = 2;
 /** Stylesheets injected into the shadow root, in cascade order. */
 const STYLESHEETS = Object.freeze([
   'css/components/profile-card.css',
-  'css/components/generated-card.css?v=a58e907671',
+  'css/components/generated-card.css?v=cb4bcfdb2a',
 ]);
 
 /**
@@ -323,6 +328,12 @@ export class CardPrint extends HTMLElementBase {
     const underlay = typeof card.underlay === 'string' ? card.underlay : '';
     this.underlayElement.style.backgroundImage = underlay === '' ? 'none' : cssUrl(underlay);
     this.underlayElement.hidden = underlay === '';
+
+    // A card may freeze one of its layers (`Animate` of its set entry). The decision stays in the
+    // stylesheet so the element is never rebuilt: the two attributes only remove the movement the
+    // account preference would otherwise allow.
+    this.toggleAttribute('no-animate-background', card.animate?.background === false);
+    this.toggleAttribute('no-animate-underlay', card.animate?.underlay === false);
 
     if (!this.hasAttribute('aria-hidden')) {
       this.setAttribute('aria-label', name);

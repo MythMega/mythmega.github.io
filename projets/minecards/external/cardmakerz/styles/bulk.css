@@ -589,6 +589,54 @@
   cursor: pointer;
 }
 
+/* Colonne « Animation » : deux cases par carte, une par calque de la carte construite par le
+   jeu. Décocher une case écrit `Animate` dans le manifeste ; les deux cochées n'écrivent rien. */
+.col-animate {
+  min-width: 118px;
+}
+
+.animate-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.animate-cell label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #c9c9d6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.animate-cell label:hover {
+  color: #fff;
+}
+
+.animate-cell input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #5865f2;
+  cursor: pointer;
+  flex: none;
+}
+
+.animate-select {
+  width: 100%;
+  background: #16161c;
+  border: 1px solid #333342;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #ffd479;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Colonne « Police » : un choix par carte (mêmes polices que cards.html). */
 .col-font {
   min-width: 190px;

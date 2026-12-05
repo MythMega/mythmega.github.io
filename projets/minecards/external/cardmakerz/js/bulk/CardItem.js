@@ -9,6 +9,12 @@ class CardItem {
   static EXPORT_FULLART = 'fullart';
   static EXPORT_CLASSIC = 'classic';
 
+  /* Lit un drapeau du champ `Animate` d'une entrée : absent, null ou true gardent l'animation. */
+  static readAnimateFlag(raw, key) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return true;
+    return raw[key] !== false;
+  }
+
   /* Convertit une valeur quelconque (booléen, texte) en mise en page explicite.
    * Renvoie null lorsque rien n'est spécifié : la carte sera alors exportée
    * dans les deux mises en page. */
@@ -48,6 +54,12 @@ class CardItem {
     // Chaque item peut définir son propre Background ; sinon le Background global de la série est utilisé.
     this.underlay = data.Underlay || data.underlay || '';
     this.background = data.Background || data.background || '';
+
+    // Animation des deux calques de la carte construite par le jeu : `Animate` du JSON source,
+    // true par défaut (champ absent, null ou true). Les deux calques sont indépendants.
+    const animateRaw = data.Animate !== undefined ? data.Animate : data.animate;
+    this.animateBackground = CardItem.readAnimateFlag(animateRaw, 'Background');
+    this.animateUnderlay = CardItem.readAnimateFlag(animateRaw, 'Underlay');
     this.rarity = RarityDef.normalize(data.Rarity !== undefined ? data.Rarity : (data.rarity !== undefined ? data.rarity : 0));
     this.style = data.Style || data.style || '';
 
@@ -87,6 +99,13 @@ class CardItem {
     return own.indexOf(exportMode) !== -1 ? [exportMode] : [];
   }
 
+  /* Champ `Animate` du manifeste, ou null quand les deux calques s'animent : une carte qui garde
+   * l'animation n'écrit aucune propriété, comme le fait cards.html. */
+  getAnimateField() {
+    if (this.animateBackground && this.animateUnderlay) return null;
+    return { Underlay: this.animateUnderlay, Background: this.animateBackground };
+  }
+
   /* Clé de mise en page enregistrée dans le manifeste JSON. */
   getLayoutKey() {
     const layout = this.getLayout();
@@ -109,6 +128,8 @@ class CardItem {
     copy.style = this.style;
     copy.font = this.font;
     copy.fullArt = this.fullArt;
+    copy.animateBackground = this.animateBackground;
+    copy.animateUnderlay = this.animateUnderlay;
     Object.assign(copy, overrides);
     return copy;
   }
@@ -196,7 +217,7 @@ class CardItem {
 
   /* Représentation d'une carte dans le manifeste {Serie}.json livré dans le ZIP. */
   toManifestEntry(serie, fileName = null, layout = null) {
-    return {
+    const entry = {
       Index: this.index,
       Name_FR: this.nameFR,
       Name_EN: this.nameEN,
@@ -213,5 +234,9 @@ class CardItem {
       Layout: layout || this.getLayoutKey(),
       Path: this.getManifestPath(serie, fileName || this.getFileName(layout))
     };
+
+    const animate = this.getAnimateField();
+    if (animate) entry.Animate = animate;
+    return entry;
   }
 }

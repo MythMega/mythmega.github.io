@@ -98,7 +98,7 @@ class TableManager {
   applyBulkValue(field, rawValue) {
     if (this.items.length === 0) return;
 
-    const isSelectField = field === 'rarity' || field === 'fullArt' || field === 'font';
+    const isSelectField = field === 'rarity' || field === 'fullArt' || field === 'font' || field === 'animate';
     let appliedText = null; // Valeur réaffichée après re-rendu (champs texte uniquement).
 
     if (field === 'index') {
@@ -114,6 +114,13 @@ class TableManager {
       // La liste de masse contient des index internes (0..4), pas des valeurs JSON.
       const rarity = RarityDef.clamp(rawValue);
       this.items.forEach(item => { item.rarity = rarity; });
+    } else if (field === 'animate') {
+      if (rawValue === '') return; // Option de tête : aucune application.
+      const animate = rawValue !== 'freeze';
+      this.items.forEach(item => {
+        item.animateBackground = animate;
+        item.animateUnderlay = animate;
+      });
     } else if (field === 'fullArt') {
       if (rawValue === '') return; // Option de tête : aucune application.
       const parsed = CardItem.parseLayout(rawValue);
@@ -250,6 +257,13 @@ class TableManager {
           </select>
         </th>
         <th>
+          <select class="animate-select bulk-input" data-bulk-field="animate" title="Appliquer l'animation des calques à toutes les lignes">
+            <option value="">⇩ toutes</option>
+            <option value="animate">Animer les deux</option>
+            <option value="freeze">Ne pas animer</option>
+          </select>
+        </th>
+        <th>
           <select class="font-select bulk-input" data-bulk-field="font" title="Appliquer cette police à toutes les lignes">
             <option value="">⇩ toutes</option>
             ${FontDef.FONTS.map(f => `<option value="${f.key}">${f.label}</option>`).join('')}
@@ -291,6 +305,7 @@ class TableManager {
             <th data-sort="descEN">Description (EN) ${sortIndicator('descEN')}</th>
             <th data-sort="rarity">Rareté ${sortIndicator('rarity')}</th>
             <th data-sort="fullArt">Type ${sortIndicator('fullArt')}</th>
+            <th>Animation</th>
             <th data-sort="font">Police ${sortIndicator('font')}</th>
             <th>Actions</th>
           </tr>
@@ -346,6 +361,18 @@ class TableManager {
               <option value="fullart" ${item.fullArt === true ? 'selected' : ''}>Full Art</option>
               <option value="classic" ${item.fullArt === false ? 'selected' : ''}>Classique</option>
             </select>
+          </td>
+          <td class="col-animate">
+            <div class="animate-cell">
+              <label title="Animer l'image de fond de la carte construite par le jeu">
+                <input type="checkbox" class="animate-toggle" data-idx="${idx}" data-field="animateBackground" ${item.animateBackground ? 'checked' : ''}>
+                <span>Fond</span>
+              </label>
+              <label title="Animer l'underlay de la carte construite par le jeu">
+                <input type="checkbox" class="animate-toggle" data-idx="${idx}" data-field="animateUnderlay" ${item.animateUnderlay ? 'checked' : ''}>
+                <span>Underlay</span>
+              </label>
+            </div>
           </td>
           <td class="col-font">
             <select class="font-select" data-idx="${idx}" title="Police de caractères de la carte">
@@ -437,6 +464,15 @@ class TableManager {
           const parsed = CardItem.parseLayout(e.target.value);
           this.items[idx].fullArt = parsed === null ? null : (parsed === CardItem.LAYOUT_FULLART);
         }
+      });
+    });
+
+    // Animation des calques : deux cases indépendantes par carte (fond et underlay).
+    this.container.querySelectorAll('.animate-toggle[data-idx]').forEach(input => {
+      input.addEventListener('change', (e) => {
+        const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+        const field = e.target.getAttribute('data-field');
+        if (this.items[idx]) this.items[idx][field] = e.target.checked;
       });
     });
 

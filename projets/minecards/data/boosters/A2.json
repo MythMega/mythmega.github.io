@@ -1179,9 +1179,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/into_the_nether.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/into_the_nether.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F001_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F001_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F002",
@@ -1192,9 +1195,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/return_to_sender.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/return_to_sender.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F002_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F002_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F003",
@@ -1205,9 +1211,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/into_fire.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/into_fire.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F003_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F003_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F004",
@@ -1218,9 +1227,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/oh_shiny.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/oh_shiny.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F004_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F004_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F005",
@@ -1231,9 +1243,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/hot_tourist_destination.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/hot_tourist_destination.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F005_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F005_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F006",
@@ -1244,9 +1259,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/feels_like_home.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/feels_like_home.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F006_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F006_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F007",
@@ -1257,9 +1275,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/super_fuel.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/super_fuel.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F007_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F007_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F008",
@@ -1270,9 +1291,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_begging.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_begging.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F008_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F008_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F009",
@@ -1283,9 +1307,12 @@
       "Rarity": 2,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_begging2.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_begging2.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F009_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F009_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F010",
@@ -1296,9 +1323,12 @@
       "Rarity": 3,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_beaconator.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/the_beaconator.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F010_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F010_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / F011",
@@ -1309,9 +1339,12 @@
       "Rarity": 3,
       "Style": "Press Start 2P (Pixel)",
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/stay_hidrated.webp",
-      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/achievements/stay_hidrated.webp",
+      "Underlay": "",
       "Layout": "classic",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F011_classic.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ F011_classic.webp",
+      "Animate": {
+        "Background": false
+      }
     },
     {
       "Index": "SERIE-A2 / K001",

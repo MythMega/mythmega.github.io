@@ -761,6 +761,32 @@
       line-height: 1.4;
     }
 
+    /* Cases de la section « Animation des calques » : une ligne par calque, comme les
+       options du formulaire qu'elles complètent. */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #c9c9d6;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #7289da;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .toggle-row:hover {
+      color: #fff;
+    }
+
     @media (max-width: 620px) {
       .import-filters {
         grid-template-columns: 1fr;

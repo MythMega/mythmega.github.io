@@ -12,6 +12,8 @@ const labelTitleTranslated = document.getElementById('label-title-translated');
 const labelTextTranslated = document.getElementById('label-text-translated');
 const translationHint = document.getElementById('translation-hint');
 const inputLayout = document.getElementById('input-layout');
+const inputAnimateBackground = document.getElementById('input-animate-background');
+const inputAnimateUnderlay = document.getElementById('input-animate-underlay');
 const inputFoilBg = document.getElementById('input-foil-bg');
 const inputFoilUnderlay = document.getElementById('input-foil-underlay');
 const inputFoilMythicBg = document.getElementById('input-foil-mythic-bg');
@@ -20,6 +22,18 @@ const foilMythicBgValue = document.getElementById('foil-mythic-bg-value');
 const foilMythicUnderlayValue = document.getElementById('foil-mythic-underlay-value');
 const foilBgValue = document.getElementById('foil-bg-value');
 const foilUnderlayValue = document.getElementById('foil-underlay-value');
+
+/* Commandes qui ne changent que l'APERÇU : les deux cases d'animation (une indication de calque
+ * ajoutée au JSON, pas une image) et les quatre curseurs de foil (rendu local seulement). Elles ne
+ * doivent pas invalider le `Path` importé, qui reste celui de l'image du fichier source. */
+const PREVIEW_ONLY_CONTROLS = [
+  inputAnimateBackground,
+  inputAnimateUnderlay,
+  inputFoilBg,
+  inputFoilUnderlay,
+  inputFoilMythicBg,
+  inputFoilMythicUnderlay,
+];
 
 const cardElement = document.getElementById('card');
 const cardTitle = document.getElementById('card-title');
@@ -385,6 +399,15 @@ function localizedCardFields(title, description) {
  * doit pas conserver le chemin d'une ancienne image. */
 let preservedPath = null;
 
+/* Champ `Animate` de l'entrée, ou null quand les deux calques s'animent (comportement par
+ * défaut du jeu) : une entrée qui garde l'animation n'écrit aucune propriété. */
+function buildAnimateField() {
+  const background = inputAnimateBackground ? inputAnimateBackground.checked : true;
+  const underlay = inputAnimateUnderlay ? inputAnimateUnderlay.checked : true;
+  if (background && underlay) return null;
+  return { Underlay: underlay, Background: background };
+}
+
 /* Objet JSON de la carte affichée, prêt à coller dans le fichier du booster. */
 function buildCardJson() {
   const title = inputTitle.value.trim();
@@ -393,7 +416,7 @@ function buildCardJson() {
   const style = inputFont.options[inputFont.selectedIndex].textContent.trim();
   const rarity = RARITY_JSON_VALUES[inputRarity.selectedIndex] || RARITY_JSON_VALUES[0];
 
-  return {
+  const entry = {
     Index: inputSeries.value.trim(),
     Name_FR: localized.FR.name,
     Name_EN: localized.EN.name,
@@ -406,6 +429,10 @@ function buildCardJson() {
     Layout: previewLayout(),
     Path: preservedPath,
   };
+
+  const animate = buildAnimateField();
+  if (animate) entry.Animate = animate;
+  return entry;
 }
 
 /* Copie un texte dans le presse-papiers.
@@ -569,6 +596,12 @@ function importLayout(value) {
     : 'fullart';
 }
 
+/** Lit un drapeau du champ `Animate` : absent, null ou true gardent l'animation du calque. */
+function readAnimateFlag(raw, key) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return true;
+  return raw[key] !== false;
+}
+
 /** Normalise une carte source. Les champs absents restent vides. */
 function normalizeImportedCard(raw, sourcePath, position) {
   const safe = raw && typeof raw === 'object' ? raw : {};
@@ -591,6 +624,7 @@ function normalizeImportedCard(raw, sourcePath, position) {
   const underlay = importText(readImportField(safe, ['Underlay', 'underlay', 'Foreground', 'foreground']));
   const layout = importLayout(readImportField(safe, ['Layout', 'layout', 'CardLayout', 'cardLayout']));
   const path = importText(readImportField(safe, ['Path', 'path']));
+  const animate = readImportField(safe, ['Animate', 'animate']);
 
   return {
     key: `${sourcePath}:${position}:${index}:${nameFR}:${nameEN}`,
@@ -605,6 +639,8 @@ function normalizeImportedCard(raw, sourcePath, position) {
     underlay,
     layout,
     path,
+    animateBackground: readAnimateFlag(animate, 'Background'),
+    animateUnderlay: readAnimateFlag(animate, 'Underlay'),
     searchText: normalizeImportSearch([index, nameFR, nameEN].join(' ')),
   };
 }
@@ -780,6 +816,8 @@ function applyImportedCard(card) {
   inputTranslationLang.value = 'EN';
   inputImage.value = card.background;
   inputUnderlay.value = card.underlay;
+  if (inputAnimateBackground) inputAnimateBackground.checked = card.animateBackground;
+  if (inputAnimateUnderlay) inputAnimateUnderlay.checked = card.animateUnderlay;
   inputRarity.selectedIndex = card.rarityValue;
   inputLayout.value = card.layout;
   applyImportedFont(card.style);
@@ -927,10 +965,13 @@ if (importCodeSubmit) {
 
 /* Une modification manuelle invalide le Path importé : la carte n'est plus
  * exactement celle du fichier source. Les changements programmatiques de
- * l'import ne déclenchent pas d'événement, ils conservent donc le Path. */
+ * l'import ne déclenchent pas d'événement, ils conservent donc le Path.
+ * Les commandes de `PREVIEW_ONLY_CONTROLS` font exception, pour la raison qui
+ * y est donnée. */
 if (importFormContainer) {
   ['input', 'change'].forEach((eventName) => {
-    importFormContainer.addEventListener(eventName, () => {
+    importFormContainer.addEventListener(eventName, (event) => {
+      if (PREVIEW_ONLY_CONTROLS.includes(event.target)) return;
       preservedPath = null;
     });
   });

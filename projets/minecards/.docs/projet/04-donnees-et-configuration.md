@@ -101,7 +101,8 @@ Les achats sont écrits dans `user_state["purchases"]` sous deux préfixes disti
       "Layout": "classic",               // "classic" | "fullart"
       "Path": "./cards/A1/<lang>/SERIE-A1 _ W001_classic.png",
       "Background": "https://…/sheep.png", // fond de binder (URL absolue)
-      "Underlay": "https://…/White_Wool.png" // sprite d'avatar (carte de profil, mine)
+      "Underlay": "https://…/White_Wool.png", // sprite d'avatar (carte de profil, mine)
+      "Animate": { "Background": false, "Underlay": false } // facultatif : calques figés
     }
   ]
 }
@@ -115,6 +116,12 @@ Points structurants :
 - **Langue** : `Path` contient le marqueur `<lang>` (ou `/fr/`), remplacé par la langue active.
 - **`Background`** : URL absolue de l'illustration de fond, utilisée par les binders et la carte de
   profil. Jamais localisée.
+- **`Animate`** (facultatif, `{ Background?, Underlay? }`) : fige le mouvement d'un calque de la
+  **carte construite par l'application** (source « générer » et presets de rendu, `<card-print>`).
+  Champ absent, `null` ou `true` conservent l'animation ; `false` arrête ce calque seul, les deux
+  sont indépendants, et seul un vrai `false` sur la clé documentée compte. Une carte qui bouge des
+  deux côtés n'écrit rien : le card maker n'ajoute la propriété que si une case « Animation des
+  calques » est décochée. L'image finale (`Path`) et le foil ne sont jamais concernés.
 - **Deux axes de classement** : `index` (position dans `Cards`, tri par défaut) et `cardId` (`Index`,
   tri « Numéro », comparaison numérique).
 - Ajouter une extension = un fichier ici + une entrée dans `settings/cardsets.json` + les

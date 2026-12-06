@@ -26,7 +26,7 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel } from '../../utils/Percent.js';
 import boosterManager from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
 import profileManager from '../../business/ProfileManager.js';
@@ -52,6 +52,7 @@ import {
 import cardSourceManager, { createCardVisual } from '../../utils/CardSourceManager.js';
 import { preloadImage, preloadImages, isImageReady } from '../../utils/ImagePreloader.js';
 import { reportError } from '../../utils/ErrorReporter.js';
+import View from './View.js';
 
 /** View name, matching `data-view="opening"` in `index.html`. */
 export const OPENING_VIEW_NAME = 'opening';
@@ -97,7 +98,7 @@ export function clampStoreQuantity(value, max) {
   return Math.min(limit, Math.max(1, parsed));
 }
 
-export class OpeningView {
+export class OpeningView extends View {
   /**
    * @param {HTMLElement} rootElement - The opening `<section>`.
    * @param {object} [options] - View options.
@@ -105,6 +106,8 @@ export class OpeningView {
    *   persisted, before the reveal (used by `app.js` for the header/summary).
    */
   constructor(rootElement, { onBoosterOpened = null } = {}) {
+    super('OpeningView');
+
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('OpeningView requires the opening section element.');
     }
@@ -214,7 +217,7 @@ export class OpeningView {
     this.setOrder = [];
     /** @type {string|null} Currently selected extension. */
     this.selectedSetId = null;
-    /** @type {Booster3DRenderer|null} Non-interactive preview of the "select" stage. */
+    /** @type {Booster3DRenderer|null} Preview of the "select" stage: turnable by hand, never opened. */
     this.previewRenderer = null;
     /** @type {Promise<void>|null} In-flight construction of the preview scene. */
     this.previewInitPromise = null;
@@ -240,8 +243,6 @@ export class OpeningView {
     this.suppressNextSpotlightClick = false;
     /** @type {boolean} True while a pack is being drawn or revealed. */
     this.isBusy = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True when the 2D fallback is shown instead of the 3D scene. */
     this.isFallbackMode = false;
     /** @type {number|null} Timer releasing the idle WebGL context. */
@@ -276,20 +277,6 @@ export class OpeningView {
     /** @type {{daily: number, bonus: number}} Counts picked in the count dialog. */
     this.countValues = { daily: 0, bonus: 0 };
 
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[OpeningView]', ...args);
   }
 
   /**
@@ -299,7 +286,7 @@ export class OpeningView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-opening-stage="select"]', this.selectStage],
       ['[data-opening-stage="scene"]', this.sceneStage],
       ['[data-opening-set]', this.setSelect],
@@ -347,27 +334,7 @@ export class OpeningView {
       ['[data-opening-count-input="daily"]', this.countInputs.daily],
       ['[data-opening-count-input="bonus"]', this.countInputs.bonus],
       ['[data-opening-count-confirm]', this.countConfirm],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`OpeningView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @param {AddEventListenerOptions|boolean} [options=false] - Listener options.
-   * @returns {void}
-   */
-  listen(target, type, handler, options = false) {
-    target.addEventListener(type, handler, options);
-    this.bindings.push({ target, type, handler, options });
+    ]);
   }
 
   /**
@@ -449,7 +416,7 @@ export class OpeningView {
               name: set.name,
               owned,
               total,
-              percent: total > 0 ? truncatePercent(owned / total) : 0,
+              percent: total > 0 ? percentLabel(owned / total) : 0,
             });
       this.setSelect.appendChild(option);
     });
@@ -612,13 +579,11 @@ export class OpeningView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.QUOTA_UPDATED, (payload) => this.handleQuotaUpdated(payload)));
-    this.unsubscribers.push(eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload)));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.BOOSTER_RENDER_CHANGED, (payload) => this.handleRenderModeChanged(payload))
-    );
+    this.subscribe(EVENTS.QUOTA_UPDATED, (payload) => this.handleQuotaUpdated(payload));
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.BOOSTER_RENDER_CHANGED, (payload) => this.handleRenderModeChanged(payload));
     this.log('Event subscriptions registered.');
   }
 
@@ -1455,9 +1420,11 @@ export class OpeningView {
         newKeys: result.newKeys,
       });
       this.pendingResult = result;
-      // The five illustrations are fetched NOW, while the booster is still on screen and the player
-      // has to tear it open: the first card of the reveal then has nothing left to wait for.
+      // The five illustrations and the custom reveal sounds are fetched NOW, while the booster is
+      // still on screen and the player has to tear it open: the first card of the reveal then has
+      // nothing left to wait for.
       this.warmupCardImages(result.cards);
+      this.warmupCardSounds(result.cards);
       if (typeof this.onBoosterOpened === 'function') {
         this.onBoosterOpened(result);
       }
@@ -1575,8 +1542,9 @@ export class OpeningView {
   /**
    * Builds the non-interactive 3D preview of the "select" stage, on first need.
    *
-   * The preview is a SECOND scene: it only turns on its own, it never tears open, and it is released
-   * as soon as the real booster appears (two WebGL loops at once would be a waste of battery).
+   * The preview is a SECOND scene: it turns on its own, can be held and turned with the pointer
+   * (with inertia, like the opening booster) but never tears open, and it is released as soon as
+   * the real booster appears (two WebGL loops at once would be a waste of battery).
    *
    * @returns {Promise<void>} Resolves once the preview is turning (or the 2D fallback is displayed).
    */
@@ -1601,6 +1569,9 @@ export class OpeningView {
       container: this.previewViewport,
       texturePath: set?.texture ?? null,
       interactive: false,
+      // Grabbing the pack spins it (hold to stop, flick to give it inertia); it can never open,
+      // which is what `interactive: false` keeps true.
+      draggable: true,
       renderSettings: boosterRenderManager.getRenderSettings(),
       rewampTexturePlacement: boosterRenderManager.isTextureRewampEnabled(),
       label: `preview:${setId}`,
@@ -1975,6 +1946,25 @@ export class OpeningView {
   }
 
   /**
+   * Starts the download of the custom reveal sounds of a freshly drawn pack.
+   *
+   * A card may declare its own `Sound` (the Happy Ghast does). It has to be ready before the pack
+   * is torn open, exactly like its illustration, or the reveal would start silent and catch up a
+   * moment later. Cards without one are simply skipped.
+   *
+   * @param {Array<{sound?: string}>} cards - Cards of the pack.
+   * @returns {void}
+   */
+  warmupCardSounds(cards) {
+    const paths = (Array.isArray(cards) ? cards : [])
+      .map((card) => (typeof card?.sound === 'string' ? card.sound : ''))
+      .filter((path) => path !== '');
+    if (paths.length === 0) return;
+    const loaded = soundManager.preloadPaths(paths);
+    this.log(`${loaded} custom reveal sound(s) preloading.`);
+  }
+
+  /**
    * Shows the mini loader while the artwork of the spotlight card is not decoded yet.
    *
    * On a normal connection the five pictures were warmed up before the booster was torn open and this
@@ -2167,8 +2157,8 @@ export class OpeningView {
     if (!component.isFlipped) {
       this.log(`Spotlight card ${this.spotlightIndex + 1} tapped: revealing.`);
       if (component.flip()) {
-        // Mirrors what the player hears in the game: the flip, then the legendary/mythic sting.
-        soundManager.playCardReveal(component.card.rarity);
+        // The flip, then the card's own sound or the legendary/mythic sting it replaces.
+        soundManager.playCardReveal(component.card.rarity, component.card.sound);
         this.announceRevealedCard(component);
       }
       if (this.revealHint) {
@@ -2372,7 +2362,9 @@ export class OpeningView {
     this.batchIndex = 0;
     this.cardComponents = this.batchPacks[0].components;
     this.pendingResult = this.batchPacks[0].result;
-    this.warmupCardImages(this.batchPacks.flatMap((pack) => pack.result.cards));
+    const cards = this.batchPacks.flatMap((pack) => pack.result.cards);
+    this.warmupCardImages(cards);
+    this.warmupCardSounds(cards);
     this.batchPacks.forEach((pack) => {
       if (typeof this.onBoosterOpened === 'function') this.onBoosterOpened(pack.result);
     });
@@ -3143,6 +3135,7 @@ export class OpeningView {
       this.cancelIdleDispose();
       this.disposePreview();
       this.warmupCardImages(cards);
+      this.warmupCardSounds(cards);
       this.showStage('scene');
       this.showSceneSubStage('booster');
       this.buildReveal(result);
@@ -3316,21 +3309,17 @@ export class OpeningView {
   }
 
   /**
-   * Removes every listener and releases the scene.
+   * Releases what only this screen owns (timers, components, detached elements). The listeners
+   * and the subscriptions are unwound by the base class, after this hook.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
+  cleanup() {
     this.finishCloseActionsMenu();
     setFocusMode(false);
     this.cancelIdleDispose();
     this.disposeRenderer();
     this.disposePreview();
     this.clearReveal();
-    this.bindings.forEach(({ target, type, handler, options }) => target.removeEventListener(type, handler, options));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
   }
 }

@@ -7,14 +7,24 @@
  * the application header and the bottom navigation stay hidden: the body carries the
  * `is-onboarding` class, which `css/base.css` uses to hide both bars.
  *
+ * IDENTITY STEP
+ *   "Créer une nouvelle sauvegarde" first opens an identity step instead of writing the save at
+ *   once: the two avatars unlocked from the first launch (Steve and Alex) and the pseudo, refused
+ *   when it contains a word of `settings/blockednames.json` or when the worker's `/lookup` already
+ *   answers it. "Créer mon compte" stores both with the account; "Choisir plus tard" creates the
+ *   save with an empty profile, exactly like the old one-tap flow.
+ *
  * Import (step 6): `SaveFile.importFromFile()` decodes, validates and writes the whole save
  * (UUID included), then reloads the page. No confirmation is asked here: without an account
  * there is nothing to lose. The settings view, which replaces an existing account, asks for one.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import accountManager from '../../business/AccountManager.js';
+import profileManager, { PROFILE_NAME_MAX_LENGTH } from '../../business/ProfileManager.js';
+import socialManager from '../../business/SocialManager.js';
+import { findReservedName } from '../../business/ReservedNamesManager.js';
 import { saveFile, getSaveErrorMessageKey, SAVE_EXTENSION } from '../../classes/SaveFile.js';
 import saveSyncManager, {
   formatSyncTimestamp,
@@ -22,6 +32,7 @@ import saveSyncManager, {
   normalizeSyncAuthCode,
 } from '../../business/SaveSyncManager.js';
 import { hasPendingRedeem } from '../../utils/DeepLink.js';
+import View from './View.js';
 
 /** Name of the view section, matching `data-view="onboarding"` in `index.html`. */
 export const ONBOARDING_VIEW_NAME = 'onboarding';
@@ -29,7 +40,19 @@ export const ONBOARDING_VIEW_NAME = 'onboarding';
 /** Body class hiding the header and the bottom navigation during onboarding. */
 export const BODY_ONBOARDING_CLASS = 'is-onboarding';
 
-export class OnboardingView {
+/**
+ * Avatars every account owns from the first launch.
+ *
+ * The two entries of `settings/default_profile_icons.json` without a `requiredLevel`: Steve and
+ * Alex. The identity step deliberately offers only these two; the rest of the catalogue belongs
+ * to the profile page, where the levels and the prices are known.
+ */
+export const ONBOARDING_AVATARS = Object.freeze([
+  Object.freeze({ id: 'steve', icon: 'assets/img/profile/default/steve.png' }),
+  Object.freeze({ id: 'alex', icon: 'assets/img/profile/default/alex.png' }),
+]);
+
+export class OnboardingView extends View {
   /**
    * @param {HTMLElement} rootElement - The onboarding `<section>`.
    * @param {object} [options] - View options.
@@ -37,6 +60,7 @@ export class OnboardingView {
    *   successful account creation so the application can switch to its main UI.
    */
   constructor(rootElement, { onAccountCreated = null } = {}) {
+    super('OnboardingView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('OnboardingView requires the onboarding section element.');
     }
@@ -63,6 +87,13 @@ export class OnboardingView {
     this.languageContainer = this.root.querySelector('[data-onboarding-languages]');
     this.feedbackElement = this.root.querySelector('[data-onboarding-feedback]');
     this.pendingElement = this.root.querySelector('[data-onboarding-pending]');
+    this.mainActions = this.root.querySelector('[data-onboarding-main-actions]');
+    this.identityPanel = this.root.querySelector('[data-onboarding-identity]');
+    this.identityNameInput = this.root.querySelector('[data-onboarding-pseudo]');
+    this.identityFeedback = this.root.querySelector('[data-onboarding-identity-feedback]');
+    this.identitySubmit = this.root.querySelector('[data-onboarding-action="confirm"]');
+    this.identityLater = this.root.querySelector('[data-onboarding-action="later"]');
+    this.avatarButtons = [...this.root.querySelectorAll('[data-onboarding-avatar]')];
 
     this.assertMarkup();
 
@@ -70,21 +101,24 @@ export class OnboardingView {
     this.languageButtons = new Map();
     /** @type {boolean} Guards against double taps while an account is being created. */
     this.isBusy = false;
-    /** @type {string|null} Last feedback i18n key, re-translated on `LANG_CHANGED`. */
-    this.feedbackKey = null;
     /** @type {{uuid: string, authCode: string}|null} Credentials typed in the online dialog. */
     this.onlineCredentials = null;
     /** @type {'form'|'confirm'} Step of the online dialog. */
     this.onlineStep = 'form';
     /** @type {string|null} Server date of the save the dialog offers to load. */
     this.onlineSavedAt = null;
-    /** @type {'info'|'error'} Tone of the current feedback message. */
-    this.feedbackTone = 'info';
-    /** @type {Function|null} Unsubscribe handle for `LANG_CHANGED`. */
-    this.unsubscribeLangChanged = null;
-    /** @type {Array<{element: HTMLElement, type: string, handler: EventListener}>} Registered
-     * listeners, tracked so `destroy()` can remove them (no leak after a full reset). */
-    this.bindings = [];
+    /**
+     * The two inline messages, one entry per place. The stored `key` is re-rendered on
+     * `LANG_CHANGED`, so no caller has to translate its own message.
+     * @type {Record<'main'|'identity', {element: HTMLElement, key: string|null,
+     *   tone: 'info'|'error'}>}
+     */
+    this.messages = {
+      main: { element: this.feedbackElement, key: null, tone: 'info' },
+      identity: { element: this.identityFeedback, key: null, tone: 'info' },
+    };
+    /** @type {{id: string, icon: string}} Avatar chosen on the identity step. */
+    this.selectedAvatar = ONBOARDING_AVATARS[0];
   }
 
   /**
@@ -94,7 +128,7 @@ export class OnboardingView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['data-onboarding-action="create"', this.createButton],
       ['data-onboarding-action="import"', this.importButton],
       ['data-onboarding-action="online"', this.onlineButton],
@@ -114,12 +148,15 @@ export class OnboardingView {
       ['data-onboarding-languages', this.languageContainer],
       ['data-onboarding-feedback', this.feedbackElement],
       ['data-onboarding-pending', this.pendingElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`OnboardingView markup is incomplete, missing: ${missing.join(', ')}.`);
+      ['data-onboarding-main-actions', this.mainActions],
+      ['data-onboarding-identity', this.identityPanel],
+      ['data-onboarding-pseudo', this.identityNameInput],
+      ['data-onboarding-identity-feedback', this.identityFeedback],
+      ['data-onboarding-action="confirm"', this.identitySubmit],
+      ['data-onboarding-action="later"', this.identityLater],
+    ]);
+    if (this.avatarButtons.length === 0) {
+      throw new Error('OnboardingView requires at least one [data-onboarding-avatar] button.');
     }
   }
 
@@ -132,7 +169,7 @@ export class OnboardingView {
   async init() {
     await this.renderLanguageSelector();
     this.bindEvents();
-    this.unsubscribeLangChanged = eventBus.on(EVENTS.LANG_CHANGED, () => this.refreshFeedback());
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.refreshFeedback());
     this.syncLanguageButtons();
     this.renderPendingNotice();
   }
@@ -193,7 +230,19 @@ export class OnboardingView {
    * @returns {void}
    */
   bindEvents() {
-    this.listen(this.createButton, 'click', () => this.handleCreate());
+    this.listen(this.createButton, 'click', () => this.openIdentityStep());
+    this.listen(this.identitySubmit, 'click', () => this.handleIdentitySubmit());
+    this.listen(this.identityLater, 'click', () => this.handleCreateLater());
+    // Enter in the pseudo field is the keyboard equivalent of "Créer mon compte"; an IME
+    // composition confirms its candidate, it does not validate the form.
+    this.listen(this.identityNameInput, 'keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      this.handleIdentitySubmit();
+    });
+    this.avatarButtons.forEach((button) => {
+      this.listen(button, 'click', () => this.selectAvatar(button.dataset.onboardingAvatar));
+    });
     this.listen(this.importButton, 'click', () => this.handleImportClick());
     this.listen(this.fileInput, 'change', (event) => this.handleFileSelected(event));
     this.listen(this.onlineButton, 'click', () => this.openOnlineModal());
@@ -205,19 +254,6 @@ export class OnboardingView {
         this.closeOnlineModal();
       }
     });
-  }
-
-  /**
-   * Registers a listener and remembers it so `destroy()` can remove it.
-   *
-   * @param {HTMLElement} element - Target element.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(element, type, handler) {
-    element.addEventListener(type, handler);
-    this.bindings.push({ element, type, handler });
   }
 
   /**
@@ -241,20 +277,6 @@ export class OnboardingView {
     document.body.classList.remove(BODY_ONBOARDING_CLASS);
     this.root.classList.remove('is-active');
     this.root.setAttribute('aria-hidden', 'true');
-  }
-
-  /**
-   * Removes the listeners registered by the view (used by a full reset).
-   *
-   * @returns {void}
-   */
-  destroy() {
-    this.bindings.forEach(({ element, type, handler }) => element.removeEventListener(type, handler));
-    this.bindings = [];
-    if (typeof this.unsubscribeLangChanged === 'function') {
-      this.unsubscribeLangChanged();
-      this.unsubscribeLangChanged = null;
-    }
   }
 
   /**
@@ -282,27 +304,137 @@ export class OnboardingView {
   }
 
   /**
-   * Creates the local save, then hands control back to the application.
+   * Replaces the main onboarding actions with the identity step (avatar + pseudo).
+   *
+   * @returns {void}
+   */
+  openIdentityStep() {
+    if (this.isBusy) return;
+    this.setFeedback(null);
+    this.setIdentityFeedback(null);
+    this.mainActions.hidden = true;
+    this.identityPanel.hidden = false;
+    this.selectAvatar(this.selectedAvatar.id);
+    this.identityNameInput.focus();
+  }
+
+  /**
+   * Wears one of the two avatars offered by the identity step.
+   *
+   * @param {string} id - `data-onboarding-avatar` id.
+   * @returns {void}
+   */
+  selectAvatar(id) {
+    const avatar = ONBOARDING_AVATARS.find((entry) => entry.id === id);
+    if (!avatar || this.isBusy) return;
+    this.selectedAvatar = avatar;
+    this.avatarButtons.forEach((button) => {
+      const active = button.dataset.onboardingAvatar === avatar.id;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  /**
+   * Creates the account after checking the typed pseudo, locally and on the worker.
+   *
+   * The word list is the one the profile save enforces (`ReservedNamesManager`), and the online
+   * check is the worker's `GET /lookup`, the route a publication already relies on. A failed
+   * check leaves the step open: "Choisir plus tard" remains the way to create the save without a
+   * name, never a silently unverified one.
    *
    * @returns {Promise<void>} Resolves when the flow finished (success or failure).
    */
-  async handleCreate() {
+  async handleIdentitySubmit() {
     if (this.isBusy) return;
 
-    this.setFeedback(null);
-    this.setBusy(true, 'onboarding.creating');
+    const name = this.identityNameInput.value.trim();
+    if (name === '') {
+      this.setIdentityFeedback('onboarding.identity.required', 'error');
+      this.identityNameInput.focus();
+      return;
+    }
+    if (name.length > PROFILE_NAME_MAX_LENGTH) {
+      this.setIdentityFeedback('onboarding.identity.tooLong', 'error');
+      this.identityNameInput.focus();
+      return;
+    }
 
+    await this.runCreation({ name, icon: this.selectedAvatar.icon });
+  }
+
+  /**
+   * Creates the local save without an identity, like the old one-tap flow.
+   *
+   * @returns {Promise<void>} Resolves when the flow finished (success or failure).
+   */
+  async handleCreateLater() {
+    await this.runCreation();
+  }
+
+  /**
+   * Runs the shared creation flow: busy state, checks, account write and hand-over to the app.
+   *
+   * A supplied identity is checked first (reserved words, then the worker). Its write failure
+   * must not strand the player: the account exists, so the application starts and the profile page
+   * can set the name later.
+   *
+   * @param {{name: string, icon: string}|null} [identity=null] - Chosen name and avatar.
+   * @returns {Promise<void>} Resolves once the application took over (or the failure is shown).
+   */
+  async runCreation(identity = null) {
+    if (this.isBusy) return;
+
+    this.setBusy(true, identity ? 'onboarding.identity.checking' : 'onboarding.creating');
+    this.setFeedback(null);
+    this.setIdentityFeedback(null);
     try {
+      if (identity && !(await this.checkPseudo(identity.name))) return;
       await accountManager.createAccount();
-      this.setFeedback(null);
+      if (identity) await this.storeIdentity(identity);
       if (typeof this.onAccountCreated === 'function') {
         await this.onAccountCreated();
       }
     } catch (error) {
       console.error('[OnboardingView] Account creation failed.', error);
-      this.setFeedback('onboarding.create.error', 'error');
+      this.setIdentityFeedback('onboarding.create.error', 'error');
     } finally {
-      this.setBusy(false, 'onboarding.create');
+      this.setBusy(false);
+    }
+  }
+
+  /**
+   * Tells whether a pseudo may be used, and shows why when it may not.
+   *
+   * @param {string} name - Trimmed pseudo.
+   * @returns {Promise<boolean>} True when the name is free.
+   */
+  async checkPseudo(name) {
+    if ((await findReservedName(name)) !== '') {
+      this.setIdentityFeedback('onboarding.identity.reserved', 'error');
+      return false;
+    }
+    try {
+      if (await socialManager.isPseudoFree(name)) return true;
+      this.setIdentityFeedback('onboarding.identity.taken', 'error');
+    } catch (error) {
+      console.warn('[OnboardingView] The pseudo could not be checked online.', error);
+      this.setIdentityFeedback('onboarding.identity.checkFailed', 'error');
+    }
+    return false;
+  }
+
+  /**
+   * Stores the identity of the new account, without failing the whole creation.
+   *
+   * @param {{name: string, icon: string}} identity - Chosen name and avatar.
+   * @returns {Promise<void>} Resolves once the write was attempted.
+   */
+  async storeIdentity(identity) {
+    try {
+      await profileManager.setIdentity(identity);
+    } catch (error) {
+      console.error('[OnboardingView] The identity could not be stored.', error);
     }
   }
 
@@ -504,55 +636,93 @@ export class OnboardingView {
    * Enables or disables the two actions (single source of truth for the busy state).
    *
    * @param {boolean} isBusy - Whether an operation is running.
-   * @param {string|null} [createLabelKey=null] - i18n key used as the create button label
+   * @param {string|null} [busyKey=null] - i18n key shown on the create and identity buttons
    *   while busy (defaults to "onboarding.create").
    * @returns {void}
    */
-  setBusy(isBusy, createLabelKey = null) {
+  setBusy(isBusy, busyKey = null) {
     this.isBusy = isBusy;
-    [this.createButton, this.importButton, this.onlineButton].forEach((button) => {
+    [
+      this.createButton,
+      this.importButton,
+      this.onlineButton,
+      this.identitySubmit,
+      this.identityLater,
+      ...this.avatarButtons,
+    ].forEach((button) => {
       button.disabled = isBusy;
     });
-    this.createButton.textContent = i18n.t(createLabelKey || 'onboarding.create');
+    this.identityNameInput.disabled = isBusy;
+    this.createButton.textContent = i18n.t(busyKey || 'onboarding.create');
+    this.identitySubmit.textContent = i18n.t(
+      isBusy && busyKey ? busyKey : 'onboarding.identity.submit'
+    );
     this.root.setAttribute('aria-busy', isBusy ? 'true' : 'false');
   }
 
   /**
-   * Displays an informational or error message under the actions.
+   * Displays a message under the main actions.
    *
    * @param {string|null} key - i18n key, or null to clear the message.
    * @param {'info'|'error'} [tone='info'] - Visual tone, exposed as `data-tone`.
    * @returns {void}
    */
   setFeedback(key, tone = 'info') {
-    this.feedbackKey = key;
-    this.feedbackTone = key ? tone : 'info';
-    this.renderFeedback();
+    this.setMessage('main', key, tone);
   }
 
   /**
-   * Re-renders the current feedback message (used after a language change).
+   * Displays a message in the identity step.
+   *
+   * @param {string|null} key - i18n key, or null to clear the message.
+   * @param {'info'|'error'} [tone='info'] - Visual tone, exposed as `data-tone`.
+   * @returns {void}
+   */
+  setIdentityFeedback(key, tone = 'info') {
+    this.setMessage('identity', key, tone);
+  }
+
+  /**
+   * Stores one inline message and renders it.
+   *
+   * @param {'main'|'identity'} target - Where the message belongs.
+   * @param {string|null} key - i18n key, or null to clear it.
+   * @param {'info'|'error'} [tone='info'] - Visual tone, ignored when clearing.
+   * @returns {void}
+   */
+  setMessage(target, key, tone = 'info') {
+    const message = this.messages[target];
+    message.key = key;
+    message.tone = key ? tone : 'info';
+    this.renderMessage(target);
+  }
+
+  /**
+   * Re-renders both inline messages (used after a language change).
    *
    * @returns {void}
    */
   refreshFeedback() {
-    this.renderFeedback();
+    this.renderMessage('main');
+    this.renderMessage('identity');
   }
 
   /**
-   * Writes the stored feedback key into the DOM.
+   * Writes one stored message into its element.
    *
+   * @param {'main'|'identity'} target - Message to render.
    * @returns {void}
    */
-  renderFeedback() {
-    if (!this.feedbackKey) {
-      this.feedbackElement.textContent = '';
-      this.feedbackElement.removeAttribute('data-tone');
-      this.feedbackElement.hidden = true;
+  renderMessage(target) {
+    const { element, key, tone } = this.messages[target];
+    if (!key) {
+      element.textContent = '';
+      element.removeAttribute('data-tone');
+      element.hidden = true;
       return;
     }
-    this.feedbackElement.textContent = i18n.t(this.feedbackKey);
-    this.feedbackElement.setAttribute('data-tone', this.feedbackTone);
-    this.feedbackElement.hidden = false;
+    element.textContent = i18n.t(key);
+    element.setAttribute('data-tone', tone);
+    element.hidden = false;
   }
 }

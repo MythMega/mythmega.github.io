@@ -20,6 +20,7 @@ import featureManager, {
 } from '../../business/FeatureManager.js';
 import sparksManager from '../../business/SparksManager.js';
 import Toast from './Toast.js';
+import Modal from './Modal.js';
 
 /** i18n key naming the list of a slot, by kind. */
 const SLOT_LABEL_KEYS = Object.freeze({
@@ -27,9 +28,10 @@ const SLOT_LABEL_KEYS = Object.freeze({
   [PROFILE_SLOT_KINDS.FEATURED]: 'profile.slots.featured',
 });
 
-export class SlotPurchaseModal {
+export class SlotPurchaseModal extends Modal {
   /** Builds the dialog lazily: a player who never fills a list never pays for one. */
   constructor() {
+    super('SlotPurchaseModal');
     /** @type {HTMLElement|null} Overlay of the dialog. */
     this.root = null;
     /** @type {HTMLElement|null} Element carrying the name of the slot. */
@@ -68,23 +70,13 @@ export class SlotPurchaseModal {
   ensureMarkup() {
     if (this.root) return this.root;
 
-    const overlay = document.createElement('div');
-    overlay.className = 'modal';
-    overlay.dataset.slotBuyModal = '';
-    overlay.hidden = true;
+    const { dialog } = this.buildShell({
+      dataset: { slotBuyModal: '' },
+      labelledBy: 'slot-buy-title',
+    });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'slot-buy-title');
-
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'modal__close';
+    const close = this.buildCloseButton();
     close.dataset.slotBuyClose = '';
-    close.setAttribute('aria-label', '×');
-    close.textContent = '×';
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -127,21 +119,14 @@ export class SlotPurchaseModal {
     actions.append(this.confirmButton, cancel);
 
     dialog.append(close, title, body, actions);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
 
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) this.close();
-    });
-    overlay.querySelectorAll('[data-slot-buy-close]').forEach((button) => {
+    // The cross is already wired by `buildCloseButton()`; the cancel button is not.
+    dialog.querySelectorAll('[data-slot-buy-close]').forEach((button) => {
+      if (button === close) return;
       button.addEventListener('click', () => this.close());
     });
     this.confirmButton.addEventListener('click', () => void this.confirm());
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.root && !this.root.hidden) this.close();
-    });
-    this.root = overlay;
-    return overlay;
+    return this.root;
   }
 
   /**
@@ -194,10 +179,7 @@ export class SlotPurchaseModal {
     this.confirmButton.disabled = !enough;
     this.confirmButton.textContent = i18n.t('profile.card.buy.confirm');
 
-    this.root.hidden = false;
-    this.root.classList.remove('is-opening');
-    void this.root.offsetWidth;
-    this.root.classList.add('is-opening');
+    super.open({ initialFocus: this.confirmButton });
     this.log(`Slot ${state.next.slot} of \"${state.kind}\" offered (${state.next.priceSparks} Sparks).`);
     return true;
   }
@@ -208,11 +190,40 @@ export class SlotPurchaseModal {
    * @returns {void}
    */
   close() {
-    if (!this.root || this.root.hidden) return;
-    this.root.hidden = true;
-    this.root.classList.remove('is-opening');
+    if (!this.isOpen()) return;
     this.kind = null;
     this.onPurchased = null;
+    super.close();
+  }
+
+  /**
+   * The cross, `Escape` and the backdrop all cancel the purchase.
+   *
+   * @returns {void}
+   */
+  handleDismiss() {
+    this.close();
+  }
+
+  /**
+   * Replays the entrance animation on every opening.
+   *
+   * @returns {void}
+   */
+  handleOpen() {
+    if (!this.root) return;
+    this.root.classList.remove('is-opening');
+    void this.root.offsetWidth;
+    this.root.classList.add('is-opening');
+  }
+
+  /**
+   * Drops the entrance animation once the dialog is hidden.
+   *
+   * @returns {void}
+   */
+  handleClose() {
+    this.root?.classList.remove('is-opening');
   }
 
   /**

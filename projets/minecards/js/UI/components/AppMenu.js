@@ -7,6 +7,8 @@
  */
 
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import i18n from '../../utils/I18n.js';
+import yearlyRecapManager from '../../business/YearlyRecapManager.js';
 
 export class AppMenu {
   /**
@@ -19,6 +21,8 @@ export class AppMenu {
     this.items = this.menu
       ? [...this.menu.querySelectorAll('[data-nav-target]')]
       : [];
+    this.recapEntry = this.menu?.querySelector('[data-yearly-recap]') ?? null;
+    this.recapLabel = this.menu?.querySelector('[data-yearly-recap-label]') ?? null;
     this.clock = this.menu?.querySelector('[data-app-menu-clock]') ?? null;
     this.clockTime = this.menu?.querySelector('[data-app-menu-clock-time]') ?? null;
     this.clockSeconds = this.menu?.querySelector('[data-app-menu-clock-seconds]') ?? null;
@@ -59,6 +63,30 @@ export class AppMenu {
     });
     eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.renderClock(payload));
     eventBus.on(EVENTS.VIEW_CHANGED, () => this.setOpen(false));
+    // The yearly recap is a seasonal destination: the entry is revealed from the window declared
+    // in `settings/config.json`, and its label carries the year the window belongs to.
+    void this.syncYearlyRecap();
+  }
+
+  /**
+   * Reveals the yearly recap entry from the real window or its preview.
+   *
+   * The page is a static page of its own (`blockyrecap.html`), so the row is an anchor and needs no
+   * router destination. The clock falls back to the local one: the menu is built before the trusted
+   * clock lands, and a seasonal link is not a reset that has to be guarded. During the preview the
+   * label says how many days remain before the data opens; the page itself still has no data then.
+   *
+   * @returns {Promise<void>} Resolves once the row is in its state (a failed read keeps it hidden).
+   */
+  async syncYearlyRecap() {
+    if (!this.recapEntry) return;
+    const { open, preview } = await yearlyRecapManager.getSeasonNow(Date.now());
+    const active = open ?? preview;
+    this.recapEntry.hidden = !active;
+    if (!active || !this.recapLabel) return;
+    this.recapLabel.textContent = open
+      ? i18n.t('nav.recap', { year: open.year })
+      : i18n.t('nav.recap.preview', { year: preview.year, days: preview.daysLeft });
   }
 
   /**
@@ -75,6 +103,7 @@ export class AppMenu {
     this.toggle.classList.toggle('is-active', this.isOpen);
     if (this.isOpen) {
       this.positionMenu();
+      void this.syncYearlyRecap();
       window.requestAnimationFrame(() => this.items[0]?.focus());
     }
   }

@@ -1591,5 +1591,72 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 20,
+        "Date": "08-12-2026",
+        "Version": "1.1.2",
+        "Titles": {
+            "Fr": "Recap & Fix Update",
+            "En": "Recap & Fix Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Récap annuel.",
+                    "En": "Yearly recap."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Correction du trophée craft.",
+                    "En": "Craft trophy fix."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Sons custom pour certaines cartes au reveal.",
+                    "En": "Custom sounds for some cards on reveal."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Correction notifications qui spoilent l'ouverture de booster.",
+                    "En": "Fix notifications spoiling booster openings."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Correction de l'animation de minage.",
+                    "En": "Fix the mining animation."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Correction des doubles faces du booster 3D.",
+                    "En": "Fix the doubled faces of the 3D booster."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

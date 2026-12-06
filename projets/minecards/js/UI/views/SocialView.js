@@ -6,10 +6,10 @@
  */
 
 import i18n from '../../utils/I18n.js';
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import { formatCompactNumber } from '../../utils/CompactNumber.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel, truncatePercent } from '../../utils/Percent.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import socialManager, {
   SOCIAL_ERROR_CODES,
@@ -35,10 +35,13 @@ import { friendLabel } from '../../utils/FriendLabel.js';
 import CrewGallery from '../components/CrewGallery.js';
 import FriendBinderDialog from '../components/FriendBinderDialog.js';
 import LikeHistoryDialog from '../components/LikeHistoryDialog.js';
+import SocialWishlistPopup from '../components/SocialWishlistPopup.js';
+import SocialTrophyPopup from '../components/SocialTrophyPopup.js';
 import renamePseudoDialog from '../components/RenamePseudoDialog.js';
 import cardDetailPopup from '../components/CardDetailPopup.js';
 import { buildFriendshipLevel } from '../components/FriendshipLevel.js';
 import TradeView from './TradeView.js';
+import View from './View.js';
 
 /** View name, matching `data-view="social"` in `index.html`. */
 export const SOCIAL_VIEW_NAME = 'social';
@@ -65,11 +68,12 @@ function normalizeFriendQuery(value) {
     .trim();
 }
 
-export class SocialView {
+export class SocialView extends View {
   /**
    * @param {HTMLElement} rootElement - The social `<section>`.
    */
   constructor(rootElement) {
+    super('SocialView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('SocialView requires the social section element.');
     }
@@ -194,7 +198,19 @@ export class SocialView {
      * the view only opens and closes it.
      */
     this.friendCollection = new FriendCollectionDialog();
+    /**
+     * Wishlist of the opened friend, in its own overlay (`components/SocialWishlistPopup.js`): the
+     * view resolves the entries (local catalogue, owned copies) and hands them over.
+     */
+    this.wishlistPopup = new SocialWishlistPopup();
+    /**
+     * Sheet of a favourite trophy (`components/SocialTrophyPopup.js`): the view only looks the
+     * trophy up in the catalogue and names the friend who pinned it.
+     */
+    this.trophyPopup = new SocialTrophyPopup();
     this.activeTab = 'follows';
+    /** True while the social screen is the one on display: a hidden screen is reloaded on return. */
+    this.isVisible = false;
 
     this.cards = new Map();
     this.following = [];
@@ -235,21 +251,8 @@ export class SocialView {
     this.profileCard = null;
     this.isLoading = false;
     this.isBusy = false;
-    this.isInitialized = false;
-    this.bindings = [];
-    this.unsubscribers = [];
 
     this.assertMarkup();
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[SocialView]', ...args);
   }
 
   /**
@@ -259,7 +262,7 @@ export class SocialView {
    * @throws {Error} When a required element is missing.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-social-list]', this.followList],
       ['[data-social-empty]', this.emptyElement],
       ['[data-social-search]', this.searchInput],
@@ -307,12 +310,7 @@ export class SocialView {
       ['[data-social-unfollow-body]', this.unfollowBody],
       ['[data-social-unfollow-error]', this.unfollowError],
       ['[data-social-unfollow-confirm]', this.unfollowConfirm],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-    if (missing.length > 0) {
-      throw new Error(`SocialView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
     if (this.tabs.length === 0 || this.panels.length === 0) {
       throw new Error('SocialView markup is incomplete, missing the Follow List tab.');
     }
@@ -347,6 +345,7 @@ export class SocialView {
    * @returns {void}
    */
   handleViewActivated() {
+    this.isVisible = true;
     if (this.activeTab === 'trade' && this.tradeView) {
       void this.tradeView.activate();
       return;
@@ -382,9 +381,6 @@ export class SocialView {
     });
     this.historyCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.likeHistory.close());
-    });
-    this.listen(this.historyModal, 'click', (event) => {
-      if (event.target === this.historyModal) this.likeHistory.close();
     });
     this.likeAllCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeLikeAll());
@@ -464,10 +460,6 @@ export class SocialView {
     this.binderCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.binder.close());
     });
-    this.listen(this.binderModal, 'click', (event) => {
-      if (event.target === this.binderModal) this.binder.close();
-    });
-
     this.unfollowCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeUnfollowConfirmation());
     });
@@ -478,12 +470,10 @@ export class SocialView {
 
     this.listen(document, 'keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (!this.historyModal.hidden) {
-        this.likeHistory.close();
-      } else if (!this.likeAllModal.hidden) {
+      // The dialogs built on the `Modal` base (`likeHistory`, `binder`) answer `Escape` themselves and
+      // swallow the key before this listener runs; only the markup-driven modals are left here.
+      if (!this.likeAllModal.hidden) {
         this.closeLikeAll();
-      } else if (!this.binderModal.hidden) {
-        this.binder.close();
       } else if (!this.unfollowModal.hidden) {
         this.closeUnfollowConfirmation();
       } else if (!this.detailModal.hidden) {
@@ -495,42 +485,37 @@ export class SocialView {
   }
 
   /**
-   * Registers a listener for `destroy()`.
-   *
-   * @param {EventTarget} target - Listener target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Handler.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
-  }
-
-  /**
    * Follows the page lifecycle.
    *
    * @returns {void}
    */
   subscribeToEvents() {
-    // A trade just completed elsewhere (the trade tab, a background refresh, another screen): the
-    // friendship XP it credits must repaint the stars, including the ones of an open friend.
-    this.unsubscribers.push(eventBus.on(EVENTS.TRADES_UPDATED, () => {
+    // Everything that credits a friendship - a like, a trade, a card picked from the pack of a
+    // friend - reorders the screen, which is sorted by that XP. `FriendshipManager` emits once per
+    // real XP change, so trades are covered by the same subscription.
+    this.subscribe(EVENTS.FRIENDSHIP_UPDATED, () => {
       if (!this.isInitialized || this.isLoading) return;
+      if (!this.isVisible) {
+        // Not on display: the next activation reloads the list, and the gallery caches its build, so
+        // that build is dropped here to be redrawn in the new order later.
+        this.crew.clear();
+        return;
+      }
       void this.refreshFriendshipLevels();
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    });
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (payload?.view === SOCIAL_VIEW_NAME) this.handleViewActivated();
       if (payload?.previousView === SOCIAL_VIEW_NAME) {
+        this.isVisible = false;
         this.closeAddModal();
         this.closeUnfollowConfirmation();
         this.closeFriend();
         this.tradeView?.deactivate();
       }
-    }));
+    });
     // The online account just disappeared: its cards, its favourites and its secret code are gone,
     // so the Follow List is emptied instead of keeping the list that was on screen.
-    this.unsubscribers.push(eventBus.on(EVENTS.SOCIAL_RESET, () => this.handleSocialReset()));
+    this.subscribe(EVENTS.SOCIAL_RESET, () => this.handleSocialReset());
   }
 
   /**
@@ -1314,121 +1299,13 @@ export class SocialView {
   /**
    * Opens the wishlist of the opened friend in its own dialog.
    *
-   * The cards are drawn with the very tiles of the trade dialogs (`trade__card` + the wish badge of
-   * `trade__card-wish`), so a wish reads the same wherever the player meets it. Each tile keeps the
-   * three states of the wishlist: a card the viewer does not own at all is dimmed but still named, a
-   * single copy is greyed with its count, and several copies keep the normal colour.
-   *
-   * Written by hand rather than `dialog.showModal()`: the game's dialogs are plain overlays closed
-   * by Escape, a backdrop click and their close button, exactly like `WishlistRemovePopup`.
+   * The dialog is `components/SocialWishlistPopup.js`; the view only hands it the entries it
+   * resolved from the local collection (`renderDetailWishlist()`), so both stay in their lane.
    *
    * @returns {void}
    */
   openDetailWishlist() {
-    const entries = this.detailWishlistEntries ?? [];
-    if (entries.length === 0) return;
-
-    const overlay = document.createElement('div');
-    overlay.className = 'modal wishlist-cards-popup';
-    overlay.dataset.socialWishlistPopup = '';
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'social-wishlist-popup-title');
-
-    const title = document.createElement('h2');
-    title.className = 'modal__title';
-    title.id = 'social-wishlist-popup-title';
-    title.textContent = i18n.t('social.wishlist.title');
-
-    const grid = document.createElement('ul');
-    grid.className = 'wishlist-cards-popup__grid';
-    entries.forEach(({ key, card, quantity }) => {
-      const name = card ? card.getName(cardLanguage.getLang()) : key;
-      const item = document.createElement('li');
-      item.className = 'wishlist-cards-popup__item';
-      // `missing`: not owned at all, `single`: owned once, `many`: at least one copy is tradable.
-      item.dataset.state = quantity === 0 ? 'missing' : quantity === 1 ? 'single' : 'many';
-      if (card) item.dataset.rarity = String(card.rarity);
-      item.title = name;
-
-      const tile = document.createElement('div');
-      tile.className = 'trade__card';
-      if (card) {
-        tile.appendChild(createCardVisual(card, {
-          className: 'trade__card-image',
-          alt: name,
-          loading: 'lazy',
-          decoding: 'async',
-        }));
-      } else {
-        const fallback = document.createElement('img');
-        fallback.className = 'trade__card-image is-missing';
-        fallback.src = i18n.resolveImagePath('assets/img/card_back.webp');
-        fallback.alt = key;
-        fallback.loading = 'lazy';
-        fallback.decoding = 'async';
-        tile.appendChild(fallback);
-      }
-
-      const body = document.createElement('span');
-      body.className = 'trade__card-body';
-      const label = document.createElement('strong');
-      label.className = 'trade__card-name';
-      label.textContent = name;
-      const detail = document.createElement('span');
-      detail.className = 'trade__card-detail';
-      detail.textContent =
-        quantity > 0
-          ? i18n.t('social.wishlist.owned', { count: quantity })
-          : i18n.t('social.wishlist.none');
-      body.append(label, detail);
-      tile.appendChild(body);
-
-      const badge = document.createElement('span');
-      badge.className = 'trade__card-wish';
-      badge.textContent = i18n.t('trade.wishlist.badge');
-
-      item.append(tile, badge);
-      grid.appendChild(item);
-    });
-
-    const actions = document.createElement('div');
-    actions.className = 'modal__actions';
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn btn--primary';
-    close.dataset.socialWishlistClose = '';
-    close.textContent = i18n.t('social.detail.close');
-    actions.appendChild(close);
-
-    dialog.append(title, grid, actions);
-    overlay.appendChild(dialog);
-
-    let closed = false;
-    const dismiss = () => {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener('keydown', onKey, true);
-      overlay.remove();
-    };
-    const onKey = (event) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        dismiss();
-      }
-    };
-
-    close.addEventListener('click', dismiss);
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) dismiss();
-    });
-    document.addEventListener('keydown', onKey, true);
-
-    document.body.appendChild(overlay);
-    close.focus();
+    this.wishlistPopup.open(this.detailWishlistEntries ?? []);
   }
 
   /**
@@ -1651,9 +1528,9 @@ export class SocialView {
   /**
    * Opens the sheet of a favourite trophy: what it takes to earn it, and where this player stands.
    *
-   * The friend could only pin a trophy they earned, so their side is settled; ours is read from the
-   * local catalogue, with the description of the requirement, our progress bar and a comparison of
-   * the two accounts.
+   * The friend could only pin a trophy they earned, so their side is settled; ours is read from
+   * the local catalogue, with the description of the requirement, our progress bar and a
+   * comparison of the two accounts. The sheet itself is `components/SocialTrophyPopup.js`.
    *
    * @param {string} id - Trophy id.
    * @returns {void}
@@ -1664,88 +1541,9 @@ export class SocialView {
       console.warn(`[SocialView] The favourite trophy "${id}" is not in the local catalogue.`);
       return;
     }
-
-    const overlay = document.createElement('div');
-    overlay.className = 'modal';
-    overlay.dataset.socialTrophyDetail = '';
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog modal__dialog--wide';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'social-trophy-detail-title');
-
-    const title = document.createElement('h2');
-    title.className = 'modal__title';
-    title.id = 'social-trophy-detail-title';
-    title.textContent = TrophyDetail.trophyTitle(trophy);
-
-    const body = document.createElement('div');
-    body.className = 'modal__body';
-    const friendName = this.cards.get(this.openFriendUuid)?.username || i18n.t('profile.anonymous');
-    const owner = document.createElement('p');
-    owner.className = 'social__compare-owner';
-    owner.textContent = i18n.t('social.favorite.trophy.owner', { name: friendName });
-    body.appendChild(owner);
-    body.appendChild(TrophyDetail.buildDetailBody(trophy));
-
-    const comparison = document.createElement('section');
-    comparison.className = 'social__compare-block';
-    const heading = document.createElement('h3');
-    heading.className = 'social__favorites-title';
-    heading.textContent = i18n.t('social.favorite.trophy.compare');
-    comparison.appendChild(heading);
-    const rows = document.createElement('dl');
-    rows.className = 'card-modal__details';
-    rows.appendChild(TrophyDetail.buildDetailRow(
-      i18n.t('social.favorite.trophy.friend'),
-      i18n.t('trophy.unlocked')
-    ));
-    rows.appendChild(TrophyDetail.buildDetailRow(
-      i18n.t('social.favorite.trophy.you'),
-      trophy.unlocked
-        ? i18n.t('trophy.unlocked')
-        : i18n.t('social.favorite.trophy.progress', {
-          percent: truncatePercent(trophy.progress ?? 0),
-        })
-    ));
-    comparison.appendChild(rows);
-    body.appendChild(comparison);
-
-    const actions = document.createElement('div');
-    actions.className = 'modal__actions';
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn btn--primary';
-    close.dataset.socialTrophyClose = '';
-    close.textContent = i18n.t('social.detail.close');
-    actions.appendChild(close);
-
-    dialog.append(title, body, actions);
-    overlay.appendChild(dialog);
-
-    let closed = false;
-    const dismiss = () => {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener('keydown', onKey, true);
-      overlay.remove();
-    };
-    const onKey = (event) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        dismiss();
-      }
-    };
-
-    close.addEventListener('click', dismiss);
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) dismiss();
+    this.trophyPopup.open(trophy, {
+      owner: this.cards.get(this.openFriendUuid)?.username ?? '',
     });
-    document.addEventListener('keydown', onKey, true);
-
-    document.body.appendChild(overlay);
-    close.focus();
   }
 
   /**
@@ -1894,7 +1692,9 @@ export class SocialView {
   setLikeAllProgress(value) {
     const ratio = Math.max(0, Math.min(1, Number(value) || 0));
     const percent = truncatePercent(ratio);
-    if (this.likeAllValue) this.likeAllValue.textContent = `${percent} %`;
+    if (this.likeAllValue) {
+      this.likeAllValue.textContent = i18n.t('percent.value', { percent: percentLabel(ratio) });
+    }
     if (this.likeAllProgress) this.likeAllProgress.setAttribute('aria-valuenow', String(percent));
     if (this.likeAllRing) {
       // The ring is a circle of radius 52: its full length is what the dash offset eats away.
@@ -2017,19 +1817,17 @@ export class SocialView {
   }
 
   /**
-   * Removes every listener (used when the application tears a view down).
+   * Releases the dialogs and the components this screen holds; the listeners and the subscriptions
+   * are unwound by `View.destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
+  cleanup() {
     this.friendCollection.close();
+    this.wishlistPopup.close();
+    this.trophyPopup.close();
     this.crew.clear();
     this.tradeView?.destroy();
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.isInitialized = false;
   }
 }
 

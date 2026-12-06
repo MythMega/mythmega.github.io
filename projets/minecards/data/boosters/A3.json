@@ -3,7 +3,7 @@
   "Name": "Void Realms",
   "Serie": "A3",
   "ImportMode": "AlreadyExportedData",
-  "BoosterTexture": "./assets/boosters/A3.webp",
+  "BoosterTexture": "./assets/boosters/A3_icon.webp",
   "BoosterIcon": "./assets/boosters/A3_icon_mini.webp",
   "Rarity": {
     "1": [ { "rarity": 1, "weight": 0.9 }, { "rarity": 2, "weight": 0.1 } ],

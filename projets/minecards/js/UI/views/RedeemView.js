@@ -18,7 +18,7 @@
  * leaves a half-translated reward on screen.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import Toast from '../components/Toast.js';
@@ -33,6 +33,7 @@ import { getRarityLabel } from '../../classes/Card.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import cardRoulettePopup from '../components/CardRoulettePopup.js';
+import View from './View.js';
 
 /**
  * Identity of the panel. It is NOT a router view anymore: the promo codes live inside the settings
@@ -41,7 +42,7 @@ import cardRoulettePopup from '../components/CardRoulettePopup.js';
  */
 export const REDEEM_VIEW_NAME = 'redeem';
 
-export class RedeemView {
+export class RedeemView extends View {
   /**
    * @param {HTMLElement} rootElement - The promo codes panel inside the settings screen.
    * @param {object} [options] - View options.
@@ -53,6 +54,7 @@ export class RedeemView {
    *   (and the scroll position) every time the parent view is opened. The embedded panel disables it.
    */
   constructor(rootElement, { onNavigate = null, viewName = REDEEM_VIEW_NAME, autoFocus = true } = {}) {
+    super('RedeemView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('RedeemView requires the redeem section element.');
     }
@@ -74,10 +76,6 @@ export class RedeemView {
 
     this.assertMarkup();
 
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while an inspect or claim is running. */
     this.isBusy = false;
     /** @type {boolean} True while the confirmed code is being claimed. */
@@ -90,21 +88,6 @@ export class RedeemView {
     this.pendingRewards = null;
     /** @type {Map<string, string>} Extension display names, keyed by extension id. */
     this.setNames = new Map();
-
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix. Never receives a code: codes are not logged.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[RedeemView]', ...args);
   }
 
   /**
@@ -114,7 +97,7 @@ export class RedeemView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-redeem-form]', this.form],
       ['[data-redeem-input]', this.input],
       ['[data-redeem-submit]', this.submitButton],
@@ -125,13 +108,7 @@ export class RedeemView {
       ['[data-redeem-modal-confirm]', this.modalConfirm],
       ['[data-redeem-modal-cancel]', this.modalCancel],
       ['[data-redeem-modal-close]', this.modalClose],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`RedeemView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -184,34 +161,21 @@ export class RedeemView {
   }
 
   /**
-   * Registers a listener and remembers it so `destroy()` can remove it.
-   *
-   * @param {EventTarget} target - Target element.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
-  }
-
-  /**
    * Subscribes to the application events the view depends on.
    *
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === this.viewName) {
         this.handleViewActivated();
       } else if (payload.previousView === this.viewName) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
     this.log('Event subscriptions registered.');
   }
 
@@ -661,14 +625,6 @@ export class RedeemView {
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.isInitialized = false;
-  }
 }
 
 export default RedeemView;

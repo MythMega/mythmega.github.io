@@ -47,6 +47,33 @@
   border-left-color: var(--color-error);
 }
 
+/* A toast with an action: only the button takes the pointer, the rest of the message never does. */
+.toast--action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toast__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toast__action {
+  flex: 0 0 auto;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 .toast.is-leaving {
   animation: toast-out var(--duration-fast) var(--easing-standard) forwards;
 }

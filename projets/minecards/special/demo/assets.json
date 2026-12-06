@@ -6,14 +6,14 @@
       "art": "assets/boosters/A1_icon.webp",
       "icon": "assets/boosters/A1_icon_mini.webp",
       "name": "Genesis Blocks",
-      "texture": "assets/boosters/A1.png"
+      "texture": "assets/boosters/A1_icon.webp"
     },
     "A2": {
       "data": "data/boosters/A2.json",
       "art": "assets/boosters/A2_icon.webp",
       "icon": "assets/boosters/A2_icon_mini.webp",
       "name": "Melting Ground",
-      "texture": "assets/boosters/A2.png"
+      "texture": "assets/boosters/A2_icon.webp"
     }
   },
   "media": {

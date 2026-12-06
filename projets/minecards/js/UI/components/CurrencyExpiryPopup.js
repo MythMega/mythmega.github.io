@@ -16,26 +16,15 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import Modal from './Modal.js';
 
-export class CurrencyExpiryPopup {
+export class CurrencyExpiryPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay, created on the first announcement. */
-    this.root = null;
+    super('CurrencyExpiryPopup');
     /** @type {HTMLButtonElement|null} Close button (the one that takes the focus). */
     this.closeButton = null;
-    /** @type {boolean} True while a dialog is on screen. */
-    this.open = false;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {(() => void)|null} Resolver of the promise returned by `show()`. */
     this.resolveDrained = null;
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key === 'Escape' && this.open) {
-        event.preventDefault();
-        this.close();
-      }
-    };
   }
 
   /**
@@ -54,31 +43,20 @@ export class CurrencyExpiryPopup {
 
     this.ensureMarkup();
     this.render(list);
-    this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    this.root.hidden = false;
-    this.open = true;
-    document.addEventListener('keydown', this.handleKeyDown);
-    this.closeButton?.focus();
 
     const drained = new Promise((resolve) => {
       this.resolveDrained = resolve;
     });
+    this.open({ initialFocus: this.closeButton });
     return drained;
   }
 
   /**
-   * Closes the dialog and resolves the promise of `show()`.
+   * Settles the promise of `show()` once the dialog is hidden.
    *
    * @returns {void}
    */
-  close() {
-    if (!this.open) return;
-    this.open = false;
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.root.hidden = true;
-    const previous = this.previousFocus;
-    this.previousFocus = null;
-    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
+  handleClose() {
     const resolve = this.resolveDrained;
     this.resolveDrained = null;
     if (resolve) resolve();
@@ -90,7 +68,6 @@ export class CurrencyExpiryPopup {
    * @returns {void}
    */
   clear() {
-    if (!this.open) return;
     this.close();
   }
 
@@ -105,24 +82,13 @@ export class CurrencyExpiryPopup {
   ensureMarkup() {
     if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = 'modal currency-expiry';
-    root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: 'currency-expiry',
+      dialogClassName: 'currency-expiry__dialog',
+      labelledBy: 'currency-expiry-title',
     });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog currency-expiry__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'currency-expiry-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.close());
+    const closeButton = this.buildCloseButton();
 
     const title = document.createElement('h2');
     title.className = 'modal__title currency-expiry__title';
@@ -143,10 +109,7 @@ export class CurrencyExpiryPopup {
     actions.appendChild(confirmButton);
 
     dialog.append(closeButton, title, list, actions);
-    root.appendChild(dialog);
-    document.body.appendChild(root);
 
-    this.root = root;
     this.closeButton = closeButton;
   }
 

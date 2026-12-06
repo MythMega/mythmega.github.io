@@ -29,6 +29,7 @@ import socialManager, {
   SocialError,
 } from './SocialManager.js';
 import { saveFile, getSaveErrorMessageKey } from '../classes/SaveFile.js';
+import { withApiEnvironment } from '../utils/ApiEnvironment.js';
 import { ERROR_SEVERITY } from '../utils/ErrorLog.js';
 import { reportError } from '../utils/ErrorReporter.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
@@ -359,9 +360,11 @@ export class SaveSyncManager {
     const requestLine = `${method} ${path.split('?')[0]}`;
     let response;
     try {
+      const headers = withApiEnvironment(options.headers);
       response = await fetch(`${SOCIAL_API_BASE_URL}${path}`, {
         cache: 'no-store',
         ...options,
+        ...(headers !== undefined ? { headers } : {}),
       });
     } catch (error) {
       const failure = new SaveSyncError(

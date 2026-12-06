@@ -34,6 +34,7 @@ import profileManager, { getProfileErrorMessageKey } from '../../business/Profil
 import profileIconManager from '../../business/ProfileIconManager.js';
 import TrophyDetail from '../components/TrophyDetail.js';
 import Toast from '../components/Toast.js';
+import View from './View.js';
 
 /** View name, matching `data-view="titles"` in `index.html`. */
 export const TITLES_VIEW_NAME = 'titles';
@@ -49,7 +50,7 @@ export const TITLES_BACK_VIEW = 'profile';
 /** Id used by the row that displays no title at all ("Aucun titre"). */
 export const NO_TITLE_ID = '';
 
-export class TitlesView {
+export class TitlesView extends View {
   /**
    * @param {HTMLElement} rootElement - The titles `<section>`.
    * @param {object} [options] - View options.
@@ -57,6 +58,7 @@ export class TitlesView {
    *   view (the router belongs to `app.js`, which passes its `show()`).
    */
   constructor(rootElement, { onNavigate = null } = {}) {
+    super('TitlesView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('TitlesView requires the titles section element.');
     }
@@ -91,29 +93,11 @@ export class TitlesView {
     this.categoryPanels = new Map();
     /** @type {string|null} Category displayed, kept across a reload. */
     this.activeCategory = null;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
     /** @type {boolean} True while a selection is being stored (guards double clicks). */
     this.isSaving = false;
 
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[TitlesView]', ...args);
   }
 
   /**
@@ -123,7 +107,7 @@ export class TitlesView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-titles-back]', this.backButton],
       ['[data-titles-summary]', this.summaryElement],
       ['[data-titles-none-list]', this.noneListElement],
@@ -133,26 +117,7 @@ export class TitlesView {
       ['[data-titles-modal-title]', this.modalTitle],
       ['[data-titles-modal-body]', this.modalBody],
       ['[data-titles-modal-close]', this.modalClose],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`TitlesView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -219,20 +184,20 @@ export class TitlesView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === TITLES_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === TITLES_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
     // A trophy (and therefore a collection title) and a level (and therefore a level title) both
     // move the list: whichever unlocks them, the page repaints.
-    this.unsubscribers.push(eventBus.on(EVENTS.TROPHY_UNLOCKED, () => this.handleProgressChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.EXPERIENCE_UPDATED, () => this.handleProgressChanged()));
+    this.subscribe(EVENTS.TROPHY_UNLOCKED, () => this.handleProgressChanged());
+    this.subscribe(EVENTS.EXPERIENCE_UPDATED, () => this.handleProgressChanged());
     this.log('Event subscriptions registered.');
   }
 
@@ -822,22 +787,16 @@ export class TitlesView {
   }
 
   /**
-   * Removes every listener.
+   * Forgets the loaded catalogue: the listeners and the subscriptions are unwound by `destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.profile = null;
     this.trophyState = null;
     this.titles = null;
     this.categoryTabs.clear();
     this.categoryPanels.clear();
-    this.isInitialized = false;
   }
 }
 

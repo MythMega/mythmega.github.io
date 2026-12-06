@@ -3,7 +3,7 @@
   "Serie": "A1",
   "Name": "Genesis Blocks",
   "ImportMode": "AlreadyExportedData",
-  "BoosterTexture": "./assets/boosters/A1.webp",
+  "BoosterTexture": "./assets/boosters/A1_icon.webp",
   "BoosterIcon": "./assets/boosters/A1_icon_mini.webp",
   "Cards": [
     {

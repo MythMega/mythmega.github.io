@@ -19,7 +19,7 @@
   },
 
   "booster": {
-    "spinStepPerFrame": 0.012
+    "spinStepPerFrame": -0.0096
   },
 
   "sound": {

@@ -1,4 +1,5 @@
 {
+  "env": "prod",
   "languages": [
     { "code": "fr", "label": "Français" },
     { "code": "en", "label": "English" }
@@ -159,13 +160,13 @@
         "id": "blister",
         "labelKey": "settings.render.blister",
         "helpKey": "settings.render.blisterHelp",
-        "exposure": 1.02,
-        "environmentIntensity": 1.35,
-        "ambient": 0.9,
-        "key": 1.4,
-        "rim": 1.05,
-        "front": 0.32,
-        "hemisphere": 0.35,
+        "exposure": 1.22,
+        "environmentIntensity": 1.45,
+        "ambient": 1.4,
+        "key": 1.6,
+        "rim": 1.1,
+        "front": 0.45,
+        "hemisphere": 0.6,
         "metalness": 0.06,
         "roughness": 0.3,
         "clearcoat": 1,
@@ -177,13 +178,13 @@
         "id": "classic",
         "labelKey": "settings.render.classic",
         "helpKey": "settings.render.classicHelp",
-        "exposure": 0.94,
-        "environmentIntensity": 0.9,
-        "ambient": 1.1,
-        "key": 1.5,
-        "rim": 0.9,
-        "front": 0.25,
-        "hemisphere": 0.4,
+        "exposure": 1.1,
+        "environmentIntensity": 1,
+        "ambient": 1.45,
+        "key": 1.65,
+        "rim": 1,
+        "front": 0.4,
+        "hemisphere": 0.6,
         "metalness": 0.25,
         "roughness": 0.55,
         "clearcoat": 0,
@@ -262,6 +263,16 @@
   "binders": {
     "_comment": "Personal binders (the 30-slot showcase pages of the collection, see js/business/BinderManager.js). The player owns ONE binder from level 1, then one more every 'unlockEveryLevels' levels: with the shipped 3, the second binder opens at level 3, the third at level 6, and so on. A value that is not a positive integer falls back to 3, and the level-1 binder is granted by the code, so a typo can only delay a binder, never remove one. The level that opens the next binder is what the binder list announces ('+1 binder au niveau X').",
     "unlockEveryLevels": 3
+  },
+
+  "yearlyRecap": {
+    "_comment": "Block Recap: the yearly retrospective page (`blockyrecap.html`). The page and its menu entry are available only inside the window below, and the window is what tells which recap year is open: `firstYear` is the first year a recap can be computed for (2026), and a new recap unlocks at `startMonth`/`startDay` of that year. The personal recap covers January 1st up to that same start day. A window that ends before it starts (December 20 to January 5) runs into the next year, which keeps a winter window configurable without touching the code. Every value falls back to the shipped one when it is missing or malformed, so a bad edit can only close the page, never break the game. `aheadPreviewDays` opens the menu entry and the year on the page that many days before the window, with a countdown and no data until the real opening.",
+    "aheadPreviewDays": 7,
+    "firstYear": 2026,
+    "startMonth": 12,
+    "startDay": 15,
+    "endMonth": 12,
+    "endDay": 31
   },
 
   "timeSync": {
@@ -374,6 +385,11 @@
     "enabled": true,
     "maxRotationDeg": 15,
     "thicknessPx": 6
+  },
+
+  "collection": {
+    "_comment": "Options of the collection screen. 'virtualCardGridOptimization' is the default of the virtualised grid for an account that is NOT an advanced developer: false builds every tile of the filtered list at once, which is the historical behaviour; true builds the tile of a card only when it comes near the viewport (IntersectionObserver) and replaces a light placeholder in place, so a catalogue of 200+ cards no longer costs 8 000 nodes on one paint. An advanced developer overrides it per account from Settings > Options developpeur avancees (user_state.settings.virtualCardGridOptimization); the shipped value is false, so the grid keeps rendering exactly as before until the option is validated on a bigger catalogue.",
+    "virtualCardGridOptimization": false
   },
 
   "features": {

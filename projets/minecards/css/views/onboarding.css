@@ -123,6 +123,86 @@
   color: var(--color-error);
 }
 
+/* Identity step: the two avatars unlocked from the first launch and the pseudo. */
+.view.onboarding .onboarding__actions[hidden],
+.onboarding__identity[hidden] {
+  display: none;
+}
+
+.onboarding__identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.onboarding__identity-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.onboarding__identity-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.onboarding__identity-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.onboarding__hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.onboarding__avatars + .onboarding__hint {
+  text-align: center;
+}
+
+.onboarding__avatars {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.onboarding__avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 7rem;
+  padding: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.onboarding__avatar img {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  image-rendering: pixelated;
+}
+
+.onboarding__avatar.is-active {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.onboarding__avatar:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 @media (min-width: 768px) {
   .view.onboarding.is-active {
     max-width: 34rem;

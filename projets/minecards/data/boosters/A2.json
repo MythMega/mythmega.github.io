@@ -3,7 +3,7 @@
   "Name": "Melting Ground",
   "Serie": "A2",
   "ImportMode": "AlreadyExportedData",
-  "BoosterTexture": "./assets/boosters/A2.webp",
+  "BoosterTexture": "./assets/boosters/A2_icon.webp",
   "BoosterIcon": "./assets/boosters/A2_icon_mini.webp",
   "Rarity": {
     "1": [ { "rarity": 1, "weight": 0.9 }, { "rarity": 2, "weight": 0.1 } ],
@@ -2012,7 +2012,8 @@
     "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/happy_ghast_bg.webp",
     "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/happy_ghast_fg.webp",
     "Layout": "fullart",
-    "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ M002_fullart.webp"
+    "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ M002_fullart.webp",
+    "Sound": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cardsounds/A2/happy_ghast.ogg"
   }
   ]
 }

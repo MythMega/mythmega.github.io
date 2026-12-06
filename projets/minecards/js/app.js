@@ -31,14 +31,12 @@ import goldenPickaxeManager, {
   GOLDEN_PICKAXE_ERROR_CODES,
   GOLDEN_PICKAXE_TEXTURE,
 } from './business/GoldenPickaxeManager.js';
-import likesManager from './business/LikesManager.js';
 import profileManager from './business/ProfileManager.js';
 import trophyManager from './business/TrophyManager.js';
 import i18n from './utils/I18n.js';
 import cardLanguage from './utils/CardLanguage.js';
 import themeManager from './utils/ThemeManager.js';
 import { applyThemeIcons } from './utils/ThemeIcons.js';
-import { formatCompactNumber } from './utils/CompactNumber.js';
 import animationManager from './utils/AnimationManager.js';
 import foilManager from './utils/FoilManager.js';
 import glowManager from './utils/GlowManager.js';
@@ -81,7 +79,8 @@ import autoClaimPopup from './UI/components/AutoClaimPopup.js';
 import dailyRewardPopup from './UI/components/DailyRewardPopup.js';
 import levelRewardPopup from './UI/components/LevelRewardPopup.js';
 import setAnnouncementPopup from './UI/components/SetAnnouncementPopup.js';
-import changelogPopup from './UI/components/ChangelogPopup.js';
+import HeaderView from './UI/components/HeaderView.js';
+import ChangelogAnnouncement from './UI/components/ChangelogAnnouncement.js';
 import currencyExpiryPopup from './UI/components/CurrencyExpiryPopup.js';
 import illagerShopManager from './business/IllagerShopManager.js';
 import illagerQuestManager, { ILLAGER_QUEST_TYPES } from './business/IllagerQuestManager.js';
@@ -90,8 +89,8 @@ import dailyRewardManager from './business/DailyRewardManager.js';
 import levelRewardManager from './business/LevelRewardManager.js';
 import autosaveManager from './business/AutosaveManager.js';
 import friendPickManager from './business/FriendPickManager.js';
-import changelogManager from './business/ChangelogManager.js';
-import socialManager from './business/SocialManager.js';
+import socialManager, { isPseudoRefusal } from './business/SocialManager.js';
+import yearlyRecapManager from './business/YearlyRecapManager.js';
 import tradeManager, { TRADE_MAX_ENDER_EYES } from './business/TradeManager.js';
 import ViewHelp from './UI/components/ViewHelp.js';
 import infoHint from './UI/components/InfoHint.js';
@@ -139,6 +138,8 @@ function findAll(root, selectors) {
   return selectors.flatMap((selector) => [...root.querySelectorAll(selector)]);
 }
 
+
+
 /**
  * Selectors of the inventory dialog: the one button of the header that still carries numbers, and
  * the dialog it opens (boosters left, blocks and picks of the day, bonus boosters, block bundles,
@@ -151,25 +152,6 @@ export const INVENTORY_SELECTORS = Object.freeze({
   BODY: '[data-inventory-modal-body]',
   CLOSE: '[data-inventory-modal-close]',
 });
-
-/** Selector of the Sparks balance of the header. */
-export const HEADER_SPARKS_SELECTORS = Object.freeze({
-  VALUE: '[data-header-sparks-value]',
-});
-
-/** Selector of the Ender Eyes balance of the header (the trade currency). */
-export const HEADER_ENDER_EYES_SELECTORS = Object.freeze({
-  VALUE: '[data-header-ender-eyes-value]',
-});
-
-/** Selectors of the like counter of the header (hidden until an authenticated read succeeds). */
-export const HEADER_LIKES_SELECTORS = Object.freeze({
-  WIDGET: '[data-header-likes]',
-  TRACK: '[data-header-likes-track]',
-});
-
-/** Longest roll of the like counter, in steps: above it the new number is simply written. */
-export const HEADER_LIKES_MAX_ROLL = 10;
 
 /** Selectors of the daily reward button of the header and of its "something to claim" dot. */
 export const DAILY_REWARDS_SELECTORS = Object.freeze({
@@ -184,45 +166,6 @@ export const LEVEL_REWARDS_SELECTORS = Object.freeze({
   MENU_BUTTON: '[data-menu-level-rewards]',
   MENU_DOT: '[data-menu-level-rewards-dot]',
 });
-
-/**
- * Selectors of the identity of the header: the avatar of the player, the level on its corner and the
- * ring that carries the progress of that level.
- */
-/**
- * Pseudo the header shows until the player chose one.
- *
- * The name of the character the game is about: a header without a pseudo reads "Steve", which is
- * still a name, where an empty slot would read as a profile that failed to load.
- */
-export const DEFAULT_PLAYER_NAME = 'Steve';
-
-/** Selector of the pseudo of the header, right of the avatar (see `css/base.css`). */
-export const HEADER_PLAYER_SELECTOR = '[data-header-player]';
-
-/** Selector of the application bar, whose width decides what it can still show. */
-export const HEADER_SELECTOR = '.app-header';
-
-/** Selector of the row of chips of the bar, the part that must never wrap. */
-export const HEADER_STATS_SELECTOR = '.app-header__stats';
-
-export const HEADER_IDENTITY_SELECTORS = Object.freeze({
-  ROOT: '[data-header-identity]',
-  AVATAR: '[data-header-avatar]',
-  IMAGE: '[data-header-avatar-image]',
-  INITIAL: '[data-header-avatar-initial]',
-  LEVEL: '[data-header-avatar-level]',
-  LABEL: '[data-header-identity-label]',
-});
-
-/**
- * Selector of the settings button of the header, and of the dot that announces an unread release
- * note on it.
- */
-export const SETTINGS_NAV_SELECTOR = '[data-nav-target="settings"]';
-
-/** Selector of the "new version" dot inside the settings button. */
-export const SETTINGS_BADGE_SELECTOR = '[data-settings-badge]';
 
 /** Wait between the end of a reveal and the daily reward offer, in milliseconds. */
 const DAILY_REWARD_OFFER_DELAY_MS = 900;
@@ -314,8 +257,23 @@ export class App {
     this.infoView = null;
     /** @type {ViewHelp|null} "How does it work?" popup mounted on every view. */
     this.viewHelp = null;
-    /** @type {boolean} True once the header event subscriptions are registered. */
-    this.headerBound = false;
+    /** @type {HeaderView} The bar of the application: identity, counters, clock, compaction. */
+    this.headerView = new HeaderView({
+      onConnectionStatus: (online) => this.setConnectionState(online),
+      onNewUtcDay: (payload) => this.refreshDailyRewardsOnNewDay(payload),
+      onAccountRemoved: () => this.handleAccountRemoved(),
+      onSaveImported: (payload) => this.handleSaveImported(payload),
+      onQuestGuide: (payload) => void this.guideToQuest(payload),
+    });
+    /** @type {ChangelogAnnouncement} Release notes of the boot and the dot of the settings button.
+     * The settings screen is the full changelog, so opening it is what clears the dot. */
+    this.changelogAnnouncement = new ChangelogAnnouncement({
+      openSettings: (tab) => {
+        this.router?.show(SETTINGS_VIEW_NAME);
+        this.settingsView?.showTab(tab);
+      },
+      isCreatedThisSession: () => this.accountCreatedThisSession,
+    });
     /** @type {boolean} True once the game notifications (experience, collections) are armed. */
     this.notificationsStarted = false;
     /** @type {AutoClaimPopup|null} Global popup of the automatic codes (`AutoClaim`). */
@@ -326,6 +284,8 @@ export class App {
     this.setAnnouncementsStarted = false;
     /** @type {boolean} True when the account was created during THIS session (onboarding). */
     this.accountCreatedThisSession = false;
+    /** @type {boolean} Guards the automatic publication of a new account's trainer card. */
+    this.isPublishingNewAccountCard = false;
     /** @type {Array<object>|null} Currencies expired while away, announced once the boot is done. */
     this.expiredCurrencies = null;
     /** @type {number|null} Level evaluated by the boot trophy pass, reused by the auto-claims. */
@@ -334,26 +294,12 @@ export class App {
     this.inventoryBound = false;
     /** @type {boolean} True once the daily reward button and its events are wired. */
     this.dailyRewardsBound = false;
-    /** @type {boolean} True once the bar measures its own width. */
-    this.headerCompactionBound = false;
-    /** @type {HTMLElement|null} The bar measured by `updateHeaderCompaction()`. */
-    this.headerElement = null;
-    /** @type {number|null} Pending measurement, one animation frame. */
-    this.headerCompactionFrame = null;
     /** @type {number|null} Pending offer of the daily reward after a reveal. */
     this.dailyRewardOfferTimer = null;
     /** @type {number|null} Pending removal of the guided quest destination highlight. */
     this.guideHighlightTimer = null;
     /** @type {string|null} UTC day the daily reward badge was last refreshed for. */
     this.dailyRewardDay = null;
-    /** @type {boolean} True once the identity of the header follows the level and the profile. */
-    this.headerIdentityBound = false;
-    /** @type {object|null} Level returned by the last trophy pass (`{level, progress, …}`). */
-    this.levelSnapshot = null;
-    /** @type {number} Level shown by the identity of the header (the number under the avatar). */
-    this.headerLevel = 1;
-    /** @type {boolean} True once the "new version" dot of the settings button is watched. */
-    this.changelogBadgeBound = false;
     /** @type {Function|null} Unsubscribe function of the VIEW_CHANGED subscription. */
     this.unsubscribeViewChanged = null;
 
@@ -525,16 +471,69 @@ export class App {
   async startOnboarding() {
     const root = document.querySelector(`[data-view="${VIEW_NAMES.ONBOARDING}"]`);
     this.onboardingView = new OnboardingView(root, {
-      onAccountCreated: () => {
+      onAccountCreated: async () => {
         // A save created right now is a first launch, not an update: the "what's new" popup has
         // nothing to announce, and the version is recorded so the SECOND launch stays silent too.
         this.accountCreatedThisSession = true;
-        return this.startMainApp();
+        await this.startMainApp();
+        // The pseudo of a new account is only reserved by its published trainer card: send it as
+        // soon as the application is up, without making the player open the profile page.
+        await this.publishNewAccountCard();
       },
     });
     await this.onboardingView.init();
     this.onboardingView.show();
     console.info('[App] No account found: onboarding displayed.');
+  }
+
+  /**
+   * Publishes the trainer card of an account created a moment ago, to reserve its pseudo.
+   *
+   * A pseudo is unique in the worker's database only once a card carries it: an account created
+   * with a name would otherwise leave that name free for another player until the profile page is
+   * opened. "Choisir plus tard" creates an account without a name, so there is nothing to reserve
+   * and the card stays unpublished. A transient failure offers a retry; a pseudo the worker refused
+   * cannot succeed on retry and is reported without one.
+   *
+   * @returns {Promise<void>} Resolves once the attempt finished.
+   */
+  async publishNewAccountCard() {
+    if (this.isPublishingNewAccountCard) return;
+    this.isPublishingNewAccountCard = true;
+    try {
+      const profile = await profileManager.getProfile();
+      if (profile.name === '') return;
+      const result = await socialManager.publishOwnCard();
+      console.info(`[App] New account card published (${result.action}): its pseudo is reserved.`);
+    } catch (error) {
+      console.warn('[App] The new account card could not be published.', error);
+      if (isPseudoRefusal(error)) {
+        // The name was taken or reserved between the onboarding check and this publication:
+        // sending it again can only fail, so no retry button here. The profile page renames and
+        // publishes in one go.
+        Toast.error('onboarding.publish.nameUnavailable', { duration: 12000 });
+        return;
+      }
+      this.offerCardPublicationRetry();
+    } finally {
+      this.isPublishingNewAccountCard = false;
+    }
+  }
+
+  /**
+   * Offers to send the trainer card again after its automatic publication failed.
+   *
+   * The account and its save exist: the pseudo is simply not reserved yet. The message says so and
+   * keeps a "Réessayer" button for a while; the profile page stays the permanent way to publish.
+   *
+   * @returns {void}
+   */
+  offerCardPublicationRetry() {
+    Toast.error('onboarding.publish.failed', {
+      duration: 12000,
+      actionKey: 'onboarding.publish.retry',
+      onAction: () => void this.publishNewAccountCard(),
+    });
   }
 
   /**
@@ -667,20 +666,26 @@ export class App {
 
     // The header listens before the time synchronization so the very first CLOCK_TICK emission is
     // already displayed.
-    this.bindHeader();
-    this.bindHeaderIdentity();
+    // The bar owns its subscriptions, its first paint and its width measurement.
+    this.headerView.init();
     // The trusted clock has two halves. The LOCAL one (providers, stored anchor, quota) is an
     // IndexedDB read every view depends on, so the boot awaits it. The NETWORK half is a round trip
     // to the clock worker: it runs beside the rest of the boot and no view waits for it. A screen
     // opened before the answer shows the last known day - which is safe, since every reset is
     // guarded by `isTimeTrusted()` - and follows `QUOTA_UPDATED` / `CLOCK_TICK` once the clock lands.
     await dateSyncManager.initLocal();
+    // The yearly recap only knows the running totals of the save. Its baseline is taken at the first
+    // launch of the year, never in December when the page opens: otherwise the recap would start
+    // counting at the moment the player visits it.
+    await yearlyRecapManager
+      .ensureBaseline(dateSyncManager.getEstimatedUtcMs() || Date.now())
+      .catch((error) => console.warn('[App] The yearly recap baseline could not be taken.', error));
     const timeSync = this.synchronizeClock();
-    await this.refreshHeaderSparks();
-    await this.refreshHeaderEnderEyes();
-    void this.refreshHeaderLikes();
-    this.bindChangelogBadge();
-    this.bindHeaderCompaction();
+    await this.headerView.refreshSparks();
+    await this.headerView.refreshEnderEyes();
+    void this.headerView.refreshLikes();
+    this.changelogAnnouncement.init();
+    this.headerView.bindCompaction();
     this.bindInventory();
     this.bindDailyRewards();
     this.bindLevelRewards();
@@ -742,8 +747,8 @@ export class App {
     // The identity of the header is drawn once the level is known: the avatar and the ring are the
     // first thing the player looks at, and a ring filled from a guess would be a lie for the whole
     // session. The boot overlay is still on screen, so this paints nothing visible late.
-    await this.refreshHeaderIdentity();
-    void this.refreshChangelogBadge();
+    await this.headerView.refreshIdentity();
+    void this.changelogAnnouncement.refreshBadge();
     // The titles are derived from that very evaluation (a level, an unlocked trophy) and have to be
     // seeded BEFORE the notifications are armed, for the same reason.
     await this.startTitles();
@@ -893,7 +898,7 @@ export class App {
     try {
       const state = await trophyManager.init({ notify: false });
       this.currentLevel = Number.isInteger(state?.level?.level) ? state.level.level : null;
-      this.levelSnapshot = state?.level ?? null;
+      this.headerView.setLevel(state?.level ?? null);
       console.info(
         `[App] Trophies ready: ${state.counters.unlocked}/${state.counters.total} unlocked (level ${state.level.level}).`
       );
@@ -1124,7 +1129,7 @@ export class App {
     window.setTimeout(async () => {
       // The release notes come FIRST: they are the only dialog that says what the game became,
       // and it is shown once per version, right above the boot overlay.
-      await this.startChangelogAnnouncement();
+      await this.changelogAnnouncement.startAnnouncement();
       // What became of an expired currency comes FIRST: it is money the player already lost, and the
       // dialog says how much of it came back as Sparks.
       if (this.expiredCurrencies?.length) {
@@ -1148,82 +1153,6 @@ export class App {
       }
       this.startAutoClaims();
     }, 0);
-  }
-
-  /**
-   * Announces the newest release on the first launch of that version.
-   *
-   * Only an EXISTING save sees it (the onboarding path records the version without a dialog), and
-   * only once per version: `ChangelogManager` keeps the highest announced id in
-   * `user_state["changelogAnnounced"]`, which is written BEFORE the dialog opens so a reload in
-   * the middle of it cannot announce the same version twice.
-   *
-   * @returns {Promise<void>} Resolves once the dialog was dismissed (or skipped).
-   */
-  async startChangelogAnnouncement() {
-    const state = await changelogManager.getAnnouncementState();
-    if (!state.latest) return;
-
-    if (this.accountCreatedThisSession) {
-      await changelogManager.markAnnounced(state.latest.id);
-      return;
-    }
-    if (!state.due) return;
-
-    // The switch of the release-notes tab silences the dialog, but the version is recorded anyway:
-    // turning it back on later announces the NEXT release instead of the whole backlog.
-    if (!(await this.isChangelogAnnouncementEnabled())) {
-      await changelogManager.markAnnounced(state.latest.id);
-      return;
-    }
-
-    await changelogManager.markAnnounced(state.latest.id);
-    // A dialog owns the screen: the automatic codes wait for it, like they wait for an extension
-    // announcement or an expired currency.
-    autoClaimManager.hold('changelog-popup');
-    try {
-      await changelogPopup.show(state.latest, {
-        versions: state.versions,
-        onOpenChangelog: () => this.openFullChangelog(),
-      });
-    } catch (error) {
-      console.warn('[App] The release notes could not be announced.', error);
-    } finally {
-      autoClaimManager.release('changelog-popup');
-    }
-  }
-
-  /**
-   * Reads the "new version" dialog preference.
-   *
-   * The default is ON (`settings.announceChangelog`), so a save written before the switch existed
-   * keeps seeing the dialog. An unreadable settings store fails open: showing the notes once more
-   * is harmless, silently swallowing a release is not.
-   *
-   * @returns {Promise<boolean>} True when the dialog may open.
-   */
-  async isChangelogAnnouncementEnabled() {
-    try {
-      const settings = await accountManager.getSettings();
-      return settings.announceChangelog !== false;
-    } catch (error) {
-      console.warn('[App] The release-notes preference could not be read.', error);
-      return true;
-    }
-  }
-
-  /**
-   * Brings the full changelog forward: the settings screen, on its release-notes section.
-   *
-   * The router shows the settings view and the view selects its own section, so the player lands
-   * on the whole history without having to look for the tab. Opening the screen also marks the
-   * version as read, which is what clears the dot of the settings button.
-   *
-   * @returns {void}
-   */
-  openFullChangelog() {
-    this.router?.show(SETTINGS_VIEW_NAME);
-    this.settingsView?.showTab('more');
   }
 
   /**
@@ -1846,353 +1775,6 @@ export class App {
   }
 
   /**
-   * Subscribes the header to the events it follows.
-   *
-   * Called once; step 2 emits `CONNECTION_STATUS` and `CLOCK_TICK` so the header stays in sync
-   * without any direct dependency between `DateSyncManager` and this module.
-   *
-   * @returns {void}
-   */
-  bindHeader() {
-    if (this.headerBound) return;
-    this.headerBound = true;
-    // The three PNG counters of the header ship in two inks: this paints the one the stored theme
-    // asks for, then follows every change of theme. `startMainApp()` applies the theme before this
-    // runs, so the first pass already has its answer - no black icon flashes on a dark header.
-    applyThemeIcons();
-    eventBus.on(EVENTS.THEME_CHANGED, () => applyThemeIcons());
-    eventBus.on(EVENTS.CONNECTION_STATUS, (payload) => this.setConnectionState(payload?.online));
-    eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
-    eventBus.on(EVENTS.SPARKS_UPDATED, (payload) => this.renderHeaderSparks(payload?.balance));
-    eventBus.on(EVENTS.TRADES_UPDATED, (payload) => this.renderHeaderEnderEyes(payload?.balance));
-    eventBus.on(EVENTS.LIKES_UPDATED, (payload) => this.renderHeaderLikes(payload?.likes));
-    eventBus.on(EVENTS.ACCOUNT_REMOVED, () => this.handleAccountRemoved());
-    eventBus.on(EVENTS.SAVE_IMPORTED, (payload) => this.handleSaveImported(payload));
-    eventBus.on(EVENTS.QUEST_GUIDE_REQUESTED, (payload) => void this.guideToQuest(payload));
-  }
-
-  /**
-   * Keeps the identity of the header in sync with the level and the profile.
-   *
-   * Two events carry it: `EXPERIENCE_UPDATED` (a trophy, an opening, a level-up) for the number and
-   * the ring, `PROFILE_UPDATED` (a new pseudo or avatar) for the picture. Nothing polls: the header
-   * changes when the player's progress does, and only then.
-   *
-   * @returns {void}
-   */
-  bindHeaderIdentity() {
-    if (this.headerIdentityBound) return;
-    this.headerIdentityBound = true;
-    eventBus.on(EVENTS.EXPERIENCE_UPDATED, (payload) => this.renderHeaderLevel(payload?.level));
-    eventBus.on(EVENTS.PROFILE_UPDATED, (payload) => {
-      this.renderHeaderAvatar(payload?.profile);
-      this.renderHeaderPlayer(payload?.profile);
-    });
-    // The label of the button is a sentence built here, so a language switch has to rebuild it.
-    eventBus.on(EVENTS.LANG_CHANGED, () => this.renderHeaderIdentityLabel());
-  }
-
-  /**
-   * Draws the identity of the header from the saved profile and the level of the boot pass.
-   *
-   * @returns {Promise<void>} Resolves once both halves are drawn (a failure only logs).
-   */
-  async refreshHeaderIdentity() {
-    let profile = null;
-    try {
-      profile = await profileManager.getProfile();
-    } catch (error) {
-      console.warn('[App] The profile of the header could not be read.', error);
-    }
-    this.renderHeaderAvatar(profile);
-    this.renderHeaderPlayer(profile);
-    this.renderHeaderLevel(this.levelSnapshot);
-  }
-
-  /**
-   * Writes the pseudo of the player in the header, first after the avatar.
-   *
-   * The wide bar reads `pseudo, clock, counters` (see `css/base.css`): the pseudo names the player
-   * as soon as the game is open, and the clock follows it. A player who never chose a name is
-   * `Steve`, and an account that is leaving (reset, imported save) falls back to it, so the header
-   * never keeps the name of a save that is gone.
-   *
-   * @param {object|null} profile - Stored profile (`{name}`), or null after a reset.
-   * @returns {void}
-   */
-  renderHeaderPlayer(profile) {
-    const player = document.querySelector(HEADER_PLAYER_SELECTOR);
-    if (!player) return;
-    const name = typeof profile?.name === 'string' ? profile.name.trim() : '';
-    player.textContent = name === '' ? DEFAULT_PLAYER_NAME : name;
-    player.hidden = false;
-  }
-
-  /**
-   * Draws the avatar (or the initial of the pseudo) of the header.
-   *
-   * The picture is the same one the profile page shows: the chosen icon, or the `photo` URL of a
-   * profile written by an older version. Without either, the first letter of the pseudo takes over -
-   * the empty circle of a player who never picked an icon must not look like a broken image.
-   *
-   * @param {object|null} profile - Stored profile (`{name, icon, photo}`), or null after a reset.
-   * @returns {void}
-   */
-  renderHeaderAvatar(profile) {
-    const root = document.querySelector(HEADER_IDENTITY_SELECTORS.ROOT);
-    if (!root) return;
-    const image = root.querySelector(HEADER_IDENTITY_SELECTORS.IMAGE);
-    const initial = root.querySelector(HEADER_IDENTITY_SELECTORS.INITIAL);
-    if (!image || !initial) return;
-
-    const icon = typeof profile?.icon === 'string' ? profile.icon.trim() : '';
-    const photo = typeof profile?.photo === 'string' ? profile.photo.trim() : '';
-    const path = icon !== '' ? icon : photo;
-    const name = typeof profile?.name === 'string' ? profile.name : '';
-
-    if (path !== '') {
-      if (image.getAttribute('src') !== path) image.src = path;
-      image.hidden = false;
-      initial.hidden = true;
-      image.alt = '';
-    } else {
-      image.hidden = true;
-      initial.hidden = false;
-      // Same rule as the profile page: the pseudo, or the anonymous name it falls back to.
-      const display = name.trim() !== '' ? name.trim() : i18n.t('profile.anonymous');
-      initial.textContent = display.slice(0, 1).toUpperCase();
-    }
-  }
-
-  /**
-   * Draws the level and the progress of that level around the avatar of the header.
-   *
-   * @param {{level?: number, progress?: number}|null} level - Value of `TrophyManager.resolveLevel()`.
-   * @returns {void}
-   */
-  renderHeaderLevel(level) {
-    const root = document.querySelector(HEADER_IDENTITY_SELECTORS.ROOT);
-    if (!root) return;
-    const number = root.querySelector(HEADER_IDENTITY_SELECTORS.LEVEL);
-    const avatar = root.querySelector(HEADER_IDENTITY_SELECTORS.AVATAR);
-
-    const current = Number.isInteger(level?.level) && level.level > 0 ? level.level : 1;
-    this.headerLevel = current;
-    if (number) number.textContent = String(current);
-
-    // The ring is a share of a circle: it is clamped here rather than trusted, so an out-of-range
-    // progress can never paint a full ring over an empty level (or wrap around the wrong way).
-    const raw = Number.isFinite(level?.progress) ? level.progress : 0;
-    const percent = Math.min(100, Math.max(0, raw * 100));
-    if (avatar) avatar.style.setProperty('--level-progress', String(Number(percent.toFixed(2))));
-
-    this.renderHeaderIdentityLabel();
-  }
-
-  /**
-   * Writes the spoken name of the identity button ("Profil - niveau 7").
-   *
-   * The level is written twice in the markup (the number and this label) because the number is
-   * `aria-hidden`: a screen reader would otherwise announce a lone "7" next to nothing.
-   *
-   * @returns {void}
-   */
-  renderHeaderIdentityLabel() {
-    const label = document.querySelector(HEADER_IDENTITY_SELECTORS.LABEL);
-    if (!label) return;
-    label.textContent = i18n.t('header.identity.label', { level: this.headerLevel });
-  }
-
-  /**
-   * Follows one trusted clock tick.
-   *
-   * `DateSyncManager` is the single one-second timer of the application: the header only watches
-   * the day the tick carries, so the daily reward dot is renewed at midnight UTC.
-   *
-   * @param {{utc: Date, formatted: string, timeUntilReset: string}|null} payload - Tick payload.
-   * @returns {void}
-   */
-  handleClockTick(payload) {
-    this.renderHeaderClock(payload);
-    if (!payload || typeof payload.formatted !== 'string') return;
-    this.refreshDailyRewardsOnNewDay(payload);
-  }
-
-  /**
-   * Writes the trusted UTC time in the clock of the header.
-   *
-   * The time comes from `DateSyncManager` only: the header runs no timer of its own, so a device
-   * clock moved by the player can never change what is displayed. The seconds live in their own
-   * span, which the stylesheet drops on a portrait screen (`hh:mm` there, `hh:mm:ss` on a wide
-   * one). A tick without a usable time (never anchored, offline) resets the pill to `--:--`.
-   *
-   * @param {{utc?: Date, formatted?: string}|null} payload - `CLOCK_TICK` payload.
-   * @returns {void}
-   */
-  renderHeaderClock(payload) {
-    const clock = document.querySelector('[data-header-clock]');
-    if (!clock) return;
-    const time = clock.querySelector('[data-header-clock-time]');
-    const seconds = clock.querySelector('[data-header-clock-seconds]');
-    const formatted = typeof payload?.formatted === 'string' ? payload.formatted : '';
-    const valid = /^\d{2}:\d{2}:\d{2}$/.test(formatted);
-    if (time) time.textContent = valid ? formatted.slice(0, 5) : '--:--';
-    if (seconds) seconds.textContent = valid ? formatted.slice(5) : ':--';
-    if (valid && payload.utc instanceof Date) {
-      clock.setAttribute('datetime', payload.utc.toISOString());
-    } else {
-      clock.removeAttribute('datetime');
-    }
-  }
-
-  /**
-   * Reads the Sparks balance and writes it in the header.
-   *
-   * The value is read once at boot, then every change goes through `SPARKS_UPDATED`, which every
-   * credit and debit already publishes. The header therefore never polls the database.
-   *
-   * @returns {Promise<void>} Resolves once the balance was drawn (a failure only logs).
-   */
-  async refreshHeaderSparks() {
-    try {
-      this.renderHeaderSparks(await sparksManager.getBalance());
-    } catch (error) {
-      console.warn('[App] The Sparks balance of the header could not be read.', error);
-    }
-  }
-
-  /**
-   * Writes the Sparks balance in the header.
-   *
-   * @param {number|null|undefined} balance - Current balance, or null to clear it.
-   * @returns {void}
-   */
-  renderHeaderSparks(balance) {
-    const value = document.querySelector(HEADER_SPARKS_SELECTORS.VALUE);
-    if (!value) return;
-    const amount = Number.isFinite(balance) ? Math.max(0, balance) : 0;
-    value.textContent = formatCompactNumber(amount, i18n.getLang());
-  }
-
-  /**
-   * Reads the cached Ender Eyes balance and writes it in the header.
-   *
-   * The balance is owned by the worker (max 5, +1 per UTC day) and cached in `user_state["trades"]`
-   * by `TradeManager`. The header therefore shows the last known value, then follows every refresh
-   * through `TRADES_UPDATED`: no request is made just to paint the bar.
-   *
-   * @returns {Promise<void>} Resolves once the balance was drawn (a failure only logs).
-   */
-  async refreshHeaderEnderEyes() {
-    try {
-      const state = await tradeManager.getState();
-      this.renderHeaderEnderEyes(state.enderEyes);
-    } catch (error) {
-      console.warn('[App] The Ender Eyes balance of the header could not be read.', error);
-    }
-  }
-
-  /**
-   * Reads the likes received (and claims the like bonus) for the header counter.
-   *
-   * The read is authenticated because it consumes the whole units of `bonus_from_like`: an account
-   * that was never published online has no secret code, the worker refuses it, and the widget stays
-   * hidden. A failure is never fatal: the rest of the header keeps working.
-   *
-   * @returns {Promise<void>} Resolves once the counter was drawn or hidden.
-   */
-  async refreshHeaderLikes() {
-    try {
-      // `sync()` publishes `LIKES_UPDATED`, which is what paints the counter: rendering here too
-      // would rebuild the strip a second time and leave the roll translated on a single row.
-      await likesManager.sync();
-    } catch (error) {
-      this.hideHeaderLikes();
-      console.info('[App] The like counter of the header is unavailable.', error?.message ?? error);
-    }
-  }
-
-  /**
-   * Writes the likes received in the header, rolling the number up when it grew.
-   *
-   * The value is never 0-hidden: once the first read succeeded the counter stays, because a player
-   * without a like still has the feature. The strip of numbers only holds the steps of the roll
-   * (at most `HEADER_LIKES_MAX_ROLL`); a bigger jump writes the final value directly.
-   *
-   * @param {number|null|undefined} likes - New count.
-   * @returns {void}
-   */
-  renderHeaderLikes(likes) {
-    const widget = document.querySelector(HEADER_LIKES_SELECTORS.WIDGET);
-    const track = document.querySelector(HEADER_LIKES_SELECTORS.TRACK);
-    if (!widget || !track) return;
-
-    const target = Math.max(0, Math.trunc(Number(likes) || 0));
-    // The first successful read rolls from zero: the widget then shows how many hearts it holds,
-    // instead of appearing on a static number after a page load.
-    const previous = Number.isInteger(this.headerLikes) ? this.headerLikes : 0;
-    const steps =
-      target > previous && target - previous <= HEADER_LIKES_MAX_ROLL ? target - previous : 0;
-
-    // The strip is laid out before being moved: the roll then only translates the track, which
-    // keeps the animation on the compositor and leaves the pill untouched.
-    // A render can land while the previous roll is still pending: cancelling it keeps the strip
-    // and the transform of ONE render, instead of a queued frame moving a freshly rebuilt track.
-    if (this.likesFrame) cancelAnimationFrame(this.likesFrame);
-    this.likesFrame = null;
-    track.style.transition = 'none';
-    track.style.transform = 'translateY(0)';
-    track.textContent = '';
-    const first = steps > 0 ? previous + 1 : target;
-    for (let value = first; value <= target; value += 1) {
-      const row = document.createElement('span');
-      row.className = 'app-header__likes-digit';
-      row.textContent = formatCompactNumber(value, i18n.getLang());
-      track.appendChild(row);
-    }
-
-    widget.hidden = false;
-    this.headerLikes = target;
-    if (steps === 0) return;
-    this.likesFrame = requestAnimationFrame(() => {
-      this.likesFrame = null;
-      track.style.transition = '';
-      // The strip holds `steps` rows, so the LAST one sits `steps - 1` rows below the window's top.
-      track.style.transform = `translateY(-${steps - 1}em)`;
-    });
-  }
-
-  /**
-   * Hides the like counter, for an account that cannot read it.
-   *
-   * @returns {void}
-   */
-  hideHeaderLikes() {
-    const widget = document.querySelector(HEADER_LIKES_SELECTORS.WIDGET);
-    if (widget) widget.hidden = true;
-    if (this.likesFrame) cancelAnimationFrame(this.likesFrame);
-    this.likesFrame = null;
-    this.headerLikes = null;
-  }
-
-  /**
-   * Writes the Ender Eyes balance in the header.
-   *
-   * @param {number|null|undefined} balance - Last known balance, or null before the first read.
-   * @returns {void}
-   */
-  renderHeaderEnderEyes(balance) {
-    const value = document.querySelector(HEADER_ENDER_EYES_SELECTORS.VALUE);
-    if (!value) return;
-    // A missing balance is the initial stock: the worker opens the trade account with 5 Eyes, so a
-    // player who never refreshed still sees the truth instead of a zero.
-    const amount = Number.isFinite(balance)
-      ? Math.min(TRADE_MAX_ENDER_EYES, Math.max(0, balance))
-      : TRADE_MAX_ENDER_EYES;
-    value.textContent = String(amount);
-  }
-
-  /**
    * Releases the trusted clock and resets the header after a full reset.
    *
    * The account is gone: the quota, the time anchor and the counters must not survive in memory
@@ -2202,7 +1784,7 @@ export class App {
    */
   handleAccountRemoved() {
     console.info('[App] Account removed: releasing the clock and the views.');
-    this.hideHeaderLikes();
+    this.headerView.hideLikes();
     this.releaseAccountRuntime();
   }
 
@@ -2221,7 +1803,7 @@ export class App {
     console.info(
       `[App] Save imported (uuid: ${payload?.uuid ?? 'unknown'}): releasing the clock and the views.`
     );
-    this.hideHeaderLikes();
+    this.headerView.hideLikes();
     this.releaseAccountRuntime();
   }
 
@@ -2330,89 +1912,9 @@ export class App {
     this.currentLevel = null;
     // The identity belongs to the account that is leaving: the next one paints its own on top of a
     // clean circle instead of inheriting the avatar and the level of a save that is not its own.
-    this.levelSnapshot = null;
-    this.renderHeaderAvatar(null);
-    this.renderHeaderPlayer(null);
-    this.renderHeaderLevel(null);
-    this.renderHeaderClock(null);
-    this.renderHeaderSparks(0);
+    this.headerView.reset();
     this.closeInventory();
     this.setConnectionState(undefined);
-  }
-
-  /**
-   * Drops the parts of the bar that the floating menu can carry.
-   *
-   * The bar is ONE row and never wraps (`css/base.css`), so "not wide enough" is the overflow of
-   * that row: it is measured on the bar itself, which also catches a long pseudo or a five-digit
-   * counter - widths no media query can know. The clock goes first (the menu prints the same UTC
-   * time), then the inventory and the daily rewards, which the menu lists as rows of their own.
-   *
-   * @returns {void}
-   */
-  bindHeaderCompaction() {
-    if (this.headerCompactionBound) return;
-    const header = document.querySelector(HEADER_SELECTOR);
-    if (!header) return;
-    this.headerCompactionBound = true;
-    this.headerElement = header;
-    this.updateHeaderCompaction();
-    window.addEventListener('resize', () => this.scheduleHeaderCompaction());
-    // The width the bar NEEDS moves without the bar being resized: a longer pseudo, a language
-    // switch, a counter that gains a digit. Each of those repaints the header, so it is re-measured.
-    [EVENTS.LANG_CHANGED, EVENTS.PROFILE_UPDATED, EVENTS.SPARKS_UPDATED, EVENTS.LIKES_UPDATED].forEach(
-      (name) => eventBus.on(name, () => this.scheduleHeaderCompaction())
-    );
-  }
-
-  /**
-   * Measures the bar on the next frame.
-   *
-   * Those events can fire several times in one tick (a save import repaints the whole header): one
-   * measurement per frame is enough, and it runs after the browser has laid the bar out.
-   *
-   * @returns {void}
-   */
-  scheduleHeaderCompaction() {
-    if (this.headerCompactionFrame !== null) return;
-    this.headerCompactionFrame = window.requestAnimationFrame(() => {
-      this.headerCompactionFrame = null;
-      this.updateHeaderCompaction();
-    });
-  }
-
-  /**
-   * Applies the widest step that keeps the bar on one row.
-   *
-   * @returns {void}
-   */
-  updateHeaderCompaction() {
-    const header = this.headerElement;
-    if (!header) return;
-    header.dataset.compact = 'full';
-    if (!this.isHeaderTight()) return;
-    header.dataset.compact = 'clock';
-    if (!this.isHeaderTight()) return;
-    header.dataset.compact = 'actions';
-  }
-
-  /**
-   * Indicates whether the bar is too tight for what it shows.
-   *
-   * The bar never wraps and never grows: the pseudo shrinks into an ellipsis, and the chips keep
-   * their width. What no longer fits therefore overflows its scroll box, which is what is measured
-   * here - first on the bar (the counters pushing the pseudo out), then on the row of chips left to
-   * itself. The one pixel of slack absorbs the rounding of a fractional layout.
-   *
-   * @returns {boolean} True when something no longer fits.
-   */
-  isHeaderTight() {
-    const header = this.headerElement;
-    if (!header) return false;
-    if (header.scrollWidth > header.clientWidth + 1) return true;
-    const stats = header.querySelector(HEADER_STATS_SELECTOR);
-    if (!stats) return false;
-    return stats.scrollWidth > stats.clientWidth + 1;
   }
 
   /**
@@ -2530,73 +2032,6 @@ export class App {
     dots.forEach((dot) => {
       dot.hidden = !claimable;
     });
-  }
-
-  /**
-   * Wires the "new version" dot of the settings button.
-   *
-   * The dot lives on the bottom bar rather than in the settings screen: the point of the feature is
-   * to be seen by someone who is NOT on that screen. It is cleared as soon as the screen is opened,
-   * which is what "read" means here - the notes are on that page, in full, in one scroll.
-   *
-   * @returns {void}
-   */
-  bindChangelogBadge() {
-    if (this.changelogBadgeBound) return;
-    const button = document.querySelector(SETTINGS_NAV_SELECTOR);
-    if (!button) {
-      console.warn('[App] The settings destination is missing from index.html.');
-      return;
-    }
-    this.changelogBadgeBound = true;
-    eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
-      if (payload?.view === SETTINGS_VIEW_NAME) void this.markChangelogRead();
-    });
-    // The accessible name of the button is a sentence, and the tooltip of the dot is translated:
-    // both follow the language like the rest of the bar.
-    eventBus.on(EVENTS.LANG_CHANGED, () => void this.refreshChangelogBadge());
-  }
-
-  /**
-   * Remembers the newest release note as read and clears the dot.
-   *
-   * @returns {Promise<void>} Resolves once the badge is refreshed.
-   */
-  async markChangelogRead() {
-    try {
-      const { latest } = await changelogManager.getUnreadState();
-      if (latest) await changelogManager.markSeen(latest.id);
-    } catch (error) {
-      console.warn('[App] The read version of the release notes could not be saved.', error);
-    }
-    await this.refreshChangelogBadge();
-  }
-
-  /**
-   * Lights (or clears) the dot that announces an unread release note.
-   *
-   * @returns {Promise<void>} Resolves once the button is refreshed.
-   */
-  async refreshChangelogBadge() {
-    const button = document.querySelector(SETTINGS_NAV_SELECTOR);
-    const badge = button?.querySelector(SETTINGS_BADGE_SELECTOR);
-    if (!button || !badge) return;
-
-    let unread = false;
-    try {
-      unread = (await changelogManager.getUnreadState()).unread;
-    } catch (error) {
-      console.warn('[App] The release notes could not be checked.', error);
-    }
-
-    badge.hidden = !unread;
-    // The button is the gear of the header: the "new version" part only exists as a dot, so it is
-    // spelled out in the accessible name.
-    if (unread) {
-      button.setAttribute('aria-label', i18n.t('nav.settings.newVersion'));
-    } else {
-      button.removeAttribute('aria-label');
-    }
   }
 
   /**

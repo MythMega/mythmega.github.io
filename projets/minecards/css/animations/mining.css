@@ -2,15 +2,23 @@
    animations/mining.css - The `mining` mode (`data-animation="mining"`).
 
    The pack is MINED, like a block of the Mine: the ten crack frames of
-   `assets/img/blocks/break/` walk over it, the stage throws block shards, and the card lands on a
-   four-step beat. The frames are the 16x16 greyscale textures the Mine already uses, drawn
-   `image-rendering: pixelated` so the cracks keep their pixels instead of being blurred.
+   `assets/img/blocks/break/` walk over it, the stage throws block shards, and the back of the card
+   is cracked the same way before the card is simply there. The frames are the 16x16 greyscale
+   textures the Mine already uses, drawn `image-rendering: pixelated` so the cracks keep their pixels
+   instead of being blurred.
 
    HOW TEN FILES REPLAY AS ONE ANIMATION
      `background-image` is a discrete property: it cannot be interpolated, so a keyframe that
      changes it makes the picture jump at that exact point. The ten frames are therefore one
      keyframe each, spread over `--anim-tear-ms`, and the timing function stays `linear`: the change
      lands once per frame, on the beat of the pickaxe. No sprite sheet, no JS, no new asset.
+
+   WHAT THIS MODE DOES NOT CHANGE
+     The cards keep the choreography of `normal`: the spotlight card drops in with its own easing
+     (`css/views/opening.css`), the summary tiles pop on the beat of `--anim-stagger-ms`, and the
+     flip of `css/components/card-reveal.css` is untouched - the only card animation replaced here is
+     the reveal after the cracks, which is a hard cut instead of a half turn (see below). A mined
+     opening must not make the cards hop around: the mining is the effect, the rest is the game.
 
    The crack layer is a pseudo-element of the VIEWPORT, so it follows the pack when it is shoved
    down instead of staying behind it. Every rule is keyed on `body[data-animation="mining"]`; the
@@ -138,73 +146,13 @@ body[data-animation="mining"] .booster-3d.is-tearing::after {
   }
 }
 
-/* --- The card --------------------------------------------------------------- */
-
-/* The card arrives on four hard steps, like a block being placed: no overshoot, no easing. */
-body[data-animation="mining"] .opening__stage .card-reveal__card {
-  animation: spotlight-rise-mine var(--anim-flip-ms) steps(4, end);
-}
-
-body[data-animation="mining"] .opening__stage .card-reveal__card.is-entering-next {
-  animation:
-    spotlight-rise-mine var(--anim-flip-ms) steps(4, end),
-    spotlight-in-right-mine var(--anim-flip-ms) steps(4, end);
-}
-
-body[data-animation="mining"] .opening__stage .card-reveal__card.is-entering-prev {
-  animation:
-    spotlight-rise-mine var(--anim-flip-ms) steps(4, end),
-    spotlight-in-left-mine var(--anim-flip-ms) steps(4, end);
-}
-
-@keyframes spotlight-rise-mine {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes spotlight-in-right-mine {
-  from {
-    opacity: 0;
-    transform: translateX(60px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes spotlight-in-left-mine {
-  from {
-    opacity: 0;
-    transform: translateX(-60px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* --- The summary ------------------------------------------------------------ */
-
-/* The tiles pop on the same beat as the card, so the whole opening reads as one blocky ritual. */
-body[data-animation="mining"] .card-reveal__summary-item {
-  animation-timing-function: steps(4, end);
-}
-
 /* --- The back of the card --------------------------------------------------- */
 
-/* The back of every card is MINED as well, and quickly: the same ten crack frames run over it in a
-   fraction of a second, then the card is simply there. The container never completes a half turn -
-   it snaps to the front on a hard cut once the cracks have landed - so the reveal is the gesture of
-   a block being broken, not a smooth flip. This is the one place where a mode replaces the
-   choreography itself, and it stays purely visual: the card, its rarity and the summary do not
-   change.
+/* The back of every card is MINED as well: the same ten crack frames run over it, then the card is
+   simply there. The container never completes a half turn - it snaps to the front on a hard cut
+   once the cracks have landed - so the reveal is the gesture of a block being broken, not a smooth
+   flip. This is the one place where a mode replaces the choreography itself, and it stays purely
+   visual: the card, its rarity and the summary do not change.
 
    The `.opening__stage` selectors are spelled out because the arrival rule of the view
    (`css/views/opening.css`) is keyed on that ancestor: the mined reveal has to beat it, not only

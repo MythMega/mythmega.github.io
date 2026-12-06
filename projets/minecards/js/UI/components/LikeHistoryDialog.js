@@ -8,14 +8,16 @@
  *
  * The view owns the markup, the dialog owns the painting: it receives the elements it fills and the
  * few actions it cannot perform alone (following a liker, crediting the friendship XP, deciding who
- * is already a friend).
+ * is already a friend). The shell itself comes from `index.html` and is handed to the shared
+ * `Modal` base, so `Escape`, the backdrop, the focus and the `Tab` trap are the base's.
  */
 
 import i18n from '../../utils/I18n.js';
 import likesManager, { LIKES_ERROR_CODES } from '../../business/LikesManager.js';
 import { getSocialErrorMessageKey, safeSocialAssetPath } from '../../business/SocialManager.js';
+import Modal from './Modal.js';
 
-export class LikeHistoryDialog {
+export class LikeHistoryDialog extends Modal {
   /**
    * @param {object} elements - The modal of `index.html`, as the view found it.
    * @param {HTMLElement} elements.modal - Overlay of the dialog.
@@ -33,7 +35,10 @@ export class LikeHistoryDialog {
    * @param {(busy: boolean) => void} deps.setBusy - Sets that flag.
    */
   constructor({ modal, received, sent, feedback, tabs, panels }, deps) {
+    super('LikeHistoryDialog');
     this.modal = modal;
+    // The overlay ships in `index.html`: it is only handed to the base, never recreated.
+    this.attach({ root: modal, dialog: modal.querySelector('.modal__dialog') ?? modal });
     this.received = received;
     this.sent = sent;
     this.feedback = feedback;
@@ -54,9 +59,9 @@ export class LikeHistoryDialog {
   async open() {
     if (this.isLoading) return;
     this.isLoading = true;
-    this.modal.hidden = false;
     this.setFeedback(null);
     this.renderPlaceholder();
+    super.open();
 
     try {
       this.history = await likesManager.getHistory();
@@ -149,9 +154,9 @@ export class LikeHistoryDialog {
    * @returns {void}
    */
   close() {
-    if (this.modal.hidden) return;
-    this.modal.hidden = true;
+    if (!this.isOpen()) return;
     this.setFeedback(null);
+    super.close();
   }
 
   /**

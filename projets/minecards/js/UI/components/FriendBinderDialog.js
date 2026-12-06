@@ -7,8 +7,9 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import Modal from './Modal.js';
 
-export class FriendBinderDialog {
+export class FriendBinderDialog extends Modal {
   /**
    * @param {object} elements - The modal of `index.html`, as the view found it.
    * @param {HTMLElement} elements.modal - Overlay of the dialog.
@@ -18,11 +19,13 @@ export class FriendBinderDialog {
    * @param {Array<HTMLElement>} elements.closeButtons - Buttons closing the dialog.
    */
   constructor({ modal, title, page, slots, closeButtons }) {
+    super('FriendBinderDialog');
     this.modal = modal;
     this.title = title;
     this.page = page;
     this.slots = slots;
     this.closeButtons = closeButtons;
+    this.attach({ root: modal, dialog: modal.querySelector('.modal__dialog') ?? modal });
   }
 
   /**
@@ -69,19 +72,8 @@ export class FriendBinderDialog {
       this.slots.appendChild(item);
     });
 
-    this.modal.hidden = false;
-    this.closeButtons[0]?.focus();
-    console.info('[FriendBinderDialog] Binder of the opened player displayed.');
-  }
-
-  /**
-   * Closes the binder dialog.
-   *
-   * @returns {void}
-   */
-  close() {
-    if (this.modal.hidden) return;
-    this.modal.hidden = true;
+    super.open({ initialFocus: this.closeButtons[0] ?? null });
+    this.log('Binder of the opened player displayed.');
   }
 
   /**

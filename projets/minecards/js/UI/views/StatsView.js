@@ -21,10 +21,10 @@
  * is copied on click.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel, truncatePercent } from '../../utils/Percent.js';
 import collectionManager from '../../business/CollectionManager.js';
 import boosterManager, { SAVED_OPENINGS_SIZE } from '../../business/BoosterManager.js';
 import { storageRepository, STORES } from '../../models/StorageRepository.js';
@@ -43,6 +43,7 @@ import Toast from '../components/Toast.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import cardDetailPopup from '../components/CardDetailPopup.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="stats"` in `index.html`. */
 export const STATS_VIEW_NAME = 'stats';
@@ -53,7 +54,7 @@ export const STATS_BACK_VIEW = 'profile';
 /** Number of past openings displayed. */
 export const STATS_HISTORY_SIZE = 10;
 
-export class StatsView {
+export class StatsView extends View {
   /**
    * @param {HTMLElement} rootElement - The statistics `<section>` (`[data-view="stats"]`).
    * @param {object} [options] - View options.
@@ -61,6 +62,7 @@ export class StatsView {
    *   view: the router belongs to `app.js`, which passes its `show()`.
    */
   constructor(rootElement, { onNavigate = null, onReplay = null } = {}) {
+    super('StatsView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('StatsView requires the stats section element.');
     }
@@ -109,30 +111,10 @@ export class StatsView {
     this.historyEntries = [];
     /** @type {Array<{id: string, setId: string, openedAt: string|null, godpack: boolean, set: object|null, cards: Array}>} */
     this.savedEntries = [];
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-
     this.assertMarkup();
 
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
-
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[StatsView]', ...args);
   }
 
   /**
@@ -142,7 +124,7 @@ export class StatsView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-stats-back]', this.backButton],
       ['[data-stats-boosters]', this.boostersElement],
       ['[data-stats-godpacks]', this.godpacksElement],
@@ -172,13 +154,7 @@ export class StatsView {
       ['[data-stats-trade-summary]', this.tradeSummaryElement],
       ['[data-stats-trade-closed]', this.tradeClosedElement],
       ['[data-stats-trade-rarity]', this.tradeRarityElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`StatsView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -194,20 +170,6 @@ export class StatsView {
     this.subscribeToEvents();
     await this.reload();
     this.log('Ready.');
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @param {AddEventListenerOptions|boolean} [options=false] - Listener options.
-   * @returns {void}
-   */
-  listen(target, type, handler, options = false) {
-    target.addEventListener(type, handler, options);
-    this.bindings.push({ target, type, handler, options });
   }
 
   /**
@@ -228,51 +190,41 @@ export class StatsView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === STATS_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === STATS_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
     // An opening moves every counter of the page: it is only repainted while it is on screen, since
     // the activation of the view reloads it anyway.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.BOOSTER_OPENED, () => {
-        if (this.isActive) this.handleBoosterOpened();
-      })
-    );
+    this.subscribe(EVENTS.BOOSTER_OPENED, () => {
+      if (this.isActive) this.handleBoosterOpened();
+    });
     // The Sparks ledger moves with every sale and purchase, wherever it happens: the panel
     // follows while the page is on screen, like the counters above.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.SPARKS_UPDATED, () => {
-        if (this.isActive) this.handleBoosterOpened();
-      })
-    );
+    this.subscribe(EVENTS.SPARKS_UPDATED, () => {
+      if (this.isActive) this.handleBoosterOpened();
+    });
     // A mine pick writes a card and its own counters: the dedicated panel follows it, but only
     // while the panels are displayed (the activation of the view reloads them anyway).
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.MINE_PICK_UPDATED, () => {
-        if (this.isActive) this.handleBoosterOpened();
-      })
-    );
+    this.subscribe(EVENTS.MINE_PICK_UPDATED, () => {
+      if (this.isActive) this.handleBoosterOpened();
+    });
     // A block broken on the mine screen moves its own counters: the panel follows, but only while
     // the panels are displayed (the activation of the view reloads them anyway).
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.MINING_UPDATED, () => {
-        if (this.isActive) this.handleBoosterOpened();
-      })
-    );
+    this.subscribe(EVENTS.MINING_UPDATED, () => {
+      if (this.isActive) this.handleBoosterOpened();
+    });
     // A trade changes its local counters (and the Ender Eyes balance): the panel follows while it is
     // on screen, and the activation of the view reloads it anyway.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.TRADES_UPDATED, () => {
-        if (this.isActive) this.handleBoosterOpened();
-      })
-    );
+    this.subscribe(EVENTS.TRADES_UPDATED, () => {
+      if (this.isActive) this.handleBoosterOpened();
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -384,8 +336,9 @@ export class StatsView {
     if (total === 0) {
       this.completionGlobalElement.textContent = i18n.t('stats.completion.empty');
     } else {
-      const percent = truncatePercent(owned / total);
-      this.completionGlobalElement.textContent = i18n.t('stats.completion.global', { owned, total, percent });
+      const percent = percentLabel(owned / total);
+      // The collection page prints the same line: one template, so the two pages cannot drift.
+      this.completionGlobalElement.textContent = i18n.t('collection.progress', { owned, total, percent });
     }
 
     this.completionSetsElement.textContent = '';
@@ -1273,7 +1226,9 @@ export class StatsView {
   buildBar(label, owned, total) {
     const safeTotal = Math.max(0, total);
     const safeOwned = Math.min(Math.max(0, owned), Math.max(safeTotal, 0));
-    const percent = safeTotal > 0 ? truncatePercent(safeOwned / safeTotal) : 0;
+    const ratio = safeTotal > 0 ? safeOwned / safeTotal : 0;
+    const percent = truncatePercent(ratio);
+    const percentText = percentLabel(ratio);
 
     const row = document.createElement('div');
     row.className = 'stats__bar';
@@ -1285,7 +1240,8 @@ export class StatsView {
     name.textContent = label;
     const value = document.createElement('span');
     value.className = 'stats__bar-value';
-    value.textContent = `${Math.max(0, owned)}/${safeTotal} (${percent} %)`;
+    value.textContent =
+      `${Math.max(0, owned)}/${safeTotal} (${i18n.t('percent.value', { percent: percentText })})`;
     header.appendChild(name);
     header.appendChild(value);
 
@@ -1299,6 +1255,7 @@ export class StatsView {
     fill.setAttribute('aria-valuemin', '0');
     fill.setAttribute('aria-valuemax', '100');
     fill.setAttribute('aria-label', label);
+    fill.setAttribute('aria-valuetext', value.textContent);
     track.appendChild(fill);
 
     row.appendChild(header);
@@ -1379,19 +1336,13 @@ export class StatsView {
   }
 
   /**
-   * Removes every subscription.
+   * Forgets the loaded rows: the listeners and the subscriptions are unwound by `destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler, options }) => target.removeEventListener(type, handler, options));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.historyEntries = [];
     this.savedEntries = [];
-    this.isInitialized = false;
   }
 }
 

@@ -30,9 +30,9 @@
  * counters have nothing to do with the collection trophies, so each type gets its own heading.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel } from '../../utils/Percent.js';
 import trophyManager, { TROPHY_CATEGORIES, TrophyManager } from '../../business/TrophyManager.js';
 import profileManager, {
   PROFILE_ERROR_CODES,
@@ -46,6 +46,7 @@ import TrophyDetail, { TROPHY_PIN_ICON, TROPHY_UNPIN_ICON } from '../components/
 import likesManager from '../../business/LikesManager.js';
 import Toast from '../components/Toast.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="trophies"` in `index.html`. */
 export const TROPHIES_VIEW_NAME = 'trophies';
@@ -92,7 +93,7 @@ const CATEGORY_ORDER = Object.freeze([
   TROPHY_CATEGORIES.COLLECTION,
 ]);
 
-export class TrophiesView {
+export class TrophiesView extends View {
   /**
    * @param {HTMLElement} rootElement - The trophies `<section>`.
    * @param {object} [options] - View options.
@@ -100,6 +101,7 @@ export class TrophiesView {
    *   view (the router belongs to `app.js`, which passes its `show()`).
    */
   constructor(rootElement, { onNavigate = null } = {}) {
+    super('TrophiesView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('TrophiesView requires the trophies section element.');
     }
@@ -130,10 +132,6 @@ export class TrophiesView {
     this.family = TROPHY_FAMILY_ALL;
     /** @type {string} Active value of the status combo. */
     this.status = TROPHY_FILTERS.ALL;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
     /** @type {boolean} True when a reload was asked for while one was already running. */
@@ -141,20 +139,6 @@ export class TrophiesView {
     /** @type {string|null} Id of the trophy the detail modal shows. */
     this.detailId = null;
 
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[TrophiesView]', ...args);
   }
 
   /**
@@ -164,7 +148,7 @@ export class TrophiesView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-trophies-back]', this.backButton],
       ['[data-trophies-summary]', this.summaryElement],
       ['[data-trophies-family]', this.familySelect],
@@ -174,26 +158,7 @@ export class TrophiesView {
       ['[data-trophies-modal-title]', this.modalTitle],
       ['[data-trophies-modal-close]', this.modalClose],
       ['[data-trophies-modal-body]', this.modalBody],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`TrophiesView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -294,26 +259,31 @@ export class TrophiesView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === TROPHIES_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === TROPHIES_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.TROPHY_UNLOCKED, () => this.handleTrophyUnlocked()));
-    this.unsubscribers.push(eventBus.on(EVENTS.BOOSTER_OPENED, () => {
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.TROPHY_UNLOCKED, () => this.handleTrophyUnlocked());
+    this.subscribe(EVENTS.BOOSTER_OPENED, () => {
       // An opening moves the progress of every family: refresh the list while it is on screen.
       if (this.isInitialized && !this.isLoading && this.isActive) void this.reload();
-    }));
+    });
+    // A craft moves the crafted-items family the same way. The craft view evaluates the trophies to
+    // announce the new medals, but only a reload repaints the bars: do it here while the page shows.
+    this.subscribe(EVENTS.CRAFT_UPDATED, () => {
+      if (this.isInitialized && this.isActive) void this.reload();
+    });
     // The likes are the only counters of the catalogue the worker owns: the refresh writes them in
     // the save and publishes this event, so the progress follows a count read after the page load.
-    this.unsubscribers.push(eventBus.on(EVENTS.LIKES_UPDATED, () => {
+    this.subscribe(EVENTS.LIKES_UPDATED, () => {
       if (this.isInitialized && this.isActive) void this.reload();
-    }));
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -620,8 +590,10 @@ export class TrophiesView {
 
     const percent = document.createElement('span');
     percent.className = 'trophy-tile__percent';
-    percent.textContent = i18n.t('trophy.progressValue', {
-      percent: truncatePercent(TrophyManager.displayProgress(trophy)),
+    percent.textContent = i18n.t('percent.value', {
+      // A medal that is started but still under one percent reads "< 1 %": the crafted-items tiers
+      // ask for hundreds of objects, and a truncated "0 %" next to a rising counter read as a bug.
+      percent: percentLabel(TrophyManager.displayProgress(trophy)),
     });
     progress.appendChild(percent);
     open.appendChild(progress);
@@ -915,21 +887,15 @@ export class TrophiesView {
   }
 
   /**
-   * Removes every listener.
+   * Forgets the loaded catalogue: the listeners and the subscriptions are unwound by `destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.trophyState = null;
     this.profile = null;
     this.isLoading = false;
     this.reloadPending = false;
-    this.isInitialized = false;
   }
 }
 

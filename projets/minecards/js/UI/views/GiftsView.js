@@ -17,7 +17,7 @@
  * screen) and whenever a record changes through the shared `GIFTS_UPDATED` event.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import { storageRepository, STORES } from '../../models/StorageRepository.js';
@@ -26,6 +26,7 @@ import { giftManager, GIFT_TYPES, GIFT_CATEGORIES } from '../../business/GiftMan
 import { getRarityLabel } from '../../classes/Card.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
+import View from './View.js';
 
 /**
  * Identity of the panel. It is NOT a router view anymore: the gift history lives inside the
@@ -34,7 +35,7 @@ import { createCardVisual } from '../../utils/CardSourceManager.js';
  */
 export const GIFTS_VIEW_NAME = 'gifts';
 
-export class GiftsView {
+export class GiftsView extends View {
   /**
    * @param {HTMLElement} rootElement - The gifts panel inside the settings screen.
    * @param {object} [options] - View options.
@@ -44,6 +45,7 @@ export class GiftsView {
    *   that no longer exists in the bottom bar.
    */
   constructor(rootElement, { viewName = GIFTS_VIEW_NAME } = {}) {
+    super('GiftsView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('GiftsView requires the gifts section element.');
     }
@@ -60,10 +62,6 @@ export class GiftsView {
 
     this.assertMarkup();
 
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the list is loading. */
     this.isLoading = false;
     /** @type {Array<object>} Last loaded records, re-rendered on a language change. */
@@ -72,21 +70,6 @@ export class GiftsView {
     this.categoryFilter = 'all';
     /** @type {{lastCheckedLine: number, lastCheckAt: string|null}|null} Last read sync state. */
     this.giftSync = null;
-
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[GiftsView]', ...args);
   }
 
   /**
@@ -96,20 +79,14 @@ export class GiftsView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-gifts-feedback]', this.feedbackElement],
       ['[data-gifts-last-check]', this.lastCheckElement],
       ['[data-gifts-count]', this.countElement],
       ['[data-gifts-list]', this.listElement],
       ['[data-gifts-empty]', this.emptyElement],
       ['[data-gifts-filters]', this.filtersElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`GiftsView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -140,35 +117,22 @@ export class GiftsView {
   }
 
   /**
-   * Registers a listener and remembers it so `destroy()` can remove it.
-   *
-   * @param {EventTarget} target - Target element.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
-  }
-
-  /**
    * Subscribes to the application events the view depends on.
    *
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === this.viewName) {
         this.handleViewActivated();
       } else if (payload.previousView === this.viewName) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.GIFTS_UPDATED, () => this.handleGiftsUpdated()));
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.GIFTS_UPDATED, () => this.handleGiftsUpdated());
     this.log('Event subscriptions registered.');
   }
 
@@ -468,14 +432,6 @@ export class GiftsView {
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.isInitialized = false;
-  }
 }
 
 export default GiftsView;

@@ -24,8 +24,9 @@
  */
 
 import i18n from '../../utils/I18n.js';
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import Toast from '../components/Toast.js';
+import View from './View.js';
 import tradeIndicators from '../components/TradeIndicators.js';
 import socialManager, {
   getSocialErrorMessageKey,
@@ -104,13 +105,14 @@ function cardNumber(entry) {
   return index || String(entry?.cardId ?? '');
 }
 
-export class TradeView {
+export class TradeView extends View {
   /**
    * @param {HTMLElement} rootElement - The `[data-social-panel="trade"]` element.
    * @param {HTMLElement} [scopeElement=rootElement] - Element owning the dialogs (the Social
    *   section): the modals are siblings of the panels, not children of the trade one.
    */
   constructor(rootElement, scopeElement = rootElement) {
+    super('TradeView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('TradeView requires the trade panel element.');
     }
@@ -244,25 +246,11 @@ export class TradeView {
     this.pendingFriend = null;
     this.isBusy = false;
     this.isFriendBusy = false;
-    this.isActive = false;
     this.loadedAt = 0;
     this.animationTimer = null;
     this.refreshTimer = null;
-    this.bindings = [];
-    /** @type {Function|null} Subscription to the Ender Eye balance published by `TradeManager`. */
-    this.eyesUnsubscribe = null;
 
     this.assertMarkup();
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[TradeView]', ...args);
   }
 
   /**
@@ -272,7 +260,7 @@ export class TradeView {
    * @throws {Error} When a required element is missing.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-trade-eyes]', this.eyesElement],
       ['[data-trade-main]', this.tradeMain],
       ['[data-trade-history-page]', this.historyPage],
@@ -306,12 +294,7 @@ export class TradeView {
       ['[data-trade-claim-stage]', this.claimStage],
       ['[data-trade-friend-modal]', this.friendModal],
       ['[data-trade-friend-add]', this.friendAdd],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-    if (missing.length > 0) {
-      throw new Error(`TradeView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -417,9 +400,7 @@ export class TradeView {
     // opens over the trade screen, publishes the new balance. The cached snapshot kept the old one,
     // so a price the new balance covers stayed refused (the card greyed out, the dialog naming the
     // missing eyes) until the page was reloaded.
-    this.eyesUnsubscribe = eventBus.on(EVENTS.TRADES_UPDATED, (payload) =>
-      this.handleEyesUpdated(payload)
-    );
+    this.subscribe(EVENTS.TRADES_UPDATED, (payload) => this.handleEyesUpdated(payload));
 
     this.log('Ready.');
   }
@@ -444,19 +425,6 @@ export class TradeView {
       void this.renderNewTradeCards();
       this.updateNewCost();
     }
-  }
-
-  /**
-   * Registers a listener for `destroy()`.
-   *
-   * @param {EventTarget} target - Listener target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Handler.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
   }
 
   /**
@@ -2427,17 +2395,12 @@ export class TradeView {
   }
 
   /**
-   * Removes every listener.
+   * Releases the timer and closes the dialogs this screen holds; the listeners and the
+   * subscriptions are unwound by `View.destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    if (this.eyesUnsubscribe) {
-      this.eyesUnsubscribe();
-      this.eyesUnsubscribe = null;
-    }
+  cleanup() {
     if (this.refreshTimer !== null) {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = null;

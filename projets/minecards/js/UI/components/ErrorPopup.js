@@ -27,6 +27,7 @@
 
 import i18n from '../../utils/I18n.js';
 import { writeToClipboard } from '../../utils/Clipboard.js';
+import Modal from './Modal.js';
 
 /** Discord invite of the game: where the copied code has to be pasted. */
 export const DISCORD_INVITE_URL = 'https://discord.gg/Zk8TRnwCxG';
@@ -65,37 +66,15 @@ const FALLBACK_TEXTS = Object.freeze({
     "Chaque bouton copie le rapport complet ; les deux derniers ouvrent en plus Discord ou GitHub dans un nouvel onglet. Colle-le dans le canal d'aide ou dans un ticket.",
 });
 
-export class ErrorPopup {
+export class ErrorPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay. */
-    this.root = null;
-    /** @type {HTMLElement|null} Dialog. */
-    this.dialog = null;
+    super('ErrorPopup');
     /** @type {object|null} Report currently displayed. */
     this.report = null;
-    /** @type {boolean} True once the markup exists. */
-    this.mounted = false;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {number|null} Timer restoring the label of the copy buttons. */
     this.copyTimer = null;
     /** @type {HTMLElement|null} Button whose label carries the copy feedback. */
     this.feedbackButton = null;
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (!this.isOpen() || event.key !== 'Escape') return;
-      event.preventDefault();
-      this.close();
-    };
-  }
-
-  /**
-   * Tells whether the dialog is on screen.
-   *
-   * @returns {boolean} True when it is open.
-   */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
   }
 
   /**
@@ -120,22 +99,15 @@ export class ErrorPopup {
    * @returns {void}
    */
   ensureMarkup() {
-    if (this.mounted && this.root) return;
+    if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = `modal modal--stacked ${ERROR_POPUP_CLASS}`;
-    root.dataset.errorPopup = '';
-    root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: `modal--stacked ${ERROR_POPUP_CLASS}`,
+      dialogClassName: `${ERROR_POPUP_CLASS}__dialog`,
+      dataset: { errorPopup: '' },
+      labelledBy: 'error-popup-title',
+      describedBy: 'error-popup-body',
     });
-
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog ${ERROR_POPUP_CLASS}__dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'error-popup-title');
-    dialog.setAttribute('aria-describedby', 'error-popup-body');
 
     const badge = document.createElement('p');
     // A cross in the header, like every dialog: the "Fermer" button of the actions is at the far
@@ -144,7 +116,7 @@ export class ErrorPopup {
     dismissButton.type = 'button';
     dismissButton.className = 'modal__close';
     dismissButton.dataset.errorPopupDismiss = '';
-    dismissButton.addEventListener('click', () => this.close());
+    dismissButton.addEventListener('click', () => this.handleDismiss());
 
     badge.className = `${ERROR_POPUP_CLASS}__badge`;
     badge.dataset.errorPopupBadge = '';
@@ -197,12 +169,6 @@ export class ErrorPopup {
     hint.dataset.errorPopupHint = '';
 
     dialog.append(dismissButton, badge, title, body, codeRow, details, actions, hint);
-    root.append(dialog);
-    document.body.append(root);
-
-    this.root = root;
-    this.dialog = dialog;
-    this.mounted = true;
   }
 
   /**
@@ -240,14 +206,11 @@ export class ErrorPopup {
     this.ensureMarkup();
     if (!this.root) return;
 
-    if (!this.isOpen()) {
-      this.previousFocus = document.activeElement;
-      this.root.hidden = false;
-      document.addEventListener('keydown', this.handleKeyDown);
-    }
-
     this.report = report;
     this.render();
+    // The base owns the visibility, the focus and the stack; a second report replaces the content
+    // of the open dialog instead of stacking another one.
+    this.open();
     this.log(`Displayed ${report.code ?? '(no code)'} (source: ${report.source ?? '?'}).`);
   }
 
@@ -404,28 +367,13 @@ export class ErrorPopup {
    * @returns {void}
    */
   close() {
-    if (!this.root) return;
+    if (!this.isOpen()) return;
     if (this.copyTimer !== null) {
       window.clearTimeout(this.copyTimer);
       this.copyTimer = null;
     }
     this.restoreLabels();
-    this.root.hidden = true;
-    document.removeEventListener('keydown', this.handleKeyDown);
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
-  }
-
-  /**
-   * Logs with the popup prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[ErrorPopup]', ...args);
+    super.close();
   }
 
   /**
@@ -435,10 +383,7 @@ export class ErrorPopup {
    */
   destroy() {
     this.close();
-    this.root?.remove();
-    this.root = null;
-    this.dialog = null;
-    this.mounted = false;
+    this.dispose();
     this.report = null;
   }
 }

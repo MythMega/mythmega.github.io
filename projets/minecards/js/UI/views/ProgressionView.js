@@ -26,12 +26,13 @@
  * activation, so an opening made meanwhile is already counted when the player comes back.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel, truncatePercent } from '../../utils/Percent.js';
 import collectionManager from '../../business/CollectionManager.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="progression"` in `index.html`. */
 export const PROGRESSION_VIEW_NAME = 'progression';
@@ -44,7 +45,7 @@ export const PROGRESSION_VIEW_NAME = 'progression';
  */
 export const PROGRESSION_BACK_VIEW = 'collection';
 
-export class ProgressionView {
+export class ProgressionView extends View {
   /**
    * @param {HTMLElement} rootElement - The progression `<section>`.
    * @param {object} [options] - View options.
@@ -52,6 +53,7 @@ export class ProgressionView {
    *   view (the router belongs to `app.js`, which passes its `show()`).
    */
   constructor(rootElement, { onNavigate = null } = {}) {
+    super('ProgressionView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('ProgressionView requires the progression section element.');
     }
@@ -80,27 +82,8 @@ export class ProgressionView {
     this.panels = new Map();
     /** @type {string|null} Extension displayed, kept across a reload. */
     this.activeSetId = null;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the collection is being read. */
     this.isLoading = false;
-
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[ProgressionView]', ...args);
   }
 
   /**
@@ -110,32 +93,13 @@ export class ProgressionView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-progression-back]', this.backButton],
       ['[data-progression-tabs]', this.tabsElement],
       ['[data-progression-panels]', this.panelsElement],
       ['[data-progression-empty]', this.emptyElement],
       ['[data-progression-feedback]', this.feedbackElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`ProgressionView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -181,23 +145,19 @@ export class ProgressionView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
-        if (!payload || typeof payload.view !== 'string') return;
-        if (payload.view === PROGRESSION_VIEW_NAME) {
-          this.handleViewActivated();
-        } else if (payload.previousView === PROGRESSION_VIEW_NAME) {
-          this.handleViewDeactivated();
-        }
-      })
-    );
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.BOOSTER_OPENED, () => {
-        if (this.isActive) void this.reload();
-      })
-    );
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
+      if (!payload || typeof payload.view !== 'string') return;
+      if (payload.view === PROGRESSION_VIEW_NAME) {
+        this.handleViewActivated();
+      } else if (payload.previousView === PROGRESSION_VIEW_NAME) {
+        this.handleViewDeactivated();
+      }
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.BOOSTER_OPENED, () => {
+      if (this.isActive) void this.reload();
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -486,7 +446,8 @@ export class ProgressionView {
    * @returns {HTMLElement} The row: its label, its value and the bar.
    */
   buildBar({ set, labelKey, owned, total }) {
-    const percent = total > 0 ? truncatePercent(owned / total) : 0;
+    const ratio = total > 0 ? owned / total : 0;
+    const percent = truncatePercent(ratio);
     const row = document.createElement('div');
     row.className = 'progression__row';
     if (owned >= total && total > 0) row.dataset.complete = 'true';
@@ -498,7 +459,11 @@ export class ProgressionView {
     label.textContent = i18n.t(labelKey);
     const value = document.createElement('span');
     value.className = 'progression__value';
-    value.textContent = i18n.t('collection.progression.value', { owned, total, percent });
+    value.textContent = i18n.t('collection.progression.value', {
+      owned,
+      total,
+      percent: percentLabel(ratio),
+    });
     head.append(label, value);
 
     const bar = document.createElement('div');
@@ -575,15 +540,10 @@ export class ProgressionView {
    *
    * @returns {void}
    */
-  destroy() {
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
+  cleanup() {
     this.tabButtons.clear();
     this.panels.clear();
     this.rows = [];
-    this.isInitialized = false;
     this.log('Destroyed.');
   }
 }

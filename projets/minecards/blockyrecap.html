@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/icons/favicon-32.png">
+  <title>MineCards : Block Recap</title>
+  <meta name="description" content="Le Block Recap de MineCards : votre année en boosters, en cartes et en échanges, puis les chiffres de toute la communauté.">
+
+  <!-- The yearly retrospective, a standalone seasonal page.
+
+       It is deliberately separate from the game shell: the page is reachable only inside the
+       window declared by `yearlyRecap` in `settings/config.json` (December 6 to 31 by default), and
+       it reads the local save directly instead of booting the whole game. `js/yearly-recap.js`
+       owns the year picker, the two tabs (Perso / Global) and the community snapshot fetched from
+       `GET /yearlyrecap?year=…` of the worker. It never writes the yearly counters: the profile
+       level comes from `TrophyManager.getSummary()`, which persists trophies like a game boot, and
+       the page caches the public names and avatars of the five friends. -->
+
+  <link rel="stylesheet" href="css/themes.css?v=38b9ac149a">
+  <link rel="stylesheet" href="css/base.css?v=2a4fa90973">
+  <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
+  <link rel="stylesheet" href="css/views/yearly-recap.css?v=29cc56f1b3">
+
+  <!-- The theme preferred on the device, read before the first paint so the recap never flashes
+       the wrong palette (same snippet as `collection.html`). -->
+  <script>
+    document.documentElement.dataset.theme =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark';
+    try {
+      document.documentElement.dataset.recapAnimations =
+        window.localStorage.getItem('mc_recap_animations') === 'off' ? 'off' : 'on';
+    } catch {
+      document.documentElement.dataset.recapAnimations = 'on';
+    }
+  </script>
+</head>
+
+<body class="recap-page">
+  <div class="recap-page__aurora" aria-hidden="true"></div>
+  <div class="recap-page__sparks" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <header class="recap-topbar">
+    <a class="recap-topbar__back" href="index.html">
+      <span aria-hidden="true">←</span>
+      <span data-i18n="recap.back">Retour au jeu</span>
+    </a>
+    <span class="recap-topbar__brand">MineCards</span>
+  </header>
+
+  <main class="recap-page__main">
+    <!-- The player's public identity, with the level ring around the avatar. It is shown only
+         once the season is open and an account exists. -->
+    <section class="recap-profile" data-recap-profile aria-labelledby="recap-profile-name" hidden>
+      <div class="recap-profile__avatar-wrap">
+        <div class="recap-profile__ring" data-recap-profile-ring>
+          <div class="recap-profile__avatar">
+            <span class="recap-profile__initial" data-recap-profile-initial aria-hidden="true">?</span>
+            <img class="recap-profile__photo" data-recap-profile-photo alt="" hidden>
+          </div>
+        </div>
+        <span class="recap-profile__level" data-recap-profile-level hidden></span>
+      </div>
+      <div class="recap-profile__identity">
+        <p class="recap-profile__eyebrow" data-i18n="recap.profile.eyebrow">Votre profil</p>
+        <h2 class="recap-profile__name" id="recap-profile-name" data-recap-profile-name></h2>
+        <p class="recap-profile__title" data-recap-profile-title hidden></p>
+      </div>
+    </section>
+
+    <section class="recap-hero">
+      <p class="recap-hero__eyebrow" data-i18n="recap.eyebrow">Rétrospective annuelle</p>
+      <h1 class="recap-hero__title">
+        <span data-i18n="recap.title">Block Recap</span>
+        <span class="recap-hero__year" data-recap-year>2026</span>
+      </h1>
+      <p class="recap-hero__period" data-recap-period></p>
+      <p class="recap-hero__intro" data-i18n="recap.intro">Vos meilleurs moments de l'année, puis ceux de toute la communauté.</p>
+    </section>
+
+    <!-- Shown when the page is opened outside its window, or before an account exists. -->
+    <section class="recap-gate" data-recap-gate hidden>
+      <h2 class="recap-gate__title" data-recap-gate-title></h2>
+      <p class="recap-gate__text" data-recap-gate-text></p>
+      <a class="recap-gate__cta" href="index.html" data-recap-gate-cta data-i18n="recap.noAccount.cta">Ouvrir le jeu</a>
+    </section>
+
+    <section class="recap-season" data-recap-season hidden>
+      <div class="recap-controls">
+        <div class="recap-controls__group">
+          <label class="recap-year">
+            <span class="recap-year__label" data-i18n="recap.year.label">Année</span>
+            <select class="recap-year__select" data-recap-year-select></select>
+          </label>
+
+          <div class="recap-tabs" role="tablist" aria-label="Choisir la vue du récapitulatif" data-i18n-aria-label="recap.tablist">
+            <button type="button" class="recap-tab is-active" role="tab" id="recap-tab-personal"
+              aria-controls="recap-panel-personal" aria-selected="true" data-recap-tab="personal"
+              data-i18n="recap.tab.personal">Perso</button>
+            <button type="button" class="recap-tab" role="tab" id="recap-tab-global"
+              aria-controls="recap-panel-global" aria-selected="false" data-recap-tab="global"
+              data-i18n="recap.tab.global">Global</button>
+          </div>
+        </div>
+
+        <div class="recap-actions">
+          <button type="button" class="recap-download" data-recap-download disabled>
+            <span class="recap-download__icon" aria-hidden="true">↓</span>
+            <span data-i18n="recap.download.label">Télécharger l'image</span>
+          </button>
+          <button type="button" class="recap-download recap-share" data-recap-share disabled>
+            <span class="recap-download__icon" aria-hidden="true">↗</span>
+            <span data-recap-share-label data-i18n="recap.share.label">Partager</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="recap-status" data-recap-status role="status" hidden></p>
+
+      <!-- PREVIEW: the year appears `aheadPreviewDays` before its window, with no statistic at
+           all until the real opening. The timer is the only content of the season then. -->
+      <section class="recap-wait" data-recap-wait hidden aria-live="polite">
+        <p class="recap-wait__eyebrow" data-i18n="recap.wait.eyebrow">Patience</p>
+        <h2 class="recap-wait__title" data-recap-wait-title></h2>
+        <p class="recap-wait__text" data-recap-wait-text></p>
+        <span class="recap-wait__label" data-i18n="recap.wait.label">Temps restant</span>
+        <strong class="recap-wait__clock" data-recap-countdown>00:00:00</strong>
+      </section>
+
+      <!-- PERSONAL: the player's year, read from the local save. The hero number is the boosters
+           opened, because it is the gesture the whole game is built around. -->
+      <section class="recap-panel" id="recap-panel-personal" role="tabpanel" aria-labelledby="recap-tab-personal" data-recap-panel="personal">
+        <div class="recap-highlight">
+          <div class="recap-highlight__main">
+            <span class="recap-highlight__kicker" data-i18n="recap.personal.heroCaption">Votre année en packs</span>
+            <strong class="recap-highlight__value" data-recap-boosters>0</strong>
+            <span class="recap-highlight__label" data-i18n="recap.personal.boosters">boosters ouverts</span>
+          </div>
+          <div class="recap-highlight__side" data-recap-highlight-side></div>
+        </div>
+
+        <div class="recap-kpis" data-recap-kpis></div>
+
+        <!-- The friends who gained the most friendship XP this year. Only the avatar and the
+             pseudo are printed: the podium carries the ranking itself. -->
+        <section class="recap-friends" data-recap-friends hidden>
+          <h2 class="recap-friends__title" data-i18n="recap.friends.title">Vos meilleurs amis</h2>
+          <p class="recap-friends__intro" data-i18n="recap.friends.intro">Les amitiés qui ont le plus grandi cette année.</p>
+          <div class="recap-podium" data-recap-podium></div>
+          <div class="recap-honors" data-recap-honors hidden>
+            <h3 class="recap-honors__title" data-i18n="recap.friends.honors">Mentions honorables</h3>
+            <div class="recap-honors__list" data-recap-honors-list></div>
+          </div>
+        </section>
+
+        <div class="recap-sections">
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.personal.sets">Boosters par extension</h2>
+            <div class="recap-bars" data-recap-boosters-bars></div>
+          </section>
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.personal.picks">Pioches par rareté</h2>
+            <div class="recap-bars" data-recap-picks-bars></div>
+          </section>
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.personal.trades">Échanges par rareté</h2>
+            <div class="recap-bars" data-recap-trades-bars></div>
+          </section>
+        </div>
+
+        <p class="recap-empty" data-recap-personal-empty hidden></p>
+      </section>
+
+      <!-- GLOBAL: the community totals, precomputed by the worker once per year. -->
+      <section class="recap-panel" id="recap-panel-global" role="tabpanel" aria-labelledby="recap-tab-global" data-recap-panel="global" hidden>
+        <p class="recap-status" data-recap-global-status role="status"></p>
+        <div class="recap-kpis" data-recap-global-kpis></div>
+        <div class="recap-sections">
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.global.byRarity">Échanges par rareté</h2>
+            <div class="recap-bars" data-recap-global-trades></div>
+          </section>
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.global.bySet">Boosters par extension</h2>
+            <div class="recap-bars" data-recap-global-boosters></div>
+          </section>
+          <section class="recap-card">
+            <h2 class="recap-card__title" data-i18n="recap.global.picksByRarity">Picks d'amis par rareté</h2>
+            <div class="recap-bars" data-recap-global-picks></div>
+          </section>
+        </div>
+        <p class="recap-global__generated" data-recap-global-generated hidden></p>
+      </section>
+    </section>
+  </main>
+
+  <!-- Fixed controls: session language beside the remembered animation switch. -->
+  <aside class="recap-dock" data-recap-dock data-i18n-aria-label="recap.controls.label" aria-label="Options du récapitulatif">
+    <label class="recap-dock__language">
+      <span class="recap-dock__label" data-i18n="recap.language.label">Langue</span>
+      <select class="recap-dock__select" data-recap-lang-select></select>
+    </label>
+    <label class="recap-toggle">
+      <input type="checkbox" class="recap-toggle__input" data-recap-animations-toggle checked>
+      <span class="recap-toggle__track" aria-hidden="true"></span>
+      <span class="recap-toggle__label" data-i18n="recap.animations.label">Animations</span>
+    </label>
+  </aside>
+
+  <script type="module" src="js/yearly-recap.js?v=c98ac7ab02"></script>
+</body>
+</html>

@@ -42,8 +42,8 @@
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
-import { truncatePercent } from '../../utils/Percent.js';
-import { DEFAULT_BINDER_SETTINGS } from '../../utils/ConfigLoader.js';
+import { percentLabel } from '../../utils/Percent.js';
+import configLoader, { DEFAULT_BINDER_SETTINGS } from '../../utils/ConfigLoader.js';
 import collectionManager from '../../business/CollectionManager.js';
 import accountManager from '../../business/AccountManager.js';
 import sparksManager, { PROMO_PROTECTED, PROMO_SELL_PRICE } from '../../business/SparksManager.js';
@@ -74,6 +74,7 @@ import {
 import cardSourceManager, { createCardVisual } from '../../utils/CardSourceManager.js';
 import wishlistManager, { WISHLIST_MAX, WISHLIST_ERRORS } from '../../business/WishlistManager.js';
 import { CARD_RARITY, CARD_STYLE, getRarityLabel, readRarity } from '../../classes/Card.js';
+import View from './View.js';
 
 /** Icon of the Sparks currency, relative to the application root. */
 export const SPARKS_ICON_PATH = 'assets/img/sparks.png';
@@ -138,7 +139,7 @@ export const COLLECTION_DIRECTION = Object.freeze({
   DESC: 'desc',
 });
 
-export class CollectionView {
+export class CollectionView extends View {
   /**
    * @param {HTMLElement} rootElement - The collection `<section>`.
    * @param {object} [options] - View options.
@@ -146,6 +147,7 @@ export class CollectionView {
    *   switch view (the router belongs to `app.js`, which passes its `show()`).
    */
   constructor(rootElement, { onNavigate = null } = {}) {
+    super('CollectionView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('CollectionView requires the collection section element.');
     }
@@ -212,10 +214,16 @@ export class CollectionView {
     this.sets = {};
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
+    /**
+     * @type {boolean} True when the grid may defer the illustration of the tiles that are out of
+     * view. Resolved on every reload from the account setting, then from the shipped default of
+     * `settings/config.json` (`collection.virtualCardGridOptimization`).
+     */
+    this.virtualGrid = false;
+    /** @type {IntersectionObserver|null} Observer of the deferred tiles of the current render. */
+    this.gridObserver = null;
+    /** @type {Map<HTMLElement, object>} Deferred tiles, keyed by their cell. */
+    this.pendingVisuals = new Map();
     /** @type {number|null} Pending search debounce timer. */
     this.searchTimer = null;
     /** @type {boolean} True while a sale or a purchase is running. */
@@ -274,20 +282,6 @@ export class CollectionView {
       direction: COLLECTION_DIRECTION.ASC,
     };
 
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[CollectionView]', ...args);
   }
 
   /**
@@ -297,7 +291,7 @@ export class CollectionView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-collection-search]', this.searchInput],
       ['[data-collection-progression-open]', this.progressionOpenButton],
       ['[data-collection-grid]', this.gridElement],
@@ -317,26 +311,56 @@ export class CollectionView {
       ['[data-collection-modal-title]', this.modalTitle],
       ['[data-collection-modal-body]', this.modalBody],
       ['[data-collection-modal-close]', this.modalClose],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`CollectionView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
-   * Registers a listener and remembers it for `destroy()`.
+   * Builds the illustration element of one tile.
    *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
+   * Split out of `buildTile()` so the virtualised grid can build it later, when the tile comes
+   * near the viewport, without duplicating the rules of the image (the error fallback, the name of
+   * the card, the generated card that keeps its own text).
+   *
+   * @param {object} entry - Collection entry of the tile.
+   * @param {string} name - Name of the card in the card language.
+   * @returns {HTMLElement} The illustration, or the hidden image of a card that is not loaded.
    */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+  buildCardImage(entry, name) {
+    const image = entry.card
+      ? createCardVisual(entry.card, {
+          className: 'collection__image',
+          alt: name,
+          // A collection tile shows the whole card, at the size of the final image it replaces:
+          // it is not a thumbnail, so the generated card keeps its name and description.
+          loading: 'lazy',
+        })
+      : document.createElement('img');
+    if (!entry.card) {
+      image.className = 'collection__image';
+      image.hidden = true;
+    } else if (image instanceof HTMLImageElement) {
+      image.addEventListener('error', () => {
+        console.warn(`[CollectionView] Illustration not found for "${entry.key}": ${image.src}`);
+        image.hidden = true;
+      });
+    }
+    return image;
+  }
+
+  /**
+   * Builds the box that holds the place of an illustration until its tile approaches the viewport.
+   *
+   * It carries the very class the real illustration takes, so the box has the size of the card that
+   * will replace it and the grid never reflows when the card arrives.
+   *
+   * @returns {HTMLElement} The placeholder.
+   */
+  static buildPendingVisual() {
+    const placeholder = document.createElement('span');
+    placeholder.className = 'collection__image';
+    placeholder.dataset.collectionVisual = 'pending';
+    placeholder.setAttribute('aria-hidden', 'true');
+    return placeholder;
   }
 
   /**
@@ -1045,18 +1069,18 @@ export class CollectionView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === COLLECTION_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === COLLECTION_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.BOOSTER_OPENED, () => this.handleBoosterOpened()));
-    this.unsubscribers.push(eventBus.on(EVENTS.FAVORITES_UPDATED, (payload) => this.handleFavoritesUpdated(payload)));
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.BOOSTER_OPENED, () => this.handleBoosterOpened());
+    this.subscribe(EVENTS.FAVORITES_UPDATED, (payload) => this.handleFavoritesUpdated(payload));
     this.log('Event subscriptions registered.');
   }
 
@@ -1079,6 +1103,7 @@ export class CollectionView {
       this.entries = view.entries ?? [];
       this.completion = view.completion ?? { total: 0, owned: 0 };
       this.sets = view.sets ?? {};
+      this.virtualGrid = await this.readVirtualGrid();
       this.buildSetOptions();
       this.buildFilterOptions();
       this.renderProgress();
@@ -1380,7 +1405,7 @@ export class CollectionView {
     if (!this.progressElement) return;
     const total = this.completion.total ?? 0;
     const owned = this.completion.owned ?? 0;
-    const percent = total > 0 ? truncatePercent(owned / total) : 0;
+    const percent = total > 0 ? percentLabel(owned / total) : 0;
     this.progressElement.textContent = i18n.t('collection.progress', { owned, total, percent });
   }
 
@@ -1523,11 +1548,17 @@ export class CollectionView {
    */
   renderGrid() {
     if (!this.gridElement) return;
+    this.disconnectGridObserver();
     const shown = this.applyFilters(this.readFilters());
     this.gridElement.textContent = '';
+    const deferred = this.virtualGrid === true && typeof IntersectionObserver === 'function';
+    const pending = [];
     shown.forEach((entry) => {
-      this.gridElement.appendChild(this.buildTile(entry));
+      const cell = this.buildTile(entry, { deferVisual: deferred });
+      this.gridElement.appendChild(cell);
+      if (deferred) pending.push([entry, cell]);
     });
+    if (pending.length > 0) this.observeGridTiles(pending);
     if (this.countElement) {
       this.countElement.textContent = i18n.t('collection.count', { shown: shown.length });
     }
@@ -1538,16 +1569,107 @@ export class CollectionView {
     if (this.emptyElement) {
       this.emptyElement.hidden = shown.length > 0;
     }
-    this.log(`Grid rendered: ${shown.length}/${this.entries.length} card(s) shown.`);
+    this.log(
+      `Grid rendered: ${shown.length}/${this.entries.length} card(s) shown` +
+        (deferred ? ' (illustrations deferred).' : '.')
+    );
+  }
+
+  /**
+   * Reads whether the grid may virtualise itself.
+   *
+   * The account setting is what the advanced developer switch of the settings screen writes; when
+   * the account never touched it, the shipped default of `settings/config.json` decides, so a
+   * non-advanced player gets the rendering the configuration asks for. Any read failure keeps the
+   * historical full rendering, because a broken store must not change what the screen looks like.
+   *
+   * @returns {Promise<boolean>} True when the grid may defer illustrations.
+   */
+  async readVirtualGrid() {
+    let fallback = false;
+    try {
+      const settings = await configLoader.getCollectionSettings();
+      fallback = settings.virtualCardGridOptimization === true;
+    } catch (error) {
+      console.warn('[CollectionView] The collection settings could not be read.', error);
+    }
+    try {
+      const settings = await accountManager.getSettings();
+      if (typeof settings.virtualCardGridOptimization === 'boolean') {
+        return settings.virtualCardGridOptimization;
+      }
+    } catch (error) {
+      console.warn('[CollectionView] The virtual grid preference could not be read.', error);
+    }
+    return fallback;
+  }
+
+  /**
+   * Observes the tiles whose illustration is still a placeholder.
+   *
+   * The observer only does work on the tiles that come near the viewport (`rootMargin` buys the
+   * time of the scroll), which is the whole point: a catalogue of 200 cards paints 200 light boxes
+   * and builds a full card only for the handful that are about to be seen.
+   *
+   * @param {Array<[object, HTMLElement]>} pairs - Catalog entry and its cell.
+   * @returns {void}
+   */
+  observeGridTiles(pairs) {
+    const observer = new IntersectionObserver(
+      (records) => {
+        records.forEach((record) => {
+          if (!record.isIntersecting) return;
+          const cell = record.target;
+          const entry = this.pendingVisuals.get(cell);
+          observer.unobserve(cell);
+          this.pendingVisuals.delete(cell);
+          if (entry) this.mountTileVisual(entry, cell);
+        });
+      },
+      { rootMargin: '400px 0px', threshold: 0.01 }
+    );
+    this.gridObserver = observer;
+    pairs.forEach(([entry, cell]) => {
+      this.pendingVisuals.set(cell, entry);
+      observer.observe(cell);
+    });
+  }
+
+  /**
+   * Replaces the placeholder of one tile by the real illustration.
+   *
+   * @param {object} entry - Catalog entry of the tile.
+   * @param {HTMLElement} cell - Cell holding the placeholder.
+   * @returns {void}
+   */
+  mountTileVisual(entry, cell) {
+    const placeholder = cell.querySelector('[data-collection-visual="pending"]');
+    if (!placeholder) return;
+    const name = entry.card?.getName(cardLanguage.getLang()) ?? entry.cardId ?? entry.key;
+    placeholder.replaceWith(this.buildCardImage(entry, name));
+  }
+
+  /**
+   * Stops observing the tiles of the previous render and forgets them.
+   *
+   * @returns {void}
+   */
+  disconnectGridObserver() {
+    this.gridObserver?.disconnect();
+    this.gridObserver = null;
+    this.pendingVisuals.clear();
   }
 
   /**
    * Builds one grid tile (owned in color with `xN`, missing as a grey silhouette).
    *
    * @param {object} entry - Collection entry from `getCollectionView()`.
+   * @param {object} [options] - Tile options.
+   * @param {boolean} [options.deferVisual=false] - Leaves a placeholder instead of the illustration
+   *   (the virtualised grid mounts it when the tile approaches the viewport).
    * @returns {HTMLElement} The tile element.
    */
-  buildTile(entry) {
+  buildTile(entry, { deferVisual = false } = {}) {
     const lang = cardLanguage.getLang();
     const cell = document.createElement('div');
     cell.className = 'collection__cell';
@@ -1564,24 +1686,9 @@ export class CollectionView {
     // glowing it would announce a card the player does not have.
     if (entry.owned && entry.card) applyCardGlow(tile, entry.card);
 
-    const image = entry.card
-      ? createCardVisual(entry.card, {
-          className: 'collection__image',
-          alt: name,
-          // A collection tile shows the whole card, at the size of the final image it replaces:
-          // it is not a thumbnail, so the generated card keeps its name and description.
-          loading: 'lazy',
-        })
-      : document.createElement('img');
-    if (!entry.card) {
-      image.className = 'collection__image';
-      image.hidden = true;
-    } else if (image instanceof HTMLImageElement) {
-      image.addEventListener('error', () => {
-        console.warn(`[CollectionView] Illustration not found for "${entry.key}": ${image.src}`);
-        image.hidden = true;
-      });
-    }
+    const image = deferVisual
+      ? CollectionView.buildPendingVisual()
+      : this.buildCardImage(entry, name);
 
     const caption = document.createElement('span');
     caption.className = 'collection__caption';
@@ -3027,12 +3134,11 @@ export class CollectionView {
   }
 
   /**
-   * Removes every listener.
+   * Releases the timers and the observer this view owns.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
+  cleanup() {
     if (this.searchTimer !== null) {
       window.clearTimeout(this.searchTimer);
       this.searchTimer = null;
@@ -3041,11 +3147,7 @@ export class CollectionView {
       window.clearTimeout(this.binderPickerTimer);
       this.binderPickerTimer = null;
     }
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.isInitialized = false;
+    this.disconnectGridObserver();
   }
 }
 

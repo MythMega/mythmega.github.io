@@ -83,6 +83,10 @@ export const USER_STATE_KEYS = Object.freeze({
   // Friendship XP per followed player (see `FriendshipManager`): the trade and like bond behind
   // the friendship stars and the `bestfriend` trophy. Kept in `user_state` so a `.save` carries it.
   FRIENDSHIP: 'friendship',
+  // Yearly recap bookkeeping (see `YearlyRecapManager`): the snapshot of the counters taken at the
+  // start of the current year, and the archived recap of the years already closed. Kept in
+  // `user_state` so a `.save` carries the recap history.
+  YEARLY_RECAP: 'yearlyRecap',
   // Packs of the friends the player follows, taken from their recent openings (see
   // `FriendPickManager`): the five packs of the day, and the identifiers of the ones already
   // received in the last five days. Kept in `user_state` so a `.save` carries them.
@@ -578,6 +582,9 @@ export class AccountManager {
       // The back panel of the 3D booster is re-unwrapped only when the developer switch asks for it:
       // it is an experiment on the shipped texture placement, so it starts OFF.
       boosterTextureRewamp: overrides.boosterTextureRewamp === true,
+      // The virtualised collection grid is a developer experiment: a new account renders the whole
+      // grid, and the advanced developer switch is what turns the deferred rendering on.
+      virtualCardGridOptimization: overrides.virtualCardGridOptimization === true,
     };
   }
 
@@ -1177,6 +1184,12 @@ export class AccountManager {
         typeof stored.boosterTextureRewamp === 'boolean'
           ? stored.boosterTextureRewamp
           : defaults.boosterTextureRewamp,
+      // Same rule: only an explicit boolean is kept, so a save written before the switch existed
+      // keeps the shipped rendering of the collection grid.
+      virtualCardGridOptimization:
+        typeof stored.virtualCardGridOptimization === 'boolean'
+          ? stored.virtualCardGridOptimization
+          : defaults.virtualCardGridOptimization,
     };
   }
 
@@ -1186,7 +1199,8 @@ export class AccountManager {
    * Only `lang`, `cardLang`, `theme`, `sound`, `soundCategories`, `animation`, `foilIntensity`,
    * `glareIntensity`, `glowTrophies`, `notificationDuration`, `notificationTypes`, `devMode`,
    * `cardSource`, `animatedLayers`, `animatedLayersSpeed`, `advancedDevMode`, `boosterRenderMode`,
-   * `nativeScrollbars`, `announceChangelog` and `preferredBooster` are accepted;
+   * `nativeScrollbars`, `announceChangelog`, `virtualCardGridOptimization` and `preferredBooster`
+   * are accepted;
    * unknown keys are ignored. Values are validated against `config.json` as soon as the corresponding
    * lists are loaded, so a typo cannot silently break the next startup. Applying the new values
    * (calling `I18n.setLang`, `ThemeManager.applyTheme`, `SoundManager.setEnabled`,
@@ -1199,7 +1213,8 @@ export class AccountManager {
    *   notificationDuration?: number, notificationTypes?: Record<string, boolean>,
    *   devMode?: boolean, cardSource?: string, cardRenderMode?: string,
    *   animatedLayers?: boolean, animatedLayersSpeed?: number, advancedDevMode?: boolean,
-   *   nativeScrollbars?: boolean, announceChangelog?: boolean, preferredBooster?: string}}
+   *   nativeScrollbars?: boolean, announceChangelog?: boolean,
+   *   virtualCardGridOptimization?: boolean, preferredBooster?: string}}
    *   partialSettings - Preferences
    *   to update.
    * @returns {Promise<{lang: string, cardLang: string, theme: string, sound: boolean,
@@ -1208,7 +1223,7 @@ export class AccountManager {
    *   notificationDuration: number, notificationTypes: Record<string, boolean>,
    *   devMode: boolean, cardSource: string, animatedLayers: boolean,
    *   animatedLayersSpeed: number, advancedDevMode: boolean, nativeScrollbars: boolean,
-   *   announceChangelog: boolean}>} The merged
+   *   announceChangelog: boolean, virtualCardGridOptimization: boolean}>} The merged
    *   settings.
    * @throws {TypeError} When the argument or a provided value is invalid.
    * @throws {RangeError} When a provided value is not declared in `config.json`.
@@ -1378,6 +1393,18 @@ export class AccountManager {
         );
       }
       merged.boosterTextureRewamp = boosterTextureRewamp;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(partialSettings, 'virtualCardGridOptimization')) {
+      const { virtualCardGridOptimization } = partialSettings;
+      if (typeof virtualCardGridOptimization !== 'boolean') {
+        throw new TypeError(
+          `settings.virtualCardGridOptimization must be a boolean (received: ${JSON.stringify(
+            virtualCardGridOptimization
+          )}).`
+        );
+      }
+      merged.virtualCardGridOptimization = virtualCardGridOptimization;
     }
 
     if (Object.prototype.hasOwnProperty.call(partialSettings, 'foilIntensity')) {

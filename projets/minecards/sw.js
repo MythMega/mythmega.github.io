@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v250';
+const VERSION = 'v262';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -96,6 +96,7 @@ const PRECACHE_URLS = [
   './overlay.html',
   './collection.html',
   './booster.html',
+  './blockyrecap.html',
   /* The manifest, so an offline install still gets its name and icons. */
   './manifest.json',
   /* Icons: what the operating system shows on the home screen and in the task switcher. */
@@ -132,6 +133,7 @@ const PRECACHE_URLS = [
   './css/views/legal.css',
   './css/views/social.css',
   './css/views/wishlist.css',
+  './css/views/yearly-recap.css',
   './css/components/booster-3d.css',
   './css/components/profile-card.css',
   './css/components/generated-card.css',
@@ -162,6 +164,8 @@ const PRECACHE_URLS = [
   /* ES modules: the entry point and every module it imports, because a missing one is a blank page
      offline - the browser stops execution instead of degrading. */
   './js/app.js',
+  './js/yearly-recap.js',
+  './js/yearly-recap-image.js',
   './js/binder-share.js',
   './js/booster-share.js',
   './js/overlay.js',
@@ -171,6 +175,7 @@ const PRECACHE_URLS = [
   './js/UI/components/PriceIcons.js',
   './js/UI/components/Booster3DRenderer.js',
   './js/UI/components/CardComponent.js',
+  './js/UI/components/CardEffectsToggle.js',
   './js/UI/components/CardDetailPopup.js',
   './js/UI/components/CardPrint.js',
   './js/UI/components/CardRoulettePopup.js',
@@ -189,6 +194,10 @@ const PRECACHE_URLS = [
   './js/UI/components/InfoHint.js',
   './js/UI/components/InstallPrompt.js',
   './js/UI/components/ChangelogPopup.js',
+  './js/UI/components/ChangelogAnnouncement.js',
+  './js/UI/components/HeaderView.js',
+  './js/UI/components/Modal.js',
+  './js/UI/components/TraderPurchaseModal.js',
   './js/UI/components/NotificationCenter.js',
   './js/UI/components/FriendCollectionDialog.js',
   './js/UI/components/CrewGallery.js',
@@ -198,6 +207,8 @@ const PRECACHE_URLS = [
   './js/UI/components/RenamePseudoDialog.js',
   './js/UI/components/FriendshipLevel.js',
   './js/UI/components/SetAnnouncementPopup.js',
+  './js/UI/components/SocialTrophyPopup.js',
+  './js/UI/components/SocialWishlistPopup.js',
   './js/UI/components/SlotPurchaseModal.js',
   './js/UI/components/ConfirmPopup.js',
   './js/UI/components/Toast.js',
@@ -215,13 +226,17 @@ const PRECACHE_URLS = [
   './js/UI/views/OnboardingView.js',
   './js/UI/views/OpeningView.js',
   './js/UI/views/ProfileView.js',
+  './js/UI/views/ProgressionView.js',
+  './js/UI/views/ShopView.js',
   './js/UI/views/RedeemView.js',
   './js/UI/views/SettingsView.js',
   './js/UI/views/SocialView.js',
   './js/UI/views/StatsView.js',
   './js/UI/views/TitlesView.js',
   './js/UI/views/TrophiesView.js',
+  './js/UI/views/View.js',
   './js/business/AccountManager.js',
+  './js/business/AccountValueManager.js',
   './js/business/AutoClaimManager.js',
   './js/business/AutosaveManager.js',
   './js/business/BinderManager.js',
@@ -232,6 +247,7 @@ const PRECACHE_URLS = [
   './js/business/DailyRewardManager.js',
   './js/business/LevelRewardManager.js',
   './js/business/DateSyncManager.js',
+  './js/business/EnderPearlManager.js',
   './js/business/GachaEngine.js',
   './js/business/FeatureManager.js',
   './js/business/GiftManager.js',
@@ -245,6 +261,9 @@ const PRECACHE_URLS = [
   './js/business/GoldenPickaxeManager.js',
   './js/business/TraderManager.js',
   './js/business/IllagerShopManager.js',
+  './js/business/IllagerQuestManager.js',
+  './js/business/IllagerQuestState.js',
+  './js/business/IllagerQuestTypes.js',
   './js/business/ProfileIconManager.js',
   './js/business/ProfileCardManager.js',
   './js/business/ProfileManager.js',
@@ -256,6 +275,7 @@ const PRECACHE_URLS = [
   './js/business/SetSchedule.js',
   './js/business/SocialManager.js',
   './js/business/TradeManager.js',
+  './js/business/YearlyRecapManager.js',
   './js/business/WishlistManager.js',
   './js/business/SaveSyncManager.js',
   './js/business/SparksManager.js',
@@ -277,8 +297,12 @@ const PRECACHE_URLS = [
   './js/utils/CardTilt.js',
   './js/utils/Clipboard.js',
   './js/utils/CompactNumber.js',
+  './js/utils/Percent.js',
   './js/utils/Compression.js',
   './js/utils/ConfigLoader.js',
+  './js/utils/config/defaults.js',
+  './js/utils/config/normalize.js',
+  './js/utils/ApiEnvironment.js',
   './js/utils/DeepLink.js',
   './js/utils/DeveloperAccess.js',
   './js/utils/EventBus.js',
@@ -291,6 +315,10 @@ const PRECACHE_URLS = [
   './js/utils/Shine.js',
   './js/utils/SoundManager.js',
   './js/utils/ThemeManager.js',
+  './js/utils/ChangelogDate.js',
+  './js/utils/SeededRandom.js',
+  './js/utils/ThemeIcons.js',
+  './js/utils/UiSounds.js',
   /* Configuration and data: the settings screen, the two languages and the card catalogues. Without
      them the game boots but has nothing to open. */
   './settings/config.json',

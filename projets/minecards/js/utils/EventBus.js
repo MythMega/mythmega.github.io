@@ -70,6 +70,11 @@ export const EVENTS = Object.freeze({
    * authenticated read of the header: the likes received by the player and the Sparks the bonus
    * paid. The counter stays hidden when the read fails, so listeners only ever see real values. */
   LIKES_UPDATED: 'LIKES_UPDATED',
+  /** Payload: `null`. Emitted by `FriendshipManager` once a change really moved the XP of at least
+   * one friendship (a like sent or received, a completed trade, a card picked from the pack of a
+   * friend): the social screen is ordered by that XP, so its two tabs reorder without a reload. A
+   * cycle that only rewrites bookkeeping (a like already counted, a trade id) emits nothing. */
+  FRIENDSHIP_UPDATED: 'FRIENDSHIP_UPDATED',
   SPARKS_UPDATED: 'SPARKS_UPDATED',
   /** Payload: `{ cards }`. Emitted by `WishlistManager` after every write: the collection grid
    * repaints the star of its tiles, and the settings screen refreshes the list of the cards it can

@@ -23,6 +23,28 @@ import { decompressJson } from '../js/utils/Compression.js';
 /** Base URL of the worker that stores the online backups (same as `SocialManager`). */
 export const SAVE_SYNC_BASE_URL = 'https://minecard-backend.jordanmorindev.workers.dev';
 
+/** Environment declared by the game configuration, read once per admin page. */
+let apiEnvironmentPromise = null;
+
+/**
+ * Reads the `env` property of the game configuration and returns the worker headers it selects.
+ *
+ * The admin pages live in `admin/`, so `../settings/config.json` is the same file the game
+ * reads. A failed or missing configuration falls back to production, like `ApiEnvironment`.
+ *
+ * @returns {Promise<Record<string, string>|undefined>} The test header, or undefined in production.
+ */
+async function getApiHeaders() {
+  if (apiEnvironmentPromise === null) {
+    apiEnvironmentPromise = fetch('../settings/config.json', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((config) => (config?.env === 'test' ? 'test' : 'prod'))
+      .catch(() => 'prod');
+  }
+  const environment = await apiEnvironmentPromise;
+  return environment === 'test' ? { 'X-Minecard-Env': 'test' } : undefined;
+}
+
 /** Version 4 UUID of an account, as written by the game. */
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -75,8 +97,10 @@ export async function resolveSaveIdentifier(value) {
 
   let response;
   try {
+    const headers = await getApiHeaders();
     response = await fetch(`${SAVE_SYNC_BASE_URL}/lookup?query=${encodeURIComponent(text)}`, {
       cache: 'no-store',
+      ...(headers ? { headers } : {}),
     });
   } catch (error) {
     throw new Error("Serveur de sauvegarde injoignable (réseau).", { cause: error });
@@ -122,7 +146,11 @@ export async function downloadOnlineSave({ identifier, authCode }) {
   const query = `uuid=${encodeURIComponent(cleanUuid)}&auth_code=${encodeURIComponent(cleanCode)}`;
   let response;
   try {
-    response = await fetch(`${SAVE_SYNC_BASE_URL}/saves/last/file?${query}`, { cache: 'no-store' });
+    const headers = await getApiHeaders();
+    response = await fetch(`${SAVE_SYNC_BASE_URL}/saves/last/file?${query}`, {
+      cache: 'no-store',
+      ...(headers ? { headers } : {}),
+    });
   } catch (error) {
     throw new Error('Serveur de sauvegarde injoignable (réseau).', { cause: error });
   }

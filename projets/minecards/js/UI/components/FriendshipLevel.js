@@ -11,6 +11,7 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import { percentLabel } from '../../utils/Percent.js';
 
 /** Rarity name of each star count, in threshold order. */
 const RARITY_BY_STARS = Object.freeze(['', 'bronze', 'silver', 'gold', 'diamond', 'emerald']);
@@ -32,22 +33,17 @@ function formatNumber(value) {
 }
 
 /**
- * Formats a whole percentage with the separators of the interface language.
+ * Formats the percentage of a friendship with the separators of the interface language.
+ *
+ * The number comes from `percentLabel`, so a friendship that just started reads "< 1 %" instead of
+ * a truncated "0 %": the next star is far, but the bar behind the number has moved.
  *
  * @param {number} percent - Value between 0 and 100.
- * @returns {string} The localized percentage (e.g. `42 %` in French, `42%` in English).
+ * @returns {string} The localized percentage (e.g. `< 1 %` in French, `< 1%` in English).
  */
 function formatPercent(percent) {
-  const ratio = Math.max(0, Math.min(100, Math.trunc(Number(percent) || 0))) / 100;
-  try {
-    return new Intl.NumberFormat(i18n.getLang(), {
-      style: 'percent',
-      maximumFractionDigits: 0,
-    }).format(ratio);
-  } catch (error) {
-    console.warn('[FriendshipLevel] The percentage could not be formatted.', error);
-    return `${Math.round(ratio * 100)} %`;
-  }
+  const ratio = Math.max(0, Math.min(100, Number(percent) || 0)) / 100;
+  return i18n.t('percent.value', { percent: percentLabel(ratio) });
 }
 
 /**
@@ -62,12 +58,12 @@ function formatPercent(percent) {
 export function buildFriendshipLevel(progress, { className = '' } = {}) {
   const total = Math.max(1, Math.trunc(Number(progress?.total) || 5));
   const stars = Math.max(0, Math.min(total, Math.trunc(Number(progress?.stars) || 0)));
-  const percent = Math.max(0, Math.min(100, Math.trunc(Number(progress?.percent) || 0)));
-  const percentLabel = formatPercent(percent);
+  const percent = Math.max(0, Math.min(100, Number(progress?.percent) || 0));
+  const percentText = formatPercent(percent);
   const ariaLabel = i18n.t(progress?.maxed === true ? 'friendship.max' : 'friendship.aria', {
     stars: String(stars),
     total: String(total),
-    percent: percentLabel,
+    percent: percentText,
   });
 
   const host = document.createElement('span');
@@ -92,7 +88,7 @@ export function buildFriendshipLevel(progress, { className = '' } = {}) {
 
   const value = document.createElement('span');
   value.className = 'friendship-level__percent';
-  value.textContent = percentLabel;
+  value.textContent = percentText;
 
   // The percentage alone hides how far the next star really is: the raw counters say it exactly,
   // and a maxed friendship shows its last threshold instead of an unreachable next one.

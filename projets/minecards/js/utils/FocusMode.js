@@ -18,7 +18,14 @@
  * Deliberately not a counter: only one ritual can run at a time (one view is displayed at a time),
  * and a stale count would be far harder to recover from than a stale flag that both views clear in
  * `handleViewDeactivated()` and `destroy()`.
+ *
+ * NOTIFICATIONS
+ *   The game notifications are paused for the whole ritual. A trophy earned by the card being turned
+ *   over would otherwise announce itself before the player sees the card. The queue keeps every
+ *   message and plays it when the chrome comes back (see `NotificationCenter.setPaused`).
  */
+
+import notificationCenter from '../UI/components/NotificationCenter.js';
 
 /** Class set on `<body>` while a ritual screen is running. */
 export const FOCUS_CLASS = 'is-focus';
@@ -36,4 +43,5 @@ export function setFocusMode(active) {
   const { body } = document;
   if (!body) return;
   body.classList.toggle(FOCUS_CLASS, active);
+  notificationCenter.setPaused(active === true);
 }

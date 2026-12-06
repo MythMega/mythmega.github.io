@@ -13,6 +13,8 @@
  *     every message disappears on its own after `duration`;
  *   - an error toast carries `role="alert"` so it is announced immediately, while the stack is a
  *     polite live region for the informational/success messages;
+ *   - a toast may carry ONE action ("Réessayer"): the button is the only part that receives the
+ *     pointer, since the stack itself stays transparent to taps;
  *   - without a DOM (module imported in a non-browser runtime) every method degrades to a warning
  *     instead of throwing: feedback must never break a business operation that already succeeded.
  *
@@ -88,10 +90,23 @@ export class Toast {
    * @param {object|null} [options.params=null] - Interpolation values of the message.
    * @param {number} [options.duration=TOAST_DEFAULT_DURATION_MS] - Lifetime in milliseconds
    *   (a non-positive value keeps the message until `dismiss()` is called).
+   * @param {string|null} [options.actionKey=null] - i18n key of an optional action button; it is
+   *   only rendered when `onAction` is a function too, so the toast never shows a dead button.
+   * @param {(() => void)|null} [options.onAction=null] - Run when that button is clicked; the
+   *   message leaves first, so a retry can show its own result.
    * @returns {HTMLElement|null} The created element, or null when nothing could be displayed.
    * @throws {TypeError} When the key is not a non-empty string.
    */
-  static show(key, { tone = TOAST_TONES.INFO, params = null, duration = TOAST_DEFAULT_DURATION_MS } = {}) {
+  static show(
+    key,
+    {
+      tone = TOAST_TONES.INFO,
+      params = null,
+      duration = TOAST_DEFAULT_DURATION_MS,
+      actionKey = null,
+      onAction = null,
+    } = {}
+  ) {
     if (typeof key !== 'string' || key.trim() === '') {
       throw new TypeError(`Toast.show expects a non-empty i18n key (received: ${JSON.stringify(key)}).`);
     }
@@ -100,11 +115,29 @@ export class Toast {
     if (!container) return null;
 
     const normalizedTone = Object.values(TOAST_TONES).includes(tone) ? tone : TOAST_TONES.INFO;
-    const element = document.createElement('p');
+    const hasAction =
+      typeof actionKey === 'string' && actionKey.trim() !== '' && typeof onAction === 'function';
+    const element = document.createElement(hasAction ? 'div' : 'p');
     element.className = TOAST_CLASS;
     element.dataset.tone = normalizedTone;
     element.dataset.i18nKey = key;
-    element.textContent = i18n.t(key, params);
+    if (hasAction) {
+      element.classList.add(`${TOAST_CLASS}--action`);
+      const text = document.createElement('span');
+      text.className = `${TOAST_CLASS}__text`;
+      text.textContent = i18n.t(key, params);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `${TOAST_CLASS}__action`;
+      button.textContent = i18n.t(actionKey);
+      button.addEventListener('click', () => {
+        Toast.dismiss(element);
+        if (typeof onAction === 'function') onAction();
+      });
+      element.append(text, button);
+    } else {
+      element.textContent = i18n.t(key, params);
+    }
     if (normalizedTone === TOAST_TONES.ERROR) {
       element.setAttribute('role', 'alert');
     }

@@ -34,6 +34,7 @@ import { getRarityLabel } from '../../classes/Card.js';
 import Toast from './Toast.js';
 import cardRoulettePopup from './CardRoulettePopup.js';
 import cardDetailPopup from './CardDetailPopup.js';
+import Modal from './Modal.js';
 
 /** Length of the "+N item" puff and of its animation, in milliseconds (a fallback for `animationend`). */
 const GAIN_LIFETIME_MS = 1800;
@@ -41,10 +42,9 @@ const GAIN_LIFETIME_MS = 1800;
 /** Class of the overlay, which is also a `.modal` for the shared dialog sounds. */
 export const LEVEL_REWARD_CLASS = 'level-reward';
 
-export class LevelRewardPopup {
+export class LevelRewardPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay. */
-    this.root = null;
+    super('LevelRewardPopup');
     /** @type {object|null} Last rendered snapshot. */
     this.snapshot = null;
     /** @type {string|null} Step the claim button and the booster picker act on. */
@@ -55,11 +55,7 @@ export class LevelRewardPopup {
     this.pendingSetId = null;
     /** @type {boolean} True while a claim is being written. */
     this.isBusy = false;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
-    /** @type {boolean} True once the markup exists. */
-    this.mounted = false;
-    /** @type {HTMLElement|null} Extension picker of a booster, above the board. */
+    /** @type {Modal|null} Extension picker of a booster, above the board. */
     this.setPopup = null;
     /** @type {Function[]} */
     this.unsubscribers = [
@@ -69,24 +65,6 @@ export class LevelRewardPopup {
       eventBus.on(EVENTS.ACCOUNT_REMOVED, () => this.clear()),
       eventBus.on(EVENTS.SAVE_IMPORTED, () => this.clear()),
     ];
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
-      // The extension picker is the topmost dialog: Escape closes it before the board.
-      if (this.setPopup) {
-        event.preventDefault();
-        this.closeSetPopup();
-        return;
-      }
-      if (!this.isOpen()) return;
-      event.preventDefault();
-      this.close();
-    };
-  }
-
-  /** Tells whether the dialog is on screen. */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
   }
 
   /**
@@ -96,11 +74,9 @@ export class LevelRewardPopup {
    */
   async open() {
     this.ensureMarkup();
-    if (!this.isOpen()) {
-      if (!this.previousFocus) this.previousFocus = document.activeElement;
-      this.root.hidden = false;
-      document.addEventListener('keydown', this.handleKeyDown);
-    }
+    // The dialog shows before its data is read, so a slow read cannot leave the player in front of
+    // a screen that does not react; the base captures the focus only once.
+    super.open();
 
     this.isBusy = false;
     this.pendingSetId = null;
@@ -130,12 +106,8 @@ export class LevelRewardPopup {
   close() {
     if (!this.root) return;
     this.closeSetPopup();
-    this.root.hidden = true;
-    document.removeEventListener('keydown', this.handleKeyDown);
     this.pendingSetId = null;
-    const target = this.previousFocus;
-    this.previousFocus = null;
-    if (target instanceof HTMLElement && target.isConnected) target.focus();
+    super.close();
   }
 
   /** Forgets the board (full reset, imported save, new account). */
@@ -150,21 +122,14 @@ export class LevelRewardPopup {
 
   /** Creates the shell of the dialog once. */
   ensureMarkup() {
-    if (this.mounted && this.root) return;
+    if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = `modal ${LEVEL_REWARD_CLASS}`;
-    root.hidden = true;
-    root.dataset.levelReward = '';
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: LEVEL_REWARD_CLASS,
+      dialogClassName: `modal__dialog--wide ${LEVEL_REWARD_CLASS}__dialog`,
+      dataset: { levelReward: '' },
+      labelledBy: 'level-reward-title',
     });
-
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog modal__dialog--wide ${LEVEL_REWARD_CLASS}__dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'level-reward-title');
 
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
@@ -206,11 +171,6 @@ export class LevelRewardPopup {
     actions.append(closeAction, claimButton);
 
     dialog.append(closeButton, badge, title, subtitle, stages, actions);
-    root.append(dialog);
-    document.body.append(root);
-
-    this.root = root;
-    this.mounted = true;
   }
 
   /** Selects the first claimable step, else the highest reached one, else the first step. */
@@ -521,15 +481,15 @@ export class LevelRewardPopup {
   openSetPopup(step) {
     this.closeSetPopup();
 
-    const overlay = document.createElement('div');
-    overlay.className = `modal modal--stacked ${LEVEL_REWARD_CLASS}__pick`;
-    overlay.dataset.levelRewardPick = '';
-
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog ${LEVEL_REWARD_CLASS}__pick-dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'level-reward-pick-title');
+    // The picker is a dialog of its own: it opens ON the board, so it is the one Escape closes.
+    this.setPopup = new Modal('LevelRewardPopupPick');
+    this.setPopup.handleDismiss = () => this.closeSetPopup();
+    const { dialog } = this.setPopup.buildShell({
+      className: `modal--stacked ${LEVEL_REWARD_CLASS}__pick`,
+      dialogClassName: `${LEVEL_REWARD_CLASS}__pick-dialog`,
+      dataset: { levelRewardPick: '' },
+      labelledBy: 'level-reward-pick-title',
+    });
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -559,14 +519,8 @@ export class LevelRewardPopup {
     actions.append(cancel);
 
     dialog.append(title, list, actions);
-    overlay.append(dialog);
     // A backdrop click cancels too: the same gesture as everywhere else in the game.
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) this.closeSetPopup();
-    });
-    document.body.append(overlay);
-    this.setPopup = overlay;
-    list.querySelector('button')?.focus();
+    this.setPopup.open({ initialFocus: list.querySelector('button') });
   }
 
   /**
@@ -590,7 +544,8 @@ export class LevelRewardPopup {
    * @returns {void}
    */
   closeSetPopup() {
-    this.setPopup?.remove();
+    // The picker is rebuilt on every opening, so its shell is thrown away with it.
+    this.setPopup?.dispose();
     this.setPopup = null;
   }
 
@@ -876,11 +831,8 @@ export class LevelRewardPopup {
   destroy() {
     this.unsubscribers.forEach((unsubscribe) => unsubscribe());
     this.unsubscribers = [];
-    document.removeEventListener('keydown', this.handleKeyDown);
     this.closeSetPopup();
-    this.root?.remove();
-    this.root = null;
-    this.mounted = false;
+    this.dispose();
     this.snapshot = null;
     this.selectedStepId = null;
   }

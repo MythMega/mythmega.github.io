@@ -19,7 +19,7 @@ import { accountManager, AccountManager, USER_STATE_KEYS } from '../../js/busine
 import boosterManager, { BoosterManager } from '../../js/business/BoosterManager.js';
 import dateSyncManager from '../../js/business/DateSyncManager.js';
 import { TrophyManager } from '../../js/business/TrophyManager.js';
-import { truncatePercent } from '../../js/utils/Percent.js';
+import { percentLabel, truncatePercent } from '../../js/utils/Percent.js';
 import { TrophyDetail } from '../../js/UI/components/TrophyDetail.js';
 import { configLoader } from '../../js/utils/ConfigLoader.js';
 
@@ -40,6 +40,16 @@ test.afterEach(() => {
   dateSyncManager.getQuotaSnapshot = originalGetQuotaSnapshot;
   configLoader.getBoosterSettings = originalGetBoosterSettings;
   configLoader.getSparksSettings = originalGetSparksSettings;
+});
+
+test('percentLabel reads "< 1" below the first whole percentage', () => {
+  // The crafted-items medals ask for 250 and 500 objects: an account with a few crafts sits under
+  // one percent for a long time, and a truncated "0 %" next to a rising counter read as a bug.
+  assert.equal(percentLabel(0), '0');
+  assert.equal(percentLabel(0.006), '< 1');
+  assert.equal(percentLabel(0.01), '1');
+  assert.equal(percentLabel(0.6), '60');
+  assert.equal(percentLabel(1), '100');
 });
 
 test('truncatePercent truncates the ratio instead of rounding it', () => {

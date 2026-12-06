@@ -34,32 +34,21 @@ import {
   syncCardPrintEffects,
 } from './CardEffectsToggle.js';
 import cardSourceManager, { createCardVisual } from '../../utils/CardSourceManager.js';
+import Modal from './Modal.js';
 
-export class CardDetailPopup {
+export class CardDetailPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay, built on the first opening. */
-    this.root = null;
+    super('CardDetailPopup');
     /** @type {HTMLElement|null} Title of the dialog. */
     this.title = null;
     /** @type {HTMLElement|null} Body of the dialog, rebuilt on every opening. */
     this.body = null;
-    /** @type {Element|null} Element focused before the popup opened. */
-    this.previousFocus = null;
     /** @type {HTMLElement|null} Window of the effects, which the switch silences. */
     this.shineWindow = null;
     /** @type {boolean} Foil and halo of the large card (on by default, kept for the session). */
     this.shineEnabled = true;
     /** @type {Map<string, string>|null} Names of the extensions, read once. */
     this.setNames = null;
-  }
-
-  /**
-   * Tells whether the popup is on screen.
-   *
-   * @returns {boolean} True when it is open.
-   */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
   }
 
   /**
@@ -73,25 +62,12 @@ export class CardDetailPopup {
   ensureMarkup() {
     if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = 'modal modal--stacked card-detail-popup';
-    root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: 'modal--stacked card-detail-popup',
+      labelledBy: 'card-detail-popup-title',
     });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'card-detail-popup-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
-    closeButton.setAttribute('aria-label', '×');
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.close());
+    const closeButton = this.buildCloseButton();
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -108,19 +84,7 @@ export class CardDetailPopup {
     });
 
     dialog.append(closeButton, title, body);
-    root.append(dialog);
-    document.body.append(root);
 
-    // The capture phase is what keeps Escape to the TOPMOST dialog: a merchant or the daily board
-    // is still open behind this popup, and its own handler must not close it as well.
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !this.isOpen()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      this.close();
-    }, true);
-
-    this.root = root;
     this.title = title;
     this.body = body;
   }
@@ -140,7 +104,6 @@ export class CardDetailPopup {
     if (!card) return;
     this.ensureMarkup();
     if (effects) this.shineEnabled = true;
-    this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const lang = cardLanguage.getLang();
     const name = card.getName(lang);
@@ -162,8 +125,7 @@ export class CardDetailPopup {
 
     this.body.append(await this.buildDetails(card, name, rows));
 
-    this.root.hidden = false;
-    this.root.querySelector('.modal__close')?.focus();
+    super.open({ initialFocus: this.dialog.querySelector('.modal__close') });
   }
 
   /**
@@ -286,18 +248,6 @@ export class CardDetailPopup {
     syncCardEffectsToggle(this.body, this.shineEnabled);
   }
 
-  /**
-   * Closes the popup and gives the focus back to the element that opened it.
-   *
-   * @returns {void}
-   */
-  close() {
-    if (!this.isOpen()) return;
-    this.root.hidden = true;
-    const previous = this.previousFocus;
-    this.previousFocus = null;
-    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
-  }
 }
 
 /** Shared instance: one dialog serves the whole application. */

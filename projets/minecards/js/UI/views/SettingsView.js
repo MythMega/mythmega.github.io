@@ -122,6 +122,7 @@ import saveSyncManager, {
   formatSyncTimestamp,
   getSaveSyncErrorMessageKey,
 } from '../../business/SaveSyncManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="settings"` in `index.html`. */
 export const SETTINGS_VIEW_NAME = 'settings';
@@ -171,7 +172,7 @@ export const PREMIUM_PERK_KEYS = Object.freeze([
   'settings.premium.perk.traderMarkup',
 ]);
 
-export class SettingsView {
+export class SettingsView extends View {
   /**
    * @param {HTMLElement} rootElement - The settings `<section>`.
    * @param {object} [options] - View options.
@@ -183,6 +184,7 @@ export class SettingsView {
    *   switching views (falls back to `onNavigate("gifts")` when not provided).
    */
   constructor(rootElement, { onNavigate = null, onShowGiftHistory = null } = {}) {
+    super('SettingsView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('SettingsView requires the settings section element.');
     }
@@ -205,6 +207,9 @@ export class SettingsView {
     this.renderDetailElement = query('[data-settings-render-detail]');
     this.textureRewampToggle = query('[data-settings-texture-rewamp]');
     this.textureRewampStateElement = query('[data-settings-texture-rewamp-state]');
+    this.virtualGridPanel = query('[data-settings-virtual-grid-panel]');
+    this.virtualGridToggle = query('[data-settings-virtual-grid]');
+    this.virtualGridStateElement = query('[data-settings-virtual-grid-state]');
     this.changelogElement = query('[data-settings-changelog]');
     this.errorLogElement = query('[data-settings-error-log]');
     this.errorLogReleaseElement = query('[data-settings-error-release]');
@@ -386,10 +391,6 @@ export class SettingsView {
 
     /** @type {string|null} Section on screen (null until `renderTabs()` picks one). */
     this.activeTab = null;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while an export/import/reset runs. */
     this.isBusy = false;
     /** @type {boolean} Last known developer mode (the store is the source of truth). */
@@ -398,6 +399,8 @@ export class SettingsView {
     this.advancedDevMode = false;
     /** @type {boolean} "revamp 3D texture placement" switch (developer experiment, off by default). */
     this.textureRewamp = false;
+    /** @type {boolean} Virtualised collection grid (advanced developer experiment, off by default). */
+    this.virtualGrid = false;
     /** @type {string} Effective card source (`image` or `generate`), derived from the render mode. */
     this.cardSource = CARD_SOURCE.IMAGE;
     /** @type {string} Entry of the "Card render" picker that produced `cardSource`. */
@@ -485,20 +488,6 @@ export class SettingsView {
     this.soundCategoryControls = new Map();
     /** @type {HTMLElement|null} Demo card (the flip preview). */
     this.demoCard = null;
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[SettingsView]', ...args);
   }
 
   /**
@@ -508,7 +497,7 @@ export class SettingsView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-settings-feedback]', this.feedbackElement],
       ['[data-settings-tabs]', this.tabsElement],
       ['[data-settings-tabpanel="appearance"]', this.tabPanels.get('appearance')],
@@ -634,13 +623,10 @@ export class SettingsView {
       ['[data-settings-premium-close]', this.premiumClose],
       ['[data-settings-premium-cancel]', this.premiumCancel],
       ['[data-settings-premium-buy]', this.premiumBuy],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`SettingsView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+      ['[data-settings-virtual-grid-panel]', this.virtualGridPanel],
+      ['[data-settings-virtual-grid]', this.virtualGridToggle],
+      ['[data-settings-virtual-grid-state]', this.virtualGridStateElement],
+    ]);
   }
 
   /**
@@ -1010,6 +996,82 @@ export class SettingsView {
   }
 
   /**
+   * Reflects the virtualised-grid preference on its switch.
+   *
+   * The switch is an advanced developer experiment: it only decides how the collection builds its
+   * tiles (all at once, or only when they approach the viewport), so nothing is applied here beyond
+   * the label. `CollectionView` reads the stored value every time it renders.
+   *
+   * @param {boolean} enabled - Whether the grid may defer the tiles out of view.
+   * @returns {void}
+   */
+  applyVirtualGrid(enabled) {
+    this.virtualGrid = enabled === true;
+    if (this.virtualGridToggle) {
+      this.virtualGridToggle.setAttribute('aria-checked', this.virtualGrid ? 'true' : 'false');
+    }
+    if (this.virtualGridStateElement) {
+      this.virtualGridStateElement.textContent = i18n.t(
+        this.virtualGrid ? 'settings.dev.on' : 'settings.dev.off'
+      );
+    }
+  }
+
+  /**
+   * Reads the stored grid preference and reflects it on its switch.
+   *
+   * A read failure keeps the switch off: the collection then falls back on the value shipped in
+   * `settings/config.json`, which is the behaviour every non-developer account gets.
+   *
+   * @returns {Promise<void>} Resolves once the switch matches the stored preference.
+   */
+  async syncVirtualGridSwitch() {
+    if (!this.virtualGridToggle) return;
+    let enabled = false;
+    try {
+      const settings = await accountManager.getSettings();
+      enabled = settings.virtualCardGridOptimization === true;
+    } catch (error) {
+      console.warn('[SettingsView] The virtualised grid preference could not be read.', error);
+    }
+    this.applyVirtualGrid(enabled);
+  }
+
+  /**
+   * Shows the virtualised-grid block only to an advanced developer.
+   *
+   * @returns {void}
+   */
+  syncVirtualGridPanelVisibility() {
+    if (this.virtualGridPanel) {
+      this.virtualGridPanel.hidden = !(this.devMode && this.advancedDevMode);
+    }
+  }
+
+  /**
+   * Flips the virtualised collection grid and persists it.
+   *
+   * @returns {Promise<void>} Resolves once the flow finished (success or failure).
+   */
+  async handleVirtualGridToggle() {
+    if (this.isBusy || !this.devMode || !this.advancedDevMode) return;
+
+    const previous = this.virtualGrid;
+    const next = !previous;
+    this.applyVirtualGrid(next);
+    this.setFeedback(null);
+
+    try {
+      await accountManager.updateSettings({ virtualCardGridOptimization: next });
+      this.log(`Virtualised grid ${next ? 'enabled' : 'disabled'} and saved.`);
+    } catch (error) {
+      console.error('[SettingsView] The virtualised grid preference could not be saved.', error);
+      this.applyVirtualGrid(previous);
+      this.setFeedback('settings.error.virtualGrid', 'error');
+    }
+  }
+
+  /**
    * Shows the advanced developer switch only under the normal developer mode.
    *
    * It stays visible to an unauthorized account so that checking it opens the explanation modal.
@@ -1122,6 +1184,7 @@ export class SettingsView {
       this.cardSourcePanel.hidden = !(this.devMode && this.advancedDevMode);
     }
     this.syncAnimatedLayersVisibility();
+    this.syncVirtualGridPanelVisibility();
   }
 
   /**
@@ -2953,6 +3016,7 @@ export class SettingsView {
     this.syncCardSourceButtons();
     this.syncAnimatedLayersLabel();
     this.applyTextureRewamp(this.textureRewamp);
+    void this.syncVirtualGridSwitch();
     this.syncAnimatedLayersSpeedSlider();
     this.syncCardGenerateControls();
     this.applyCardGenerate();
@@ -4233,6 +4297,7 @@ export class SettingsView {
     this.listen(this.devToggle, 'click', () => void this.handleDevToggle());
     this.listen(this.textureRewampToggle, 'click', () => void this.handleTextureRewampToggle());
     this.listen(this.advancedDevToggle, 'click', () => void this.handleAdvancedDevToggle());
+    this.listen(this.virtualGridToggle, 'click', () => void this.handleVirtualGridToggle());
     this.listen(this.animatedLayersToggle, 'click', () => void this.handleAnimatedLayersToggle());
     this.listen(this.nativeScrollbarsToggle, 'click', () => void this.handleNativeScrollbarsToggle());
     this.listen(this.questTutorialToggle, 'click', () => void this.handleQuestTutorialToggle());
@@ -4309,58 +4374,35 @@ export class SettingsView {
   }
 
   /**
-   * Registers a listener and remembers it so `destroy()` can remove it.
-   *
-   * @param {EventTarget} target - Target element.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
-  }
-
-  /**
    * Subscribes to the application events the view depends on.
    *
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === SETTINGS_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === SETTINGS_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.syncCardLanguageButtons())
-    );
-    this.unsubscribers.push(eventBus.on(EVENTS.THEME_CHANGED, () => this.syncThemeButtons()));
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.ANIMATION_CHANGED, () => {
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.syncCardLanguageButtons());
+    this.subscribe(EVENTS.THEME_CHANGED, () => this.syncThemeButtons());
+    this.subscribe(EVENTS.ANIMATION_CHANGED, () => {
         this.syncAnimationButtons();
         // The demo is replayed on every switch: the difference between two modes must be visible
         // immediately, without opening a booster to find out.
         this.playAnimationDemo();
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.FOIL_INTENSITY_CHANGED, () => this.syncFoilSlider())
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.GLARE_INTENSITY_CHANGED, () => this.syncGlareSlider())
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.BOOSTER_RENDER_CHANGED, () => {
+      });
+    this.subscribe(EVENTS.FOIL_INTENSITY_CHANGED, () => this.syncFoilSlider());
+    this.subscribe(EVENTS.GLARE_INTENSITY_CHANGED, () => this.syncGlareSlider());
+    this.subscribe(EVENTS.BOOSTER_RENDER_CHANGED, () => {
         this.syncRenderButtons();
         this.renderRenderDetail();
-      })
-    );
-    this.unsubscribers.push(eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.renderClock(payload)));
+      });
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.renderClock(payload));
     this.unsubscribers.push(errorLog.subscribe(() => this.renderErrorLog()));
     this.log('Event subscriptions registered.');
   }
@@ -5506,23 +5548,17 @@ export class SettingsView {
   }
 
   /**
-   * Removes every listener and subscription.
+   * Releases what only this screen owns: the button maps and the demo card.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.languageButtons.clear();
     this.themeButtons.clear();
     this.animationButtons.clear();
     this.renderButtons.clear();
     this.demoCard = null;
     this.closeModal();
-    this.isInitialized = false;
   }
 }
 

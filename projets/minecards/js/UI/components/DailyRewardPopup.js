@@ -42,6 +42,7 @@ import { getRarityLabel } from '../../classes/Card.js';
 import cardRoulettePopup from './CardRoulettePopup.js';
 import cardDetailPopup from './CardDetailPopup.js';
 import Toast from './Toast.js';
+import Modal from './Modal.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 
 /** Class of the overlay, which is also a `.modal` for the shared dialog sounds. */
@@ -50,26 +51,23 @@ export const DAILY_REWARD_CLASS = 'daily-reward';
 /** How long one claim animation runs before the board is redrawn, in milliseconds. */
 const CLAIM_ANIMATION_MS = 1700;
 
-export class DailyRewardPopup {
+export class DailyRewardPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay. */
-    this.root = null;
-    /** @type {HTMLElement|null} Dialog that chooses the series when several are open. */
+    super('DailyRewardPopup');
+    /** @type {HTMLElement|null} Overlay of the chooser (the board itself is `this.root`). */
     this.chooser = null;
+    /** @type {Modal|null} Dialog that chooses the series when several are open. */
+    this.chooserModal = null;
     /** @type {object|null} Last rendered snapshot. */
     this.snapshot = null;
     /** @type {string|null} Chapter the open board describes. */
     this.chapterId = null;
-    /** @type {Element|null} Element focused before the chooser of the series opened. */
-    this.chooserPreviousFocus = null;
     /** @type {number|null} Day previewed under the board (1-based). */
     this.selectedDay = null;
     /** @type {boolean} True while a claim is being written. */
     this.isBusy = false;
     /** @type {number|null} Pending timer of the claim animation. */
     this.timer = null;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {Array<{setId: string, name: string}>|null} Cached booster choices of the open dialog. */
     this.boosterChoices = null;
     /** @type {string|null} Extension picked for the booster of today, if any. */
@@ -88,39 +86,6 @@ export class DailyRewardPopup {
       eventBus.on(EVENTS.ACCOUNT_REMOVED, () => this.clear()),
       eventBus.on(EVENTS.SAVE_IMPORTED, () => this.clear()),
     ];
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
-      // The chooser stands on top of the board: Escape closes the topmost dialog first.
-      if (this.isChooserOpen()) {
-        event.preventDefault();
-        this.closeChooser();
-        return;
-      }
-      if (this.isOpen()) {
-        event.preventDefault();
-        this.close();
-      }
-    };
-  }
-
-  /**
-   * Logs with the popup prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[DailyRewardPopup]', ...args);
-  }
-
-  /**
-   * Tells whether the dialog is on screen.
-   *
-   * @returns {boolean} True when it is open.
-   */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
   }
 
   /**
@@ -129,7 +94,7 @@ export class DailyRewardPopup {
    * @returns {boolean} True when it is open.
    */
   isChooserOpen() {
-    return Boolean(this.chooser) && this.chooser.hidden === false;
+    return Boolean(this.chooserModal) && this.chooserModal.isOpen();
   }
 
   /**
@@ -182,11 +147,14 @@ export class DailyRewardPopup {
     // once, the board was closed on the animation) must never replay it: the overlay of the previous
     // reward is dropped before the new board is drawn.
     this.resetGain();
+    // The board opened from the chooser inherits the focus of the button that started it all, so
+    // closing the board never drops the focus on a row that the chooser just hid: it is read BEFORE
+    // the chooser closes, because closing clears the focus it remembered.
+    const carriedFocus = this.chooserModal?.previousFocus ?? null;
     this.closeChooser({ restoreFocus: false });
-    if (!this.isOpen()) {
-      if (!this.previousFocus) this.previousFocus = document.activeElement;
-      this.root.hidden = false;
-      document.addEventListener('keydown', this.handleKeyDown);
+    if (!this.isShown) {
+      super.open();
+      if (carriedFocus instanceof HTMLElement) this.previousFocus = carriedFocus;
     }
 
     this.chapterId = chapterId;
@@ -244,16 +212,10 @@ export class DailyRewardPopup {
     this.ensureChooser();
     if (!this.chooser) return;
     this.renderChooser(listing);
-    if (!this.isChooserOpen()) {
-      this.chooserPreviousFocus = document.activeElement;
-      // The board opened from the chooser inherits the focus of the button that started it all, so
-      // closing the board never drops the focus on a hidden element.
-      if (!this.previousFocus) this.previousFocus = document.activeElement;
-    }
-    this.chooser.hidden = false;
-    document.addEventListener('keydown', this.handleKeyDown);
+    this.chooserModal.open({
+      initialFocus: this.chooser.querySelector('[data-daily-reward-choice-close]'),
+    });
     if (announce) void dailyRewardManager.markSeen();
-    this.chooser.querySelector('[data-daily-reward-choice-close]')?.focus();
   }
 
   /**
@@ -264,20 +226,10 @@ export class DailyRewardPopup {
    * @returns {void}
    */
   closeChooser({ restoreFocus = true } = {}) {
-    if (!this.chooser) return;
-    const wasOpen = this.chooser.hidden === false;
-    this.chooser.hidden = true;
-    if (!this.isOpen()) document.removeEventListener('keydown', this.handleKeyDown);
-    const target = this.chooserPreviousFocus;
-    if (
-      wasOpen &&
-      restoreFocus &&
-      target instanceof HTMLElement &&
-      target.isConnected
-    ) {
-      target.focus();
-    }
-    if (restoreFocus) this.chooserPreviousFocus = null;
+    if (!this.chooserModal?.isOpen()) return;
+    // The board replaces the chooser on screen: the focus must not go back to the hidden overlay.
+    if (!restoreFocus) this.chooserModal.previousFocus = null;
+    this.chooserModal.close();
   }
 
   /**
@@ -288,16 +240,11 @@ export class DailyRewardPopup {
   close() {
     if (!this.root) return;
     this.closeChooser({ restoreFocus: false });
-    this.root.hidden = true;
-    document.removeEventListener('keydown', this.handleKeyDown);
     // Closing on the animation leaves the overlay in its "active" state: it has to be dropped here,
     // otherwise the next opening shows the reward of the previous claim all over again.
     this.resetGain();
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
     this.isBusy = false;
+    super.close();
   }
 
   /**
@@ -339,26 +286,15 @@ export class DailyRewardPopup {
   ensureMarkup() {
     if (this.mounted && this.root) return;
 
-    const root = document.createElement('div');
-    root.className = `modal ${DAILY_REWARD_CLASS}`;
-    root.hidden = true;
-    root.dataset.dailyReward = '';
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { root, dialog } = this.buildShell({
+      className: DAILY_REWARD_CLASS,
+      dialogClassName: `${DAILY_REWARD_CLASS}__dialog`,
+      dataset: { dailyReward: '' },
+      labelledBy: 'daily-reward-title',
     });
 
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog ${DAILY_REWARD_CLASS}__dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'daily-reward-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
+    const closeButton = this.buildCloseButton();
     closeButton.dataset.dailyRewardClose = '';
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.close());
 
     const badge = document.createElement('p');
     badge.className = `${DAILY_REWARD_CLASS}__badge`;
@@ -431,10 +367,6 @@ export class DailyRewardPopup {
     // had to scroll to read the reward of the day. The dialog is the only scrolling box of this
     // popup (see `css/components/daily-reward.css`), so the preview comes first and stays on screen.
     dialog.append(closeButton, badge, title, subtitle, progress, detail, board, gain, actions);
-    root.append(dialog);
-    document.body.append(root);
-
-    this.root = root;
     this.mounted = true;
   }
 
@@ -448,28 +380,21 @@ export class DailyRewardPopup {
    * @returns {void}
    */
   ensureChooser() {
-    if (this.chooser) return;
+    if (this.chooserModal) return;
 
-    const root = document.createElement('div');
-    root.className = `modal ${DAILY_REWARD_CLASS}-choice`;
-    root.hidden = true;
-    root.dataset.dailyRewardChoice = '';
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.closeChooser();
+    // The chooser is a dialog of its own: it stacks on top of the board and answers `Escape`,
+    // the backdrop and its cross through the same shared rules.
+    this.chooserModal = new Modal('DailyRewardPopupChooser');
+    const { root, dialog } = this.chooserModal.buildShell({
+      className: `${DAILY_REWARD_CLASS}-choice`,
+      dialogClassName: `${DAILY_REWARD_CLASS}-choice__dialog`,
+      dataset: { dailyRewardChoice: '' },
+      labelledBy: 'daily-reward-choice-title',
     });
+    this.chooserModal.handleDismiss = () => this.closeChooser();
 
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog ${DAILY_REWARD_CLASS}-choice__dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'daily-reward-choice-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
+    const closeButton = this.chooserModal.buildCloseButton();
     closeButton.dataset.dailyRewardChoiceClose = '';
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.closeChooser());
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -486,8 +411,6 @@ export class DailyRewardPopup {
     list.addEventListener('click', (event) => this.handleChooserClick(event));
 
     dialog.append(closeButton, title, subtitle, list);
-    root.append(dialog);
-    document.body.append(root);
     this.chooser = root;
   }
 
@@ -1363,10 +1286,9 @@ export class DailyRewardPopup {
   destroy() {
     this.unsubscribers.forEach((unsubscribe) => unsubscribe());
     this.unsubscribers = [];
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.root?.remove();
-    this.root = null;
-    this.chooser?.remove();
+    this.dispose();
+    this.chooserModal?.dispose();
+    this.chooserModal = null;
     this.chooser = null;
     this.mounted = false;
     this.snapshot = null;

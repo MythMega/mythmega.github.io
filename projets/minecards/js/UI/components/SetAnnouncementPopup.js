@@ -9,30 +9,21 @@
 
 import i18n from '../../utils/I18n.js';
 import setAnnouncementManager from '../../business/SetAnnouncementManager.js';
+import Modal from './Modal.js';
 
-export class SetAnnouncementPopup {
+export class SetAnnouncementPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay, created on the first announcement. */
-    this.root = null;
+    super('SetAnnouncementPopup');
     /** @type {HTMLButtonElement|null} Dismiss button. */
     this.closeButton = null;
     /** @type {Array<object>} Sets waiting to be shown. */
     this.queue = [];
     /** @type {object|null} Set currently displayed. */
     this.current = null;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {Promise<void>|null} Resolved when the last dialog of the queue closes. */
     this.drained = null;
     /** @type {(() => void)|null} Resolver of `drained`. */
     this.resolveDrained = null;
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key === 'Escape' && this.current) {
-        event.preventDefault();
-        this.close();
-      }
-    };
   }
 
   /**
@@ -85,22 +76,23 @@ export class SetAnnouncementPopup {
     }
 
     this.ensureMarkup();
-    if (this.root.hidden) this.previousFocus = document.activeElement;
     this.render(this.current);
-    this.root.hidden = false;
-    document.addEventListener('keydown', this.handleKeyDown);
-    this.closeButton?.focus();
+    // Opening an already visible dialog only repaints it: the queue reuses the same overlay, and the
+    // focus stays on its close button while the next extension is written into it.
+    super.open({ initialFocus: this.closeButton });
   }
 
   /**
    * Closes the open announcement and moves on to the next one.
+   *
+   * `Escape`, the backdrop and the cross all land here through `handleDismiss()`: dismissing an
+   * announcement acknowledges the release note, it does not only hide the overlay.
    *
    * @returns {void}
    */
   close() {
     if (!this.current) return;
     this.current = null;
-    document.removeEventListener('keydown', this.handleKeyDown);
     this.showNext();
   }
 
@@ -112,7 +104,6 @@ export class SetAnnouncementPopup {
   clear() {
     this.queue = [];
     this.current = null;
-    document.removeEventListener('keydown', this.handleKeyDown);
     this.hide();
     this.finishQueue();
   }
@@ -123,11 +114,9 @@ export class SetAnnouncementPopup {
    * @returns {void}
    */
   hide() {
-    if (this.root) this.root.hidden = true;
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
+    // The base hides the overlay, leaves the stack and gives the focus back to the element that
+    // opened the announcement, and it already ignores a dialog that is not on screen.
+    super.close();
   }
 
   /**
@@ -153,24 +142,13 @@ export class SetAnnouncementPopup {
   ensureMarkup() {
     if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = 'modal set-announcement';
-    root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: 'set-announcement',
+      dialogClassName: 'set-announcement__dialog',
+      labelledBy: 'set-announcement-title',
     });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog set-announcement__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'set-announcement-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.close());
+    const closeButton = this.buildCloseButton();
 
     const badge = document.createElement('p');
     badge.className = 'set-announcement__badge';
@@ -207,10 +185,7 @@ export class SetAnnouncementPopup {
 
     actions.appendChild(confirmButton);
     dialog.append(closeButton, badge, booster, title, date, message, actions);
-    root.appendChild(dialog);
-    document.body.appendChild(root);
 
-    this.root = root;
     this.closeButton = closeButton;
   }
 

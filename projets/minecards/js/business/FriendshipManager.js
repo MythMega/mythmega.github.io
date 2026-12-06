@@ -28,6 +28,7 @@ import configLoader from '../utils/ConfigLoader.js';
 import storageRepository, { STORES } from '../models/StorageRepository.js';
 import { USER_STATE_KEYS } from './AccountManager.js';
 import trophyManager from './TrophyManager.js';
+import eventBus, { EVENTS } from '../utils/EventBus.js';
 
 /** XP granted by one completed trade when its rarity is unknown (legacy rows). */
 export const FRIENDSHIP_TRADE_XP = 25;
@@ -120,6 +121,21 @@ function normalizeState(value) {
  */
 function highestXp(xp) {
   return Object.values(xp ?? {}).reduce((best, value) => Math.max(best, Number(value) || 0), 0);
+}
+
+/**
+ * Tells whether the XP of any friendship really moved between two states.
+ *
+ * @param {Record<string, number>} previous - XP per UUID before the change.
+ * @param {Record<string, number>} next - XP per UUID after the change.
+ * @returns {boolean} True when at least one total changed.
+ */
+function xpMoved(previous, next) {
+  const ids = new Set([...Object.keys(previous ?? {}), ...Object.keys(next ?? {})]);
+  for (const id of ids) {
+    if ((previous?.[id] ?? 0) !== (next?.[id] ?? 0)) return true;
+  }
+  return false;
 }
 
 /**
@@ -360,6 +376,10 @@ export class FriendshipManager {
       };
       if (!mutator(next)) return current;
       await this.persist(next);
+      // The XP is what orders the social screen: the Follow List and the Crew Gallery both read it,
+      // so a real gain has to reach them without a reload. Bookkeeping alone (a like already
+      // counted, a trade id) moves no XP and therefore announces nothing.
+      if (xpMoved(current.xp, next.xp)) eventBus.emit(EVENTS.FRIENDSHIP_UPDATED, null);
       await this.evaluateTrophies(current.xp, next.xp);
       return next;
     });

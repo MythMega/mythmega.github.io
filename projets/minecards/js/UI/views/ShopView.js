@@ -18,7 +18,7 @@
  * player always sees which booster the quantity and the price apply to.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import { truncatePercent } from '../../utils/Percent.js';
 import boosterManager, {
@@ -28,15 +28,17 @@ import { INSUFFICIENT_SPARKS } from '../../business/SparksManager.js';
 import miningManager, { BUNDLE_SHOP_ERRORS } from '../../business/MiningManager.js';
 import dateSyncManager from '../../business/DateSyncManager.js';
 import Toast from '../components/Toast.js';
+import View from './View.js';
 
 /** View name, matching `data-view="shop"` in `index.html`. */
 export const SHOP_VIEW_NAME = 'shop';
 
-export class ShopView {
+export class ShopView extends View {
   /**
    * @param {HTMLElement} rootElement - The shop `<section>`.
    */
   constructor(rootElement) {
+    super('ShopView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('ShopView requires the shop section element.');
     }
@@ -91,22 +93,11 @@ export class ShopView {
     this.bundleQuantity = 1;
     /** @type {boolean} True while a bundle purchase is in flight. */
     this.isBuyingBundle = false;
-    /** @type {boolean} True once `init()` completed. */
-    this.isInitialized = false;
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} DOM bindings. */
-    this.bindings = [];
-    /** @type {Function[]} EventBus unsubscribers. */
-    this.unsubscribers = [];
-  }
-
-  /** @param {...unknown} args - Values forwarded to `console.info`. @returns {void} */
-  log(...args) {
-    console.info('[ShopView]', ...args);
   }
 
   /** Verifies the markup contract. @returns {void} */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-shop-balance]', this.balanceElement],
       ['[data-shop-booster-section]', this.boosterSection],
       ['[data-shop-purchased]', this.purchasedElement],
@@ -133,26 +124,7 @@ export class ShopView {
       ['[data-shop-bundle-quantity]', this.bundleQuantityInput],
       ['[data-shop-bundle-buy]', this.bundleBuyButton],
       ['[data-shop-bundle-feedback]', this.bundleFeedbackElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`ShopView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -189,54 +161,44 @@ export class ShopView {
 
   /** Subscribes to the events the view depends on. @returns {void} */
   subscribeToEvents() {
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
-        if (payload?.view === SHOP_VIEW_NAME && this.isInitialized) {
-          void this.refresh();
-          void this.refreshBundle();
-        }
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.LANG_CHANGED, () => {
-        this.render();
-        this.renderBundle();
-        this.updateRefillTimer();
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.SPARKS_UPDATED, (payload) => {
-        if (!Number.isFinite(payload?.balance)) return;
-        if (this.state) {
-          this.state.balance = payload.balance;
-          this.render();
-        }
-        if (this.bundleState) {
-          this.bundleState.balance = payload.balance;
-          this.renderBundle();
-        }
-      })
-    );
-    // An imported save carries another account: its month and allowance change with it.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.SAVE_IMPORTED, () => {
-        if (!this.isInitialized) return;
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
+      if (payload?.view === SHOP_VIEW_NAME && this.isInitialized) {
         void this.refresh();
         void this.refreshBundle();
-      })
-    );
+      }
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => {
+      this.render();
+      this.renderBundle();
+      this.updateRefillTimer();
+    });
+    this.subscribe(EVENTS.SPARKS_UPDATED, (payload) => {
+      if (!Number.isFinite(payload?.balance)) return;
+      if (this.state) {
+        this.state.balance = payload.balance;
+        this.render();
+      }
+      if (this.bundleState) {
+        this.bundleState.balance = payload.balance;
+        this.renderBundle();
+      }
+    });
+    // An imported save carries another account: its month and allowance change with it.
+    this.subscribe(EVENTS.SAVE_IMPORTED, () => {
+      if (!this.isInitialized) return;
+      void this.refresh();
+      void this.refreshBundle();
+    });
     // The month can turn over while the screen is open: the allowance then starts again at zero,
     // even if the view was displaying "limit reached" a second earlier.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.CLOCK_TICK, (payload) => {
-        this.updateRefillTimer(payload?.utc);
-        const day = dateSyncManager.getCurrentUtcDay();
-        const month = typeof day === 'string' ? day.slice(0, 7) : null;
-        if (!this.isInitialized || !month) return;
-        if (month !== this.state?.month) void this.refresh();
-        if (month !== this.bundleState?.month) void this.refreshBundle();
-      })
-    );
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => {
+      this.updateRefillTimer(payload?.utc);
+      const day = dateSyncManager.getCurrentUtcDay();
+      const month = typeof day === 'string' ? day.slice(0, 7) : null;
+      if (!this.isInitialized || !month) return;
+      if (month !== this.state?.month) void this.refresh();
+      if (month !== this.bundleState?.month) void this.refreshBundle();
+    });
   }
 
   /**
@@ -676,13 +638,6 @@ export class ShopView {
     this.feedbackElement.dataset.tone = tone;
   }
 
-  /** Releases the listeners. @returns {void} */
-  destroy() {
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-  }
 }
 
 export default ShopView;

@@ -15,14 +15,14 @@
 
 import i18n from '../../utils/I18n.js';
 import { formatChangelogAge } from '../../utils/ChangelogDate.js';
+import Modal from './Modal.js';
 
 /** Kinds of note the game can translate; anything else falls back to the label of the file. */
 const CHANGELOG_TYPES = ['feature', 'fix', 'hotfix', 'qol', 'info'];
 
-export class ChangelogPopup {
+export class ChangelogPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay, created on the first announcement. */
-    this.root = null;
+    super('ChangelogPopup');
     /** @type {HTMLButtonElement|null} Close cross. */
     this.closeButton = null;
     /** @type {HTMLButtonElement|null} "Full changelog" button. */
@@ -51,27 +51,12 @@ export class ChangelogPopup {
     this.nextButton = null;
     /** @type {HTMLElement|null} Row holding the two arrows, hidden when the history is one release. */
     this.navElement = null;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {Promise<void>|null} Resolved when the dialog closes. */
     this.resolved = null;
     /** @type {(() => void)|null} Resolver of `resolved`. */
     this.resolveOpen = null;
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key !== 'Escape' || !this.isOpen()) return;
-      event.preventDefault();
-      this.close();
-    };
-  }
-
-  /**
-   * Tells whether the dialog is on screen.
-   *
-   * @returns {boolean} True when the overlay exists and is not hidden.
-   */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
+    /** @type {boolean} True when the dialog is closing to open the full changelog. */
+    this.openFullChangelog = false;
   }
 
   /**
@@ -102,11 +87,8 @@ export class ChangelogPopup {
     const start = this.versions.findIndex((entry) => entry.id === version.id);
     this.index = start < 0 ? 0 : start;
 
-    if (this.root.hidden) this.previousFocus = document.activeElement;
     this.render(this.versions[this.index]);
-    this.root.hidden = false;
-    document.addEventListener('keydown', this.handleKeyDown);
-    this.okButton?.focus();
+    this.open({ initialFocus: this.okButton });
 
     if (!this.resolved) {
       this.resolved = new Promise((resolve) => {
@@ -125,16 +107,21 @@ export class ChangelogPopup {
    */
   close({ openChangelog = false } = {}) {
     if (!this.isOpen()) return;
+    this.openFullChangelog = openChangelog;
+    super.close();
+  }
 
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.root.hidden = true;
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
-
+  /**
+   * Settles the promise of `show()`, then runs the action of the caller when the full changelog
+   * was asked for. The callback runs after the dialog is hidden, so the screen it opens is not
+   * covered by the dialog that asked for it.
+   *
+   * @returns {void}
+   */
+  handleClose() {
     const resolve = this.resolveOpen;
-    const callback = openChangelog ? this.onOpenChangelog : null;
+    const callback = this.openFullChangelog ? this.onOpenChangelog : null;
+    this.openFullChangelog = false;
     this.resolveOpen = null;
     this.resolved = null;
     this.onOpenChangelog = null;
@@ -154,24 +141,13 @@ export class ChangelogPopup {
   ensureMarkup() {
     if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = 'modal changelog-popup';
-    root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { dialog } = this.buildShell({
+      className: 'changelog-popup',
+      dialogClassName: 'changelog-popup__dialog',
+      labelledBy: 'changelog-popup-title',
     });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog changelog-popup__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'changelog-popup-title');
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
-    closeButton.textContent = '×';
-    closeButton.addEventListener('click', () => this.close());
+    const closeButton = this.buildCloseButton();
 
     const badge = document.createElement('p');
     badge.className = 'changelog-popup__badge';
@@ -218,10 +194,7 @@ export class ChangelogPopup {
     nav.append(prevButton, nextButton);
 
     dialog.append(closeButton, badge, title, date, intro, notes, nav, actions);
-    root.appendChild(dialog);
-    document.body.appendChild(root);
 
-    this.root = root;
     this.closeButton = closeButton;
     this.prevButton = prevButton;
     this.nextButton = nextButton;

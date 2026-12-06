@@ -31,6 +31,7 @@ import { setFocusMode } from '../../utils/FocusMode.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import { preloadImages, isImageReady } from '../../utils/ImagePreloader.js';
 import { createCardVisual, replaceCardVisual } from '../../utils/CardSourceManager.js';
+import Modal from './Modal.js';
 
 /** Class of the overlay, which is also a `.modal` for the shared dialog sounds. */
 export const CARD_ROULETTE_CLASS = 'card-roulette';
@@ -44,14 +45,9 @@ const SPIN_EASING = 'cubic-bezier(0.12, 0.72, 0.09, 1)';
 /** Longest wait for the illustrations of the strip before the wheel starts anyway, in ms. */
 const REEL_PRELOAD_TIMEOUT_MS = 8000;
 
-export class CardRoulettePopup {
+export class CardRoulettePopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay. */
-    this.root = null;
-    /** @type {HTMLElement|null} Dialog. */
-    this.dialog = null;
-    /** @type {boolean} True once the markup exists. */
-    this.mounted = false;
+    super('CardRoulettePopup');
     /** @type {object|null} What is being revealed (`{ winner, isNew }`). */
     this.state = null;
     /** @type {boolean} True while the wheel turns. */
@@ -64,47 +60,11 @@ export class CardRoulettePopup {
     this.revealTimer = null;
     /** @type {(() => void)|null} Resolved when the dialog closes (the caller's `await`). */
     this.closedResolver = null;
-    /** @type {Element|null} Element focused before the dialog opened. */
-    this.previousFocus = null;
     /** @type {Function[]} */
     this.unsubscribers = [
       eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()),
       eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()),
     ];
-    /** @type {(event: KeyboardEvent) => void} Escape / Enter handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (!this.isOpen()) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        this.close();
-        return;
-      }
-      // A tap anywhere skips the wait; the keyboard gets the same shortcut, so a player who cannot
-      // click the wheel is not stuck for five seconds.
-      if (this.spinning && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        this.finishSpin();
-      }
-    };
-  }
-
-  /**
-   * Logs with the popup prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[CardRoulettePopup]', ...args);
-  }
-
-  /**
-   * Tells whether the dialog is on screen.
-   *
-   * @returns {boolean} True when it is open.
-   */
-  isOpen() {
-    return Boolean(this.root) && this.root.hidden === false;
   }
 
   /**
@@ -121,12 +81,8 @@ export class CardRoulettePopup {
   async open({ cards, winnerIndex, isNew = false, titleKey = 'card.roulette.title' }) {
     if (!Array.isArray(cards) || cards.length === 0) return;
     this.ensureMarkup();
-    if (!this.isOpen()) {
-      this.previousFocus = document.activeElement;
-      this.root.hidden = false;
-      document.addEventListener('keydown', this.handleKeyDown);
-      setFocusMode(true);
-    }
+    // The strip is measured while the dialog is laid out, so the shell is shown before it is built.
+    if (!this.isShown) super.open();
 
     this.state = { winner: cards[winnerIndex] ?? cards[cards.length - 1], isNew, titleKey };
     this.closedResolver?.();
@@ -153,13 +109,25 @@ export class CardRoulettePopup {
     this.spinToken += 1;
     const loading = this.root.querySelector('[data-card-roulette-loading]');
     if (loading) loading.hidden = true;
-    this.root.hidden = true;
-    document.removeEventListener('keydown', this.handleKeyDown);
+    super.close();
+  }
+
+  /**
+   * The wheel is a ritual of its own: the chrome steps aside for its whole duration.
+   *
+   * @returns {void}
+   */
+  handleOpen() {
+    setFocusMode(true);
+  }
+
+  /**
+   * Brings the chrome back and releases the caller once the dialog is hidden.
+   *
+   * @returns {void}
+   */
+  handleClose() {
     setFocusMode(false);
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
     const resolve = this.closedResolver;
     this.closedResolver = null;
     resolve?.();
@@ -187,29 +155,30 @@ export class CardRoulettePopup {
    * @returns {void}
    */
   ensureMarkup() {
-    if (this.mounted && this.root) return;
+    if (this.root) return;
 
-    const root = document.createElement('div');
-    root.className = `modal modal--stacked ${CARD_ROULETTE_CLASS}`;
-    root.hidden = true;
-    root.dataset.cardRoulette = '';
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
+    const { root, dialog } = this.buildShell({
+      className: `modal--stacked ${CARD_ROULETTE_CLASS}`,
+      dialogClassName: `${CARD_ROULETTE_CLASS}__dialog`,
+      dataset: { cardRoulette: '' },
+      labelledBy: 'card-roulette-title',
     });
-
-    const dialog = document.createElement('div');
-    dialog.className = `modal__dialog ${CARD_ROULETTE_CLASS}__dialog`;
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'card-roulette-title');
 
     // The wheel is already drawn and paid for: the cross only leaves the dialog, like the
     // confirmation button, and every popup of the game has one in its header.
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
+    const closeButton = this.buildCloseButton();
     closeButton.dataset.cardRouletteClose = '';
-    closeButton.addEventListener('click', () => this.close());
+
+    // A tap anywhere skips the wait; the keyboard gets the same shortcut, so a player who cannot
+    // click the wheel is not stuck for five seconds. `Escape` and the focus trap belong to the
+    // shared base, which handles them before this listener can see the key.
+    dialog.addEventListener('keydown', (event) => {
+      if (!this.spinning) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        this.finishSpin();
+      }
+    });
 
     const badge = document.createElement('p');
     badge.className = `${CARD_ROULETTE_CLASS}__badge`;
@@ -284,12 +253,6 @@ export class CardRoulettePopup {
     actions.append(confirm);
 
     dialog.append(closeButton, badge, title, subtitle, loading, windowElement, reveal, actions);
-    root.append(dialog);
-    document.body.append(root);
-
-    this.root = root;
-    this.dialog = dialog;
-    this.mounted = true;
   }
 
   /**
@@ -504,11 +467,7 @@ export class CardRoulettePopup {
     this.unsubscribers.forEach((unsubscribe) => unsubscribe());
     this.unsubscribers = [];
     this.clearTimers();
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.root?.remove();
-    this.root = null;
-    this.dialog = null;
-    this.mounted = false;
+    this.dispose();
     this.state = null;
   }
 }

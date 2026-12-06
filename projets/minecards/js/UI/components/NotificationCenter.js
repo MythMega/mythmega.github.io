@@ -31,6 +31,12 @@
  *   is clicked, tapped, activated from the keyboard (Enter/Space) or swiped sideways on a touch
  *   screen. Dismissing always reveals the next queued item.
  *
+ * FOCUS MODE (pause)
+ *   While a booster is opened or a Mine Pick is chosen, the chrome is hidden and a notification
+ *   could SPOIL the reveal (a trophy earned by the card being turned over). `FocusMode` pauses the
+ *   queue for the duration of the ritual: the message on screen is taken back, every pushed item
+ *   waits, and the queue resumes - and plays them - as soon as the chrome comes back.
+ *
  * TEXT
  *   Unlike `Toast`, this component carries RESOLVED strings: a notification mixes data (a trophy or
  *   card name) with translated labels, so the caller (`GameNotifier`) owns the translation and the
@@ -114,6 +120,65 @@ export class NotificationCenter {
     this.actionHandler = null;
     /** @type {boolean} True when a display pass is already scheduled for the end of the task. */
     this.showScheduled = false;
+    /** @type {boolean} True while focus mode holds every notification back. */
+    this.paused = false;
+  }
+
+  /**
+   * Tells whether the queue is held by focus mode.
+   *
+   * @returns {boolean} True while nothing may be displayed.
+   */
+  isPaused() {
+    return this.paused;
+  }
+
+  /**
+   * Pauses or resumes the queue.
+   *
+   * Pausing takes back the message on screen (it is not read as "dismissed": it goes back to the
+   * front of its band) and stops the auto-dismiss timer, so a notification cannot reveal a trophy
+   * while a booster is being opened. Resuming displays the next item immediately.
+   *
+   * @param {boolean} active - True to hold the notifications, false to release them.
+   * @returns {void}
+   */
+  setPaused(active) {
+    if (active === true) {
+      if (this.paused) return;
+      this.paused = true;
+      this.suspendCurrent();
+      this.log('Queue paused (focus mode).');
+      return;
+    }
+    if (!this.paused) return;
+    this.paused = false;
+    this.log('Queue resumed.');
+    this.showNext();
+  }
+
+  /**
+   * Removes the displayed notification without revealing the next one.
+   *
+   * The item is put back at the front of its own priority band: it was already being read, so it
+   * must come back before the messages queued after it once focus mode ends.
+   *
+   * @returns {void}
+   */
+  suspendCurrent() {
+    const element = this.current;
+    const item = this.currentItem;
+    if (!element) return;
+    if (this.timer !== null) {
+      window.clearTimeout(this.timer);
+      this.timer = null;
+    }
+    this.current = null;
+    this.currentItem = null;
+    this.unbindAll(element);
+    // No exit animation here: the notification must be gone BEFORE the booster takes the screen.
+    element.remove();
+    if (item) this.requeue(item);
   }
 
   /**
@@ -423,6 +488,8 @@ export class NotificationCenter {
    */
   requeue(item) {
     if (!item) return;
+    // Before the first regular item, after every priority one: an item already being read keeps
+    // its band (see `suspendCurrent`).
     const index = this.queue.findIndex((queued) => queued.priority !== true);
     if (index === -1) {
       this.queue.push(item);
@@ -437,7 +504,7 @@ export class NotificationCenter {
    * @returns {void}
    */
   showNext() {
-    if (this.current || this.queue.length === 0) return;
+    if (this.paused || this.current || this.queue.length === 0) return;
 
     const container = this.ensureContainer();
     if (!container) {
@@ -664,6 +731,7 @@ export class NotificationCenter {
    */
   clear() {
     this.queue = [];
+    this.paused = false;
     if (this.timer !== null) {
       window.clearTimeout(this.timer);
       this.timer = null;

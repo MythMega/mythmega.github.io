@@ -39,7 +39,7 @@
  * only renders what came back.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import minePickManager, {
@@ -55,6 +55,7 @@ import animationManager from '../../utils/AnimationManager.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import { safeSocialAssetPath } from '../../business/SocialManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="minepick"` in `index.html`. */
 export const MINE_PICK_VIEW_NAME = 'minepick';
@@ -113,11 +114,13 @@ const CARD_SLOT_KEYS = new Map([
   ['5', 4], ['(', 4],
 ]);
 
-export class MinePickView {
+export class MinePickView extends View {
   /**
    * @param {HTMLElement} rootElement - The Mine Pick `<section>`.
    */
   constructor(rootElement) {
+    super('MinePickView');
+
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('MinePickView requires the minepick section element.');
     }
@@ -154,10 +157,6 @@ export class MinePickView {
     this.isPicking = false;
     /** @type {boolean} True once the pack was dealt, turned over and shuffled: only then can the player pick. */
     this.canPick = false;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while `reload()` is reading the board. */
     this.isReloading = false;
     /** @type {Record<string, object>} Boosters already used today, by board index. */
@@ -175,20 +174,6 @@ export class MinePickView {
     this.timers = [];
     /** @type {number|null} Timer clearing the inline transforms left by the shuffle. */
     this.shuffleTimer = null;
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[MinePickView]', ...args);
   }
 
   /**
@@ -222,7 +207,7 @@ export class MinePickView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-minepick-stage="board"]', this.boardStage],
       ['[data-minepick-stage="pick"]', this.pickStage],
       ['[data-minepick-quota]', this.quotaElement],
@@ -230,13 +215,7 @@ export class MinePickView {
       ['[data-minepick-cards]', this.cardsElement],
       ['[data-minepick-result]', this.resultElement],
       ['[data-minepick-back]', this.backButton],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`MinePickView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -253,19 +232,6 @@ export class MinePickView {
     this.subscribeToEvents();
     await this.reload();
     this.log('Ready.');
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
   }
 
   /**
@@ -315,44 +281,36 @@ export class MinePickView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
-        if (!payload || typeof payload.view !== 'string') return;
-        if (payload.view === MINE_PICK_VIEW_NAME) {
-          this.handleViewActivated();
-        } else if (payload.previousView === MINE_PICK_VIEW_NAME) {
-          this.handleViewDeactivated();
-        }
-      })
-    );
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload)));
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.MINE_PICK_UPDATED, () => {
-        void this.refreshQuota().catch((error) => {
-          console.warn('[MinePickView] The allowance could not be refreshed.', error);
-        });
-      })
-    );
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
+      if (!payload || typeof payload.view !== 'string') return;
+      if (payload.view === MINE_PICK_VIEW_NAME) {
+        this.handleViewActivated();
+      } else if (payload.previousView === MINE_PICK_VIEW_NAME) {
+        this.handleViewDeactivated();
+      }
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
+    this.subscribe(EVENTS.MINE_PICK_UPDATED, () => {
+      void this.refreshQuota().catch((error) => {
+        console.warn('[MinePickView] The allowance could not be refreshed.', error);
+      });
+    });
     // Everything the board shows for a day goes through this event: the packs that land, and the
     // rollover announced at UTC midnight with no pack. The rows therefore follow the day without
     // the player leaving the view. A pack being played is left alone (its cards own the screen, and
     // `backToBoard()` rebuilds the list), and a reload already in flight will show the day itself.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.FRIEND_PICKS_UPDATED, () => {
-        if (!this.isActive || this.isReloading || this.boosterIndex !== null) return;
-        void this.reload().catch((error) => {
-          console.warn('[MinePickView] The friend packs could not be shown.', error);
-        });
-      })
-    );
+    this.subscribe(EVENTS.FRIEND_PICKS_UPDATED, () => {
+      if (!this.isActive || this.isReloading || this.boosterIndex !== null) return;
+      void this.reload().catch((error) => {
+        console.warn('[MinePickView] The friend packs could not be shown.', error);
+      });
+    });
     // An imported save carries ANOTHER uuid: the board of the day changes with it.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.SAVE_IMPORTED, () => {
-        minePickManager.resetBoard();
-      })
-    );
+    this.subscribe(EVENTS.SAVE_IMPORTED, () => {
+      minePickManager.resetBoard();
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -1520,23 +1478,18 @@ export class MinePickView {
   }
 
   /**
-   * Removes every listener, timer and card.
+   * Releases what only this screen owns (timers, components, detached elements). The listeners
+   * and the subscriptions are unwound by the base class, after this hook.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
+  cleanup() {
     setFocusMode(false);
     this.clearCards();
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
     this.board = [];
     this.picksByBooster = {};
     this.boardSignature = '';
     this.selectedIndex = null;
-    this.isInitialized = false;
   }
 }
 

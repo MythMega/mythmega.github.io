@@ -13,37 +13,26 @@ import { applyCardGlow, clearCardGlow } from '../../utils/Shine.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import { replaceCardVisual } from '../../utils/CardSourceManager.js';
 import illagerShopManager from '../../business/IllagerShopManager.js';
+import Modal from './Modal.js';
 
 /** Class of the overlay. */
 export const AUTO_CLAIM_CLASS = 'auto-claim';
 
-export class AutoClaimPopup {
+export class AutoClaimPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay, created on the first gift. */
-    this.root = null;
-    /** @type {HTMLElement|null} Dialog element. */
-    this.dialog = null;
+    super('AutoClaimPopup');
     /** @type {HTMLButtonElement|null} Dismiss button. */
     this.closeButton = null;
     /** @type {Array<object>} Gifts waiting to be displayed. */
     this.queue = [];
     /** @type {object|null} Gift currently displayed. */
     this.current = null;
-    /** @type {Element|null} Element focused before the popup opened. */
-    this.previousFocus = null;
     /** @type {Function[]} Unsubscribers of the subscribed events. */
     this.unsubscribers = [
       eventBus.on(EVENTS.AUTO_CLAIM_GRANTED, (payload) => this.enqueue(payload?.claims)),
       eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()),
       eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()),
     ];
-    /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
-    this.handleKeyDown = (event) => {
-      if (event.key === 'Escape' && this.current) {
-        event.preventDefault();
-        this.close();
-      }
-    };
   }
 
   /**
@@ -78,17 +67,15 @@ export class AutoClaimPopup {
     const next = this.queue.shift() ?? null;
     this.current = next;
     if (!next) {
-      this.hide();
+      // Nothing left: the base hides the dialog and gives the focus back to the page.
+      super.close();
       return;
     }
     this.ensureMarkup();
-    // Only the FIRST gift of a queue captures the focus: the following ones would otherwise
-    // restore it to the close button of the popup itself.
-    if (this.root.hidden) this.previousFocus = document.activeElement;
     this.render(next);
-    this.root.hidden = false;
-    document.addEventListener('keydown', this.handleKeyDown);
-    this.closeButton?.focus();
+    // `open()` captures the focus only once: the following gifts of a queue keep the element the
+    // dialog was opened from, instead of restoring to a button of the dialog itself.
+    this.open({ initialFocus: this.closeButton });
     this.log(`Displayed a gift (${next.rewards?.length ?? 0} reward(s)).`);
   }
 
@@ -98,14 +85,12 @@ export class AutoClaimPopup {
    * @returns {void}
    */
   close() {
-    if (!this.current) return;
     this.current = null;
-    document.removeEventListener('keydown', this.handleKeyDown);
     if (this.queue.length > 0) {
       this.showNext();
       return;
     }
-    this.hide();
+    super.close();
   }
 
   /**
@@ -116,21 +101,7 @@ export class AutoClaimPopup {
   clear() {
     this.queue = [];
     this.current = null;
-    document.removeEventListener('keydown', this.handleKeyDown);
-    this.hide();
-  }
-
-  /**
-   * Hides the overlay and gives the focus back to where it was.
-   *
-   * @returns {void}
-   */
-  hide() {
-    if (this.root) this.root.hidden = true;
-    if (this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
-      this.previousFocus.focus();
-    }
-    this.previousFocus = null;
+    super.close();
   }
 
   /**
@@ -141,12 +112,11 @@ export class AutoClaimPopup {
   ensureMarkup() {
     if (this.root) return;
 
+    // The overlay paints its own backdrop, so its class stays as it is: the shell is attached
+    // rather than built, and the base still owns the dismiss, the focus and the keyboard.
     const root = document.createElement('div');
     root.className = AUTO_CLAIM_CLASS;
     root.hidden = true;
-    root.addEventListener('click', (event) => {
-      if (event.target === root) this.close();
-    });
 
     const dialog = document.createElement('div');
     dialog.className = 'auto-claim__dialog';
@@ -212,8 +182,7 @@ export class AutoClaimPopup {
     root.appendChild(dialog);
     document.body.appendChild(root);
 
-    this.root = root;
-    this.dialog = dialog;
+    this.attach({ root, dialog });
     this.closeButton = closeButton;
   }
 
@@ -371,12 +340,9 @@ export class AutoClaimPopup {
   destroy() {
     this.queue = [];
     this.current = null;
-    document.removeEventListener('keydown', this.handleKeyDown);
     this.unsubscribers.forEach((unsubscribe) => unsubscribe());
     this.unsubscribers = [];
-    this.root?.remove();
-    this.root = null;
-    this.dialog = null;
+    this.dispose();
     this.closeButton = null;
   }
 }

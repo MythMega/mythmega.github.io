@@ -489,16 +489,53 @@ export class SoundManager {
   }
 
   /**
-   * Plays the two sounds of one card reveal: the flip, then the rarity sting.
+   * Preloads a list of custom sounds before an animation starts.
    *
-   * Rarities 4, 5 and 6 each have their own sting (6 reuses the mythic one); the other
-   * rarities only play the flip.
+   * Card-specific reveal sounds live in the catalogue, not in this map, so the opening view hands
+   * them over as soon as the pack is drawn. An empty path, a muted family and a silent manager are
+   * skipped; a broken URL only logs and never blocks the reveal.
+   *
+   * @param {Array<string|null|undefined>} paths - Sound paths to fetch ahead of time.
+   * @returns {number} How many elements were asked to load.
+   */
+  preloadPaths(paths) {
+    if (!SoundManager.isSupported() || !this.enabled) return 0;
+    let loaded = 0;
+    (Array.isArray(paths) ? paths : []).forEach((path) => {
+      if (typeof path !== 'string' || path.trim() === '') return;
+      if (this.effectiveVolume(path) <= 0) return;
+      try {
+        const element = this.getElement(path);
+        if (!element) return;
+        element.load();
+        loaded += 1;
+      } catch (error) {
+        console.warn(`[SoundManager] "${path}" could not be preloaded.`, error);
+      }
+    });
+    return loaded;
+  }
+
+  /**
+   * Plays the two sounds of one card reveal: the flip, then the card's own sound or its rarity
+   * sting.
+   *
+   * A card may declare a custom `Sound` (see `Card.normalizeSound`). When it has one, that sound
+   * REPLACES the rarity sting: the opening must not play both. The flip always stays, so the card
+   * still turns over at the same moment. Rarities 4, 5 and 6 each have their own sting (6 reuses
+   * the mythic one); the other rarities only play the flip.
    *
    * @param {number} rarity - Rarity of the revealed card (1-6).
+   * @param {string} [customSound=''] - Optional `card.sound` path of that printing.
    * @returns {boolean} True when the flip sound was started.
    */
-  playCardReveal(rarity) {
+  playCardReveal(rarity, customSound = '') {
     const played = this.play(SOUNDS.CARD_RETURN);
+    const custom = typeof customSound === 'string' ? customSound.trim() : '';
+    if (custom !== '') {
+      this.play(custom);
+      return played;
+    }
     const rarityPath = RARITY_SOUNDS[Number(rarity)];
     if (rarityPath) {
       this.play(rarityPath);

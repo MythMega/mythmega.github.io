@@ -7,6 +7,9 @@ admin/codes.html
 admin/openings.html
 admin/openings.js
 
+# Block Recap administration key (worker `/admin/yearlyrecap`). Never publish it.
+tools/yearly_recap.key
+
 # Python caches
 __pycache__/
 *.pyc
@@ -16,3 +19,6 @@ steps/
 .freebuff/
 # Conversation attachments written by the assistant client: reference material, not project content.
 .cloud-attachments/
+
+# Test archives produced by create-version-test.bat.
+dist/

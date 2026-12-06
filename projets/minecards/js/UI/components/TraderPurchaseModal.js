@@ -1,7 +1,8 @@
 /**
  * TraderPurchaseModal - Confirmation shown before the Wandering Trader spends anything.
  *
- * Reference: `js/UI/views/MineBlockView.js` (the three trader actions) and
+ * Reference: `js/UI/views/MineBlockView.js` (the three trader actions),
+ * `js/UI/components/Modal.js` (the shared dismiss, focus and keyboard) and
  * `css/components/modal.css`.
  *
  * A card offer, the daily Sparks offer and a resource-for-resource trade all commit
@@ -9,16 +10,18 @@
  * answers "confirmed" or "cancelled", and the caller performs the transaction after a `true`.
  *
  * The markup is owned by the component because it is appended to `<body>`: it can therefore
- * stack on top of the trader dialog without depending on a view's markup.
+ * stack on top of the trader dialog without depending on a view's markup. The dismissal only
+ * ever answers `false`, so `Escape`, the backdrop and the cross can never confirm a purchase,
+ * and the `Tab` of a keyboard player stays inside the dialog.
  */
 
 import i18n from '../../utils/I18n.js';
+import Modal from './Modal.js';
 
-export class TraderPurchaseModal {
+export class TraderPurchaseModal extends Modal {
   /** Builds the dialog lazily: a player who never trades never builds it. */
   constructor() {
-    /** @type {HTMLElement|null} Overlay of the dialog. */
-    this.root = null;
+    super('TraderPurchaseModal');
     /** @type {HTMLElement|null} Title of the dialog. */
     this.titleElement = null;
     /** @type {HTMLElement|null} Sentence naming what is about to happen. */
@@ -29,13 +32,8 @@ export class TraderPurchaseModal {
     this.confirmButton = null;
     /** @type {((confirmed: boolean) => void)|null} Pending answer of `open()`. */
     this.resolver = null;
-    /** @type {HTMLElement|null} Element focused before the dialog opened. */
-    this.returnFocus = null;
-  }
-
-  /** Whether the dialog is currently displayed. */
-  get isOpen() {
-    return this.root !== null && !this.root.hidden;
+    /** @type {boolean} Answer carried from `close()` to `handleClose()`. */
+    this.pendingAnswer = false;
   }
 
   /**
@@ -46,23 +44,16 @@ export class TraderPurchaseModal {
   ensureMarkup() {
     if (this.root) return this.root;
 
-    const overlay = document.createElement('div');
-    overlay.className = 'modal modal--stacked trader-confirm';
-    overlay.hidden = true;
+    const { root, dialog } = this.buildShell({
+      className: 'modal--stacked trader-confirm',
+      dialogClassName: 'trader-confirm__dialog',
+      dataset: { traderConfirm: '' },
+      labelledBy: 'trader-confirm-title',
+      describedBy: 'trader-confirm-message',
+    });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog trader-confirm__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'trader-confirm-title');
-    dialog.setAttribute('aria-describedby', 'trader-confirm-message');
-
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'modal__close';
+    const close = this.buildCloseButton(i18n.t('mineblock.trader.confirm.cancel'));
     close.dataset.traderConfirmClose = '';
-    close.setAttribute('aria-label', i18n.t('mineblock.trader.confirm.cancel'));
-    close.textContent = '×';
 
     this.titleElement = document.createElement('h2');
     this.titleElement.className = 'modal__title';
@@ -96,25 +87,14 @@ export class TraderPurchaseModal {
     actions.append(cancel, this.confirmButton);
 
     dialog.append(close, this.titleElement, body, actions);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
 
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) this.close(false);
-    });
-    overlay.querySelectorAll('[data-trader-confirm-close]').forEach((button) => {
+    // The cancel controls dismiss the dialog, which answers "cancelled" (see `handleDismiss()`).
+    root.querySelectorAll('[data-trader-confirm-close]').forEach((button) => {
       button.addEventListener('click', () => this.close(false));
     });
     this.confirmButton.addEventListener('click', () => this.close(true));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.root && !this.root.hidden) {
-        event.preventDefault();
-        this.close(false);
-      }
-    });
 
-    this.root = overlay;
-    return overlay;
+    return root;
   }
 
   /**
@@ -131,9 +111,8 @@ export class TraderPurchaseModal {
    */
   open({ title, message, details = '' }) {
     this.ensureMarkup();
-    if (!this.root.hidden) this.close(false);
+    if (this.isShown) this.close(false);
 
-    this.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.titleElement.textContent = title;
     this.messageElement.textContent = message;
     this.detailsElement.textContent = details;
@@ -147,11 +126,7 @@ export class TraderPurchaseModal {
       }
     });
 
-    this.root.hidden = false;
-    this.root.classList.remove('is-opening');
-    void this.root.offsetWidth;
-    this.root.classList.add('is-opening');
-    this.confirmButton.focus();
+    super.open({ initialFocus: this.confirmButton });
 
     return new Promise((resolve) => {
       this.resolver = resolve;
@@ -165,17 +140,45 @@ export class TraderPurchaseModal {
    * @returns {void}
    */
   close(confirmed = false) {
-    if (!this.root || this.root.hidden) {
+    this.pendingAnswer = confirmed === true;
+    if (!this.isShown) {
       this.settle(false);
       return;
     }
-    this.root.hidden = true;
-    this.root.classList.remove('is-opening');
-    this.settle(confirmed);
+    super.close();
+  }
 
-    const focus = this.returnFocus;
-    this.returnFocus = null;
-    if (focus && focus.isConnected) focus.focus();
+  /**
+   * Every dismissal answers "cancelled": `Escape`, the backdrop and the cross never buy anything.
+   *
+   * @returns {void}
+   */
+  handleDismiss() {
+    this.close(false);
+  }
+
+  /**
+   * Replays the entrance animation on every opening.
+   *
+   * @returns {void}
+   */
+  handleOpen() {
+    if (!this.root) return;
+    this.root.classList.remove('is-opening');
+    void this.root.offsetWidth;
+    this.root.classList.add('is-opening');
+  }
+
+  /**
+   * Resolves the promise of the open dialog once the dialog is already hidden.
+   *
+   * @returns {void}
+   */
+  handleClose() {
+    this.root?.classList.remove('is-opening');
+    const answer = this.pendingAnswer;
+    this.pendingAnswer = false;
+    this.settle(answer);
   }
 
   /**

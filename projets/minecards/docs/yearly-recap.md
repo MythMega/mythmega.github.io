@@ -1,0 +1,194 @@
+# Block Recap
+
+La page `blockyrecap.html` est la rétrospective annuelle du jeu. Elle est accessible depuis le menu
+entre le 15 et le 31 décembre (avec un aperçu `aheadPreviewDays` jours avant), et un lien partagé
+reste consultable comme archive publique.
+
+## Fenêtre et années
+
+La fenêtre est déclarée dans `settings/config.json` :
+
+```json
+"yearlyRecap": {
+  "firstYear": 2026,
+  "startMonth": 12,
+  "startDay": 15,
+  "endMonth": 12,
+  "endDay": 31,
+  "aheadPreviewDays": 7
+}
+```
+
+- `firstYear` est la première année dont un récapitulatif peut exister (2026, « année 0 »).
+- `aheadPreviewDays` ouvre l'entrée du menu et l'année de la page avant la date réelle. Pendant
+  cet aperçu, aucune donnée personnelle ou globale n'est lue : la page affiche uniquement l'année
+  et un compte à rebours `JJ:HH:MM:SS`. Le menu indique « dans x j » / « in x d ».
+- Une année se débloque au début de sa propre fenêtre : en décembre 2026, le sélecteur ne propose
+  que 2026 ; en décembre 2027, il propose 2026 et 2027. L'année la plus haute est sélectionnée.
+- Une fenêtre dont la fin précède le début (20 décembre au 5 janvier) court sur l'année suivante :
+  en janvier, la page montre encore le récapitulatif de l'année où la fenêtre s'est ouverte.
+- La période affichée sous le titre est celle que les compteurs couvrent réellement : du 1er janvier (ou de la création du compte, si elle est plus tardive) jusqu'à maintenant. Une baseline prise au premier lancement d'une année décale donc le début de la période, au lieu de laisser croire que les jours précédents sont comptés.
+
+## Partage public
+
+Le bouton « Partager », à côté de « Télécharger l'image », publie le récapitulatif personnel de
+l'année affichée et copie une URL de la forme
+`blockyrecap.html?user=<uuid>&yeah=<annee>` (`year` est aussi accepté). Une année absente de la
+base, hors des bornes publiées, ou mal formée retombe sur l'année de la fenêtre ouverte (l'année
+calendaire hors fenêtre) ; sans paramètre, la page garde l'année publiée la plus récente. Le document envoyé contient tout ce que la page montre :
+pseudo, année, titre, avatar, niveau, compteurs et amis classés. Le
+worker le range dans `yearlyrecap_user`, une ligne par `(year, uuid)`, et un nouveau partage de la
+même année remplace la ligne au lieu d'en accumuler une autre. Le bouton n'existe que dans la
+fenêtre réelle : l'aperçu `aheadPreviewDays`, qui ne montre aucune donnée, ne peut rien envoyer.
+
+La lecture est publique : `GET /yearlyrecap/user?uuid=…` liste les années partagées (pour le
+sélecteur) et `GET /yearlyrecap/user?uuid=…&year=…` renvoie le document d'une année. Un visiteur
+sans compte voit donc l'onglet Perso du joueur partagé, peut changer d'année, et garde l'accès à
+l'onglet Global. L'écriture reste privée : `POST /yearlyrecap/share` exige la paire
+`uuid`/`auth_code` de l'onglet Social et refuse un code invalide. La suppression du compte efface
+aussi ses lignes `yearlyrecap_user`, et la migration est
+`sql/schema/15-yearly-recap-user.sql`.
+
+## Profil et contrôles
+
+L'en-tête de l'onglet Perso affiche le profil du joueur : photo de profil arrondie, anneau de
+niveau autour de l'avatar, pseudo et titre porté. Le niveau vient de
+`TrophyManager.getSummary()` (la même lecture que le jeu), le titre de `TitleManager`, et le pseudo
+comme l'avatar de `ProfileManager`. L'en-tête n'apparaît que lorsque la page est ouverte et qu'un
+compte existe ; un échec de lecture le laisse masqué plutôt que d'afficher un profil vide.
+
+En bas à droite, deux contrôles restent visibles quel que soit l'onglet :
+
+- la langue, dont la valeur par défaut est celle du compte du jeu (`settings.lang`). La changer ne
+  modifie que la visite courante : la préférence du jeu n'est pas réécrite. Les libellés, les dates,
+  les barres et les images exportées suivent ce choix ;
+- le switch des animations, actif par défaut. Son état est conservé dans `localStorage` sous
+  `mc_recap_animations`, et la page respecte aussi `prefers-reduced-motion`. Le script de lecture
+  est exécuté dans le HTML avant le premier rendu pour éviter un flash d'animation désactivée.
+
+## Onglet Perso
+
+Les compteurs de la sauvegarde sont des totaux courants, sans historique par jour. Pour obtenir une
+valeur propre à une année, `YearlyRecapManager` garde dans `user_state["yearlyRecap"]` :
+
+- `baseline` : les compteurs au premier lancement de l'année courante ;
+- `archives` : le récapitulatif des années déjà closes, figé au moment où la baseline est remplacée.
+
+Le récapitulatif d'une année est donc `compteurs actuels - baseline`, ou l'archive si elle existe.
+La baseline est prise au démarrage du jeu (`App.startMainApp`), jamais à l'ouverture de la page :
+la page n'est accessible qu'en décembre, et une baseline prise à ce moment contiendrait déjà
+l'année entière.
+
+Limite assumée : si un joueur ne lance pas le jeu le 1er janvier, la baseline de la nouvelle année
+est prise à son premier lancement, et les premiers jours de l'année sont donc absents du
+récapitulatif. La période affichée commence à cette baseline, pour ne pas annoncer des données qui
+n'ont pas été comptées. Sans journal quotidien, c'est la lecture la plus honnête possible.
+
+Un compte créé après une année n'a aucune donnée pour cette année : la page l'indique avec la date
+de création, au lieu de montrer les totaux des années suivantes sous le mauvais millésime. Une
+baseline n'est utilisée que pour l'année dont la fenêtre est ouverte ; une année plus ancienne doit
+avoir son archive, sinon elle est déclarée non conservée.
+
+## Meilleurs amis
+
+Les cinq amis qui ont gagné le plus d'XP d'amitié pendant l'année sont classés à partir de la même
+baseline : `user_state["yearlyRecap"]` garde l'XP par ami au début de l'année, et le récapitulatif
+ne montre que la différence. Les trois premiers forment le podium, avec le score d'amitié obtenu
+cette année sous leur pseudo ; les quatrième et cinquième sont en mentions honorables, leur score
+étant écrit entre parenthèses à côté du pseudo.
+
+Le pseudo et l'avatar publics sont lus dans le cache social quand l'ami est suivi. Sinon, un seul
+appel groupé les récupère, puis ils sont enregistrés dans `yearlyRecap.profiles` et réutilisés
+pendant 30 jours : la page ne redemande pas les mêmes profils à chaque visite. Un joueur sans carte
+publiée est mémorisé comme profil vide pour éviter une requête à chaque ouverture.
+
+## Onglet Global
+
+Les totaux communautaires sont précalculés par le worker, une ligne par année dans la table
+`yearlyrecap` :
+
+- `GET /yearlyrecap?year=2026` : lecture publique de la ligne ;
+- `POST /admin/yearlyrecap?year=2026` : recalcul et écriture, protégés par le secret `adminkey`.
+
+Le worker ne somme pas les données de production à chaque visite. Une nouvelle année est calculée à
+partir des dates des tables sources (`trades`, `like_daily_target`, `booster_openings`,
+`booster_picks`), jamais en soustrayant le récapitulatif précédent. La période 2027 est donc bornée
+aux dates de 2027 : elle ne contient aucune ligne de 2026, même si les totaux historiques
+(`users.total`) restent des cumuls de comptes. Les tests de la base `minecard-db-test` le vérifient
+avec une ligne 2027 calculée sur `2027-01-01` → `2027-12-06`.
+
+Les boosters ouverts avant l'existence de `booster_openings` manquent à tous les comptes. Le worker
+les rend dans `minecard.backend/src/yearlyRecapOffsets.json`, une entrée par année de récapitulatif
+et par extension : l'année 2026 (« année 0 ») y porte A1 = 1123 et A2 = 0. Cet offset n'est ajouté
+qu'au moment de la publication, par `POST /admin/yearlyrecap` — la route qu'envoie
+`tools\yearly_recap.bat` — à `boosters.total` et à `boosters.bySet`. La ligne stockée dans
+`yearlyrecap` contient donc déjà la dette, et la lecture publique `GET /yearlyrecap` la renvoie
+telle quelle, sans rien ajouter. Corriger une valeur du fichier demande de relancer le script pour
+l'année concernée.
+
+## Isolation des années
+
+La règle est la même pour les deux onglets : une année ne lit que ses propres données.
+
+- Perso : la baseline de 2027 est prise au premier lancement de 2027 ; les compteurs affichés sont
+  la différence avec cette baseline, et les amis sont comparés à leur XP au début de 2027. Les
+  données de 2026 restent dans l'archive 2026, jamais dans le calcul de 2027. Une année plus
+  ancienne sans archive est déclarée non conservée, au lieu d'emprunter les totaux courants.
+- Global : chaque ligne de `yearlyrecap` est un calcul borné par les dates de l'année demandée.
+  Le recalcul de 2027 ne relit pas la ligne 2026 et ne peut donc pas l'inclure.
+
+## Absence de compte
+
+Un visiteur sans compte peut ouvrir la page pendant la fenêtre réelle : l'onglet Global reste
+accessible et l'onglet Perso explique qu'il faut créer un compte. Avant l'ouverture, seul l'aperçu
+avec le compte à rebours est visible, sans aucune donnée. Un lien partagé (`?user=…`) est une
+archive publique : il montre les années partagées même hors de la fenêtre saisonnière.
+
+## Export d'images
+
+Le bouton « Télécharger l'image » exporte l'onglet actif, en 1200 × 1500 PNG, entièrement dessiné
+côté client avec Canvas (`js/yearly-recap-image.js`). L'image Perso contient le profil avec son
+niveau, les compteurs importants, le podium d'amitié et le lien public ; l'image Globale contient
+les totaux communautaires et les barres de rareté. Les deux terminent par le lien
+`web.jmdev.fr/projets/minecards/`.
+
+Le rendu suit la langue choisie et les données de l'année affichée. Aucune interpolation n'est
+appliquée aux images : `imageSmoothingEnabled = false` sur le Canvas et `image-rendering: pixelated`
+sur les avatars, pour que le pixel art reste net. Le bouton est désactivé quand l'onglet n'a rien à
+exporter.
+
+## Mise en place
+
+1. Appliquer les migrations sur la base du worker :
+
+   ```bash
+   cd ../minecard.backend
+   npx wrangler d1 execute minecard-db --file=./sql/schema/14-yearly-recap.sql --remote
+   npx wrangler d1 execute minecard-db --file=./sql/schema/15-yearly-recap-user.sql --remote
+   ```
+
+2. Déployer le worker :
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+3. Vérifier que le secret `adminkey` existe (`npx wrangler secret list`).
+
+4. Calculer une année depuis ce dépôt :
+
+   ```bat
+   tools\yearly_recap.bat 2026
+   ```
+
+   Le script demande confirmation, lit la clé dans `tools\yearly_recap.key` (git-ignoré, jamais
+   publié) et envoie la requête à la base de production. Il accepte aussi les dates de période :
+
+   ```bat
+   tools\yearly_recap.bat 2026 2026-01-01 2026-12-06
+   ```
+
+   La date de fin doit correspondre à `yearlyRecap.startMonth`/`startDay`, et elle est exclusive.
+
+Si la clé est absente, copier `tools/yearly_recap.key.example` en `tools/yearly_recap.key` et y
+coller la valeur du secret. Ne jamais commiter ce fichier.

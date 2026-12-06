@@ -17,12 +17,14 @@
  *   4. the EXPERIENCE panel: every XP source and its exact value, read live from
  *      `settings/config.json` (`levelling` and `ExperiencePerTrophy`) with the same loaders the
  *      level calculation uses, so the displayed numbers can never drift from the real rewards;
+ *      the TRADE panel follows the same rule: its price table is read from `trades.prices` and
+ *      its friendship XP sources from the constants of `FriendshipManager`;
  *   5. the credits (illustrations, sounds, icons).
  *
  * The view is read-only: it never writes anything and never consumes a booster.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import boosterManager from '../../business/BoosterManager.js';
@@ -32,16 +34,23 @@ import { configLoader } from '../../utils/ConfigLoader.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import setAnnouncementPopup from '../components/SetAnnouncementPopup.js';
 import { getTradeCost, loadTradePrices } from '../../business/TradeManager.js';
+import friendshipManager, {
+  FRIENDSHIP_LIKE_XP,
+  FRIENDSHIP_PACK_XP,
+  FRIENDSHIP_XP_PER_RARITY,
+} from '../../business/FriendshipManager.js';
 import { buildPrice } from '../components/PriceIcons.js';
+import View from './View.js';
 
 /** View name, matching `data-view="info"` in `index.html`. */
 export const INFO_VIEW_NAME = 'info';
 
-export class InfoView {
+export class InfoView extends View {
   /**
    * @param {HTMLElement} rootElement - The info `<section>`.
    */
   constructor(rootElement) {
+    super('InfoView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('InfoView requires the info section element.');
     }
@@ -61,6 +70,8 @@ export class InfoView {
     this.experienceTrophiesElement = this.root.querySelector('[data-info-experience-trophies]');
     this.experienceLevelElement = this.root.querySelector('[data-info-experience-level]');
     this.tradeCostsElement = this.root.querySelector('[data-info-trade-costs]');
+    this.friendXpElement = this.root.querySelector('[data-info-friend-xp]');
+    this.friendTiersElement = this.root.querySelector('[data-info-friend-tiers]');
 
     this.assertMarkup();
 
@@ -74,24 +85,8 @@ export class InfoView {
     this.upcoming = new Map();
     /** @type {boolean} True while the list is being rebuilt after a release day was reached. */
     this.isRefreshingSets = false;
-    /** @type {boolean} True once `init()` completed. */
-    this.isInitialized = false;
     /** @type {boolean} True while the data is being loaded. */
     this.isLoading = false;
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[InfoView]', ...args);
   }
 
   /**
@@ -101,7 +96,7 @@ export class InfoView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-info-toc]', this.tocElement],
       ['[data-info-set]', this.setSelect],
       ['[data-info-godpack]', this.godpackElement],
@@ -114,27 +109,9 @@ export class InfoView {
       ['[data-info-experience-trophies]', this.experienceTrophiesElement],
       ['[data-info-experience-level]', this.experienceLevelElement],
       ['[data-info-trade-costs]', this.tradeCostsElement],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`InfoView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @param {AddEventListenerOptions|boolean} [options=false] - Listener options.
-   * @returns {void}
-   */
-  listen(target, type, handler, options = false) {
-    target.addEventListener(type, handler, options);
-    this.bindings.push({ target, type, handler, options });
+      ['[data-info-friend-xp]', this.friendXpElement],
+      ['[data-info-friend-tiers]', this.friendTiersElement],
+    ]);
   }
 
   /**
@@ -154,6 +131,7 @@ export class InfoView {
     await this.renderSetsPanel();
     await this.renderExperience();
     await this.renderTradeCosts();
+    await this.renderFriendship();
     this.isInitialized = true;
     this.log('Ready.');
   }
@@ -188,28 +166,29 @@ export class InfoView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (payload?.view === INFO_VIEW_NAME && this.isInitialized) {
         void this.renderSelected();
         void this.renderSetsPanel();
         void this.renderTradeCosts();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => {
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => {
       if (!this.isInitialized) return;
       void this.renderSelected();
       void this.renderSetsPanel();
       void this.renderExperience();
       void this.renderTradeCosts();
-    }));
+      void this.renderFriendship();
+    });
     // The card language only changes the card names of the drop rates, not the labels: the same
     // re-render covers both, which is simpler than a second partial one.
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => {
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => {
       if (!this.isInitialized) return;
       void this.renderSelected();
       void this.renderSetsPanel();
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload)));
+    });
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
     this.log('Event subscriptions registered.');
   }
 
@@ -500,6 +479,58 @@ export class InfoView {
     } catch (error) {
       console.error('[InfoView] The trade prices could not be rendered.', error);
     }
+  }
+
+  /**
+   * Renders the friendship panel, under the price table of the same panel: what earns the XP, then
+   * the thresholds it has to cross.
+   *
+   * The stars discount the Sparks of that table, so the panel that shows the prices also explains
+   * how they are earned. The amounts are the constants `FriendshipManager` applies and the
+   * thresholds are its own `getTiers()`, never a copy: a like pays `FRIENDSHIP_LIKE_XP`, a trade
+   * pays `FRIENDSHIP_XP_PER_RARITY` per rarity point, a card kept from the pack of a friend pays
+   * the pack base plus its rarity, and editing the configuration moves both lists with the code.
+   *
+   * @returns {Promise<void>} Resolves once both lists are drawn (a failed threshold read still
+   *   prints the source list and the shipped tiers).
+   */
+  async renderFriendship() {
+    if (!this.friendXpElement) return;
+    // Both gains scale with the six rarities, so they are shown as the range those cover.
+    const rows = [
+      ['info.trades.xp.like', i18n.t('info.experience.value', { experience: FRIENDSHIP_LIKE_XP })],
+      ['info.trades.xp.trade', i18n.t('info.trades.xp.range', {
+        min: FRIENDSHIP_XP_PER_RARITY,
+        max: FRIENDSHIP_XP_PER_RARITY * 6,
+      })],
+      ['info.trades.xp.pack', i18n.t('info.trades.xp.range', {
+        min: FRIENDSHIP_PACK_XP + 1,
+        max: FRIENDSHIP_PACK_XP + 6,
+      })],
+    ];
+    this.friendXpElement.textContent = '';
+    rows.forEach(([key, value]) => {
+      this.friendXpElement.appendChild(InfoView.buildSourceRow(i18n.t(key), value));
+    });
+
+    if (this.friendTiersElement) {
+      let tiers;
+      try {
+        tiers = await friendshipManager.getTiers();
+      } catch (error) {
+        console.warn('[InfoView] The friendship tiers could not be read.', error);
+        tiers = [];
+      }
+      this.friendTiersElement.textContent = '';
+      tiers.forEach((tier, index) => {
+        this.friendTiersElement.appendChild(InfoView.buildSourceRow(
+          i18n.t('info.trades.xp.star', { stars: index + 1 }),
+          i18n.t('info.experience.value', { experience: tier.target }),
+          tier.rarity
+        ));
+      });
+    }
+    this.log('Friendship sources and tiers rendered.');
   }
 
   /**
@@ -875,14 +906,6 @@ export class InfoView {
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler, options }) => target.removeEventListener(type, handler, options));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
-    this.isInitialized = false;
-  }
 }
 
 export default InfoView;

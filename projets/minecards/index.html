@@ -276,7 +276,7 @@
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
   <link rel="stylesheet" href="css/components/card-reveal.css?v=50cc25b85a">
   <link rel="stylesheet" href="css/components/card-shine.css?v=8a3ac2a48e">
-  <link rel="stylesheet" href="css/components/generated-card.css?v=cb4bcfdb2a">
+  <link rel="stylesheet" href="css/components/generated-card.css?v=e18d7ce898">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
   <link rel="stylesheet" href="css/components/price.css?v=fc40f47afd">
   <link rel="stylesheet" href="css/components/changelog-popup.css?v=aca968efcc">
@@ -294,12 +294,12 @@
        (tear, card flip, summary) according to `data-animation` on <html>/<body>. One file per
        concern, and `accessibility.css` closes the group so `prefers-reduced-motion` wins over
        every mode. The contract is documented in `css/animations/defaults.css`. -->
-  <link rel="stylesheet" href="css/animations/defaults.css?v=1d5ae245cf">
+  <link rel="stylesheet" href="css/animations/defaults.css?v=1a91d9cfeb">
   <link rel="stylesheet" href="css/animations/opening.css?v=7ae1c8b1b1">
   <link rel="stylesheet" href="css/animations/epic.css?v=b7bf93d177">
   <link rel="stylesheet" href="css/animations/explosive.css?v=190a0acf1f">
   <link rel="stylesheet" href="css/animations/none.css?v=3a163e2264">
-  <link rel="stylesheet" href="css/animations/mining.css?v=4e559203ef">
+  <link rel="stylesheet" href="css/animations/mining.css?v=12839e5081">
   <link rel="stylesheet" href="css/animations/minepick.css?v=89aa876a40">
   <link rel="stylesheet" href="css/animations/accessibility.css?v=7aac29411f">
 
@@ -517,7 +517,38 @@
         <p class="onboarding__subtitle" data-i18n="onboarding.subtitle">Ouvrez des boosters, découvrez des cartes et complétez votre collection.</p>
       </div>
 
-      <div class="onboarding__actions">
+      <!-- Identity step: the two avatars unlocked from the very first launch and the pseudo, checked
+           online (worker `/lookup`) before the account exists. "Choisir plus tard" keeps the old
+           one-tap creation. Every label is static here: OnboardingView only writes the feedback. -->
+      <div class="onboarding__identity" data-onboarding-identity hidden>
+        <div class="onboarding__identity-head">
+          <h3 class="onboarding__identity-title" data-i18n="onboarding.identity.title">Votre profil</h3>
+          <p class="onboarding__identity-subtitle" data-i18n="onboarding.identity.subtitle">Choisissez votre photo et votre pseudo, ou passez cette étape.</p>
+        </div>
+        <div class="onboarding__avatars" role="group" data-i18n-aria-label="onboarding.identity.avatar" aria-label="Photo de profil">
+          <button type="button" class="onboarding__avatar is-active" data-onboarding-avatar="steve" aria-pressed="true">
+            <img src="assets/img/profile/default/steve.png" alt="Steve" width="72" height="72">
+            <span>Steve</span>
+          </button>
+          <button type="button" class="onboarding__avatar" data-onboarding-avatar="alex" aria-pressed="false">
+            <img src="assets/img/profile/default/alex.png" alt="Alex" width="72" height="72">
+            <span>Alex</span>
+          </button>
+        </div>
+        <p class="onboarding__hint" data-i18n="onboarding.identity.avatarHint">D'autres images sont déblocables en jeu.</p>
+        <label class="field" for="onboarding-pseudo">
+          <span class="field__label" data-i18n="onboarding.identity.name">Pseudo</span>
+          <input class="field__input" id="onboarding-pseudo" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" data-onboarding-pseudo data-i18n-placeholder="onboarding.identity.namePlaceholder" placeholder="Votre pseudo">
+          <span class="onboarding__hint" data-i18n="onboarding.identity.nameHint">Pourra être modifié plus tard.</span>
+        </label>
+        <p class="onboarding__feedback" data-onboarding-identity-feedback role="status" hidden></p>
+        <div class="onboarding__actions onboarding__identity-actions">
+          <button type="button" class="btn btn--primary btn--block" data-onboarding-action="confirm" data-i18n="onboarding.identity.submit">Créer mon compte</button>
+          <button type="button" class="btn btn--ghost btn--block" data-onboarding-action="later" data-i18n="onboarding.identity.later">Choisir plus tard</button>
+        </div>
+      </div>
+
+      <div class="onboarding__actions" data-onboarding-main-actions>
         <!-- Plain text only: OnboardingView rewrites the label through textContent. -->
         <button type="button" class="btn btn--primary btn--block" data-onboarding-action="create" data-i18n="onboarding.create">Créer une nouvelle sauvegarde</button>
         <button type="button" class="btn btn--ghost btn--block" data-onboarding-action="import" data-i18n="onboarding.import">Importer une sauvegarde (.save)</button>
@@ -2331,6 +2362,18 @@
               <span class="switch__state" data-settings-advanced-dev-state></span>
             </button>
             <p class="settings__help" data-info-hint="settings-advanced-dev" data-i18n="settings.advancedDev.help">Débloque Card Generate : source générée, animation et construction des cartes. Accès réservé aux personnes ajoutées manuellement à la liste des développeurs.</p>
+            <!-- Virtualised collection grid: the experiment that only builds the tiles approaching
+                 the viewport. Advanced developer switch, so the block stays hidden unless the
+                 allowlisted mode is on; the value is stored per account and the shipped default
+                 lives in settings/config.json (collection.virtualCardGridOptimization). -->
+            <div class="settings__dev" data-settings-virtual-grid-panel hidden>
+              <h4 class="settings__subtitle" data-i18n="settings.virtualGrid.title">Grille de collection virtualisée</h4>
+              <button type="button" class="switch" data-settings-virtual-grid role="switch" aria-checked="false" data-i18n-aria-label="settings.virtualGrid.title">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                <span class="switch__state" data-settings-virtual-grid-state></span>
+              </button>
+              <p class="settings__help" data-i18n="settings.virtualGrid.help">La grille ne construit la carte que lorsqu'elle approche de l'écran (IntersectionObserver) au lieu de dessiner toutes les tuiles d'un coup. Réservé au mode développeur avancé ; désactivée, la grille redessine tout immédiatement comme avant. Le choix est enregistré sur le compte, et les comptes sans accès suivent la valeur livrée dans config.json.</p>
+            </div>
           </section>
 
           <!-- Booster rendering: a developer tool, hidden unless the switch above is on. The choices
@@ -3446,6 +3489,15 @@
             <table class="info__table" data-info-trade-costs></table>
           </div>
           <p class="info__note" data-i18n="info.trades.costs.help">Chaque cellule donne les Œils / les Sparks payés par un joueur. Les prix, comme le pourcentage de réduction des Sparks, sont lus dans trades.prices de settings/config.json selon les étoiles d'amitié ; la réduction s'arrondit au Spark inférieur.</p>
+          <h4 class="info__subtitle" data-i18n="info.trades.xp.title">XP d'amitié et étoiles</h4>
+          <p class="info__text" data-i18n="info.trades.xp.intro">Chaque ami gagne sa propre XP d'amitié. Ses étoiles, et donc les prix du tableau ci-dessus, montent à chaque palier franchi.</p>
+          <!-- Read LIVE from the constants `FriendshipManager` applies and from its own
+               `getTiers()`: the panel that explains the prices also explains what earns the stars
+               that discount them, without a copy that could drift. -->
+          <ul class="info__sources" data-info-friend-xp></ul>
+          <h5 class="info__details-heading" data-i18n="info.trades.xp.tiers">Paliers d'étoiles</h5>
+          <ul class="info__sources" data-info-friend-tiers></ul>
+          <p class="info__note" data-i18n="info.trades.xp.help">L'XP d'amitié ne se dépense jamais : elle fait seulement monter les étoiles de cette amitié.</p>
           <p class="info__note" data-i18n="info.trades.help">Une seule demande ouverte à la fois par joueur. Une fois la contre-proposition acceptée, chacun récupère la carte reçue depuis l'onglet Échanges, et les compteurs de la page Statistiques suivent ces échanges.</p>
         </section>
 
@@ -3752,6 +3804,16 @@
           <span data-i18n="nav.info">Info</span>
         </button>
       </li>
+      <!-- The yearly retrospective: a page of its own, visible only inside the window declared by
+           `yearlyRecap` in `settings/config.json` (December 6 to 31 by default). The label carries
+           the current year and is written by `AppMenu`; the entry stays `hidden` until then, so a
+           player never lands on a closed page. -->
+      <li data-yearly-recap hidden>
+        <a class="app-menu__item" href="blockyrecap.html" data-yearly-recap-link>
+          <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h3M8 17h6"/></svg>
+          <span data-yearly-recap-label>Block Recap</span>
+        </a>
+      </li>
       <li>
         <button type="button" class="app-menu__item" data-nav-target="data-policy">
           <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -3817,7 +3879,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=ab8ca5144c"></script>
+  <script type="module" src="js/app.js?v=b7535722fb"></script>
 
 </body>
 </html>

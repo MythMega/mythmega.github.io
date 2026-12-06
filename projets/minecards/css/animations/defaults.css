@@ -41,9 +41,10 @@
      - `none`      : the quiet mode, where NOTHING moves (`css/animations/none.css`):
                      the pack is there, then it is gone;
      - `mining`    : the pack is mined with the ten crack frames of the Mine, throws block
-                     shards, lands on a four-step beat AND the back of every card is mined
-                     too - the crack frames run over it, then the card appears on a hard
-                     cut instead of a half turn (`css/animations/mining.css`);
+                     shards, AND the back of every card is mined too - the crack frames run
+                     over it, then the card appears on a hard cut instead of a half turn. The
+                     cards otherwise keep the choreography of `normal`
+                     (`css/animations/mining.css`);
      - `explosive` : DELIBERATELY RIDICULOUS (flagged `parodic: true` in `config.json`).
                      On top of the comic tear, the shake, the "BOUM !" and the fairground
                      flip, the pack now throws confetti (`OpeningView.spawnConfetti()`),

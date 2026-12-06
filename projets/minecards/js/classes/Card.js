@@ -26,6 +26,13 @@
  *   `null` field or `true` keep it, which is the historical behaviour. Both layers are independent.
  *   The flags are published on the `<card-print>` element; the final image (`Path`) never animates.
  *
+ * CUSTOM REVEAL SOUND
+ *   The optional `Sound` field names one audio file played when the card is turned face up. It
+ *   replaces the rarity sting of that reveal (the card-turn sound itself stays); a missing or
+ *   unusable value keeps the normal rarity sound. Only an HTTP(S) URL or a project-relative path
+ *   under `assets/` or `data/` is accepted, so a hand-edited catalogue cannot inject a `javascript:`
+ *   URL into an audio element.
+ *
  * LOCALIZATION
  *   Names and descriptions exist in several languages; `getName(lang)` / `getDescription(lang)`
  *   resolve them with an explicit fallback chain, so a partially translated set never breaks
@@ -148,10 +155,12 @@ export class Card {
    *   `Background`. Empty when absent.
    * @param {object|null} [payload.animate] - Raw `Animate` field of the set entry (`Underlay`,
    *   `Background`). Optional: without it, both layers of the generated card may move.
+   * @param {string|null} [payload.sound] - Raw `Sound` field of the set entry: a custom sound played
+   *   when the card is revealed. Optional; an unusable value is dropped.
    * @throws {TypeError|RangeError} When a field is missing or has an invalid type/range.
    */
   constructor(payload = {}) {
-    const { id, names, descriptions, rarity, style, illustration, set, background, underlay, index, animate } =
+    const { id, names, descriptions, rarity, style, illustration, set, background, underlay, index, animate, sound } =
       payload;
 
     this.id = assertNonEmptyString(id, 'id');
@@ -173,6 +182,8 @@ export class Card {
     // Per-layer movement of the card the app builds: read once here, so every renderer (the reveal,
     // the detail, a grid) answers the same thing without looking at the raw payload again.
     this.animate = Card.normalizeAnimate(animate);
+    // Optional sound of THIS card's reveal. Empty keeps the rarity sting of the opening.
+    this.sound = Card.normalizeSound(sound);
 
     Object.freeze(this);
   }
@@ -193,6 +204,27 @@ export class Card {
       background: source.Background !== false,
       underlay: source.Underlay !== false,
     });
+  }
+
+  /**
+   * Reads the optional `Sound` field of a set entry.
+   *
+   * An audio element accepts a URL and would simply ignore a relative path it cannot resolve, but a
+   * malformed catalogue must not be able to put an arbitrary scheme there. HTTP(S) URLs and the two
+   * project folders that may hold media are therefore the only accepted shapes; everything else
+   * reads as "no custom sound" and the normal rarity sting plays.
+   *
+   * @param {unknown} raw - `Sound` value of the entry.
+   * @returns {string} The usable path, or an empty string.
+   */
+  static normalizeSound(raw) {
+    if (typeof raw !== 'string') return '';
+    const value = raw.trim();
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^(?:\.\/)?(?:assets|data)\/[^\s]+$/i.test(value)) {
+      return value.replace(/^\.\//, '');
+    }
+    return '';
   }
 
   /**
@@ -398,6 +430,7 @@ export class Card {
       background: entry.Background,
       underlay: entry.Underlay,
       animate: entry.Animate,
+      sound: entry.Sound,
     });
   }
 
@@ -426,6 +459,7 @@ export class Card {
       background: raw.background,
       underlay: raw.underlay,
       animate: raw.animate ?? raw.Animate,
+      sound: raw.sound ?? raw.Sound,
     });
   }
 
@@ -471,7 +505,7 @@ export class Card {
   /**
    * Serializes the card back to a plain object (safe for a `.save` export or a legacy JSON).
    *
-   * @returns {{id: string, names: Record<string, string>, descriptions: Record<string, string>, rarity: number, style: string, illustration: string, set: string, background: string, underlay: string}}
+   * @returns {{id: string, names: Record<string, string>, descriptions: Record<string, string>, rarity: number, style: string, illustration: string, set: string, background: string, underlay: string, sound: string}}
    *   A plain descriptor with the persisted fields only.
    */
   toJSON() {
@@ -485,6 +519,7 @@ export class Card {
       set: this.set,
       background: this.background,
       underlay: this.underlay,
+      sound: this.sound,
     };
   }
 }

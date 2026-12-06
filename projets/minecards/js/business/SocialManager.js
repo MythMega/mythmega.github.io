@@ -33,6 +33,7 @@ import profileCardManager, {
 } from './ProfileCardManager.js';
 import { colorManager, findColor } from './ColorManager.js';
 import { configLoader } from '../utils/ConfigLoader.js';
+import { withApiEnvironment } from '../utils/ApiEnvironment.js';
 import { wishlistManager } from './WishlistManager.js';
 import dateSyncManager from './DateSyncManager.js';
 import boosterManager from './BoosterManager.js';
@@ -644,6 +645,33 @@ export class SocialManager {
       throw new SocialError(SOCIAL_ERROR_CODES.PLAYER_NOT_FOUND, 'No player uses this pseudo.');
     }
     return found;
+  }
+
+  /**
+   * Tells whether a pseudo is still free, as the worker knows it.
+   *
+   * Reuses `GET /lookup`, the route that already maps a pseudo to its account: it answers
+   * `{ found: false }` for a name nobody published. That is the same rule a trainer-card
+   * publication enforces (`409` for a taken or a reserved name), so a screen can refuse a
+   * pseudo before the account even exists.
+   *
+   * @param {unknown} value - Candidate pseudo.
+   * @returns {Promise<boolean>} True when no account owns it.
+   * @throws {SocialError} When the text cannot be a pseudo or the request fails.
+   */
+  async isPseudoFree(value) {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (text === '') return true;
+    if (text.length > SOCIAL_MAX_PSEUDO_LENGTH) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.INVALID_UUID,
+        'The field must contain a pseudo of at most 24 characters.'
+      );
+    }
+    const payload = await this.request('/lookup?query=' + encodeURIComponent(text), {
+      timeoutMs: 10000,
+    });
+    return payload?.found !== true;
   }
 
   /**
@@ -1352,9 +1380,11 @@ export class SocialManager {
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     let response;
     try {
+      const headers = withApiEnvironment(init.headers);
       response = await fetch(`${SOCIAL_API_BASE_URL}${path}`, {
         cache: 'no-store',
         ...init,
+        ...(headers !== undefined ? { headers } : {}),
         ...(controller ? { signal: controller.signal } : {}),
       });
     } catch (error) {

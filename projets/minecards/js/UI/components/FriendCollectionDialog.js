@@ -6,11 +6,12 @@
  * route of the trade dialog). The quantity is deliberately not read: a card is either owned or not,
  * and a missing one is greyed, exactly like the wishlist of the same dialog.
  *
- * The overlay is built by hand rather than with `dialog.showModal()`: the game's dialogs are plain
- * overlays closed by Escape, a backdrop click and their close buttons. It is tracked while it is on
- * screen (`overlay` / `dismiss`) so that the view owning it can close it when it is torn down
- * (`destroy()`) or when the save disappears (`SOCIAL_RESET`): a dialog left behind would keep its
- * global `keydown` listener and read a friend that no longer exists.
+ * The dialog is built on the shared `Modal` base: `Escape`, a backdrop click and the close buttons
+ * dismiss it, the focus enters it and comes back where it was, and `Tab` stays inside. Its markup is
+ * created per opening (the collection belongs to one friend), so it is handed to the base with
+ * `attach()` and thrown away when it closes. The view can close it when it is torn down
+ * (`destroy()`) or when the save disappears (`SOCIAL_RESET`): a dialog left behind would still sit
+ * on the stack and read a friend that no longer exists.
  */
 
 import i18n from '../../utils/I18n.js';
@@ -19,16 +20,12 @@ import { createCardVisual } from '../../utils/CardSourceManager.js';
 import socialManager, { SOCIAL_ERROR_CODES } from '../../business/SocialManager.js';
 import collectionManager from '../../business/CollectionManager.js';
 import { CARD_RARITY, getRarityLabel, readRarity } from '../../classes/Card.js';
+import Modal from './Modal.js';
 
-export class FriendCollectionDialog {
+export class FriendCollectionDialog extends Modal {
+  /** The markup belongs to the opened friend, so it is rebuilt on every opening. */
   constructor() {
-    /**
-     * @type {HTMLElement|null} The overlay, null when the dialog is not on screen. It is set before
-     * the data is read, so it is also what makes a second click a no-op.
-     */
-    this.overlay = null;
-    /** @type {(() => void)|null} Closes that overlay; null when it is not on screen. */
-    this.dismiss = null;
+    super('FriendCollectionDialog');
   }
 
   /**
@@ -38,19 +35,17 @@ export class FriendCollectionDialog {
    * @returns {Promise<void>} Resolves once the dialog is drawn (or its error is shown).
    */
   async open(friend) {
-    if (!friend || this.overlay) return;
+    // The shell is attached before the data is read, so a second click is already a no-op.
+    if (!friend || this.isOpen()) return;
 
     const uuid = friend.uuid;
     const name = friend.username || i18n.t('profile.anonymous');
-    const overlay = document.createElement('div');
-    overlay.className = 'modal social-collection-popup';
-    overlay.dataset.socialCollectionPopup = '';
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog modal__dialog--wide';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'social-collection-title');
+    const { dialog } = this.buildShell({
+      className: 'social-collection-popup',
+      dialogClassName: 'modal__dialog--wide',
+      dataset: { socialCollectionPopup: '' },
+      labelledBy: 'social-collection-title',
+    });
 
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
@@ -129,35 +124,9 @@ export class FriendCollectionDialog {
     actions.appendChild(done);
 
     dialog.append(closeButton, title, body, actions);
-    overlay.appendChild(dialog);
-
-    let closed = false;
-    const dismiss = () => {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener('keydown', onKey, true);
-      overlay.remove();
-      // Whichever way it closed (cross, Escape, backdrop, its own button, a teardown of the view),
-      // the dialog forgets itself here, so a caller never acts on a dead node.
-      this.overlay = null;
-      this.dismiss = null;
-    };
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      dismiss();
-    };
-    closeButton.addEventListener('click', dismiss);
-    done.addEventListener('click', dismiss);
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) dismiss();
-    });
-    document.addEventListener('keydown', onKey, true);
-
-    document.body.appendChild(overlay);
-    this.overlay = overlay;
-    this.dismiss = dismiss;
-    closeButton.focus();
+    closeButton.addEventListener('click', () => this.handleDismiss());
+    done.addEventListener('click', () => this.handleDismiss());
+    super.open({ initialFocus: closeButton });
 
     try {
       const [view, remote] = await Promise.all([
@@ -285,12 +254,14 @@ export class FriendCollectionDialog {
   }
 
   /**
-   * Closes the dialog when it is on screen: a torn down view, a save that disappeared.
+   * Throws the markup away: it belonged to the friend that was opened.
+   *
+   * The base has already hidden the overlay and taken it off the stack when this runs.
    *
    * @returns {void}
    */
-  close() {
-    this.dismiss?.();
+  handleClose() {
+    this.dispose();
   }
 
   /**

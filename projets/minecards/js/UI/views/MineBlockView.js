@@ -32,6 +32,7 @@ import cardDetailPopup from '../components/CardDetailPopup.js';
 import traderPurchaseModal from '../components/TraderPurchaseModal.js';
 import { storageRepository, STORES } from '../../models/StorageRepository.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="mineblock"` in `index.html`. */
 export const MINE_BLOCK_VIEW_NAME = 'mineblock';
@@ -131,11 +132,13 @@ const BURST_MAX_ITEMS = 24;
 const BURST_MIN_DISTANCE = 70;
 const BURST_MAX_DISTANCE = 170;
 
-export class MineBlockView {
+export class MineBlockView extends View {
   /**
    * @param {HTMLElement} rootElement - The mine `<section>` (`[data-view="mineblock"]`).
    */
   constructor(rootElement) {
+    super('MineBlockView');
+
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('MineBlockView requires the mine section element.');
     }
@@ -289,10 +292,6 @@ export class MineBlockView {
     this.isMining = false;
     /** @type {boolean} True while the screen is reading its data. */
     this.isLoading = false;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {string|null} Texture currently displayed (avoids re-setting a `src`). */
     this.displayedTexture = null;
     /** @type {string|null} Last feedback message, so a language switch can retranslate it. */
@@ -302,20 +301,6 @@ export class MineBlockView {
     /** @type {number[]} Timers of the sequences still in flight. */
     this.timers = [];
 
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[MineBlockView]', ...args);
   }
 
   /**
@@ -325,7 +310,7 @@ export class MineBlockView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-mineblock-feedback]', this.feedbackElement],
       ['[data-mineblock-name]', this.nameElement],
       ['[data-mineblock-remaining]', this.remainingElement],
@@ -378,13 +363,7 @@ export class MineBlockView {
       ['[data-mineblock-offer-body]', this.offerBody],
       ['[data-mineblock-offer-close]', this.offerClose],
       ['[data-mineblock-offer-dismiss]', this.offerDismiss],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`MineBlockView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
+    ]);
   }
 
   /**
@@ -418,19 +397,6 @@ export class MineBlockView {
     void this.loadChest();
     await this.reload();
     this.log('Ready.');
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
   }
 
   /**
@@ -563,7 +529,7 @@ export class MineBlockView {
       this.stopTouchHold();
       this.stopMineHold();
       // The purchase confirmation sits on top of the shop and owns its own Escape.
-      if (traderPurchaseModal.isOpen) return;
+      if (traderPurchaseModal.isOpen()) return;
       // The detail is the topmost dialog: Escape closes it before the shop behind it.
       if (this.offerDialog) this.closeOfferDetail();
       else this.closeModal();
@@ -734,65 +700,51 @@ export class MineBlockView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
-        if (!payload || typeof payload.view !== 'string') return;
-        if (payload.view === MINE_BLOCK_VIEW_NAME) {
-          this.handleViewActivated();
-        } else if (payload.previousView === MINE_BLOCK_VIEW_NAME) {
-          this.handleViewDeactivated();
-        }
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged())
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged())
-    );
-    this.unsubscribers.push(eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload)));
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
+      if (!payload || typeof payload.view !== 'string') return;
+      if (payload.view === MINE_BLOCK_VIEW_NAME) {
+        this.handleViewActivated();
+      } else if (payload.previousView === MINE_BLOCK_VIEW_NAME) {
+        this.handleViewDeactivated();
+      }
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
     // The badge of the quests must follow the counters LIVE: a quest that becomes ready while
     // the player mines must show on the button before the dialog is opened.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.ILLAGER_QUESTS_UPDATED, () => {
-        void this.refreshQuestAvailability();
-        if (this.openDialog?.modal === this.questsModal) void this.renderQuests();
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.MINING_UPDATED, () => {
-        // The tap that is being committed already rendered its own result (`handleMine`), and
-        // reloading here would swap the block BEFORE the loot has finished flying out of the one
-        // that just broke: the view only follows the updates it did not cause itself.
-        if (this.isActive && !this.isMining) {
-          void this.reload().catch((error) => {
-            console.warn('[MineBlockView] The mine could not be refreshed.', error);
-          });
-        }
-      })
-    );
+    this.subscribe(EVENTS.ILLAGER_QUESTS_UPDATED, () => {
+      void this.refreshQuestAvailability();
+      if (this.openDialog?.modal === this.questsModal) void this.renderQuests();
+    });
+    this.subscribe(EVENTS.MINING_UPDATED, () => {
+      // The tap that is being committed already rendered its own result (`handleMine`), and
+      // reloading here would swap the block BEFORE the loot has finished flying out of the one
+      // that just broke: the view only follows the updates it did not cause itself.
+      if (this.isActive && !this.isMining) {
+        void this.reload().catch((error) => {
+          console.warn('[MineBlockView] The mine could not be refreshed.', error);
+        });
+      }
+    });
     // The shop repaints from the trader's own event: a purchase changes the stock and the resources
     // long before the dialog is closed, so the screen can never show an offer that is already gone.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.TRADER_UPDATED, () => {
-        if (this.openDialog?.modal === this.traderModal) {
-          void this.renderTrader().catch((error) => {
-            console.warn('[MineBlockView] The shop could not be refreshed.', error);
-          });
-        }
-      })
-    );
+    this.subscribe(EVENTS.TRADER_UPDATED, () => {
+      if (this.openDialog?.modal === this.traderModal) {
+        void this.renderTrader().catch((error) => {
+          console.warn('[MineBlockView] The shop could not be refreshed.', error);
+        });
+      }
+    });
     // An imported save carries ANOTHER uuid, and therefore another order of the day — and another
     // shop, since its purchases are part of the save.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.SAVE_IMPORTED, () => {
-        traderManager.resetOffers();
-        void miningManager
-          .init({ force: true })
-          .then(() => this.reload())
-          .catch((error) => console.warn('[MineBlockView] The mine rules could not be reloaded.', error));
-      })
-    );
+    this.subscribe(EVENTS.SAVE_IMPORTED, () => {
+      traderManager.resetOffers();
+      void miningManager
+        .init({ force: true })
+        .then(() => this.reload())
+        .catch((error) => console.warn('[MineBlockView] The mine rules could not be reloaded.', error));
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -3235,22 +3187,17 @@ export class MineBlockView {
   }
 
   /**
-   * Removes every listener, timer and flying element.
+   * Releases what only this screen owns (timers, components, detached elements). The listeners
+   * and the subscriptions are unwound by the base class, after this hook.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
+  cleanup() {
     this.stopMineHold();
     this.clearTimers();
     this.stopChestAnimation();
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
     this.state = null;
     this.displayedTexture = null;
-    this.isInitialized = false;
   }
 }
 

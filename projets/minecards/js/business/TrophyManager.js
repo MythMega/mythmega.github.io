@@ -41,7 +41,7 @@
 import Card, { CARD_RARITY } from '../classes/Card.js';
 import { storageRepository, STORES } from '../models/StorageRepository.js';
 import { configLoader } from '../utils/ConfigLoader.js';
-import { truncatePercent } from '../utils/Percent.js';
+import { percentLabel } from '../utils/Percent.js';
 import boosterManager, { buildCollectionTimestamp } from './BoosterManager.js';
 import { announceUnreleasedSets, splitSetsByRelease } from './SetSchedule.js';
 import miningManager from './MiningManager.js';
@@ -705,7 +705,7 @@ export class TrophyManager {
               rarityKey: `trophy.rarity.${tier.rarity}`,
               owned,
               total,
-              percent: truncatePercent(percent / 100),
+              percent: percentLabel(percent / 100),
               target: tier.target,
             },
             progress: tier.target > 0 ? Math.min(percent / tier.target, 1) : 1,

@@ -86,7 +86,8 @@ const DEFAULT_CONFIG = {
     fadeOutMs: 750,
     boosterFloatMs: 4500,
   },
-  spinStepPerFrame: 0.012,
+  // Negative: the overlay turns the pack the same way as the game. 0.0096 is 20 % slower.
+  spinStepPerFrame: -0.0096,
   easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)',
   sound: {
     enabled: true,
@@ -129,6 +130,47 @@ function straightenBackPanel(geometry) {
     flipped += 1;
   }
   if (flipped === 0) return false;
+  uv.needsUpdate = true;
+  return true;
+}
+
+/**
+ * Turns the artwork of a geometry upright, inside its own UV rectangle.
+ *
+ * The `.glb` maps the texture a half turn away from the geometry: the V axis decreases as the pack
+ * goes up, so half of the image lands at the bottom. A 180° turn of the UVs about the centre of
+ * their bounding box puts the artwork back the right way up without moving a single vertex: the
+ * pack keeps the top and the bottom it was modelled with.
+ *
+ * Duplicated from `js/UI/components/Booster3DRenderer.js` on purpose: the overlay imports nothing
+ * from the application.
+ *
+ * @param {object} geometry - Geometry of a mesh of the booster.
+ * @returns {boolean} True when the UVs were corrected.
+ */
+function uprightTextureUvs(geometry) {
+  const uv = geometry?.getAttribute?.('uv');
+  if (!uv || uv.count === 0) return false;
+
+  let minU = Number.POSITIVE_INFINITY;
+  let maxU = Number.NEGATIVE_INFINITY;
+  let minV = Number.POSITIVE_INFINITY;
+  let maxV = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < uv.count; index += 1) {
+    const u = uv.getX(index);
+    const v = uv.getY(index);
+    if (u < minU) minU = u;
+    if (u > maxU) maxU = u;
+    if (v < minV) minV = v;
+    if (v > maxV) maxV = v;
+  }
+  if (!Number.isFinite(minU) || !Number.isFinite(minV)) return false;
+
+  const centerU = (minU + maxU) / 2;
+  const centerV = (minV + maxV) / 2;
+  for (let index = 0; index < uv.count; index += 1) {
+    uv.setXY(index, 2 * centerU - uv.getX(index), 2 * centerV - uv.getY(index));
+  }
   uv.needsUpdate = true;
   return true;
 }
@@ -514,14 +556,19 @@ class BoosterOverlay {
       this.boosterContainer.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-      camera.position.set(0, 0.15, 3.1);
+      // Same long-lens framing as the game scene: 3.1 at 38° showed the pack with a strong
+      // perspective, so a flat pack appeared to swing sideways while it spun (the near edge is drawn
+      // wider than the far edge at 45°). Pulling the camera back and narrowing the lens keeps the
+      // framing identical and halves that sway; the y offset is scaled with the distance so the pack
+      // keeps its place in the frame.
+      const camera = new THREE.PerspectiveCamera(18.4, width / height, 0.1, 100);
+      camera.position.set(0, 0.32, 6.6);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
       keyLight.position.set(2, 3, 4);
       scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.85);
       rimLight.position.set(-3, -1, -2);
       scene.add(rimLight);
 
@@ -535,6 +582,12 @@ class BoosterOverlay {
       gltf.scene.rotation.set(Math.PI / 2, (3 * Math.PI) / 2, 0);
       const box = new THREE.Box3().setFromObject(gltf.scene);
       gltf.scene.position.sub(box.getCenter(new THREE.Vector3()));
+      // Same texture correction as the game scene: the UV map stores the artwork a half turn away
+      // from the geometry, so the UVs (not the mesh) are turned back, and the pack keeps the top and
+      // the bottom it was modelled with.
+      gltf.scene.traverse((child) => {
+        if (child.isMesh) uprightTextureUvs(child.geometry);
+      });
       // The back panel is unwrapped mirrored (see `straightenBackPanel`): only corrected when the
       // revamp switch is on, exactly like the game scene.
       if (REWAMP_TEXTURE_PLACEMENT) {

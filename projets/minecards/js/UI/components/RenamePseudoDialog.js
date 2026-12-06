@@ -41,14 +41,17 @@ import socialManager, {
   SocialError,
   getSocialErrorMessageKey,
 } from '../../business/SocialManager.js';
+import Modal from './Modal.js';
 
-export class RenamePseudoDialog {
+export class RenamePseudoDialog extends Modal {
   /**
    * @param {Document|HTMLElement} [rootElement=document] - Where the markup is looked up. Kept
    *   injectable so the dialog can be built from a fragment in a test page.
    */
   constructor(rootElement = typeof document === 'undefined' ? null : document) {
-    this.root = rootElement;
+    super('RenamePseudoDialog');
+    /** @type {Document|HTMLElement|null} Where the markup is looked up (`Modal` owns `root`). */
+    this.rootElement = rootElement;
     /** @type {HTMLElement|null} */
     this.modal = null;
     /** @type {HTMLElement|null} */
@@ -73,6 +76,8 @@ export class RenamePseudoDialog {
     this.onCancel = null;
     /** @type {'taken'|'reserved'} */
     this.reason = 'taken';
+    /** @type {boolean} True when the dialog was dismissed instead of confirmed. */
+    this.cancelled = false;
   }
 
   /**
@@ -86,9 +91,9 @@ export class RenamePseudoDialog {
    */
   bind() {
     if (this.isBound) return true;
-    if (!this.root || typeof this.root.querySelector !== 'function') return false;
+    if (!this.rootElement || typeof this.rootElement.querySelector !== 'function') return false;
 
-    this.modal = this.root.querySelector('[data-rename-pseudo-modal]');
+    this.modal = this.rootElement.querySelector('[data-rename-pseudo-modal]');
     if (!this.modal) return false;
 
     const query = (selector) => this.modal.querySelector(selector);
@@ -120,13 +125,12 @@ export class RenamePseudoDialog {
     [...this.cancelButtons, ...this.closeButtons].forEach((button) => {
       button.addEventListener('click', () => this.close());
     });
-    this.modal.addEventListener('click', (event) => {
-      if (event.target === this.modal) this.close();
-    });
     this.input.addEventListener('input', () => this.setError(null));
-    this.root.addEventListener?.('keydown', (event) => {
-      if (event.key !== 'Escape' || !this.modal || this.modal.hidden) return;
-      this.close();
+    // The backdrop, `Escape`, the focus trap and the focus restore come from `Modal`: this
+    // dialog only says which box is its overlay and which one is its dialog.
+    this.attach({
+      root: this.modal,
+      dialog: this.modal.querySelector('.modal__dialog') ?? this.modal,
     });
 
     this.isBound = true;
@@ -161,14 +165,14 @@ export class RenamePseudoDialog {
     // The field starts on the current pseudo: the player usually only needs to change one word,
     // and seeing the refused name is what tells them which account they are fighting for.
     this.input.value = '';
-    this.modal.hidden = false;
+    this.cancelled = false;
+    super.open({ initialFocus: this.input });
     try {
       const profile = await profileManager.getProfile();
       this.input.value = typeof profile?.name === 'string' ? profile.name : '';
     } catch (error) {
       console.warn('[RenamePseudoDialog] The current pseudo could not be read.', error);
     }
-    this.input.focus();
     this.input.select();
   }
 
@@ -228,11 +232,26 @@ export class RenamePseudoDialog {
    * @returns {void}
    */
   finish() {
-    if (!this.modal) return;
-    this.modal.hidden = true;
+    if (!this.isOpen()) return;
+    this.cancelled = false;
+    super.close();
+  }
+
+  /**
+   * Reports an abandoned publication once the dialog is hidden.
+   *
+   * A retry that succeeded cleared `cancelled`, so only a real dismissal calls `onCancel`.
+   *
+   * @returns {void}
+   */
+  handleClose() {
     this.setError(null);
+    this.setBusy(false);
+    const cancel = this.cancelled ? this.onCancel : null;
+    this.cancelled = false;
     this.onConfirm = null;
     this.onCancel = null;
+    if (cancel) cancel();
   }
 
   /**
@@ -241,10 +260,9 @@ export class RenamePseudoDialog {
    * @returns {void}
    */
   close() {
-    if (!this.modal || this.modal.hidden) return;
-    const cancel = this.onCancel;
-    this.finish();
-    if (cancel) cancel();
+    if (!this.isOpen()) return;
+    this.cancelled = true;
+    super.close();
   }
 
   /**

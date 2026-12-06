@@ -115,7 +115,7 @@
 }
 
 .profile-card-root .rarity-super-rare {
-  --rarity-border: #a855f7;
+  --rarity-border: var(--color-rarity-super);
   --rarity-glow: rgba(168, 85, 247, 0.45);
   --rarity-badge-bg: rgba(30, 10, 40, 0.8);
   --rarity-text-color: #f3e8ff;
@@ -204,7 +204,7 @@
 
 /* Unique: burnt orange and the same repeating diamond-flower lattice as the two card makers. */
 .profile-card-root .rarity-unique {
-  --rarity-border: #c25700;
+  --rarity-border: var(--color-rarity-unique);
   --rarity-glow: rgba(194, 87, 0, 0.72);
   --rarity-badge-bg: rgba(34, 14, 0, 0.92);
   --rarity-text-color: #ffe9cf;

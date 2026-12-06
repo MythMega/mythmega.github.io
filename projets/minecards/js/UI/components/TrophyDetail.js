@@ -23,7 +23,7 @@ import {
 } from '../../business/TrophyManager.js';
 import { TitleManager } from '../../business/TitleManager.js';
 import { applyCardGlow } from '../../utils/Shine.js';
-import { truncatePercent } from '../../utils/Percent.js';
+import { percentLabel, truncatePercent } from '../../utils/Percent.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 
 /** Icon of the "pin this trophy" action. */
@@ -250,7 +250,8 @@ export class TrophyDetail {
    * @returns {HTMLDivElement} The track, filled to the trophy progress.
    */
   static buildProgress(trophy, className = 'trophy__track') {
-    const percent = truncatePercent(TrophyManager.displayProgress(trophy));
+    const ratio = TrophyManager.displayProgress(trophy);
+    const percent = truncatePercent(ratio);
     const track = document.createElement('div');
     track.className = className;
     const fill = document.createElement('div');
@@ -260,6 +261,10 @@ export class TrophyDetail {
     fill.setAttribute('aria-valuemin', '0');
     fill.setAttribute('aria-valuemax', '100');
     fill.setAttribute('aria-valuenow', String(percent));
+    // A started medal under one percent is drawn empty (the width is truncated) but reads "< 1 %"
+    // on its tile: the bar announces the same label instead of a bare zero.
+    fill.setAttribute('aria-valuetext',
+      i18n.t('percent.value', { percent: percentLabel(ratio) }));
     fill.setAttribute('aria-label', TrophyDetail.trophyTitle(trophy));
     track.appendChild(fill);
     return track;

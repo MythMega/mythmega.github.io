@@ -15,7 +15,9 @@ import {
   NotificationCenter,
   NOTIFICATION_TYPES,
   NOTIFICATION_VARIANTS,
+  notificationCenter,
 } from '../../js/UI/components/NotificationCenter.js';
+import { setFocusMode } from '../../js/utils/FocusMode.js';
 
 /**
  * Builds a center whose queue can be inspected without a DOM.
@@ -82,4 +84,46 @@ test('an item without a merge key never folds into another one', () => {
 
   assert.equal(center.getQueuedCount(), 2);
   assert.equal(center.queue[1].title, 'Titre B');
+});
+
+test('a paused queue keeps what arrives and does not paint it', async () => {
+  const center = new NotificationCenter();
+  center.setPaused(true);
+  center.push({ type: NOTIFICATION_TYPES.EXPERIENCE, title: 'Trophée obtenu' });
+
+  // `push` schedules a microtask: the real `showNext()` must leave the queue untouched.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(center.isPaused(), true);
+  assert.equal(center.getQueuedCount(), 1);
+  assert.equal(center.current, null);
+
+  let resumed = 0;
+  center.showNext = () => {
+    resumed += 1;
+  };
+  center.setPaused(false);
+  assert.equal(center.isPaused(), false);
+  assert.equal(resumed, 1, 'resuming must ask for the next notification');
+});
+
+test('focus mode pauses the shared notification queue and resumes it', () => {
+  const previousDocument = globalThis.document;
+  const previousPaused = notificationCenter.isPaused();
+  globalThis.document = {
+    body: { classList: { toggle: () => {} } },
+  };
+  try {
+    setFocusMode(true);
+    assert.equal(notificationCenter.isPaused(), true);
+    // Pausing twice is harmless: several views may clear the same ritual state.
+    setFocusMode(true);
+    assert.equal(notificationCenter.isPaused(), true);
+
+    setFocusMode(false);
+    assert.equal(notificationCenter.isPaused(), false);
+  } finally {
+    notificationCenter.setPaused(previousPaused);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });

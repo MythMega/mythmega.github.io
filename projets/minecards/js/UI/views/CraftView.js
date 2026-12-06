@@ -29,7 +29,7 @@
  * the grid and the ingredient line already say how to make it) and its ingredients.
  */
 
-import eventBus, { EVENTS } from '../../utils/EventBus.js';
+import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import miningManager, { MINING_ERRORS } from '../../business/MiningManager.js';
 import enderPearlManager, { PEARL_ITEM_ID } from '../../business/EnderPearlManager.js';
@@ -43,6 +43,7 @@ import craftManager, {
   getCraftErrorMessageKey,
   trimCraftGrid,
 } from '../../business/CraftManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="craft"` in `index.html`. */
 export const CRAFT_VIEW_NAME = 'craft';
@@ -50,11 +51,12 @@ export const CRAFT_VIEW_NAME = 'craft';
 /** Slots of the hotbar left to the resources: the last two belong to the crafted items. */
 const CRAFT_HOTBAR_RESOURCE_SLOTS = CRAFT_GRID_SLOTS - 2;
 
-export class CraftView {
+export class CraftView extends View {
   /**
    * @param {HTMLElement} rootElement - The crafting `<section>` (`[data-view="craft"]`).
    */
   constructor(rootElement) {
+    super('CraftView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('CraftView requires the craft section element.');
     }
@@ -88,31 +90,12 @@ export class CraftView {
     /** @type {object|null} Recipe the current grid satisfies. */
     this.matched = null;
 
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
     /** @type {boolean} True when a reload was asked for while one was already running. */
     this.reloadPending = false;
     /** @type {boolean} True while a craft is being committed. */
     this.isCrafting = false;
-
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[CraftView]', ...args);
   }
 
   /**
@@ -122,7 +105,7 @@ export class CraftView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-craft-feedback]', this.feedbackElement],
       ['[data-craft-grid]', this.gridElement],
       ['[data-craft-hotbar]', this.hotbarElement],
@@ -132,26 +115,7 @@ export class CraftView {
       ['[data-craft-book]', this.bookModal],
       ['[data-craft-book-list]', this.bookListElement],
       ['[data-craft-book-close]', this.bookCloseButton],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`CraftView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -197,36 +161,26 @@ export class CraftView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.VIEW_CHANGED, ({ view }) => {
-        this.isActive = view === CRAFT_VIEW_NAME;
-        if (this.isActive) void this.refresh();
-        else this.closeBook();
-      })
-    );
+    this.subscribe(EVENTS.VIEW_CHANGED, ({ view }) => {
+      this.isActive = view === CRAFT_VIEW_NAME;
+      if (this.isActive) void this.refresh();
+      else this.closeBook();
+    });
     // The mine feeds the hotbar and a craft feeds the pearls back: both repaint the page while it
     // is displayed (the activation of the view reloads it anyway).
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.MINING_UPDATED, () => {
-        if (this.isActive) void this.refresh();
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.PEARLS_UPDATED, () => {
-        if (this.isActive) void this.refresh();
-      })
-    );
+    this.subscribe(EVENTS.MINING_UPDATED, () => {
+      if (this.isActive) void this.refresh();
+    });
+    this.subscribe(EVENTS.PEARLS_UPDATED, () => {
+      if (this.isActive) void this.refresh();
+    });
     // The Golden Pickaxe has its own hotbar slot: a pickaxe gained or spent must show up at once.
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.GOLDEN_PICKAXES_UPDATED, () => {
-        if (this.isActive) void this.refresh();
-      })
-    );
-    this.unsubscribers.push(
-      eventBus.on(EVENTS.LANG_CHANGED, () => {
-        if (this.isActive) this.renderAll();
-      })
-    );
+    this.subscribe(EVENTS.GOLDEN_PICKAXES_UPDATED, () => {
+      if (this.isActive) void this.refresh();
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => {
+      if (this.isActive) this.renderAll();
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -757,16 +711,10 @@ export class CraftView {
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.slots = new Array(CRAFT_GRID_SLOTS).fill(null);
     this.held = null;
     this.matched = null;
-    this.isInitialized = false;
   }
 }
 

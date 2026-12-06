@@ -120,6 +120,7 @@ import { TROPHIES_VIEW_NAME } from './TrophiesView.js';
 import Toast from '../components/Toast.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
+import View from './View.js';
 
 /** View name, matching `data-view="profile"` in `index.html`. */
 export const PROFILE_VIEW_NAME = 'profile';
@@ -134,7 +135,7 @@ export const PROFILE_VIEW_NAME = 'profile';
  */
 const TEST_ACCOUNT_MARKER = 'TESTUSERBDD';
 
-export class ProfileView {
+export class ProfileView extends View {
   /**
    * @param {HTMLElement} rootElement - The profile `<section>`.
    * @param {object} [options] - View options.
@@ -142,6 +143,7 @@ export class ProfileView {
    *   switch view (the router belongs to `app.js`, which passes its `show()`).
    */
   constructor(rootElement, { onNavigate = null } = {}) {
+    super('ProfileView');
     if (!rootElement || typeof rootElement.querySelector !== 'function') {
       throw new TypeError('ProfileView requires the profile section element.');
     }
@@ -368,27 +370,8 @@ export class ProfileView {
     this.hasLegacyAvatar = false;
     /** @type {boolean} True while a save is running (guards double submissions). */
     this.isSaving = false;
-    /** @type {boolean} True once `init()` bound everything. */
-    this.isInitialized = false;
-    /** @type {boolean} True when the view is the active one. */
-    this.isActive = false;
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
-
-    /** @type {Array<{target: EventTarget, type: string, handler: EventListener}>} */
-    this.bindings = [];
-    /** @type {Function[]} */
-    this.unsubscribers = [];
-  }
-
-  /**
-   * Logs with the view prefix.
-   *
-   * @param {...unknown} args - Values forwarded to `console.info`.
-   * @returns {void}
-   */
-  log(...args) {
-    console.info('[ProfileView]', ...args);
   }
 
   /**
@@ -398,7 +381,7 @@ export class ProfileView {
    * @throws {Error} When a required element is missing from `index.html`.
    */
   assertMarkup() {
-    const missing = [
+    this.requireMarkup([
       ['[data-profile-edit-name]', this.nameEditButton],
       ['[data-profile-edit-title]', this.titleEditButton],
       ['[data-profile-edit-icon]', this.iconEditButton],
@@ -462,26 +445,7 @@ export class ProfileView {
       ['[data-profile-stats]', this.statsButton],
       ['[data-profile-trophies]', this.trophiesButton],
       ['[data-profile-titles]', this.titlesButton],
-    ]
-      .filter(([, element]) => !element)
-      .map(([selector]) => selector);
-
-    if (missing.length > 0) {
-      throw new Error(`ProfileView markup is incomplete, missing: ${missing.join(', ')}.`);
-    }
-  }
-
-  /**
-   * Registers a listener and remembers it for `destroy()`.
-   *
-   * @param {EventTarget} target - Event target.
-   * @param {string} type - Event type.
-   * @param {EventListener} handler - Listener.
-   * @returns {void}
-   */
-  listen(target, type, handler) {
-    target.addEventListener(type, handler);
-    this.bindings.push({ target, type, handler });
+    ]);
   }
 
   /**
@@ -797,42 +761,42 @@ export class ProfileView {
    * @returns {void}
    */
   subscribeToEvents() {
-    this.unsubscribers.push(eventBus.on(EVENTS.VIEW_CHANGED, (payload) => {
+    this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
       if (!payload || typeof payload.view !== 'string') return;
       if (payload.view === PROFILE_VIEW_NAME) {
         this.handleViewActivated();
       } else if (payload.previousView === PROFILE_VIEW_NAME) {
         this.handleViewDeactivated();
       }
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged()));
-    this.unsubscribers.push(eventBus.on(EVENTS.TROPHY_UNLOCKED, () => this.handleTrophyUnlocked()));
-    this.unsubscribers.push(eventBus.on(EVENTS.TITLE_UNLOCKED, () => this.handleTitleUnlocked()));
-    this.unsubscribers.push(eventBus.on(EVENTS.EXPERIENCE_UPDATED, (payload) => {
+    });
+    this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
+    this.subscribe(EVENTS.TROPHY_UNLOCKED, () => this.handleTrophyUnlocked());
+    this.subscribe(EVENTS.TITLE_UNLOCKED, () => this.handleTitleUnlocked());
+    this.subscribe(EVENTS.EXPERIENCE_UPDATED, (payload) => {
       if (payload?.level) this.renderLevel(payload.level);
-    }));
+    });
     // A profile change (a new title, another avatar, a pin) redraws the card: it is a picture of
     // the account, so it must never show what the page next to it no longer says.
-    this.unsubscribers.push(eventBus.on(EVENTS.PROFILE_UPDATED, (payload) => {
+    this.subscribe(EVENTS.PROFILE_UPDATED, (payload) => {
       if (payload?.profile) this.profile = payload.profile;
       void this.renderProfileCard();
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.FAVORITES_UPDATED, (payload) => {
+    });
+    this.subscribe(EVENTS.FAVORITES_UPDATED, (payload) => {
       if (!Array.isArray(payload?.favorites)) return;
       this.profile = { ...this.profile, favorites: payload.favorites };
       void this.renderFavorites(this.profile);
       // The card borrows its illustration from one of the favourites.
       void this.renderProfileCard();
-    }));
+    });
     // A feature bought from another tab (or another screen, later) unlocks its switch here too.
-    this.unsubscribers.push(eventBus.on(EVENTS.FEATURE_UNLOCKED, () => {
+    this.subscribe(EVENTS.FEATURE_UNLOCKED, () => {
       if (this.isInitialized && !this.isLoading) void this.reload();
-    }));
-    this.unsubscribers.push(eventBus.on(EVENTS.BOOSTER_OPENED, () => {
+    });
+    this.subscribe(EVENTS.BOOSTER_OPENED, () => {
       // An opening adds cards: the level, the counters and the trophies all move.
       if (this.isInitialized && !this.isLoading) void this.reload();
-    }));
+    });
     this.log('Event subscriptions registered.');
   }
 
@@ -4302,16 +4266,12 @@ export class ProfileView {
   }
 
   /**
-   * Removes every listener.
+   * Releases the components and the data this screen holds; the listeners and the subscriptions
+   * are unwound by `View.destroy()`.
    *
    * @returns {void}
    */
-  destroy() {
-    this.log('Destroying the view.');
-    this.bindings.forEach(({ target, type, handler }) => target.removeEventListener(type, handler));
-    this.bindings = [];
-    this.unsubscribers.forEach((unsubscribe) => unsubscribe());
-    this.unsubscribers = [];
+  cleanup() {
     this.profileCard?.destroy();
     this.profileCard = null;
     Object.values(this.buyPreviewCards).forEach((card) => card?.destroy());
@@ -4322,7 +4282,6 @@ export class ProfileView {
     this.entriesByKey = new Map();
     this.sets = new Map();
     this.icons = null;
-    this.isInitialized = false;
   }
 }
 

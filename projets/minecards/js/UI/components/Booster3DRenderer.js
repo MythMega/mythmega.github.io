@@ -121,6 +121,26 @@ void fetchBinary(DEFAULT_MODEL_PATH).catch(() => {});
 /** Radians added per pixel of horizontal drag. */
 const DRAG_ROTATION_SPEED = 0.01;
 
+/**
+ * Idle rotation of the booster, in radians per frame.
+ *
+ * Negative on purpose: the pack turns the other way round. `0.0032` is 20 % slower than the former
+ * `0.004`, which is what makes the slow showcase turn read as a display rather than a spinner.
+ */
+const AUTO_SPIN_SPEED = -0.0032;
+
+/**
+ * Time constant of the inertia left by a flick, in seconds.
+ *
+ * The inertia is expressed in radians per SECOND, so it glides the same way whatever the refresh
+ * rate of the screen. It decays exponentially towards zero, which is what lets the booster pick the
+ * automatic rotation back up smoothly instead of stopping dead or snapping to it.
+ */
+const INERTIA_TIME_CONSTANT_S = 0.35;
+
+/** Ceiling of the angular velocity a flick can hand over, in radians per second. */
+const MAX_DRAG_VELOCITY = 12;
+
 /** Upward swipe distance (pixels) that opens the booster. */
 const SWIPE_THRESHOLD_PX = 60;
 
@@ -131,13 +151,22 @@ const TAP_MAX_MOVEMENT_PX = 14;
 /**
  * Distance of the camera from the booster, i.e. how much the model is zoomed out.
  *
- * Stood upright, the model measured 2.51 units tall while this camera (40 degrees of vertical field
- * of view) shows 2.56 units at the distance it used to sit at: the booster touched the top and
- * bottom edges of the stage. `4.2` shows about 3.06 units, i.e. a margin of roughly 9 % above and
- * below the pack. The value also covers the 10 % taller (and 10 % narrower) viewport of
- * `css/components/booster-3d.css`.
+ * Stood upright, the model measured 2.51 units tall and the stage shows about 3.06 units, i.e. a
+ * margin of roughly 9 % above and below the pack (the 10 % taller, 10 % narrower viewport of
+ * `css/components/booster-3d.css` is covered).
+ *
+ * The DISTANCE and the field of view are chosen together: `4.2` at 40° gave exactly that framing,
+ * but such a wide lens made a flat pack swing sideways while it spun. The near edge of the pack is
+ * closer to the camera at 45°, so perspective draws it wider than the far edge, and the silhouette
+ * of a perfectly centred model slides left and right (measured: ±0.046 of the stage width).
+ * Pulling the camera back to `9` and narrowing the field of view to `CAMERA_FOV` keeps the very
+ * same framing (2 × 4.2 × tan 20° ≈ 3.06 units tall) while halving that sway to ±0.0215: the
+ * booster turns in place instead of appearing to drift.
  */
-const CAMERA_DISTANCE = 4.2;
+const CAMERA_DISTANCE = 9;
+
+/** Vertical field of view that keeps the framing of the old 4.2 / 40° camera at `CAMERA_DISTANCE`. */
+const CAMERA_FOV = (2 * Math.atan((4.2 * Math.tan(Math.PI / 9)) / CAMERA_DISTANCE) * 180) / Math.PI;
 
 /* ------------------------------------------------------------------------------------------------
  * LIGHTING / MATERIALS
@@ -158,13 +187,13 @@ const CAMERA_DISTANCE = 4.2;
  */
 export const DEFAULT_RENDER_SETTINGS = Object.freeze({
   id: 'classic',
-  exposure: 0.94,
-  environmentIntensity: 0.9,
-  ambient: 1.1,
-  key: 1.5,
-  rim: 0.9,
-  front: 0.25,
-  hemisphere: 0.4,
+  exposure: 1.1,
+  environmentIntensity: 1,
+  ambient: 1.45,
+  key: 1.65,
+  rim: 1,
+  front: 0.4,
+  hemisphere: 0.6,
   metalness: 0.25,
   roughness: 0.55,
   clearcoat: 0,
@@ -206,6 +235,49 @@ function straightenBackPanel(geometry) {
 }
 
 /**
+ * Turns the artwork of a geometry upright, inside its own UV rectangle.
+ *
+ * The `.glb` maps the texture a half turn away from the geometry: the V axis decreases as the pack
+ * goes up, so half of the image lands at the bottom. A 180° turn of the UVs about the centre of
+ * their bounding box puts the artwork back the right way up without moving a single vertex: the
+ * pack keeps the top and the bottom it was modelled with, which is what the artwork of the sets
+ * (sky above, ground below) expects.
+ *
+ * @param {object} geometry - Geometry of a mesh of the booster.
+ * @returns {boolean} True when the UVs were corrected.
+ */
+function uprightTextureUvs(geometry) {
+  const uv = geometry?.getAttribute?.('uv');
+  if (!uv || uv.count === 0) return false;
+
+  let minU = Number.POSITIVE_INFINITY;
+  let maxU = Number.NEGATIVE_INFINITY;
+  let minV = Number.POSITIVE_INFINITY;
+  let maxV = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < uv.count; index += 1) {
+    const u = uv.getX(index);
+    const v = uv.getY(index);
+    if (u < minU) minU = u;
+    if (u > maxU) maxU = u;
+    if (v < minV) minV = v;
+    if (v > maxV) maxV = v;
+  }
+  if (!Number.isFinite(minU) || !Number.isFinite(minV)) return false;
+
+  const centerU = (minU + maxU) / 2;
+  const centerV = (minV + maxV) / 2;
+  for (let index = 0; index < uv.count; index += 1) {
+    uv.setXY(
+      index,
+      2 * centerU - uv.getX(index),
+      2 * centerV - uv.getY(index)
+    );
+  }
+  uv.needsUpdate = true;
+  return true;
+}
+
+/**
  * Properties never copied when a standard material is converted to a physical one.
  *
  * They belong to the object identity of the material (`uuid`, `id`, `version`), to its compiled
@@ -232,8 +304,11 @@ export class Booster3DRenderer {
    * @param {() => void|null} [options.onOpenRequest=null] - Called once when the player opens it.
    * @param {() => void|null} [options.onOpenStart=null] - Called as the tear starts (the scene of
    *   the "explosive" mode uses it to fire its comic burst at the exact moment of the blast).
-   * @param {boolean} [options.interactive=true] - False for a preview: no drag, no tap and no tear,
-   *   so the booster merely turns on its own while the player picks an extension.
+   * @param {boolean} [options.interactive=true] - False for a scene that can never be opened: no
+   *   tap, no upward swipe and no tear (see `draggable` for the rotation).
+   * @param {boolean|null} [options.draggable=null] - Whether the player can hold the booster to stop
+   *   it and turn it with the pointer. Defaults to `interactive`; a preview passes `true` with
+   *   `interactive: false` to be turned by hand without being opened.
    * @param {object|null} [options.renderSettings=null] - Lighting/material recipe of the active
    *   render mode (see `BoosterRenderManager`); the classic recipe is used when omitted.
  * @param {boolean} [options.rewampTexturePlacement=false] - Applies the back-panel correction of
@@ -249,6 +324,7 @@ export class Booster3DRenderer {
     onOpenStart = null,
     onUnavailable = null,
     interactive = true,
+    draggable = null,
     renderSettings = null,
     rewampTexturePlacement = false,
     label = 'booster',
@@ -264,6 +340,8 @@ export class Booster3DRenderer {
     this.onOpenStart = onOpenStart;
     this.onUnavailable = onUnavailable;
     this.interactive = interactive !== false;
+    /** @type {boolean} Whether holding the booster pauses it and lets the pointer turn it. */
+    this.draggable = draggable === null ? this.interactive : draggable === true;
     /** @type {boolean} Whether the back panel is unwrapped for a readable artwork. */
     this.rewampTexturePlacement = rewampTexturePlacement === true;
     this.label = label;
@@ -309,6 +387,14 @@ export class Booster3DRenderer {
     this.pointerStartTime = 0;
     /** @type {number} Accumulated horizontal drag. */
     this.dragOffset = 0;
+    /** @type {boolean} True while the player holds the booster: the automatic spin is paused. */
+    this.isDragging = false;
+    /** @type {number} Angular velocity of the drag, in radians per frame. */
+    this.dragVelocity = 0;
+    /** @type {number} Timestamp of the previous pointermove, used to measure the flick. */
+    this.lastPointerTime = 0;
+    /** @type {number} Timestamp of the previous frame, used to integrate the drag inertia. */
+    this.lastFrameTime = 0;
     /** @type {number} Current angular velocity used for the inertia. */
     this.spinVelocity = 0;
     /** @type {number} Elapsed time of the tear animation. */
@@ -439,7 +525,7 @@ export class Booster3DRenderer {
     this.renderer.domElement.addEventListener('webglcontextlost', this.handleContextLostBound, false);
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
     // No vertical offset: the model is now centred on its own origin, so the camera has to look at
     // that origin for the booster to sit in the middle of the stage. The former `y: 0.2` framed the
     // off-centre model and pushed the centred one toward the bottom edge.
@@ -789,6 +875,19 @@ export class Booster3DRenderer {
     const box = new THREE.Box3().setFromObject(this.model);
     this.model.position.sub(box.getCenter(new THREE.Vector3()));
 
+    // The UV map of the `.glb` stores the artwork a half turn away from the geometry: every face
+    // reads the texture upside down (measured: the V axis decreases as the pack goes up, on the
+    // two panels AND on the sides). The correction is therefore on the UVs, not on the object: the
+    // half turn is applied inside each face's own UV rectangle, so the artwork becomes upright
+    // while the pack keeps the top and the bottom the model was built with. Rotating the whole
+    // mesh would fix the letters but stand the pack on its head, which the artwork of every set
+    // (sky, portal, ground) would then contradict.
+    let uprightMeshes = 0;
+    this.model.traverse((child) => {
+      if (child.isMesh && uprightTextureUvs(child.geometry)) uprightMeshes += 1;
+    });
+    if (uprightMeshes > 0) this.log(`Texture UVs straightened on ${uprightMeshes} mesh(es).`);
+
     this.pivot.add(this.model);
     this.log(`Model loaded (${meshCount} mesh(es)).`);
   }
@@ -909,7 +1008,7 @@ export class Booster3DRenderer {
     if (this.isRunning) return;
 
     this.isRunning = true;
-    if (this.interactive) {
+    if (this.draggable) {
       this.bindInteractions();
     }
     this.resizeObserver?.observe(this.container);
@@ -931,6 +1030,9 @@ export class Booster3DRenderer {
       this.log('Render loop stopped.');
     }
     this.isRunning = false;
+    // A drag cannot survive the loop: the next `start()` must resume the automatic spin.
+    this.isDragging = false;
+    this.dragVelocity = 0;
     this.unbindInteractions();
   }
 
@@ -952,6 +1054,12 @@ export class Booster3DRenderer {
     if (!this.isRunning) return;
 
     const delta = 1 / 60;
+    // Real duration of the frame, used by the drag inertia only: a flick must glide the same way on
+    // a 60 Hz and a 165 Hz screen. Clamped so a tab left in the background cannot fling the booster
+    // when it comes back.
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - (this.lastFrameTime || now)) / 1000);
+    this.lastFrameTime = now;
     if (this.isTearing) {
       this.tearElapsed += delta * 1000;
       const progress = Math.min(1, this.tearElapsed / this.tearDurationMs);
@@ -967,11 +1075,13 @@ export class Booster3DRenderer {
         }
         return;
       }
-    } else {
-      // Idle: slow automatic rotation plus the inertia of the last drag.
-      this.pivot.rotation.y += this.spinVelocity + 0.004;
-      this.spinVelocity *= 0.94;
-      if (Math.abs(this.spinVelocity) < 0.0005) {
+    } else if (!this.isDragging) {
+      // Idle: the automatic rotation plus the inertia of the last drag. The inertia is a real
+      // angular velocity, so it is applied over the frame's own duration and decays towards zero:
+      // the booster picks its own speed back up smoothly, whatever the flick was.
+      this.pivot.rotation.y += AUTO_SPIN_SPEED + this.spinVelocity * dt;
+      this.spinVelocity *= Math.exp(-dt / INERTIA_TIME_CONSTANT_S);
+      if (Math.abs(this.spinVelocity) < 0.01) {
         this.spinVelocity = 0;
       }
     }
@@ -1196,8 +1306,17 @@ export class Booster3DRenderer {
   handlePointerDown(event) {
     if (!this.isRunning || this.isTearing) return;
     this.pointerStart = { x: event.clientX, y: event.clientY };
+    // Kept untouched while dragging: a tap is measured from here, not from the last pointermove,
+    // so releasing a real drag never opens the booster by mistake.
+    this.pointerOrigin = { x: event.clientX, y: event.clientY };
     this.pointerStartTime = performance.now();
     this.dragOffset = 0;
+    // Holding the booster stops it dead: from here the pack only follows the pointer, and the
+    // automatic spin is picked up again, through the inertia, once the pointer is released.
+    this.isDragging = true;
+    this.spinVelocity = 0;
+    this.dragVelocity = 0;
+    this.lastPointerTime = performance.now();
   }
 
   /**
@@ -1215,7 +1334,16 @@ export class Booster3DRenderer {
     this.pivot.rotation.x = Math.max(-0.6, Math.min(0.6, this.pivot.rotation.x + deltaY * 0.003));
 
     this.dragOffset += deltaX;
-    this.spinVelocity = deltaX * DRAG_ROTATION_SPEED * 0.08;
+    // Flick velocity, in radians per frame: the angular step divided by the time it took, smoothed
+    // so a single jittery event cannot throw the released booster across the stage.
+    const now = performance.now();
+    const elapsed = Math.max(8, now - (this.lastPointerTime || now));
+    const instant = (deltaX * DRAG_ROTATION_SPEED * 1000) / elapsed;
+    this.dragVelocity = Math.max(
+      -MAX_DRAG_VELOCITY,
+      Math.min(MAX_DRAG_VELOCITY, this.dragVelocity * 0.6 + instant * 0.4)
+    );
+    this.lastPointerTime = now;
     this.pointerStart = { x: event.clientX, y: event.clientY };
   }
 
@@ -1229,9 +1357,18 @@ export class Booster3DRenderer {
     if (!this.pointerStart) return;
 
     const duration = performance.now() - this.pointerStartTime;
-    const deltaX = event.clientX - this.pointerStart.x;
-    const deltaY = event.clientY - this.pointerStart.y;
+    const origin = this.pointerOrigin ?? this.pointerStart;
+    const deltaX = event.clientX - origin.x;
+    const deltaY = event.clientY - origin.y;
     this.pointerStart = null;
+    this.pointerOrigin = null;
+    // Released: the flick becomes the inertia, which decays towards the automatic spin.
+    this.isDragging = false;
+    this.spinVelocity = this.dragVelocity;
+    this.dragVelocity = 0;
+
+    // A preview can be turned but never opened: the gesture stops at the rotation.
+    if (!this.interactive) return;
 
     if (deltaY < -SWIPE_THRESHOLD_PX) {
       this.log('Upward swipe detected: opening the booster.');
@@ -1255,7 +1392,12 @@ export class Booster3DRenderer {
    * @returns {void}
    */
   handlePointerCancel() {
+    if (!this.pointerStart) return;
     this.pointerStart = null;
+    // The pointer left the stage mid-drag: the flick carries on with the inertia it had.
+    this.isDragging = false;
+    this.spinVelocity = this.dragVelocity;
+    this.dragVelocity = 0;
   }
 
   /**
@@ -1309,9 +1451,13 @@ export class Booster3DRenderer {
     this.openRequested = false;
     this.isTearing = false;
     this.spinVelocity = 0;
+    this.isDragging = false;
+    this.dragVelocity = 0;
     this.pointerStart = null;
     this.tearElapsed = 0;
     this.onOpenStart = onOpenStart;
+    // The preview could already be turned by hand; the opening stage adds the opening gestures.
+    this.draggable = true;
     this.onOpenRequest = onOpenRequest;
     this.resizeObserver?.observe(container);
     this.handleResize();

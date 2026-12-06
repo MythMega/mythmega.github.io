@@ -170,7 +170,7 @@ html[data-card-source='generate'] .card-shine:has(card-print) > .card-shine__gle
 }
 
 .profile-card-root .rarity-super-rare {
-  --rarity-border: var(--generated-rarity-3-color, #a855f7);
+  --rarity-border: var(--generated-rarity-3-color, var(--color-rarity-super));
   --rarity-accent: var(--generated-rarity-3-accent, #c084fc);
 }
 
@@ -185,7 +185,7 @@ html[data-card-source='generate'] .card-shine:has(card-print) > .card-shine__gle
 }
 
 .profile-card-root .rarity-unique {
-  --rarity-border: var(--generated-rarity-6-color, #c25700);
+  --rarity-border: var(--generated-rarity-6-color, var(--color-rarity-unique));
   --rarity-accent: var(--generated-rarity-6-accent, #e58a2e);
 }
 

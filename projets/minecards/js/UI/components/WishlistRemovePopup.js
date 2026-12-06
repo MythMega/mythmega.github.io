@@ -16,6 +16,7 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import Modal from './Modal.js';
 
 /** The three answers of the dialog. */
 export const WISHLIST_POPUP_ANSWERS = Object.freeze({
@@ -32,23 +33,18 @@ export const WISHLIST_POPUP_ANSWERS = Object.freeze({
  */
 export async function askWishlistRemoval({ cardName = '' } = {}) {
   return new Promise((resolve) => {
-    const overlay = document.createElement('div');
-    overlay.className = 'modal wishlist-popup';
-    overlay.dataset.wishlistPopup = '';
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'wishlist-popup-title');
+    // One dialog per question, built on the shared shell: it brings the backdrop, `Escape`, the
+    // focus trap and the focus restore, and it is removed from the page when the answer is given.
+    const modal = new Modal('WishlistRemovePopup');
+    const { dialog } = modal.buildShell({
+      className: 'wishlist-popup',
+      dataset: { wishlistPopup: '' },
+      labelledBy: 'wishlist-popup-title',
+    });
 
     // The cross is the "keep it" answer: every dialog of the game carries one in its header.
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'modal__close';
+    const closeButton = modal.buildCloseButton(i18n.t('social.detail.close'));
     closeButton.dataset.wishlistAnswer = WISHLIST_POPUP_ANSWERS.NO;
-    closeButton.setAttribute('aria-label', i18n.t('social.detail.close'));
-    closeButton.textContent = '×';
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -64,7 +60,6 @@ export async function askWishlistRemoval({ cardName = '' } = {}) {
     const actions = document.createElement('div');
     actions.className = 'modal__actions wishlist-popup__actions';
 
-    let closed = false;
     const options = [
       { answer: WISHLIST_POPUP_ANSWERS.NO, key: 'trade.wishlist.no', variant: 'ghost' },
       { answer: WISHLIST_POPUP_ANSWERS.ONCE, key: 'trade.wishlist.once', variant: 'primary' },
@@ -73,16 +68,13 @@ export async function askWishlistRemoval({ cardName = '' } = {}) {
     const buttons = [];
 
     const close = (answer) => {
-      if (closed) return;
-      closed = true;
-      document.removeEventListener('keydown', onKeyDown);
-      overlay.remove();
+      // `dispose()` hides the dialog (giving the focus back) and removes it from the page; a second
+      // click cannot happen, the buttons leave with it.
+      modal.dispose();
       resolve(answer);
     };
 
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') close(WISHLIST_POPUP_ANSWERS.NO);
-    };
+    modal.handleDismiss = () => close(WISHLIST_POPUP_ANSWERS.NO);
 
     options.forEach((option) => {
       const button = document.createElement('button');
@@ -95,18 +87,10 @@ export async function askWishlistRemoval({ cardName = '' } = {}) {
       actions.appendChild(button);
     });
 
-    closeButton.addEventListener('click', () => close(WISHLIST_POPUP_ANSWERS.NO));
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) close(WISHLIST_POPUP_ANSWERS.NO);
-    });
-    document.addEventListener('keydown', onKeyDown);
-
     dialog.append(closeButton, title, body, actions);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
 
     // The "keep it" answer takes the focus: the safe choice is the one a stray Enter picks.
-    buttons[0]?.focus();
+    modal.open({ initialFocus: buttons[0] });
   });
 }
 

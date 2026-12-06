@@ -1,0 +1,709 @@
+/**
+ * yearly-recap-image.js - renders the downloadable picture of a Block Recap.
+ *
+ * The page stays the source of truth: this module only turns the data it already has into a
+ * 1200x1500 PNG, so the exported picture always follows the selected year, the active language
+ * and the active tab. Every image is drawn with smoothing disabled, like the pixel art of the
+ * page, so an avatar never turns into a blurred rectangle.
+ */
+
+import i18n from './utils/I18n.js';
+import { getRarityLabel } from './classes/Card.js';
+
+/** Width of the exported picture, in pixels. */
+const WIDTH = 1200;
+
+/** Height of the exported picture, in pixels. */
+const HEIGHT = 1500;
+
+/** Margin kept around every block of the picture. */
+const PADDING = 72;
+
+/** Font stack shared by every text drawn in the picture. */
+const FONT = '"Segoe UI", system-ui, -apple-system, sans-serif';
+
+/** Palette of the exported picture. */
+const COLORS = Object.freeze({
+  backgroundTop: '#1a1230',
+  backgroundBottom: '#0b0b12',
+  text: '#f7f3ff',
+  muted: '#b7b7c8',
+  gold: '#ffcf6b',
+  orange: '#ff9d3c',
+  pink: '#ff6a9c',
+  purple: '#9d7bff',
+  panel: 'rgba(255, 255, 255, 0.055)',
+  panelBorder: 'rgba(255, 255, 255, 0.13)',
+  track: 'rgba(255, 255, 255, 0.09)',
+});
+
+/**
+ * Formats a counter for the active language.
+ *
+ * @param {unknown} value - Value to print.
+ * @returns {string} The formatted counter.
+ */
+function formatNumber(value) {
+  return new Intl.NumberFormat(i18n.getLang() || undefined).format(
+    Math.max(0, Math.trunc(Number(value) || 0))
+  );
+}
+
+/**
+ * Formats a UTC day for the active language.
+ *
+ * @param {string} day - `YYYY-MM-DD`.
+ * @returns {string} The readable day, or the raw day.
+ */
+function formatDay(day) {
+  const text = typeof day === 'string' ? day.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  try {
+    return i18n.formatUtcDay(text);
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * Formats the period printed under the title.
+ *
+ * @param {{from: string, to: string}|null|undefined} period - Covered period.
+ * @returns {string} The readable period, or an empty string.
+ */
+function formatPeriod(period) {
+  if (!period || !period.from || !period.to) return '';
+  if (period.from === period.to) {
+    return i18n.t('recap.period.single', { date: formatDay(period.from) });
+  }
+  return i18n.t('recap.period', {
+    from: formatDay(period.from),
+    to: formatDay(period.to),
+  });
+}
+
+/**
+ * Draws a rounded rectangle path.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {number} x - Left edge.
+ * @param {number} y - Top edge.
+ * @param {number} width - Rectangle width.
+ * @param {number} height - Rectangle height.
+ * @param {number} radius - Corner radius.
+ * @returns {void}
+ */
+function roundedRect(ctx, x, y, width, height, radius) {
+  const safe = Math.max(0, Math.min(radius, width / 2, height / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + safe, y);
+  ctx.lineTo(x + width - safe, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + safe);
+  ctx.lineTo(x + width, y + height - safe);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - safe, y + height);
+  ctx.lineTo(x + safe, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - safe);
+  ctx.lineTo(x, y + safe);
+  ctx.quadraticCurveTo(x, y, x + safe, y);
+  ctx.closePath();
+}
+
+/**
+ * Draws a translucent panel.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {number} x - Left edge.
+ * @param {number} y - Top edge.
+ * @param {number} width - Panel width.
+ * @param {number} height - Panel height.
+ * @param {number} [radius=20] - Corner radius.
+ * @returns {void}
+ */
+function drawPanel(ctx, x, y, width, height, radius = 20) {
+  roundedRect(ctx, x, y, width, height, radius);
+  ctx.fillStyle = COLORS.panel;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.panelBorder;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+/**
+ * Loads one image without ever rejecting the whole export.
+ *
+ * @param {string} source - Image source.
+ * @returns {Promise<HTMLImageElement|null>} The loaded image, or null.
+ */
+function loadImage(source) {
+  return new Promise((resolve) => {
+    if (typeof source !== 'string' || source.trim() === '') {
+      resolve(null);
+      return;
+    }
+    const image = new Image();
+    image.decoding = 'async';
+    if (/^https?:/i.test(source)) image.crossOrigin = 'anonymous';
+    image.addEventListener('load', () => resolve(image));
+    image.addEventListener('error', () => resolve(null));
+    image.src = source;
+  });
+}
+
+/**
+ * Draws the background of the picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @returns {void}
+ */
+function drawBackground(ctx) {
+  const background = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  background.addColorStop(0, COLORS.backgroundTop);
+  background.addColorStop(1, COLORS.backgroundBottom);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  [
+    { x: 120, y: 100, radius: 430, color: 'rgba(255, 176, 59, 0.18)' },
+    { x: 1020, y: 260, radius: 500, color: 'rgba(157, 123, 255, 0.18)' },
+    { x: 620, y: 1180, radius: 460, color: 'rgba(0, 224, 255, 0.08)' },
+  ].forEach(({ x, y, radius, color }) => {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  });
+}
+
+/**
+ * Draws a circular avatar with its level ring.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {HTMLImageElement|null} image - Avatar, or null to draw the initial.
+ * @param {{cx: number, cy: number, radius: number, progress: number, level: number|null,
+ *   name: string}} options - Placement and identity.
+ * @returns {void}
+ */
+function drawAvatar(ctx, image, { cx, cy, radius, progress, level, name }) {
+  const safeProgress = Math.max(0, Math.min(Number(progress) || 0, 1));
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+  ctx.lineWidth = 8;
+  ctx.stroke();
+
+  if (safeProgress > 0) {
+    const ring = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    ring.addColorStop(0, COLORS.gold);
+    ring.addColorStop(1, COLORS.orange);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * safeProgress);
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.imageSmoothingEnabled = false;
+  if (image) {
+    ctx.drawImage(image, cx - radius, cy - radius, radius * 2, radius * 2);
+  } else {
+    const fallback = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    fallback.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+    fallback.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
+    ctx.fillStyle = fallback;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `800 ${Math.round(radius * 0.95)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((name || '?').slice(0, 1).toUpperCase(), cx, cy + 3);
+  }
+  ctx.restore();
+
+  if (Number.isInteger(level) && level > 0) {
+    const bx = cx + radius * 0.68;
+    const by = cy + radius * 0.68;
+    ctx.beginPath();
+    ctx.arc(bx, by, 25, 0, Math.PI * 2);
+    ctx.fillStyle = '#1b1205';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.gold;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe6a7';
+    ctx.font = `800 20px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(level), bx, by + 1);
+  }
+}
+
+/**
+ * Draws the title block of the picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {{year: number, kicker: string, period: string}} options - Header content.
+ * @returns {void}
+ */
+function drawHeader(ctx, { year, kicker, period }) {
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `800 18px ${FONT}`;
+  ctx.fillText('MINECARDS', PADDING, 70);
+
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `800 68px ${FONT}`;
+  const title = i18n.t('recap.title');
+  ctx.fillText(title, PADDING, 148);
+  const titleWidth = ctx.measureText(title).width;
+  ctx.fillStyle = COLORS.gold;
+  ctx.fillText(String(year), PADDING + titleWidth + 18, 148);
+
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `700 18px ${FONT}`;
+  ctx.fillText(kicker.toUpperCase(), PADDING, 198);
+
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `500 22px ${FONT}`;
+  ctx.fillText(period, PADDING, 238);
+
+  const line = ctx.createLinearGradient(PADDING, 0, WIDTH - PADDING, 0);
+  line.addColorStop(0, 'rgba(255, 207, 107, 0.65)');
+  line.addColorStop(1, 'rgba(157, 123, 255, 0.05)');
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(PADDING, 270);
+  ctx.lineTo(WIDTH - PADDING, 270);
+  ctx.stroke();
+}
+
+/**
+ * Draws the player profile panel.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {{name: string, title: string, avatar: string, level: object|null}} profile - Identity.
+ * @returns {Promise<void>} Resolves once the panel is drawn.
+ */
+async function drawProfile(ctx, { name, title, avatar, level }) {
+  const x = PADDING;
+  const y = 310;
+  const width = WIDTH - PADDING * 2;
+  drawPanel(ctx, x, y, width, 230, 24);
+
+  const image = await loadImage(avatar);
+  drawAvatar(ctx, image, {
+    cx: x + 118,
+    cy: y + 115,
+    radius: 76,
+    progress: level?.progress ?? 0,
+    level: level?.level ?? null,
+    name,
+  });
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 15px ${FONT}`;
+  ctx.fillText(i18n.t('recap.profile.eyebrow').toUpperCase(), x + 238, y + 58);
+
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `800 44px ${FONT}`;
+  ctx.fillText(name, x + 238, y + 116, width - 280);
+
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 24px ${FONT}`;
+  ctx.fillText(title, x + 238, y + 158, width - 280);
+
+  if (Number.isInteger(level?.level) && level.level > 0) {
+    ctx.fillStyle = COLORS.gold;
+    ctx.font = `700 18px ${FONT}`;
+    ctx.fillText(i18n.t('recap.profile.level', { level: level.level }), x + 238, y + 196);
+  }
+}
+
+/**
+ * Draws one stat card.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {{label: string, value: string|number}} stat - Stat content.
+ * @param {number} x - Left edge.
+ * @param {number} y - Top edge.
+ * @param {number} width - Card width.
+ * @param {number} height - Card height.
+ * @returns {void}
+ */
+function drawStat(ctx, stat, x, y, width, height) {
+  drawPanel(ctx, x, y, width, height, 18);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `800 38px ${FONT}`;
+  const value = typeof stat.value === 'string' ? stat.value : formatNumber(stat.value);
+  ctx.fillText(value, x + 22, y + 58, width - 44);
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 17px ${FONT}`;
+  ctx.fillText(stat.label, x + 22, y + 91, width - 44);
+}
+
+/**
+ * Draws a grid of stats.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<{label: string, value: string|number}>} stats - Stats to draw.
+ * @param {number} y - Top edge.
+ * @returns {void}
+ */
+function drawStats(ctx, stats, y) {
+  const gap = 18;
+  const width = WIDTH - PADDING * 2;
+  const columns = 3;
+  const cardWidth = (width - gap * (columns - 1)) / columns;
+  const cardHeight = 124;
+  stats.forEach((stat, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    drawStat(
+      ctx,
+      stat,
+      PADDING + column * (cardWidth + gap),
+      y + row * (cardHeight + gap),
+      cardWidth,
+      cardHeight
+    );
+  });
+}
+
+/**
+ * Draws the best friends list.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<{name: string, xp: number}>} friends - Ranked friends.
+ * @param {number} y - Top edge.
+ * @returns {void}
+ */
+function drawFriends(ctx, friends, y) {
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 16px ${FONT}`;
+  ctx.fillText(i18n.t('recap.share.friends').toUpperCase(), PADDING, y);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PADDING, y + 18);
+  ctx.lineTo(WIDTH - PADDING, y + 18);
+  ctx.stroke();
+
+  if (friends.length === 0) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 22px ${FONT}`;
+    ctx.fillText(i18n.t('recap.share.noFriends'), PADDING, y + 64);
+    return;
+  }
+
+  friends.slice(0, 3).forEach((friend, index) => {
+    const rowY = y + 68 + index * 56;
+    ctx.beginPath();
+    ctx.arc(PADDING + 16, rowY - 8, 16, 0, Math.PI * 2);
+    ctx.fillStyle = index === 0 ? 'rgba(255, 207, 107, 0.2)' : 'rgba(255, 255, 255, 0.07)';
+    ctx.fill();
+    ctx.fillStyle = index === 0 ? COLORS.gold : COLORS.muted;
+    ctx.font = `800 18px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(String(index + 1), PADDING + 16, rowY - 2);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 25px ${FONT}`;
+    ctx.fillText(friend.name, PADDING + 48, rowY, WIDTH - PADDING * 2 - 240);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.gold;
+    ctx.font = `800 23px ${FONT}`;
+    ctx.fillText(i18n.t('recap.friends.score', { xp: formatNumber(friend.xp) }), WIDTH - PADDING, rowY);
+  });
+}
+
+/**
+ * Draws a compact horizontal bar group.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {{x: number, y: number, width: number, title: string,
+ *   entries: Array<{label: string, value: number}>}} group - Group content.
+ * @returns {void}
+ */
+function drawBarGroup(ctx, { x, y, width, title, entries }) {
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 16px ${FONT}`;
+  ctx.fillText(title.toUpperCase(), x, y);
+
+  if (entries.length === 0) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 20px ${FONT}`;
+    ctx.fillText(i18n.t('recap.global.noData'), x, y + 52);
+    return;
+  }
+
+  const max = Math.max(...entries.map((entry) => entry.value), 1);
+  entries.slice(0, 6).forEach((entry, index) => {
+    const rowY = y + 42 + index * 44;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 19px ${FONT}`;
+    ctx.fillText(entry.label, x, rowY);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 19px ${FONT}`;
+    ctx.fillText(formatNumber(entry.value), x + width, rowY);
+
+    ctx.fillStyle = COLORS.track;
+    roundedRect(ctx, x, rowY + 8, width, 7, 4);
+    ctx.fill();
+    const fill = Math.max(2, (entry.value / max) * width);
+    const gradient = ctx.createLinearGradient(x, 0, x + width, 0);
+    gradient.addColorStop(0, COLORS.orange);
+    gradient.addColorStop(1, COLORS.pink);
+    ctx.fillStyle = gradient;
+    roundedRect(ctx, x, rowY + 8, fill, 7, 4);
+    ctx.fill();
+  });
+}
+
+/**
+ * Turns a rarity map into sorted bar entries.
+ *
+ * @param {Record<string, number>} map - Counts per rarity.
+ * @returns {Array<{label: string, value: number}>} The bars, highest first.
+ */
+function rarityBars(map) {
+  return Object.entries(map ?? {})
+    .map(([rarity, value]) => ({
+      label: getRarityLabel(Number(rarity), (key) => i18n.t(key)),
+      value: Math.max(0, Math.trunc(Number(value) || 0)),
+    }))
+    .filter((entry) => entry.value > 0)
+    .sort((left, right) => right.value - left.value);
+}
+
+/**
+ * Draws the footer with the public link.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @returns {void}
+ */
+function drawFooter(ctx) {
+  const width = WIDTH - PADDING * 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PADDING, HEIGHT - 150);
+  ctx.lineTo(WIDTH - PADDING, HEIGHT - 150);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 18px ${FONT}`;
+  ctx.fillText(i18n.t('recap.share.footer'), WIDTH / 2, HEIGHT - 102);
+
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `800 26px ${FONT}`;
+  ctx.fillText(i18n.t('recap.share.link'), WIDTH / 2, HEIGHT - 62, width);
+}
+
+/**
+ * Draws the personal recap.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {object} data - Personal export data.
+ * @returns {Promise<void>} Resolves once the picture is drawn.
+ */
+async function drawPersonal(ctx, data) {
+  const profile = data.profile ?? {};
+  const name = profile.name || i18n.t('recap.profile.anonymous');
+  const title = profile.title || i18n.t('recap.profile.noTitle');
+  const counters = data.counters ?? {};
+  drawHeader(ctx, {
+    year: data.year,
+    kicker: i18n.t('recap.share.personalKicker'),
+    period: formatPeriod(data.period),
+  });
+  await drawProfile(ctx, {
+    name,
+    title,
+    avatar: profile.avatar ?? '',
+    level: data.level ?? null,
+  });
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 18px ${FONT}`;
+  ctx.fillText(i18n.t('recap.personal.heroCaption').toUpperCase(), PADDING, 626);
+
+  const boosters = formatNumber(counters.boosters);
+  const boostersGradient = ctx.createLinearGradient(PADDING, 640, PADDING + 520, 770);
+  boostersGradient.addColorStop(0, '#fff7d6');
+  boostersGradient.addColorStop(0.55, '#ffb03b');
+  boostersGradient.addColorStop(1, '#ff6a9c');
+  ctx.fillStyle = boostersGradient;
+  ctx.font = `800 158px ${FONT}`;
+  ctx.fillText(boosters, PADDING, 770, WIDTH - PADDING * 2);
+
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `700 28px ${FONT}`;
+  ctx.fillText(i18n.t('recap.personal.boosters'), PADDING, 812);
+
+  drawStats(ctx, [
+    { label: i18n.t('recap.personal.kpi.blocks'), value: counters.blocks },
+    { label: i18n.t('recap.personal.kpi.trades'), value: counters.trades },
+    { label: i18n.t('recap.personal.kpi.likes'), value: counters.likesSent },
+    { label: i18n.t('recap.personal.kpi.godpacks'), value: counters.godpacks },
+    { label: i18n.t('recap.personal.kpi.cards'), value: counters.distinctCards },
+    { label: i18n.t('recap.personal.kpi.picks'), value: counters.picks },
+  ], 866);
+
+  drawFriends(ctx, Array.isArray(data.friends) ? data.friends : [], 1150);
+  drawFooter(ctx);
+}
+
+/**
+ * Draws the global recap.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {object} data - Global export data.
+ * @returns {void}
+ */
+function drawGlobal(ctx, data) {
+  const users = data.recap?.users ?? {};
+  const trades = data.recap?.trades ?? {};
+  const likes = data.recap?.likes ?? {};
+  const boosters = data.recap?.boosters ?? {};
+  const picks = data.recap?.friendPicks ?? {};
+
+  drawHeader(ctx, {
+    year: data.year,
+    kicker: i18n.t('recap.share.globalKicker'),
+    period: formatPeriod(data.period),
+  });
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 18px ${FONT}`;
+  ctx.fillText(i18n.t('recap.share.stats').toUpperCase(), PADDING, 350);
+
+  drawStats(ctx, [
+    { label: i18n.t('recap.global.users'), value: users.total },
+    { label: i18n.t('recap.global.newUsers'), value: users.new },
+    { label: i18n.t('recap.global.trades'), value: trades.total },
+    { label: i18n.t('recap.global.likes'), value: likes.sent },
+    { label: i18n.t('recap.global.boosters'), value: boosters.total },
+    { label: i18n.t('recap.global.picks'), value: picks.total },
+  ], 392);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+  ctx.font = `800 280px ${FONT}`;
+  ctx.fillText(String(data.year), WIDTH / 2, 1300);
+  ctx.restore();
+
+  const gap = 48;
+  const columnWidth = (WIDTH - PADDING * 2 - gap) / 2;
+  drawBarGroup(ctx, {
+    x: PADDING,
+    y: 760,
+    width: columnWidth,
+    title: i18n.t('recap.global.byRarity'),
+    entries: rarityBars(trades.byRarity),
+  });
+  drawBarGroup(ctx, {
+    x: PADDING + columnWidth + gap,
+    y: 760,
+    width: columnWidth,
+    title: i18n.t('recap.global.picksByRarity'),
+    entries: rarityBars(picks.byRarity),
+  });
+
+  drawFooter(ctx);
+}
+
+/**
+ * Builds the PNG of a recap.
+ *
+ * @param {object} data - Export data (`tab`, `year`, `period`, and the tab payload).
+ * @returns {Promise<Blob>} The rendered PNG.
+ * @throws {TypeError} When the tab is unknown.
+ * @throws {Error} When the browser cannot encode the canvas.
+ */
+export async function buildRecapShareImage(data) {
+  if (!data || (data.tab !== 'personal' && data.tab !== 'global')) {
+    throw new TypeError('A recap image needs a personal or global tab.');
+  }
+  if (document.fonts?.ready) await document.fonts.ready;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('The canvas context is unavailable.');
+  ctx.imageSmoothingEnabled = false;
+
+  drawBackground(ctx);
+  if (data.tab === 'personal') {
+    await drawPersonal(ctx, data);
+  } else {
+    drawGlobal(ctx, data);
+  }
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+        return;
+      }
+      reject(new Error('The recap image could not be encoded.'));
+    }, 'image/png');
+  });
+}
+
+/**
+ * Returns the file name of an exported recap.
+ *
+ * @param {{tab: string, year: number}} data - Export data.
+ * @returns {string} The `.png` file name.
+ */
+export function recapImageFileName(data) {
+  return `minecards-recap-${data.tab}-${data.year}.png`;
+}
+
+/**
+ * Starts the browser download of one blob.
+ *
+ * @param {Blob} blob - File content.
+ * @param {string} fileName - Suggested file name.
+ * @returns {void}
+ */
+export function saveRecapImage(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

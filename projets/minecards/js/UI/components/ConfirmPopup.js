@@ -14,11 +14,11 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import Modal from './Modal.js';
 
-export class ConfirmPopup {
+export class ConfirmPopup extends Modal {
   constructor() {
-    /** @type {HTMLElement|null} Overlay of the dialog. */
-    this.root = null;
+    super('ConfirmPopup');
     /** @type {HTMLElement|null} Line explaining what the click does. */
     this.messageElement = null;
     /** @type {HTMLElement|null} Title of the dialog. */
@@ -39,24 +39,15 @@ export class ConfirmPopup {
   ensureMarkup() {
     if (this.root) return this.root;
 
-    const overlay = document.createElement('div');
-    overlay.className = 'modal';
-    overlay.dataset.confirmPopup = '';
-    overlay.hidden = true;
+    const { dialog } = this.buildShell({
+      dataset: { confirmPopup: '' },
+      role: 'alertdialog',
+      labelledBy: 'confirm-popup-title',
+      describedBy: 'confirm-popup-message',
+    });
 
-    const dialog = document.createElement('div');
-    dialog.className = 'modal__dialog';
-    dialog.setAttribute('role', 'alertdialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'confirm-popup-title');
-    dialog.setAttribute('aria-describedby', 'confirm-popup-message');
-
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'modal__close';
+    const close = this.buildCloseButton();
     close.dataset.confirmPopupClose = '';
-    close.setAttribute('aria-label', '×');
-    close.textContent = '×';
 
     const title = document.createElement('h2');
     title.className = 'modal__title';
@@ -83,23 +74,16 @@ export class ConfirmPopup {
     actions.append(this.confirmButton, cancel);
 
     dialog.append(close, title, body, actions);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
 
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) this.close();
-    });
-    overlay.querySelectorAll('[data-confirm-popup-close]').forEach((button) => {
+    // The cross is already wired by `buildCloseButton()`; the cancel button is not.
+    dialog.querySelectorAll('[data-confirm-popup-close]').forEach((button) => {
+      if (button === close) return;
       button.addEventListener('click', () => this.close());
     });
     this.confirmButton.addEventListener('click', () => void this.confirm());
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.root && !this.root.hidden) this.close();
-    });
 
-    this.root = overlay;
     this.titleElement = title;
-    return overlay;
+    return this.root;
   }
 
   /**
@@ -121,8 +105,7 @@ export class ConfirmPopup {
     this.messageElement.textContent = i18n.t(messageKey, params);
     this.confirmButton.textContent = i18n.t(confirmKey);
     this.confirmButton.disabled = false;
-    this.root.hidden = false;
-    this.confirmButton.focus();
+    super.open({ initialFocus: this.confirmButton });
   }
 
   /**
@@ -131,11 +114,11 @@ export class ConfirmPopup {
    * @returns {void}
    */
   close() {
-    if (!this.root || this.root.hidden) return;
-    this.root.hidden = true;
+    if (!this.isOpen()) return;
     this.onConfirm = null;
     this.isBusy = false;
-    this.confirmButton.disabled = false;
+    if (this.confirmButton) this.confirmButton.disabled = false;
+    super.close();
   }
 
   /**

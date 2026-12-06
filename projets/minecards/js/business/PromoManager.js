@@ -296,6 +296,28 @@ export class PromoManager {
   }
 
   /**
+   * Finds one promo card by its collection key.
+   *
+   * Used by the social screens: a followed card borrows the artwork of a favourite, and that
+   * favourite may be a PROMO card, which lives in its own catalogue and never in an extension.
+   * Every loaded group is scanned, released or not: the key comes from a collection row the player
+   * already owns or from a published card, so the card already exists for them.
+   *
+   * @param {string} key - Collection key (`uniqueKey`).
+   * @returns {Promise<object|null>} The card, or null when no promo group declares it.
+   * @throws {Error} See `init()`.
+   */
+  async getCardByKey(key) {
+    if (typeof key !== 'string' || key === '') return null;
+    await this.init();
+    for (const group of Object.values(this.promoSets ?? {})) {
+      const card = group?.cards?.find((candidate) => candidate.uniqueKey === key);
+      if (card) return card;
+    }
+    return null;
+  }
+
+  /**
    * Returns every promo card of every group, in declaration order.
    *
    * Used to extend the code/gift catalogues: a promo card is obtainable exactly like a drawn one,

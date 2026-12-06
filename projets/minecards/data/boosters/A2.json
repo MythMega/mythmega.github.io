@@ -1357,7 +1357,8 @@
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/nether_roof.webp",
       "Underlay": "",
       "Layout": "fullart",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K001_fullart.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K001_fullart.webp",
+      "Animate": { "Background": false }
     },
     {
       "Index": "SERIE-A2 / G008",
@@ -1396,7 +1397,8 @@
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/lava_sea.webp",
       "Underlay": "",
       "Layout": "fullart",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K002_fullart.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K002_fullart.webp",
+      "Animate": { "Background": false }
     },
     {
       "Index": "SERIE-A2 / K003",
@@ -1409,7 +1411,8 @@
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/basalt_pillar.webp",
       "Underlay": "",
       "Layout": "fullart",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K003_fullart.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K003_fullart.webp",
+      "Animate": { "Background": false }
     },
     {
       "Index": "SERIE-A2 / K004",
@@ -1422,7 +1425,8 @@
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/delta_struct.webp",
       "Underlay": "",
       "Layout": "fullart",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K004_fullart.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K004_fullart.webp",
+      "Animate": { "Background": false }
     },
     {
       "Index": "SERIE-A2 / K005",
@@ -1435,7 +1439,8 @@
       "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/hidden_lava.webp",
       "Underlay": "",
       "Layout": "fullart",
-      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K005_fullart.webp"
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2/<lang>/SERIE-A2 _ K005_fullart.webp",
+      "Animate": { "Background": false }
     },
     {
       "Index": "SERIE-A2 / L001",

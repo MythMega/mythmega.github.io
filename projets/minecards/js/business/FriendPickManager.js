@@ -13,6 +13,14 @@
  *   is written in the save, and `FRIEND_PICKS_UPDATED` lets the board and the automatic upload
  *   follow it.
  *
+ * THE PREFERRED EXTENSION
+ *   The request carries the extension the player wants to see (`settings.preferredBooster`, where
+ *   `auto` means the newest released one, see `BoosterManager.resolvePreferredSetId()`). The
+ *   friends are drawn again and the request is sent up to `FRIEND_PICK_ATTEMPTS` times until an
+ *   answer holds a pack of that extension; the best answer received is always kept. A worker that
+ *   does not know the field (an older build answering 400 or 422) is asked again without it: a
+ *   preference is never worth the packs of the day.
+ *
  * WHO OWNS WHAT
  *   The worker draws the packs: only it knows the openings of the others. This manager only chooses
  *   WHICH friends to ask for, and remembers what came back. A day with no answer (offline, no
@@ -56,13 +64,27 @@
 
 import storageRepository from '../models/StorageRepository.js';
 import accountManager, { USER_STATE_KEYS, isUuid } from './AccountManager.js';
-import socialManager from './SocialManager.js';
-import boosterManager from './BoosterManager.js';
+import socialManager, { SOCIAL_ERROR_CODES } from './SocialManager.js';
+import boosterManager, { BoosterManager } from './BoosterManager.js';
 import dateSyncManager from './DateSyncManager.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 
-/** Number of friend packs a day: they take the first rows of the Mine Pick board. */
-export const FRIEND_PICK_COUNT = 5;
+/**
+ * Number of friend packs a day: they take the first rows of the Mine Pick board.
+ *
+ * It is the whole board when enough friends opened packs, so every row can be a real one.
+ */
+export const FRIEND_PICK_COUNT = 10;
+
+/**
+ * How many times the day's request is rerolled.
+ *
+ * The packs are drawn at random on the worker side: the friends are re-drawn and the request is
+ * sent again until one answer carries a pack of the preferred extension (see
+ * `resolvePreferredSetId()`), so a player who wants A2 gets several chances to see one on the
+ * board. The best answer received is kept, so a reroll can never leave the board emptier.
+ */
+export const FRIEND_PICK_ATTEMPTS = 3;
 
 /** How long a received pack is remembered, in days: the worker never offers it again meanwhile. */
 export const FRIEND_PICK_SEEN_DAYS = 5;
@@ -246,6 +268,8 @@ export class FriendPickManager {
     this.started = false;
     /** @type {Function[]} Event unsubscribers. */
     this.unsubscribers = [];
+    /** @type {boolean} True once the worker refused `preferred_set`: the field is no longer sent. */
+    this.preferredSetRejected = false;
     /** @type {string|null} UTC day whose packs are known, so the rollover is handled once. */
     this.settledDay = null;
     /** @type {string|null} UTC day whose rollover was already announced, read or not. */
@@ -455,9 +479,11 @@ export class FriendPickManager {
   /**
    * Draws the friends to ask for, the same one as many times as it comes up.
    *
-   * Pure and injectable so the draw can be tested without a list of a hundred follows: the board
-   * only needs five entries, two of them may be the same player (the worker returns two different
-   * packs of theirs, or nothing).
+   * Each entry is its OWN draw over the whole Follow List, random source called once per entry: ten
+   * packs of a player who follows twenty friends are ten independent draws (where the same player
+   * comes up several times), never a shuffled list of ten distinct players. Pure and injectable so
+   * the draw can be tested without a list of a hundred follows; two entries may be the same player,
+   * and the worker answers two different packs of theirs (or nothing).
    *
    * @param {string[]} following - Followed UUIDs.
    * @param {number} count - Number of friends to draw.
@@ -556,7 +582,94 @@ export class FriendPickManager {
   }
 
   /**
+   * The extension the friend packs should come from.
+   *
+   * `auto` (or a set that is not released) resolves to the newest released extension, so the
+   * announcement of a future set never moves the choice before it is openable.
+   *
+   * @returns {Promise<string|null>} The set id, or null when no extension is available.
+   */
+  async resolvePreferredSetId() {
+    try {
+      const settings = await accountManager.getSettings();
+      return BoosterManager.resolvePreferredSetId(
+        settings?.preferredBooster,
+        boosterManager.getReleasedSetIds()
+      );
+    } catch (error) {
+      console.warn('[FriendPickManager] The preferred booster could not be read.', error);
+      return null;
+    }
+  }
+
+  /**
+   * Posts one friend-pick request, dropping `preferred_set` when the worker refuses that field.
+   *
+   * The route existed before the preference, so a worker running an older build can answer 400 or
+   * 422 to a field it does not know. Losing the packs of the day over a preference would be the
+   * wrong trade: the same draw is replayed without the field, and the refusal is remembered for
+   * this session (a worker updated later gets the field again on the next visit).
+   *
+   * @param {{uuid: string, authCode: string, friends: string[], seen: string[],
+   *   preferredSetId: string|null, attempt: number}} options - One attempt to send.
+   * @returns {Promise<object>} The worker answer.
+   * @throws {SocialError} When the request fails for another reason, or when the replay fails too.
+   */
+  async requestPicks({ uuid, authCode, friends, seen, preferredSetId, attempt }) {
+    const body = { uuid, auth_code: authCode, friends, seen };
+    const send = (payload) =>
+      socialManager.request('/picks/friends', {
+        method: 'POST',
+        timeoutMs: FRIEND_PICK_REQUEST_TIMEOUT_MS,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+    // The extension the player wants to see on the board, so the worker can prefer it.
+    if (!preferredSetId || this.preferredSetRejected) return send(body);
+
+    let refusal = '';
+    try {
+      const payload = await send({ ...body, preferred_set: preferredSetId });
+      // A worker that ignores the field answers with its packs, which is the answer to keep.
+      if (Array.isArray(payload?.picks)) return payload;
+      // Anything else (an error envelope without `picks`) is read as a refusal of the field.
+      refusal = 'an answer without `picks`';
+    } catch (error) {
+      if (!FriendPickManager.isUnknownFieldRefusal(error)) throw error;
+      refusal = `HTTP ${error.status}`;
+    }
+
+    // The replay decides: the field is only given up for good once the same draw answers without
+    // it, so a request refused for another reason does not cost the preference for the session.
+    const answer = await send(body);
+    this.preferredSetRejected = true;
+    console.warn(
+      `[FriendPickManager] The worker refused \`preferred_set\` (${refusal}): ` +
+        `request ${attempt} is sent again without it.`
+    );
+    return answer;
+  }
+
+  /**
+   * Tells whether a failure looks like a worker refusing an unknown field.
+   *
+   * A malformed body is a 400, an unprocessable one a 422: both are answered before anything is
+   * drawn, so replaying the same request without the field costs nothing.
+   *
+   * @param {unknown} error - Error thrown by `socialManager.request()`.
+   * @returns {boolean} True for a 400 or a 422 HTTP failure.
+   */
+  static isUnknownFieldRefusal(error) {
+    const status = Number(error?.status);
+    return error?.code === SOCIAL_ERROR_CODES.HTTP && (status === 400 || status === 422);
+  }
+
+  /**
    * Asks the worker for the packs of the day.
+   *
+   * The request is repeated up to `FRIEND_PICK_ATTEMPTS` times with a fresh draw of friends, until
+   * an answer holds a pack of the preferred extension; the best answer received is returned.
    *
    * @param {{seen: Array<{key: string, at: string}>}} state - Current state.
    * @param {string} day - Trusted UTC day.
@@ -577,21 +690,40 @@ export class FriendPickManager {
     }
 
     try {
-      const payload = await socialManager.request('/picks/friends', {
-        method: 'POST',
-        timeoutMs: FRIEND_PICK_REQUEST_TIMEOUT_MS,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          uuid,
-          auth_code: authCode,
-          friends: FriendPickManager.selectFriends(following, FRIEND_PICK_COUNT),
-          seen: seen.map((entry) => entry.key),
-        }),
-      });
-      const picks = (Array.isArray(payload?.picks) ? payload.picks : [])
-        .map(normalizeRemotePick)
-        .filter(Boolean)
-        .slice(0, FRIEND_PICK_COUNT);
+      const preferredSetId = await this.resolvePreferredSetId();
+      let best = null;
+      for (let attempt = 1; attempt <= FRIEND_PICK_ATTEMPTS; attempt += 1) {
+        let payload;
+        try {
+          payload = await this.requestPicks({
+            uuid,
+            authCode,
+            // A fresh draw on every attempt: rerolling is the whole point of the loop.
+            friends: FriendPickManager.selectFriends(following, FRIEND_PICK_COUNT),
+            seen: seen.map((entry) => entry.key),
+            preferredSetId,
+            attempt,
+          });
+        } catch (error) {
+          console.warn(`[FriendPickManager] Friend pack request ${attempt} failed.`, error);
+          continue;
+        }
+
+        const picks = (Array.isArray(payload?.picks) ? payload.picks : [])
+          .map(normalizeRemotePick)
+          .filter(Boolean)
+          .slice(0, FRIEND_PICK_COUNT);
+        const matches = preferredSetId !== null && picks.some((pick) => pick.setId === preferredSetId);
+        // A pack of the preferred extension wins over a longer list: the player asked for it, and
+        // the board fills the rows it does not use with simulated packs anyway.
+        if (!best || matches || (!best.matches && picks.length > best.picks.length)) {
+          best = { picks, matches };
+        }
+        if (matches) break;
+      }
+      if (!best) return null;
+
+      const picks = best.picks;
       // The packs just received are recorded as seen NOW, not when they are picked: the worker must
       // never offer the same one again, even if this board is never opened.
       const now = new Date().toISOString();

@@ -223,6 +223,7 @@ export class SettingsView {
     this.notificationDurationValue = query('[data-settings-notification-duration-value]');
     this.mineSpeedSlider = query('[data-settings-mine-speed]');
     this.mineSpeedValue = query('[data-settings-mine-speed-value]');
+    this.preferredBoosterSelect = query('[data-settings-preferred-booster]');
     this.socialRefreshSlider = query('[data-settings-social-refresh]');
     this.socialRefreshValueElement = query('[data-settings-social-refresh-value]');
     this.questTutorialToggle = query('[data-settings-quest-tutorial]');
@@ -666,6 +667,7 @@ export class SettingsView {
     await this.renderNotificationSettings();
     await this.renderSocialRefresh();
     await this.renderMineSpeed();
+    await this.renderPreferredBooster();
     await this.renderCardGenerateControls();
     await this.renderQuestTutorial();
     await this.renderWishlistOptions();
@@ -3582,6 +3584,69 @@ export class SettingsView {
   }
 
   /**
+   * Fills the preferred-extension combobox of the friend packs.
+   *
+   * Only RELEASED extensions are offered: `listBoosterSets()` leaves the announced ones out, so the
+   * combobox cannot promise a set the player cannot open yet. `auto` comes first and is the
+   * fallback: it means the newest released extension, resolved at request time by
+   * `BoosterManager.resolvePreferredSetId()`.
+   *
+   * @returns {Promise<void>} Resolves once the combobox is painted.
+   */
+  async renderPreferredBooster() {
+    if (!this.preferredBoosterSelect) return;
+
+    let preferred = 'auto';
+    let sets = [];
+    try {
+      const [settings, list] = await Promise.all([
+        accountManager.getSettings(),
+        boosterManager.listBoosterSets(),
+      ]);
+      preferred = settings?.preferredBooster ?? 'auto';
+      sets = list;
+    } catch (error) {
+      console.warn('[SettingsView] The preferred booster could not be read.', error);
+    }
+
+    const options = [{ value: 'auto', label: i18n.t('settings.preferredBooster.auto') }];
+    sets.forEach((set) => options.push({ value: set.setId, label: set.name ?? set.setId }));
+    this.preferredBoosterSelect.replaceChildren(
+      ...options.map((option) => {
+        const element = document.createElement('option');
+        element.value = option.value;
+        element.textContent = option.label;
+        return element;
+      })
+    );
+    // An id that left the catalogue (an extension removed from `config.json`) reads as `auto`
+    // instead of leaving the combobox on an entry that no longer exists.
+    const known = options.some((option) => option.value === preferred);
+    this.preferredBoosterSelect.value = known ? preferred : 'auto';
+  }
+
+  /**
+   * Saves the extension chosen for the friend packs.
+   *
+   * Nothing is applied live: the preference is read on the next friend-pick request (see
+   * `FriendPickManager`), so storing it is enough.
+   *
+   * @returns {Promise<void>} Resolves once the preference is written (or the failure shown).
+   */
+  async handlePreferredBoosterChange() {
+    const value = this.preferredBoosterSelect?.value ?? 'auto';
+    this.setFeedback(null);
+    try {
+      await accountManager.updateSettings({ preferredBooster: value });
+      this.log(`Preferred booster set to "${value}" and saved.`);
+    } catch (error) {
+      console.error('[SettingsView] The preferred booster could not be saved.', error);
+      this.setFeedback('settings.error.preferredBooster', 'error');
+      await this.renderPreferredBooster();
+    }
+  }
+
+  /**
    * Fills the mining-speed slider from the stored preference.
    *
    * The three stops are the speeds `AccountManager` accepts, in the order they are read: `normal`
@@ -4108,6 +4173,9 @@ export class SettingsView {
     );
     this.listen(this.mineSpeedSlider, 'input', () => this.handleMineSpeedInput());
     this.listen(this.mineSpeedSlider, 'change', () => void this.handleMineSpeedChange());
+    this.listen(this.preferredBoosterSelect, 'change', () =>
+      void this.handlePreferredBoosterChange()
+    );
     this.listen(this.animatedLayersSpeedSlider, 'input', (event) =>
       this.handleAnimatedLayersSpeedInput(event)
     );

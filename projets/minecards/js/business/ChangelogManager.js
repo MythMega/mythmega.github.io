@@ -101,21 +101,24 @@ export class ChangelogManager {
    * A separate marker from `getUnreadState()`: the popup is due once per VERSION, even if the
    * player already opened the settings screen (and therefore already cleared the badge dot).
    *
-   * @returns {Promise<{latest: object|null, announcedId: number, due: boolean}>} The newest
-   *   version, the id already announced and whether the popup is due.
+   * @returns {Promise<{latest: object|null, versions: object[], announcedId: number,
+   *   due: boolean}>} The newest version, the whole history (newest first), the id already announced
+   *   and whether the popup is due.
    */
   async getAnnouncementState() {
-    let latest = null;
+    let versions = [];
     try {
-      const versions = await configLoader.getChangelog();
-      latest = versions[0] ?? null;
+      versions = await configLoader.getChangelog();
     } catch (error) {
       console.warn('[ChangelogManager] The release notes could not be read.', error);
     }
+    const latest = versions[0] ?? null;
 
     const announcedId = await this.readAnnouncedId();
     return {
       latest,
+      // The whole history travels with the announcement: the two arrows of the popup walk through it.
+      versions,
       announcedId,
       due: Boolean(latest) && latest.id > announcedId,
     };

@@ -1,10 +1,12 @@
 /**
- * CrewGallery - the trainer card of every followed player, three per row.
+ * CrewGallery - the trainer card of the player and of every followed player, three per row.
  *
  * Each card is the very `ProfileCard` of the profile page, rebuilt from the public card of the
- * friend (`SocialManager.buildRemoteCardModel()`), and it opens the same dialog as the row of the
- * Follow List (the `data-social-crew-friend` button is delegated by the view). The gallery is built
- * ONCE, when its tab opens, and dropped by `reload()` when the list changes.
+ * friend (`SocialManager.buildRemoteCardModel()`) or, for the first tile, from the LOCAL profile
+ * (`ProfileCardManager.build()`). A friend's card opens the same dialog as the row of the Follow
+ * List (the `data-social-crew-friend` button is delegated by the view); the card of the player is
+ * not a button, there is no dialog to open on yourself. The gallery is built ONCE, when its tab
+ * opens, and dropped by `reload()` or by a friendship that moved its order.
  *
  * The cards are drawn in a plain loop: measured with fifty friends under ~4x and ~9x CPU
  * throttling, cutting it into animation frames changed the longest block by nothing (160 vs 156 ms
@@ -24,12 +26,14 @@ export class CrewGallery {
    * @param {HTMLElement} elements.empty - Line shown when nobody is followed.
    * @param {HTMLElement} elements.feedback - Line reporting the cards that failed.
    * @param {() => object[]} elements.friends - Published cards of the followed players, in order.
+   * @param {() => Promise<object|null>} elements.self - Model of the card of the player.
    */
-  constructor({ gallery, empty, feedback, friends }) {
+  constructor({ gallery, empty, feedback, friends, self }) {
     this.gallery = gallery;
     this.empty = empty;
     this.feedback = feedback;
     this.friends = friends;
+    this.self = self;
     /** True once the gallery was built for the current list. */
     this.rendered = false;
     /** @type {ProfileCard[]} Cards on screen, destroyed by `clear()`. */
@@ -37,7 +41,7 @@ export class CrewGallery {
   }
 
   /**
-   * Draws every followed card, once.
+   * Draws the card of the player, then every followed card, once.
    *
    * @returns {Promise<void>} Resolves once every card is drawn (or skipped).
    */
@@ -50,36 +54,31 @@ export class CrewGallery {
     this.empty.hidden = cards.length > 0;
 
     let failures = 0;
+    // The card of the player always comes first: the gallery opens on the reader, then on the crew.
+    // It scrolls with the other tiles.
+    try {
+      const model = await this.self();
+      if (!this.rendered) return;
+      if (model) await this.appendTile({ model, label: i18n.t('social.crew.self'), self: true });
+    } catch (error) {
+      failures += 1;
+      console.warn('[CrewGallery] The card of the player could not be drawn.', error);
+    }
+
     for (const card of cards) {
       // The gallery can be dropped while a card is drawn (a reload, a torn down view): the rest of
       // the list belongs to a state nobody looks at any more.
       if (!this.rendered) return;
       try {
         const model = await socialManager.buildRemoteCardModel(card);
-        const item = document.createElement('li');
-        item.className = 'social__gallery-item';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'social__gallery-open';
-        button.dataset.socialCrewFriend = card.uuid;
-        button.setAttribute(
-          'aria-label',
-          i18n.t(
+        await this.appendTile({
+          model,
+          uuid: card.uuid,
+          label: i18n.t(
             'social.friend.aria',
             friendLabel(card.username || i18n.t('profile.anonymous'), card.level)
-          )
-        );
-        const host = document.createElement('div');
-        host.className = 'social__gallery-card';
-        button.appendChild(host);
-        item.appendChild(button);
-        this.gallery.appendChild(item);
-        const profileCard = new ProfileCard(host);
-        // The layout the friend PUBLISHED (classic or full art): a gallery card is their card.
-        profileCard.setLayout(model.layout);
-        await profileCard.render(model);
-        profileCard.applyStage();
-        this.cards.push(profileCard);
+          ),
+        });
       } catch (error) {
         failures += 1;
         console.warn(`[CrewGallery] The card of "${card.username}" could not be drawn.`, error);
@@ -90,6 +89,57 @@ export class CrewGallery {
       this.feedback.textContent = i18n.t('social.crew.error');
       this.feedback.dataset.tone = 'error';
     }
+  }
+
+  /**
+   * Appends one tile: the host of the card, drawn by a fresh `ProfileCard`.
+   *
+   * A followed card is a button opening its dialog; the card of the player is a plain cell with a
+   * caption, so the keyboard never stops on something that has nothing to open.
+   *
+   * @param {object} tile - One tile.
+   * @param {object} tile.model - Card model accepted by `ProfileCard.render()`.
+   * @param {string} [tile.uuid] - UUID of the friend (absent for the card of the player).
+   * @param {string} tile.label - Accessible name, and the caption of the own card.
+   * @param {boolean} [tile.self] - True for the card of the player.
+   * @returns {Promise<void>} Resolves once the card is drawn.
+   */
+  async appendTile({ model, uuid = '', label, self = false }) {
+    const item = document.createElement('li');
+    item.className = 'social__gallery-item';
+
+    const host = document.createElement('div');
+    host.className = 'social__gallery-card';
+    if (self) {
+      item.appendChild(host);
+      const caption = document.createElement('span');
+      caption.className = 'social__gallery-self-label';
+      caption.textContent = label;
+      item.appendChild(caption);
+    } else {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'social__gallery-open';
+      button.dataset.socialCrewFriend = uuid;
+      button.setAttribute('aria-label', label);
+      button.appendChild(host);
+      item.appendChild(button);
+    }
+    this.gallery.appendChild(item);
+
+    const profileCard = new ProfileCard(host);
+    // The layout the friend PUBLISHED (classic or full art): a gallery card is their card.
+    profileCard.setLayout(model.layout);
+    await profileCard.render(model);
+    // The gallery can be dropped while this card is drawn (a reload, a trade that moved the order):
+    // the tile and its shadow tree then belong to a build nobody looks at any more.
+    if (!this.rendered) {
+      profileCard.destroy();
+      item.remove();
+      return;
+    }
+    profileCard.applyStage();
+    this.cards.push(profileCard);
   }
 
   /**

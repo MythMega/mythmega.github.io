@@ -59,6 +59,8 @@ export class LevelRewardPopup {
     this.previousFocus = null;
     /** @type {boolean} True once the markup exists. */
     this.mounted = false;
+    /** @type {HTMLElement|null} Extension picker of a booster, above the board. */
+    this.setPopup = null;
     /** @type {Function[]} */
     this.unsubscribers = [
       eventBus.on(EVENTS.LEVEL_REWARDS_UPDATED, () => void this.refresh()),
@@ -69,7 +71,14 @@ export class LevelRewardPopup {
     ];
     /** @type {(event: KeyboardEvent) => void} Escape handler, bound once. */
     this.handleKeyDown = (event) => {
-      if (event.key !== 'Escape' || !this.isOpen()) return;
+      if (event.key !== 'Escape') return;
+      // The extension picker is the topmost dialog: Escape closes it before the board.
+      if (this.setPopup) {
+        event.preventDefault();
+        this.closeSetPopup();
+        return;
+      }
+      if (!this.isOpen()) return;
       event.preventDefault();
       this.close();
     };
@@ -120,6 +129,7 @@ export class LevelRewardPopup {
   /** Closes the dialog and gives the focus back to the menu button. */
   close() {
     if (!this.root) return;
+    this.closeSetPopup();
     this.root.hidden = true;
     document.removeEventListener('keydown', this.handleKeyDown);
     this.pendingSetId = null;
@@ -181,12 +191,6 @@ export class LevelRewardPopup {
     stages.dataset.levelRewardStages = '';
     stages.addEventListener('click', (event) => this.handleStagesClick(event));
 
-    const sets = document.createElement('div');
-    sets.className = `${LEVEL_REWARD_CLASS}__sets`;
-    sets.dataset.levelRewardSets = '';
-    sets.hidden = true;
-    sets.addEventListener('click', (event) => this.handleSetChoice(event));
-
     const actions = document.createElement('div');
     actions.className = 'modal__actions';
     const closeAction = document.createElement('button');
@@ -201,7 +205,7 @@ export class LevelRewardPopup {
     claimButton.addEventListener('click', () => void this.handleClaim());
     actions.append(closeAction, claimButton);
 
-    dialog.append(closeButton, badge, title, subtitle, stages, sets, actions);
+    dialog.append(closeButton, badge, title, subtitle, stages, actions);
     root.append(dialog);
     document.body.append(root);
 
@@ -255,7 +259,6 @@ export class LevelRewardPopup {
     }
 
     this.renderStages();
-    this.renderSets();
     this.renderClaimButton();
   }
 
@@ -504,36 +507,91 @@ export class LevelRewardPopup {
     return i18n.t('level.state.locked', { level: step.level });
   }
 
-  /** Draws the extension picker of a booster that still needs one, above the actions. */
-  renderSets() {
-    const block = this.root?.querySelector('[data-level-reward-sets]');
-    if (!block) return;
-    block.textContent = '';
+  /**
+   * Opens the extension picker of a booster, above the board.
+   *
+   * The choice is a QUESTION, not a claim: cancelling the popup leaves the level untouched, so the
+   * reward can be claimed later. It is a nested dialog (appended after the board, so it paints on
+   * top of it) rather than a row of buttons inside the board, where a stray click on a level
+   * claimed it before the extension was chosen.
+   *
+   * @param {object} step - Step whose boosters need an extension.
+   * @returns {void}
+   */
+  openSetPopup(step) {
+    this.closeSetPopup();
 
-    const step = this.getSelectedStep();
-    if (!step || !this.needsSetChoice(step)) {
-      block.hidden = true;
-      return;
-    }
-    block.hidden = false;
+    const overlay = document.createElement('div');
+    overlay.className = `modal modal--stacked ${LEVEL_REWARD_CLASS}__pick`;
+    overlay.dataset.levelRewardPick = '';
 
-    const hint = document.createElement('p');
-    hint.className = `${LEVEL_REWARD_CLASS}__sets-hint`;
-    hint.textContent = i18n.t('level.booster.pick');
+    const dialog = document.createElement('div');
+    dialog.className = `modal__dialog ${LEVEL_REWARD_CLASS}__pick-dialog`;
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'level-reward-pick-title');
 
-    const row = document.createElement('div');
-    row.className = `${LEVEL_REWARD_CLASS}__sets-row`;
-    this.boosterChoices.forEach((choice) => {
+    const title = document.createElement('h2');
+    title.className = 'modal__title';
+    title.id = 'level-reward-pick-title';
+    title.textContent = i18n.t('level.booster.pick');
+
+    const list = document.createElement('div');
+    list.className = `${LEVEL_REWARD_CLASS}__pick-list`;
+    (this.boosterChoices ?? []).forEach((choice) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'btn btn--ghost';
-      button.dataset.levelRewardSet = choice.setId;
-      if (this.pendingSetId === choice.setId) button.dataset.selected = 'true';
+      button.dataset.levelRewardPickSet = choice.setId;
       button.textContent = choice.name;
-      row.append(button);
+      button.addEventListener('click', () => void this.confirmSetChoice(step, choice.setId));
+      list.append(button);
     });
 
-    block.append(hint, row);
+    const actions = document.createElement('div');
+    actions.className = 'modal__actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn--ghost';
+    cancel.dataset.levelRewardPickCancel = '';
+    cancel.textContent = i18n.t('level.booster.cancel');
+    cancel.addEventListener('click', () => this.closeSetPopup());
+    actions.append(cancel);
+
+    dialog.append(title, list, actions);
+    overlay.append(dialog);
+    // A backdrop click cancels too: the same gesture as everywhere else in the game.
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) this.closeSetPopup();
+    });
+    document.body.append(overlay);
+    this.setPopup = overlay;
+    list.querySelector('button')?.focus();
+  }
+
+  /**
+   * Claims the waiting step with the extension picked in the popup.
+   *
+   * @param {object} step - Step that asked for an extension.
+   * @param {string} setId - Chosen extension.
+   * @returns {Promise<void>} Resolves once the claim finished.
+   */
+  async confirmSetChoice(step, setId) {
+    this.pendingSetId = setId;
+    this.closeSetPopup();
+    // No anchor: `render()` replaced the reward picture when the popup opened, so the puff of the
+    // claim rises from the middle of the screen instead of a stale element.
+    await this.claimStep(step);
+  }
+
+  /**
+   * Closes the extension picker without claiming anything.
+   *
+   * @returns {void}
+   */
+  closeSetPopup() {
+    this.setPopup?.remove();
+    this.setPopup = null;
   }
 
   /** Writes the label and availability of the claim button. */
@@ -550,10 +608,10 @@ export class LevelRewardPopup {
 
     const needsSet = this.needsSetChoice(step);
     button.textContent = needsSet ? i18n.t('level.booster.choose') : i18n.t('level.claim');
+    // A step that still has to choose its extension stays clickable: the click opens the picker.
     button.disabled =
       this.isBusy ||
       step.state !== 'claimable' ||
-      needsSet ||
       step.entries.some((entry) => entry.unavailable);
   }
 
@@ -621,15 +679,6 @@ export class LevelRewardPopup {
    * @param {Event} event - Click event of the sets block.
    * @returns {void}
    */
-  handleSetChoice(event) {
-    const button = event.target instanceof Element
-      ? event.target.closest('[data-level-reward-set]')
-      : null;
-    if (!button) return;
-    this.pendingSetId = button.dataset.levelRewardSet ?? null;
-    this.render();
-  }
-
   /** Claims the previewed step. */
   async handleClaim() {
     await this.claimStep(this.getSelectedStep());
@@ -645,9 +694,11 @@ export class LevelRewardPopup {
   async claimStep(step, anchor = null) {
     if (!step || step.state !== 'claimable' || this.isBusy) return;
     if (this.needsSetChoice(step)) {
-      // A booster that still has to pick its extension is a question, not a claim.
+      // A booster that still has to pick its extension is a question, not a claim: the popup it
+      // opens can be cancelled, which leaves the level unclaimed for later.
       this.selectedStepId = step.id;
       this.render();
+      this.openSetPopup(step);
       return;
     }
 
@@ -826,6 +877,7 @@ export class LevelRewardPopup {
     this.unsubscribers.forEach((unsubscribe) => unsubscribe());
     this.unsubscribers = [];
     document.removeEventListener('keydown', this.handleKeyDown);
+    this.closeSetPopup();
     this.root?.remove();
     this.root = null;
     this.mounted = false;

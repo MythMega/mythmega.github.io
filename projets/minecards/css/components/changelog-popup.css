@@ -52,3 +52,47 @@
 .changelog-popup__notes[hidden] {
   display: none;
 }
+
+/* The slide: the list is newest first, so ◄ walks back through the releases and ► walks forward.
+   The row is hidden when the file holds a single version (see `syncNavigation()`). */
+.changelog-popup__nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.changelog-popup__nav[hidden] {
+  display: none;
+}
+
+.changelog-popup__arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.changelog-popup__arrow:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.changelog-popup__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.changelog-popup__arrow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

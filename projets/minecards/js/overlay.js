@@ -221,7 +221,16 @@ async function loadPack(setId, positions) {
   const cards = [];
   for (const position of positions) {
     const entry = data.Cards[position];
-    if (!entry) return null;
+    if (!entry) {
+      // A code whose positions no longer exist means the extension file changed under it (cards
+      // reordered or removed). The warning names the position, so the mismatch is diagnosable
+      // instead of leaving a silently empty overlay.
+      console.warn(
+        `[overlay] Card #${position} is not part of booster "${setId}" ` +
+          `(${data.Cards.length} card(s)): the code predates the current file.`
+      );
+      return null;
+    }
     cards.push({
       rarity: Number(entry.Rarity ?? 1),
       illustration: entry.Path ?? '',

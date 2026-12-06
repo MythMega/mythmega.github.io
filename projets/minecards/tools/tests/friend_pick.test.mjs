@@ -20,6 +20,7 @@ import test from 'node:test';
 import { installFakeStorage, resetStorage, readState, writeState } from './helpers/fake_storage.mjs';
 import {
   FriendPickManager,
+  FRIEND_PICK_ATTEMPTS,
   FRIEND_PICK_CARDS_MAX,
   FRIEND_PICK_COUNT,
   FRIEND_PICK_SEEN_DAYS,
@@ -148,12 +149,37 @@ test('a received pack is remembered for five days only', () => {
   );
 });
 
-test('five friends are drawn, repetitions included', () => {
+test('ten friends are drawn, one random per pack, repetitions included', () => {
   const following = [FRIEND, OTHER_FRIEND];
   // A generator that always picks the first friend: repetitions must be allowed.
   const drawn = FriendPickManager.selectFriends(following, FRIEND_PICK_COUNT, () => 0);
   assert.equal(drawn.length, FRIEND_PICK_COUNT);
   assert.ok(drawn.every((uuid) => uuid === FRIEND));
+
+  // More friends than rows: every row still draws its own friend over the WHOLE list, so the same
+  // player comes up several times instead of the pool being shuffled into ten distinct players.
+  const crowd = Array.from({ length: 20 }, (_value, index) => `friend-${index}`);
+  const values = [0, 0, 0, 0.05, 0.99, 0, 0.5, 0.5, 0, 0];
+  let calls = 0;
+  const scattered = FriendPickManager.selectFriends(
+    crowd,
+    FRIEND_PICK_COUNT,
+    () => values[calls++] ?? 0
+  );
+
+  assert.equal(calls, FRIEND_PICK_COUNT, 'one draw per pack');
+  assert.deepEqual(scattered, [
+    'friend-0',
+    'friend-0',
+    'friend-0',
+    'friend-1',
+    'friend-19',
+    'friend-0',
+    'friend-10',
+    'friend-10',
+    'friend-0',
+    'friend-0',
+  ]);
 
   assert.deepEqual(FriendPickManager.selectFriends([], FRIEND_PICK_COUNT), []);
 });
@@ -215,7 +241,7 @@ test('the packs of the day are stored once and announced', async () => {
 
     // A second load the same day reads the save instead of asking again.
     await manager.refresh();
-    assert.equal(requests, 1);
+    assert.equal(requests, FRIEND_PICK_ATTEMPTS);
     assert.equal(announced, 1);
   } finally {
     unsubscribe();
@@ -270,7 +296,8 @@ test('the seen list travels with the save', () => {
  *
  * @param {object} [options] - Stub configuration.
  * @param {string} [options.day='2026-12-04'] - Trusted UTC day answered by the clock.
- * @param {() => Promise<object>} [options.answer] - Answer of `POST /picks/friends`.
+ * @param {(path: string, body: object|null) => Promise<object>} [options.answer] - Answer of
+ *   `POST /picks/friends`, with the body it was sent.
  * @returns {{calls: string[], bodies: object[], setDay: Function, setAnswer: Function,
  *   restore: Function}} The stub handles.
  */
@@ -296,7 +323,7 @@ function stubFriendEnvironment({ day = '2026-12-04', answer = async () => ({ pic
   socialManager.request = async (path, options) => {
     calls.push(path);
     bodies.push(options?.body ? JSON.parse(options.body) : null);
-    return currentAnswer(path);
+    return currentAnswer(path, bodies[bodies.length - 1]);
   };
 
   return {
@@ -364,13 +391,13 @@ function takenPick({ code = 'pack-a', xp = 4, rarity = 3 } = {}) {
  * @param {string} code - Share code of the pack.
  * @returns {object} The answer.
  */
-function picksAnswer(code) {
+function picksAnswer(code, setId = 'A2') {
   return {
     picks: [
       {
         uuid: OTHER_FRIEND,
         code,
-        set_id: 'A2',
+        set_id: setId,
         username: 'Alex',
         avatar: '',
         opened_at: '2026-12-04T09:00:00.000Z',
@@ -381,7 +408,7 @@ function picksAnswer(code) {
   };
 }
 
-test('the UTC day turning asks the worker once, and nothing while the day holds', async () => {
+test('the UTC day turning asks the worker, and nothing while the day holds', async () => {
   resetStorage();
   const stub = stubFriendEnvironment({ answer: async () => picksAnswer('pack-a') });
   const manager = new FriendPickManager();
@@ -395,7 +422,8 @@ test('the UTC day turning asks the worker once, and nothing while the day holds'
     // Joins the request the tick already started, instead of starting a second one.
     await manager.refresh();
 
-    assert.equal(countCalls(stub, '/picks/friends'), 1);
+    // The draw is rerolled as long as no pack of the preferred extension comes back.
+    assert.equal(countCalls(stub, '/picks/friends'), FRIEND_PICK_ATTEMPTS);
     assert.equal(announced.length, 1);
     assert.equal(announced[0].day, '2026-12-04');
     assert.equal(readState(USER_STATE_KEYS.FRIEND_PICKS).day, '2026-12-04');
@@ -404,7 +432,7 @@ test('the UTC day turning asks the worker once, and nothing while the day holds'
     eventBus.emit(EVENTS.CLOCK_TICK, { timeUntilReset: '00:00:00' });
     await manager.refresh();
     await new FriendPickManager().refresh();
-    assert.equal(countCalls(stub, '/picks/friends'), 1);
+    assert.equal(countCalls(stub, '/picks/friends'), FRIEND_PICK_ATTEMPTS);
     assert.equal(announced.length, 1);
 
     // The next day: one request, carrying yesterday's pack as already received.
@@ -413,21 +441,22 @@ test('the UTC day turning asks the worker once, and nothing while the day holds'
     eventBus.emit(EVENTS.CLOCK_TICK, { timeUntilReset: '00:00:00' });
     await manager.refresh();
 
-    assert.equal(countCalls(stub, '/picks/friends'), 2);
+    assert.equal(countCalls(stub, '/picks/friends'), FRIEND_PICK_ATTEMPTS * 2);
     // The bodies of the friend reads only: the boot also polls the cards taken from our packs.
     const friendBodies = stub.bodies.filter(
       (_body, index) => stub.calls[index] === '/picks/friends'
     );
-    assert.deepEqual(friendBodies[1].seen, [`${OTHER_FRIEND}|pack-a`]);
+    // The first attempt of the new day already carries yesterday's pack as received.
+    assert.deepEqual(friendBodies[FRIEND_PICK_ATTEMPTS].seen, [`${OTHER_FRIEND}|pack-a`]);
     assert.equal(announced.length, 2);
     assert.equal(announced[1].day, '2026-12-05');
     assert.equal(announced[1].picks[0].code, 'pack-b');
     assert.equal(readState(USER_STATE_KEYS.FRIEND_PICKS).day, '2026-12-05');
 
-    // The new day settles in turn: no third request.
+    // The new day settles in turn: no further request.
     eventBus.emit(EVENTS.CLOCK_TICK, { timeUntilReset: '00:00:00' });
     await manager.refresh();
-    assert.equal(countCalls(stub, '/picks/friends'), 2);
+    assert.equal(countCalls(stub, '/picks/friends'), FRIEND_PICK_ATTEMPTS * 2);
   } finally {
     unsubscribe();
     manager.unsubscribers.forEach((stop) => stop());
@@ -480,7 +509,7 @@ test('a rollover the worker cannot answer is announced once with no pack, then r
     // under the player, and the request count only grows by that one retry.
     const before = countCalls(stub, '/picks/friends');
     await manager.refresh();
-    assert.equal(countCalls(stub, '/picks/friends'), before + 1);
+    assert.equal(countCalls(stub, '/picks/friends'), before + FRIEND_PICK_ATTEMPTS);
     assert.equal(announced.length, 1);
 
     // It lands on a later attempt: the packs of the day are stored, then announced.
@@ -890,20 +919,95 @@ test('a booster opening is sent to the worker as soon as it is committed', async
   }
 });
 
-test('two callers at the rollover share one request', async () => {
+test('two callers at the rollover share one refresh', async () => {
   resetStorage();
   const stub = stubFriendEnvironment({ answer: async () => picksAnswer('pack-a') });
   const manager = new FriendPickManager();
 
   try {
-    // The clock tick and a board being built arrive together: the pack is drawn once.
+    // The clock tick and a board being built arrive together: the packs are drawn once.
     const [fromTick, fromBoard] = await Promise.all([manager.refresh(), manager.refresh()]);
 
-    assert.equal(countCalls(stub, '/picks/friends'), 1);
+    assert.equal(countCalls(stub, '/picks/friends'), FRIEND_PICK_ATTEMPTS);
     assert.deepEqual(fromBoard, fromTick);
     assert.equal(fromTick.picks[0].code, 'pack-a');
     assert.equal(readState(USER_STATE_KEYS.FRIEND_PICKS).day, '2026-12-04');
   } finally {
+    stub.restore();
+  }
+});
+
+test('the preferred extension is sent, and the draw is rerolled until it comes back', async () => {
+  resetStorage();
+  const stub = stubFriendEnvironment({ answer: async () => picksAnswer('pack-1', 'A1') });
+  const originalGetSettings = accountManager.getSettings;
+  const originalReleased = boosterManager.getReleasedSetIds;
+  let attempts = 0;
+
+  accountManager.getSettings = async () => ({ preferredBooster: 'auto' });
+  // `auto` must resolve to the newest RELEASED extension: A3 is announced, not released.
+  boosterManager.getReleasedSetIds = () => ['A1', 'A2'];
+  stub.setAnswer(async () => {
+    attempts += 1;
+    return attempts < 2 ? picksAnswer(`pack-${attempts}`, 'A1') : picksAnswer('pack-a', 'A2');
+  });
+
+  const manager = new FriendPickManager();
+  try {
+    const state = await manager.refresh();
+
+    // The second draw carried a pack of the preferred extension: the loop stopped there.
+    assert.equal(attempts, 2);
+    assert.equal(state.picks[0].code, 'pack-a');
+    const bodies = stub.bodies.filter((_body, index) => stub.calls[index] === '/picks/friends');
+    assert.equal(bodies[0].preferred_set, 'A2');
+    assert.equal(bodies[0].friends.length, FRIEND_PICK_COUNT);
+  } finally {
+    accountManager.getSettings = originalGetSettings;
+    boosterManager.getReleasedSetIds = originalReleased;
+    stub.restore();
+  }
+});
+
+test('a worker that refuses preferred_set still delivers the packs', async () => {
+  resetStorage();
+  const stub = stubFriendEnvironment();
+  const originalGetSettings = accountManager.getSettings;
+  const originalReleased = boosterManager.getReleasedSetIds;
+  accountManager.getSettings = async () => ({ preferredBooster: 'auto' });
+  boosterManager.getReleasedSetIds = () => ['A1', 'A2'];
+  // An older worker: the field is unknown to it, and the whole request is refused.
+  stub.setAnswer(async (_path, body) => {
+    if (body?.preferred_set) {
+      const refusal = new Error('HTTP 400');
+      refusal.code = 'http';
+      refusal.status = 400;
+      throw refusal;
+    }
+    return picksAnswer('pack-a', 'A2');
+  });
+
+  const manager = new FriendPickManager();
+  try {
+    const state = await manager.refresh();
+
+    // The packs of the day are kept: the same draw is replayed without the refused field.
+    assert.equal(state.picks[0].code, 'pack-a');
+    assert.equal(readState(USER_STATE_KEYS.FRIEND_PICKS).picks.length, 1);
+    assert.equal(manager.preferredSetRejected, true);
+    assert.deepEqual(
+      stub.bodies.map((body) => body?.preferred_set ?? null),
+      ['A2', null]
+    );
+
+    // The refusal is remembered: the next day asks without the field, from the first try.
+    stub.setDay('2026-12-05');
+    await manager.refresh();
+    assert.equal(countCalls(stub, '/picks/friends'), 3);
+    assert.equal(stub.bodies[2].preferred_set, undefined);
+  } finally {
+    accountManager.getSettings = originalGetSettings;
+    boosterManager.getReleasedSetIds = originalReleased;
     stub.restore();
   }
 });

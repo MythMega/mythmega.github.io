@@ -13,7 +13,7 @@
  *   - `settings`  : { lang, cardLang, theme, sound, soundCategories, animation, foilIntensity,
  *                   glareIntensity, glowTrophies, notificationDuration, notificationTypes,
  *                   boosterRenderMode, cardSource, animatedLayers, animatedLayersSpeed,
- *                   advancedDevMode, nativeScrollbars }
+ *                   advancedDevMode, nativeScrollbars, preferredBooster }
  *   - `quota`     : { lastResetDay, dailyRemaining, bonusBoosters }
  *   - `stats`     : { boostersOpened, godpacksOpened, boostersOpenedBySet, drawsByRarity,
  *                   drawsByCard, soldByRarity, questsCompleted, daysConnected, cardsSold,
@@ -532,6 +532,10 @@ export class AccountManager {
       autosave: overrides.autosave !== false,
       autosaveTriggers: AccountManager.normalizeAutosaveTriggers(overrides.autosaveTriggers),
       mineSpeed,
+      // The extension the friend picks of the Mine Pick try to draw (`auto` = the newest one that
+      // is released). It is only a preference of the REQUESTS: an id that leaves the catalogue
+      // simply resolves back to `auto` (see `BoosterManager.resolvePreferredSetId`).
+      preferredBooster: AccountManager.sanitizePreferredBooster(overrides.preferredBooster),
       devMode: overrides.devMode === true,
       // The source of the card faces is a developer choice (`generate` draws the card from its
       // JSON, `image` keeps the final `Path`). It is stored even when the developer mode is off,
@@ -593,6 +597,24 @@ export class AccountManager {
       triggers[id] = source[id] !== false;
     });
     return triggers;
+  }
+
+  /**
+   * Brings the preferred extension of the friend packs back into a storable value.
+   *
+   * `auto` is the default and the fallback. An unknown id is KEPT: the reader resolves it to the
+   * newest released extension, so choosing a set that is only announced today still works the day
+   * it opens instead of silently falling back forever.
+   *
+   * @param {unknown} value - Requested preference (`auto` or a set id).
+   * @returns {string} `auto`, or the trimmed identifier.
+   */
+  static sanitizePreferredBooster(value) {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (text === 'auto') return 'auto';
+    // A set id is short and alphanumeric (`A1`, `A2`, ...). An unknown id is kept: the reader
+    // resolves it to the newest released extension instead of losing the player's choice forever.
+    return /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(text) ? text : 'auto';
   }
 
   /**
@@ -1079,6 +1101,11 @@ export class AccountManager {
       // A speed that disappeared from the game (or a hand-edited save) falls back to the historical
       // pace instead of leaving the mine without a beat.
       mineSpeed: AccountManager.sanitizeMineSpeed(stored.mineSpeed ?? defaults.mineSpeed),
+      // Same rule as the mining speed: an unreadable value falls back to `auto`, which is the
+      // default of a new account and the only value the friend-pick request really needs.
+      preferredBooster: AccountManager.sanitizePreferredBooster(
+        stored.preferredBooster ?? defaults.preferredBooster
+      ),
       // Same rule as the sounds: only an explicit `true` turns it on, so a missing key, an old save
       // or a corrupted value reads as "off" instead of surprising the player with developer tools.
       devMode: typeof stored.devMode === 'boolean' ? stored.devMode : defaults.devMode,
@@ -1159,7 +1186,7 @@ export class AccountManager {
    * Only `lang`, `cardLang`, `theme`, `sound`, `soundCategories`, `animation`, `foilIntensity`,
    * `glareIntensity`, `glowTrophies`, `notificationDuration`, `notificationTypes`, `devMode`,
    * `cardSource`, `animatedLayers`, `animatedLayersSpeed`, `advancedDevMode`, `boosterRenderMode`,
-   * `nativeScrollbars` and `announceChangelog` are accepted;
+   * `nativeScrollbars`, `announceChangelog` and `preferredBooster` are accepted;
    * unknown keys are ignored. Values are validated against `config.json` as soon as the corresponding
    * lists are loaded, so a typo cannot silently break the next startup. Applying the new values
    * (calling `I18n.setLang`, `ThemeManager.applyTheme`, `SoundManager.setEnabled`,
@@ -1172,7 +1199,8 @@ export class AccountManager {
    *   notificationDuration?: number, notificationTypes?: Record<string, boolean>,
    *   devMode?: boolean, cardSource?: string, cardRenderMode?: string,
    *   animatedLayers?: boolean, animatedLayersSpeed?: number, advancedDevMode?: boolean,
-   *   nativeScrollbars?: boolean, announceChangelog?: boolean}} partialSettings - Preferences
+   *   nativeScrollbars?: boolean, announceChangelog?: boolean, preferredBooster?: string}}
+   *   partialSettings - Preferences
    *   to update.
    * @returns {Promise<{lang: string, cardLang: string, theme: string, sound: boolean,
    *   soundCategories: Record<string, {enabled: boolean, volume: number}>, animation: string,
@@ -1557,6 +1585,20 @@ export class AccountManager {
         );
       }
       merged.mineSpeed = normalized;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(partialSettings, 'preferredBooster')) {
+      const { preferredBooster } = partialSettings;
+      if (typeof preferredBooster !== 'string' || preferredBooster.trim() === '') {
+        throw new TypeError(
+          `settings.preferredBooster must be a non-empty string (received: ${JSON.stringify(preferredBooster)}).`
+        );
+      }
+      const normalized = preferredBooster.trim();
+      if (normalized !== 'auto' && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(normalized)) {
+        throw new RangeError(`Unknown preferred booster "${preferredBooster}".`);
+      }
+      merged.preferredBooster = normalized;
     }
 
     await storageRepository.setUserState(USER_STATE_KEYS.SETTINGS, merged);

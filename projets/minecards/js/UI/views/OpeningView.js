@@ -196,7 +196,9 @@ export class OpeningView {
     this.storeModal = this.root.querySelector('[data-opening-store-modal]');
     this.storeTitle = this.root.querySelector('[data-opening-store-title]');
     this.storeBody = this.root.querySelector('[data-opening-store-body]');
-    this.storeSets = this.root.querySelector('[data-opening-store-sets]');
+    this.storeSelect = this.root.querySelector('[data-opening-store-set]');
+    this.storeConfirm = this.root.querySelector('[data-opening-store-confirm]');
+    this.storeCancel = this.root.querySelector('[data-opening-store-cancel]');
     this.storeClose = this.root.querySelector('[data-opening-store-close]');
     this.storeQuantity = this.root.querySelector('[data-opening-store-quantity]');
     this.storeCount = this.root.querySelector('[data-opening-store-count]');
@@ -322,7 +324,9 @@ export class OpeningView {
       ['[data-opening-store-modal]', this.storeModal],
       ['[data-opening-store-title]', this.storeTitle],
       ['[data-opening-store-body]', this.storeBody],
-      ['[data-opening-store-sets]', this.storeSets],
+      ['[data-opening-store-set]', this.storeSelect],
+      ['[data-opening-store-confirm]', this.storeConfirm],
+      ['[data-opening-store-cancel]', this.storeCancel],
       ['[data-opening-store-quantity]', this.storeQuantity],
       ['[data-opening-store-count]', this.storeCount],
       ['[data-opening-copy-code]', this.copyCodeButton],
@@ -572,10 +576,16 @@ export class OpeningView {
     if (this.storeClose) {
       this.listen(this.storeClose, 'click', () => this.closeStoreModal());
     }
-    if (this.storeSets) {
-      // One button per extension, rebuilt on every opening of the dialog: delegation keeps the
-      // listener stable however many extensions the catalogue declares.
-      this.listen(this.storeSets, 'click', (event) => this.handleStoreChoice(event));
+    if (this.storeSelect) {
+      // The destination is a combobox with NO default: the player opens it and chooses, so a
+      // booster is never parked on an extension they did not pick.
+      this.listen(this.storeSelect, 'change', () => this.syncStoreConfirm());
+    }
+    if (this.storeConfirm) {
+      this.listen(this.storeConfirm, 'click', () => this.handleStoreConfirm());
+    }
+    if (this.storeCancel) {
+      this.listen(this.storeCancel, 'click', () => this.closeStoreModal());
     }
     this.storeSteps.forEach((button) => {
       const delta = Number(button.dataset.openingStoreStep);
@@ -1274,13 +1284,8 @@ export class OpeningView {
       this.setFeedback('opening.store.noSet', 'error');
       return;
     }
-    // A single extension and a single booster is not a choice: it goes there without a question.
-    // With more boosters left, the dialog still opens so the quantity can be picked.
-    if (choices.length === 1 && daily === 1) {
-      await this.storeDailyBooster(choices[0], 1);
-      return;
-    }
-
+    // The dialog always opens: the destination must be chosen by hand, even when a single
+    // extension could receive the booster.
     this.storeChoices = choices;
     this.renderStoreModal(daily);
   }
@@ -1292,37 +1297,52 @@ export class OpeningView {
    * @returns {void}
    */
   renderStoreModal(daily) {
-    if (!this.storeModal || !this.storeTitle || !this.storeBody || !this.storeSets) return;
+    if (!this.storeModal || !this.storeTitle || !this.storeBody || !this.storeSelect) return;
     this.storeTitle.textContent = i18n.t('opening.store.title');
     this.storeBody.textContent = i18n.t('opening.store.body', { count: daily });
     this.storeMax = Math.min(MAX_STORE_QUANTITY, Math.max(1, daily));
     if (this.storeQuantity) this.storeQuantity.hidden = this.storeMax <= 1;
     this.applyStoreQuantity(1);
-    this.storeSets.replaceChildren();
+    // The empty entry is the state of the combobox when the dialog opens: it has to be opened and
+    // chosen by hand, which is exactly what the label asks.
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = i18n.t('opening.store.choose');
+    this.storeSelect.replaceChildren(placeholder);
     (this.storeChoices ?? []).forEach((choice) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'btn btn--ghost';
-      button.dataset.openingStoreSet = choice.setId;
-      button.textContent = i18n.t('opening.store.set', { set: choice.name, count: choice.bonus });
-      this.storeSets.append(button);
+      const option = document.createElement('option');
+      option.value = choice.setId;
+      option.textContent = i18n.t('opening.store.set', { set: choice.name, count: choice.bonus });
+      this.storeSelect.append(option);
     });
+    this.storeSelect.value = '';
+    this.syncStoreConfirm();
     this.storeModal.hidden = false;
     this.log(`Store dialog displayed (${daily} daily booster(s), ${this.storeChoices?.length ?? 0} extension(s)).`);
   }
 
   /**
-   * Handles a choice of the store dialog.
+   * Enables the confirmation of the store dialog.
    *
-   * @param {MouseEvent} event - Click event of the dialog buttons.
+   * The button follows the combobox: no destination, no confirmation.
+   *
    * @returns {void}
    */
-  handleStoreChoice(event) {
-    const button = event.target instanceof Element
-      ? event.target.closest('[data-opening-store-set]')
-      : null;
-    if (!button || this.isStoring) return;
-    const choice = this.storeChoices?.find((entry) => entry.setId === button.dataset.openingStoreSet);
+  syncStoreConfirm() {
+    if (this.storeConfirm) this.storeConfirm.disabled = this.isStoring || !this.storeSelect?.value;
+  }
+
+  /**
+   * Stores the daily boosters in the extension chosen in the combobox.
+   *
+   * The combobox starts empty, so this is also what refuses a confirmation made before a
+   * destination was picked.
+   *
+   * @returns {void}
+   */
+  handleStoreConfirm() {
+    if (this.isStoring) return;
+    const choice = this.storeChoices?.find((entry) => entry.setId === this.storeSelect?.value);
     if (!choice) return;
     soundManager.playUi(UI_SOUNDS.SECTION_SWITCH);
     void this.storeDailyBooster(choice, this.readStoreQuantity());
@@ -1392,6 +1412,7 @@ export class OpeningView {
       this.setFeedback('opening.store.error', 'error');
     } finally {
       this.isStoring = false;
+      this.syncStoreConfirm();
       this.refreshQuota();
     }
   }

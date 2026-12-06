@@ -21,8 +21,11 @@ import likesManager, { LIKES_ERROR_CODES } from '../../business/LikesManager.js'
 import friendshipManager from '../../business/FriendshipManager.js';
 import titleManager, { TitleManager } from '../../business/TitleManager.js';
 import boosterManager from '../../business/BoosterManager.js';
+import promoManager from '../../business/PromoManager.js';
 import collectionManager from '../../business/CollectionManager.js';
 import trophyManager, { DEFAULT_TROPHY_ICON } from '../../business/TrophyManager.js';
+import profileManager from '../../business/ProfileManager.js';
+import profileCardManager from '../../business/ProfileCardManager.js';
 import TrophyDetail from '../components/TrophyDetail.js';
 import { decodeBinderCode } from '../../utils/BinderCode.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
@@ -183,7 +186,8 @@ export class SocialView {
       gallery: this.crewGallery,
       empty: this.crewEmpty,
       feedback: this.crewFeedback,
-      friends: () => this.following.map((uuid) => this.cards.get(uuid)).filter(Boolean),
+      friends: () => this.orderedFriendCards(),
+      self: () => this.buildSelfCardModel(),
     });
     /**
      * Collection of the opened friend, in its own overlay (`components/FriendCollectionDialog.js`):
@@ -687,6 +691,11 @@ export class SocialView {
       this.friendshipTiers = tiers;
       this.friendshipXp = new Map(Object.entries(xp));
       if (this.following.length > 0) await this.renderList();
+      // The gallery is ordered by the same XP: its cached build went stale with the friendship that
+      // just moved. It is rebuilt at once when its tab is the one on screen, and on the next opening
+      // otherwise.
+      this.crew.clear();
+      if (this.activeTab === 'crew') await this.crew.render();
       if (this.openFriendUuid !== '') this.renderDetailFriendship(this.openFriendUuid);
     } catch (error) {
       console.warn('[SocialView] The friendship levels could not be refreshed.', error);
@@ -812,7 +821,44 @@ export class SocialView {
   }
 
   /**
-   * Paints the followed players in follow order, then applies the current search.
+   * The followed cards, strongest friendship first.
+   *
+   * Shared by the Follow List and the Crew Gallery, so the two tabs of the screen never disagree.
+   * `Array#sort` is stable: an equal XP keeps the Follow List order, and two refreshes that moved no
+   * friendship never shuffle either tab.
+   *
+   * @returns {object[]} The published cards, ordered.
+   */
+  orderedFriendCards() {
+    return this.following
+      .map((uuid) => this.cards.get(uuid))
+      .filter(Boolean)
+      .sort((a, b) => (this.friendshipXp.get(b.uuid) ?? 0) - (this.friendshipXp.get(a.uuid) ?? 0));
+  }
+
+  /**
+   * Builds the card of THIS account, always the first tile of the Crew Gallery.
+   *
+   * It comes from the LOCAL profile, never from the published copy: the player sees the card they
+   * just edited, even before publishing it again. The collection is part of the build because the
+   * card shows what it makes: the backdrop of a favourite card, the distinct cards and the account
+   * value. `ProfileCardManager.build()` is the builder of the profile page, so the two cannot
+   * disagree.
+   *
+   * @returns {Promise<object>} The model accepted by `ProfileCard.render()`.
+   */
+  async buildSelfCardModel() {
+    const [profile, trophyState, collection] = await Promise.all([
+      profileManager.getProfile(),
+      trophyManager.evaluate({ notify: false }),
+      collectionManager.getCollectionView(),
+    ]);
+    return profileCardManager.build({ profile, trophyState, collection });
+  }
+
+  /**
+   * Paints the followed players from the strongest friendship to the weakest, then applies the
+   * current search.
    *
    * The rows are built once and kept in `friendRows`: filtering only toggles `hidden`, so a
    * keystroke never rebuilds a friend card (nor reloads its avatar) again.
@@ -821,7 +867,7 @@ export class SocialView {
    */
   async renderList() {
     this.followList.textContent = '';
-    const cards = this.following.map((uuid) => this.cards.get(uuid)).filter(Boolean);
+    const cards = this.orderedFriendCards();
     const rows = await Promise.all(cards.map((card) => this.buildFriendRow(card)));
     this.friendRows = cards.map((card, index) => ({
       row: rows[index],
@@ -1500,6 +1546,14 @@ export class SocialView {
         card = await boosterManager.getCardByKey(key);
       } catch (error) {
         console.warn(`[SocialView] The favourite card "${key}" could not be read.`, error);
+      }
+      // A favourite can be a PROMO card: those live in their own catalogue, never in an extension.
+      if (!card) {
+        try {
+          card = await promoManager.getCardByKey(key);
+        } catch (error) {
+          console.warn(`[SocialView] The promo favourite card "${key}" could not be read.`, error);
+        }
       }
       const name = card ? card.getName(cardLanguage.getLang()) : key;
       const item = document.createElement('li');

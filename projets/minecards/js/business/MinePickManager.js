@@ -18,7 +18,8 @@
  *   the board keeps `boosterCount` entries and the same three picks. A friend pack is played exactly
  *   like any other row, and the card that comes out of it credits the friendship with that player
  *   with `1 + rarity` XP (`FriendshipManager.recordPackPicks()`). The simulated packs the friend packs
- *   replaced keep filling what is left: fewer than five friend packs still give ten rows.
+ *   replaced keep filling what is left: a day with fewer friend packs than rows still gives ten
+ *   rows (with `FRIEND_PICK_COUNT` packs, every row can be a friend's).
  *
  * THE PACKS ARE REAL
  *   A simulated pack is drawn by the SAME `GachaEngine`, with the SAME rarity table (including the

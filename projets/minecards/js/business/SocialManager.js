@@ -36,6 +36,7 @@ import { configLoader } from '../utils/ConfigLoader.js';
 import { wishlistManager } from './WishlistManager.js';
 import dateSyncManager from './DateSyncManager.js';
 import boosterManager from './BoosterManager.js';
+import promoManager from './PromoManager.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 import { ERROR_SEVERITY } from '../utils/ErrorLog.js';
 import { reportError } from '../utils/ErrorReporter.js';
@@ -1248,13 +1249,16 @@ export class SocialManager {
     const iconAlign = PROFILE_CARD_ICON_ALIGNS[iconAlignId];
     // The backdrop is resolved from `background_card_id` through the LOCAL catalogue, exactly like
     // the owner's own card: every player ships the same card data, so a followed card can borrow
-    // the artwork of its favourite card. `location_id` only remains as a fallback for cards
-    // published before that column existed (its path is often a remote URL, which
-    // `safeSocialAssetPath` refuses on purpose).
+    // the artwork of its favourite card. A favourite may be a PROMO card, which lives in its own
+    // catalogue and never in an extension, hence the second lookup. `location_id` only remains as
+    // a fallback for cards published before that column existed (its path is often a remote URL,
+    // which `safeSocialAssetPath` refuses on purpose).
     let background = '';
     if (typeof card?.background_card_id === 'string' && card.background_card_id !== '') {
       try {
-        const backdropCard = await boosterManager.getCardByKey(card.background_card_id);
+        const backdropCard =
+          (await boosterManager.getCardByKey(card.background_card_id)) ??
+          (await promoManager.getCardByKey(card.background_card_id));
         background = ProfileCardManager.cardBackdrop(backdropCard);
       } catch (error) {
         console.warn('[SocialManager] The background card could not be resolved.', error);

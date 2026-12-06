@@ -1183,6 +1183,7 @@ export class App {
     autoClaimManager.hold('changelog-popup');
     try {
       await changelogPopup.show(state.latest, {
+        versions: state.versions,
         onOpenChangelog: () => this.openFullChangelog(),
       });
     } catch (error) {

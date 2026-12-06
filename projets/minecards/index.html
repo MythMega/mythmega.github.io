@@ -254,7 +254,7 @@
   <link rel="stylesheet" href="css/themes.css?v=38b9ac149a">
   <link rel="stylesheet" href="css/base.css?v=2a4fa90973">
   <link rel="stylesheet" href="css/views/onboarding.css?v=57b5efa900">
-  <link rel="stylesheet" href="css/views/opening.css?v=60233821fe">
+  <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
   <link rel="stylesheet" href="css/views/collection.css?v=f51fbd617d">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
@@ -270,7 +270,7 @@
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
   <link rel="stylesheet" href="css/views/legal.css?v=9a3a75e8b6">
-  <link rel="stylesheet" href="css/views/social.css?v=45f99bc187">
+  <link rel="stylesheet" href="css/views/social.css?v=db98dfec76">
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
   <link rel="stylesheet" href="css/components/app-menu.css?v=db6cbdefac">
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
@@ -279,11 +279,11 @@
   <link rel="stylesheet" href="css/components/generated-card.css?v=cb4bcfdb2a">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
   <link rel="stylesheet" href="css/components/price.css?v=fc40f47afd">
-  <link rel="stylesheet" href="css/components/changelog-popup.css?v=486d932eba">
+  <link rel="stylesheet" href="css/components/changelog-popup.css?v=aca968efcc">
   <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
-  <link rel="stylesheet" href="css/components/level-reward.css?v=224ec4e105">
+  <link rel="stylesheet" href="css/components/level-reward.css?v=dea4bc8eb2">
   <link rel="stylesheet" href="css/components/card-roulette.css?v=8d1e9bac98">
   <link rel="stylesheet" href="css/components/error-popup.css?v=6639af2fdc">
   <link rel="stylesheet" href="css/components/image-loader.css?v=40c1405fc5">
@@ -584,13 +584,13 @@
                change the extension (and the combo follows), so the choice can be made by looking
                at the booster instead of reading a list. -->
           <div class="opening__preview">
-            <button type="button" class="opening__preview-arrow" data-booster-prev-set data-i18n-aria-label="opening.preview.prev" aria-label="Extension précédente">‹</button>
+            <button type="button" class="opening__preview-arrow" data-booster-prev-set data-i18n-aria-label="opening.preview.prev" aria-label="Extension précédente">◄</button>
             <div class="booster-3d booster-3d--preview" data-booster-preview>
               <div class="booster-3d__viewport" data-booster-preview-canvas></div>
               <img class="booster-3d__fallback" data-booster-preview-fallback alt="" hidden>
               <p class="booster-3d__loading" data-booster-preview-loading data-i18n="opening.preview.loading">Chargement de l'aperçu 3D…</p>
             </div>
-            <button type="button" class="opening__preview-arrow" data-booster-next-set data-i18n-aria-label="opening.preview.next" aria-label="Extension suivante">›</button>
+            <button type="button" class="opening__preview-arrow" data-booster-next-set data-i18n-aria-label="opening.preview.next" aria-label="Extension suivante">►</button>
           </div>
 
           <p class="opening__quota" data-opening-quota aria-live="polite"></p>
@@ -769,7 +769,17 @@
               <button type="button" class="store-quantity__step" data-opening-store-step="1" data-i18n-aria-label="opening.store.more" aria-label="Plus">+</button>
             </div>
           </div>
-          <div class="modal__actions" data-opening-store-sets></div>
+          <!-- Destination of the stored boosters: a combobox that opens on an empty entry, so
+               finishing the day's allowance always takes a deliberate choice, and the
+               confirmation stays disabled until it is made. -->
+          <label class="field store-destination" for="opening-store-set">
+            <span class="field__label" data-i18n="opening.store.destination">Destination du stockage</span>
+            <select class="field__select" id="opening-store-set" data-opening-store-set></select>
+          </label>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--ghost" data-opening-store-cancel data-i18n="opening.store.cancel">Annuler</button>
+            <button type="button" class="btn btn--primary" data-opening-store-confirm disabled data-i18n="opening.store.confirm">Stocker</button>
+          </div>
         </div>
       </div>
 
@@ -2138,6 +2148,18 @@
               <input type="range" class="foil-slider__input" id="settings-mine-speed" data-settings-mine-speed min="0" max="2" step="1" value="0" aria-describedby="settings-mine-speed-help">
             </div>
             <p class="settings__help" id="settings-mine-speed-help" data-i18n="settings.mine.help">Cadence des coups portés quand vous maintenez Maj+Espace, ou quand vous gardez le doigt sur le bloc sur mobile. « Très rapide » va deux fois plus vite que « Normal ».</p>
+          </section>
+
+          <!-- Friend packs: the extension the Mine Pick tries to borrow from the followed players
+               (`settings.preferredBooster`). "Auto" follows the newest RELEASED extension, so the
+               announcement of a set does not move the choice before it is openable. -->
+          <section class="panel settings__panel">
+            <h3 class="settings__title" data-i18n="settings.preferredBooster.title">Booster préféré</h3>
+            <label class="field" for="settings-preferred-booster">
+              <span class="field__label" data-i18n="settings.preferredBooster.label">Extension des packs d'amis</span>
+              <select class="field__select" id="settings-preferred-booster" data-settings-preferred-booster></select>
+            </label>
+            <p class="settings__help" data-i18n="settings.preferredBooster.help">Les packs d'amis de la Mine Pick essaient de venir de cette extension. « Auto (dernier booster) » suit la dernière extension sortie, et leur nombre ne dépend pas de ce choix. Le changement ne s'applique qu'au prochain tirage des packs d'amis : ceux d'aujourd'hui sont déjà tirés.</p>
           </section>
 
           <!-- Notifications: how long one game notification stays on screen, and which kinds are
@@ -3795,7 +3817,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=8f8f87df18"></script>
+  <script type="module" src="js/app.js?v=ab8ca5144c"></script>
 
 </body>
 </html>

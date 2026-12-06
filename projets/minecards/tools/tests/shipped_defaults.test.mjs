@@ -11,6 +11,10 @@
  *     minutes of a run must not be interrupted by it;
  *   - the card render mode a new account starts with (`cardRender.default`): "dynamic" today, the
  *     "Minecards dynamic" preset of `settings/cardrender.json`.
+ *
+ * A fourth rule lives in the SAVE: the preferred extension of the friend packs
+ * (`settings.preferredBooster`) is normalized both when it is read and when it is written, so a
+ * stale or hand-edited value never reaches a friend-pick request.
  */
 
 import assert from 'node:assert/strict';
@@ -18,7 +22,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
-import accountManager, { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
+import accountManager, { AccountManager, USER_STATE_KEYS } from '../../js/business/AccountManager.js';
 import dateSyncManager from '../../js/business/DateSyncManager.js';
 import {
   IllagerQuestManager,
@@ -198,5 +202,56 @@ test('a missing or unknown shipped id keeps the images', async () => {
     const settings = await accountManager.buildInitialSettings({});
     assert.equal(settings.cardRenderMode, 'images');
     assert.equal(settings.cardSource, 'image');
+  }
+});
+
+test('the preferred extension of the friend packs is normalized', async () => {
+  // The sanitizer is the gate of the save: whatever it refuses reads as `auto`.
+  for (const value of [undefined, null, "", "   ", "not an id!", "A 2", "A".repeat(40), 42]) {
+    assert.equal(
+      AccountManager.sanitizePreferredBooster(value),
+      'auto',
+      'this value must read as auto: ' + JSON.stringify(value)
+    );
+  }
+  assert.equal(AccountManager.sanitizePreferredBooster('auto'), 'auto');
+  assert.equal(AccountManager.sanitizePreferredBooster(' A2 '), 'A2');
+  // An extension that is not released yet is KEPT: the reader resolves it to the newest released
+  // one until it opens, instead of losing the choice the very day it becomes openable.
+  assert.equal(AccountManager.sanitizePreferredBooster('A3'), 'A3');
+
+  // Reading a save: a missing key is `auto`, a padded one is trimmed, a broken one falls back.
+  resetStorage({ user_state: { [USER_STATE_KEYS.SETTINGS]: {} } });
+  assert.equal((await accountManager.getSettings()).preferredBooster, 'auto');
+  resetStorage({ user_state: { [USER_STATE_KEYS.SETTINGS]: { preferredBooster: '  A1  ' } } });
+  assert.equal((await accountManager.getSettings()).preferredBooster, 'A1');
+  resetStorage({ user_state: { [USER_STATE_KEYS.SETTINGS]: { preferredBooster: 42 } } });
+  assert.equal((await accountManager.getSettings()).preferredBooster, 'auto');
+
+  // Writing: the settings screen sends this one key, and an unusable id is refused instead of
+  // being stored and silently rewritten on the next read.
+  const original = accountManager.getSettings;
+  accountManager.getSettings = () => accountManager.buildInitialSettings({});
+  try {
+    resetStorage({ user_state: { [USER_STATE_KEYS.SETTINGS]: {} } });
+    const merged = await accountManager.updateSettings({ preferredBooster: ' A2 ' });
+    assert.equal(merged.preferredBooster, 'A2');
+    assert.equal(readState(USER_STATE_KEYS.SETTINGS).preferredBooster, 'A2');
+
+    await assert.rejects(
+      () => accountManager.updateSettings({ preferredBooster: '' }),
+      TypeError
+    );
+    await assert.rejects(
+      () => accountManager.updateSettings({ preferredBooster: 'A 2' }),
+      RangeError
+    );
+    assert.equal(
+      readState(USER_STATE_KEYS.SETTINGS).preferredBooster,
+      'A2',
+      'a refused write leaves the stored value alone'
+    );
+  } finally {
+    accountManager.getSettings = original;
   }
 });

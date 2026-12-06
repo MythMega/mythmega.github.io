@@ -383,6 +383,29 @@ export class BoosterManager {
   }
 
   /**
+   * Resolves the extension a player would like to see.
+   *
+   * The value comes from `settings.preferredBooster`: `auto`, a missing value or an id that is not
+   * released all mean the NEWEST released extension (A2 while A3 is only announced). The ranking is
+   * numeric, so `A10` comes after `A9` instead of before it.
+   *
+   * @param {unknown} preferred - Stored preference (`auto` or a set id).
+   * @param {string[]} [setIds] - Candidate ids (the released sets by default).
+   * @returns {string|null} The chosen id, or null when no extension is available.
+   */
+  static resolvePreferredSetId(preferred, setIds = []) {
+    const ids = (Array.isArray(setIds) ? setIds : [])
+      .slice()
+      .sort((left, right) =>
+        String(left).localeCompare(String(right), undefined, { numeric: true })
+      );
+    if (ids.length === 0) return null;
+    const value = typeof preferred === 'string' ? preferred.trim() : '';
+    if (value !== '' && value !== 'auto' && ids.includes(value)) return value;
+    return ids[ids.length - 1];
+  }
+
+  /**
    * Normalizes an asset path coming from a booster JSON.
    *
    * The generated data prefixes its paths with `./` (`./assets/boosters/A1.png`), which must be

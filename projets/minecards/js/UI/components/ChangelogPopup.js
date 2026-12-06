@@ -3,8 +3,9 @@
  *
  * Reference: `settings/changelog.json`, `js/business/ChangelogManager.js`.
  *
- * It announces the notes of the NEWEST release only; the full history stays in the settings screen,
- * which the "full changelog" button opens. The dialog is built like `SetAnnouncementPopup`: the
+ * It opens on the notes of the NEWEST release, and its two arrows walk back and forth through the
+ * history; the settings screen keeps the whole list, which the "full changelog" button opens. The
+ * dialog is built like `SetAnnouncementPopup`: the
  * shared `.modal` styles, appended to `<body>` so it can open over any view, and dismissed by the
  * backdrop, `Escape`, the close cross, `OK` or the "full changelog" button.
  *
@@ -40,6 +41,16 @@ export class ChangelogPopup {
     this.introElement = null;
     /** @type {(() => void)|null} Called when the player asks for the full changelog. */
     this.onOpenChangelog = null;
+    /** @type {object[]} Releases the arrows walk through, newest first. */
+    this.versions = [];
+    /** @type {number} Index of the release on screen in `versions`. */
+    this.index = 0;
+    /** @type {HTMLButtonElement|null} Arrow to the release before (older). */
+    this.prevButton = null;
+    /** @type {HTMLButtonElement|null} Arrow to the release after (newer). */
+    this.nextButton = null;
+    /** @type {HTMLElement|null} Row holding the two arrows, hidden when the history is one release. */
+    this.navElement = null;
     /** @type {Element|null} Element focused before the dialog opened. */
     this.previousFocus = null;
     /** @type {Promise<void>|null} Resolved when the dialog closes. */
@@ -69,22 +80,30 @@ export class ChangelogPopup {
    * The callback of the "full changelog" button runs AFTER the dialog closed, so the settings
    * screen it opens is not covered by the dialog that asked for it.
    *
-   * @param {{version: string, title: Record<string, string>, notes: Array<object>}} version -
-   *   Newest version of the changelog.
+   * @param {{id?: number, version: string, title: Record<string, string>, notes: Array<object>}}
+   *   version - Release to open (the newest one at startup).
    * @param {object} [options] - Behaviour options.
+   * @param {object[]} [options.versions=[]] - The whole history, newest first: the two arrows walk
+   *   through it. A single (or missing) history simply hides them.
    * @param {(() => void)|null} [options.onOpenChangelog] - Action of the "full changelog" button.
    * @returns {Promise<void>} Resolves once the dialog closed.
    */
-  show(version, { onOpenChangelog = null } = {}) {
+  show(version, { versions = [], onOpenChangelog = null } = {}) {
     if (!version || typeof version.version !== 'string' || version.version === '') {
       return Promise.resolve();
     }
 
     this.ensureMarkup();
     this.onOpenChangelog = typeof onOpenChangelog === 'function' ? onOpenChangelog : null;
+    const history = (Array.isArray(versions) ? versions : []).filter(
+      (entry) => entry && typeof entry.version === 'string' && entry.version !== ''
+    );
+    this.versions = history.length > 0 ? history : [version];
+    const start = this.versions.findIndex((entry) => entry.id === version.id);
+    this.index = start < 0 ? 0 : start;
 
     if (this.root.hidden) this.previousFocus = document.activeElement;
-    this.render(version);
+    this.render(this.versions[this.index]);
     this.root.hidden = false;
     document.addEventListener('keydown', this.handleKeyDown);
     this.okButton?.focus();
@@ -160,6 +179,10 @@ export class ChangelogPopup {
     const title = document.createElement('h2');
     title.className = 'modal__title changelog-popup__title';
     title.id = 'changelog-popup-title';
+    // Sliding rewrites this line: without a live region a screen reader would hear nothing when the
+    // player presses an arrow, and the version is the whole point of the two buttons.
+    title.setAttribute('aria-live', 'polite');
+    title.setAttribute('aria-atomic', 'true');
 
     const date = document.createElement('p');
     date.className = 'changelog-popup__date';
@@ -185,12 +208,24 @@ export class ChangelogPopup {
     okButton.addEventListener('click', () => this.close());
 
     actions.append(moreButton, okButton);
-    dialog.append(closeButton, badge, title, date, intro, notes, actions);
+
+    // The slide: ◄ walks back through the releases, ► walks forward. Both are hidden when the file
+    // holds a single version, and the one at the end of the walk is disabled.
+    const nav = document.createElement('div');
+    nav.className = 'changelog-popup__nav';
+    const prevButton = this.buildArrow('◄', () => this.slide(1));
+    const nextButton = this.buildArrow('►', () => this.slide(-1));
+    nav.append(prevButton, nextButton);
+
+    dialog.append(closeButton, badge, title, date, intro, notes, nav, actions);
     root.appendChild(dialog);
     document.body.appendChild(root);
 
     this.root = root;
     this.closeButton = closeButton;
+    this.prevButton = prevButton;
+    this.nextButton = nextButton;
+    this.navElement = nav;
     this.moreButton = moreButton;
     this.okButton = okButton;
     this.notesElement = notes;
@@ -198,6 +233,61 @@ export class ChangelogPopup {
     this.titleElement = title;
     this.dateElement = date;
     this.introElement = intro;
+  }
+
+  /**
+   * Builds one arrow of the slide.
+   *
+   * @param {string} chevron - Glyph of the arrow.
+   * @param {() => void} onClick - Action on a click.
+   * @returns {HTMLButtonElement} The button; `render()` writes its label.
+   */
+  buildArrow(chevron, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'changelog-popup__arrow';
+    button.textContent = chevron;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  /**
+   * Moves one release back or forth and repaints the dialog.
+   *
+   * The history is newest first, so `+1` is the release BEFORE the one on screen: that is what the
+   * ◄ arrow promises, and ► is its mirror. Nothing happens past either end, where the arrow is
+   * disabled.
+   *
+   * @param {number} step - Offset in `versions`.
+   * @returns {void}
+   */
+  slide(step) {
+    const index = this.index + step;
+    if (index < 0 || index >= this.versions.length) return;
+
+    this.index = index;
+    this.render(this.versions[index]);
+    this.notesElement.scrollTop = 0;
+    // A disabled arrow cannot keep the focus: hand it to the one that still works.
+    if (this.versions.length > 1) {
+      if (this.prevButton.disabled) this.nextButton.focus();
+      else if (this.nextButton.disabled) this.prevButton.focus();
+    }
+  }
+
+  /**
+   * Enables the arrows that can still move, and hides both when the history holds one release.
+   *
+   * @returns {void}
+   */
+  syncNavigation() {
+    if (!this.navElement || !this.prevButton || !this.nextButton) return;
+    // The whole row goes away with a single release: hiding the two buttons alone would leave an
+    // empty band (its margin) between the notes and the actions.
+    const many = this.versions.length > 1;
+    this.navElement.hidden = !many;
+    this.prevButton.disabled = this.index >= this.versions.length - 1;
+    this.nextButton.disabled = this.index <= 0;
   }
 
   /**
@@ -236,6 +326,9 @@ export class ChangelogPopup {
     this.moreButton.textContent = i18n.t('changelogpopup.more');
     this.okButton.textContent = i18n.t('changelogpopup.close');
     this.closeButton.setAttribute('aria-label', i18n.t('changelogpopup.dismiss'));
+    this.prevButton?.setAttribute('aria-label', i18n.t('changelogpopup.prev'));
+    this.nextButton?.setAttribute('aria-label', i18n.t('changelogpopup.next'));
+    this.syncNavigation();
 
     const notes = Array.isArray(version.notes) ? version.notes : [];
     this.notesElement.hidden = notes.length === 0;

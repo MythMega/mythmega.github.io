@@ -427,32 +427,24 @@
 
 /* --- The extension picker of a booster ------------------------------------ */
 
-.level-reward__sets {
+/* A dialog of its own, above the board: `--z-overlay + 1` is the step the game reserves for a
+   second dialog, so the picker always paints over the frieze (and Escape closes it first). */
+.level-reward__pick {
+  z-index: calc(var(--z-overlay) + 1);
+}
+
+.level-reward__pick-dialog {
+  max-width: 26rem;
+}
+
+.level-reward__pick-list {
   display: flex;
-  flex: none;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.level-reward__sets[hidden] {
-  display: none;
-}
-
-.level-reward__sets-hint {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.level-reward__sets-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.level-reward__sets-row .btn[data-selected='true'] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.level-reward__pick-list .btn {
+  justify-content: flex-start;
 }
 
 @media (max-width: 560px) {

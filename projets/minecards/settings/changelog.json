@@ -1524,5 +1524,72 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 19,
+        "Date": "06-12-2026",
+        "Version": "1.1.1",
+        "Titles": {
+            "Fr": "Friend Picks & Comfort Update",
+            "En": "Friend Picks & Comfort Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Mine Pick : jusqu'à 10 packs d'amis par jour, et un booster préféré à choisir dans Paramètres > Jeu (« Auto (dernier booster) » par défaut). Les packs tirés essaient de venir de cette extension.",
+                    "En": "Mine Pick: up to 10 friend packs a day, plus a preferred booster in Settings > Game (“Auto (latest booster)” by default). The drawn packs try to come from that extension."
+                }
+            },
+            {
+                "Type": "QoL",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Stocker des boosters : la destination se choisit maintenant dans une liste déroulante, vide par défaut. Un booster n'est plus rangé sur la mauvaise extension par erreur.",
+                    "En": "Storing boosters: the destination is now chosen in a drop-down list, empty by default. A booster can no longer land on the wrong extension by accident."
+                }
+            },
+            {
+                "Type": "QoL",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Récompense de niveau : le choix de l'extension s'ouvre dans une fenêtre par-dessus, et « Annuler » garde la récompense pour plus tard.",
+                    "En": "Level reward: the extension choice opens in its own window, above the board, and “Cancel” keeps the reward for later."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Cartes promo : le fond des cartes de profil et des cartes préférées s'affiche de nouveau dans la fiche d'un ami et dans la galerie d'amis.",
+                    "En": "Promo cards: the backdrop of profile cards and favourite cards is displayed again in a friend's sheet and in the friend gallery."
+                }
+            },
+            {
+                "Type": "QoL",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Notes de mise à jour : deux flèches font défiler les versions, sans passer par les réglages.",
+                    "En": "Release notes: two arrows walk through the versions, without going through the settings."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "A2 : de nombreuses cartes dont le fond bougeait alors qu'elles n'ont pas d'underlay sont maintenant fixes.",
+                    "En": "A2: many cards whose background moved while they have no underlay are now still."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

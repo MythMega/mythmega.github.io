@@ -65,7 +65,7 @@ test('the menu clock always writes UTC before the time', () => {
 
 test('the store dialog offers a 1 to 3 numeric control', () => {
   const start = offsetOf('data-opening-store-modal');
-  const dialog = PAGE.slice(start, offsetOf('data-opening-store-sets', start));
+  const dialog = PAGE.slice(start, offsetOf('data-opening-store-confirm', start));
   const input = /<input[^>]*data-opening-store-count[^>]*>/.exec(dialog)?.[0] ?? '';
 
   assert.match(input, /type="number"/, 'the quantity must be a number input');
@@ -73,6 +73,7 @@ test('the store dialog offers a 1 to 3 numeric control', () => {
   assert.match(input, /max="3"/, 'the quantity stops at three');
   assert.match(dialog, /data-opening-store-step="-1"/, 'the dialog has no down step');
   assert.match(dialog, /data-opening-store-step="1"/, 'the dialog has no up step');
+  assert.match(dialog, /<select[^>]*data-opening-store-set[^>]*>/, 'the dialog has no destination combobox');
 });
 
 test('the page keeps exactly one level-1 heading, hidden but readable', () => {

@@ -613,6 +613,12 @@
   display: none;
 }
 
+/* Destination of the stored boosters: the combobox starts on its empty entry, so the field is
+   what makes the second gesture (opening it) explicit instead of a pre-selected extension. */
+.store-destination {
+  margin-top: var(--space-2);
+}
+
 .store-quantity__label {
   font-size: var(--font-size-xs);
   text-transform: uppercase;

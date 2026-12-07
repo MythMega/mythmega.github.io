@@ -437,29 +437,23 @@ export class App {
   async bootServices() {
     await storageRepository.open();
     await configLoader.load();
-    await themeManager.init();
-    // The animation mode is applied before the views exist, so the very first opening already
-    // plays in the stored flavour and the stage markup is never rendered in the neutral one.
-    await animationManager.init();
-    // Same reasoning for the foil: `--foil-intensity` (and `--glare-intensity`, the sweeping line)
-    // must exist before the first card is built, otherwise a legendary would flash at the default
-    // strength while the stored one loads.
-    await foilManager.init();
-    // Same for the trophy glow: `--trophy-glow-scale` must exist before the first trophy is drawn
-    // (the profile names its pinned ones on its first paint).
-    await glowManager.init();
-    // The booster render modes are loaded before the first 3D scene, so the very first preview
-    // already reflects with the configured recipe (blister by default). The stored mode replaces
-    // the default below, once the account settings are read.
-    await boosterRenderManager.init();
-    await i18n.init();
-    // The card language is resolved right after the interface one, and independently of it: the
-    // mirror it reads is what the cards of the onboarding preview are drawn with, before any
-    // account (and therefore any stored preference) exists.
-    await cardLanguage.init();
-    // The log of the settings belongs to ONE release: a page that runs a newer version than the
-    // one that wrote it clears it, because a failure of the previous release may already be fixed.
-    await errorLog.syncRelease();
+    // Every step below only reads `config.json` (already loaded), the DOM or a `localStorage`
+    // mirror: none needs another's result. They used to be awaited one after the other, adding
+    // their IndexedDB/fetch latencies together; on a phone that is the costly part of the boot.
+    // Each still lands before the views exist, so the first opening already paints and plays with
+    // the stored theme, animation, foil, glow and render mode.
+    await Promise.all([
+      themeManager.init(),
+      animationManager.init(),
+      foilManager.init(),
+      glowManager.init(),
+      boosterRenderManager.init(),
+      i18n.init(),
+      cardLanguage.init(),
+      // The log of the settings belongs to ONE release: a page newer than the one that wrote it
+      // clears it, because a failure of the previous release may already be fixed.
+      errorLog.syncRelease(),
+    ]);
   }
 
   /**
@@ -540,9 +534,11 @@ export class App {
    * Starts the main application (views, navigation, header).
    *
    * Also used right after the onboarding created the account, which is why the onboarding
-   * screen is hidden here rather than after the account creation itself.
+   * screen is hidden here rather than after the account creation itself. The boot overlay itself
+   * leaves earlier, from `startOpeningView()`, as soon as the default screen can be played.
    *
-   * @returns {Promise<void>} Resolves once the initial view is displayed.
+   * @returns {Promise<void>} Resolves once the whole boot finished (the opening screen stopped
+   *   waiting for it earlier).
    * @throws {Error} When a required view or navigation element is missing.
    */
   async startMainApp() {
@@ -674,15 +670,23 @@ export class App {
     // opened before the answer shows the last known day - which is safe, since every reset is
     // guarded by `isTimeTrusted()` - and follows `QUOTA_UPDATED` / `CLOCK_TICK` once the clock lands.
     await dateSyncManager.initLocal();
+    // The quest counters and the autosave listen before the opening screen appears: an opening in
+    // the first seconds must count. Day-dependent quest writes wait for the clock attempt
+    // (`timeSync`), so they use the day the network gives, never the frozen one of the last session.
+    const timeSync = this.synchronizeClock();
+    illagerQuestManager.start(timeSync);
+    autosaveManager.start();
     // The yearly recap only knows the running totals of the save. Its baseline is taken at the first
     // launch of the year, never in December when the page opens: otherwise the recap would start
-    // counting at the moment the player visits it.
-    await yearlyRecapManager
-      .ensureBaseline(dateSyncManager.getEstimatedUtcMs() || Date.now())
-      .catch((error) => console.warn('[App] The yearly recap baseline could not be taken.', error));
-    const timeSync = this.synchronizeClock();
-    await this.headerView.refreshSparks();
-    await this.headerView.refreshEnderEyes();
+    // counting at the moment the player visits it. It only needs the local estimate read above, so
+    // it waits for the two header counters instead of standing in front of them.
+    await Promise.all([
+      yearlyRecapManager
+        .ensureBaseline(dateSyncManager.getEstimatedUtcMs() || Date.now())
+        .catch((error) => console.warn('[App] The yearly recap baseline could not be taken.', error)),
+      this.headerView.refreshSparks(),
+      this.headerView.refreshEnderEyes(),
+    ]);
     void this.headerView.refreshLikes();
     this.changelogAnnouncement.init();
     this.headerView.bindCompaction();
@@ -697,6 +701,12 @@ export class App {
     // each read used to be a network round trip taken one after the other; views that share nothing
     // are wired together, so the catalogues they have in common are fetched once and the last view
     // no longer waits for every `await` before it.
+    //
+    // The opening view is the exception: it removes the boot overlay as soon as IT is ready, so the
+    // seven other views and everything below keep initializing behind a playable screen. Each of
+    // them registers its `VIEW_CHANGED` subscription in `init()` and is activated by its starter
+    // when the router already shows it, so a player who navigates during that tail simply sees the
+    // view fill in when its turn comes.
     await Promise.all([
       this.startOpeningView(),
       this.startCollectionView(),
@@ -707,14 +717,9 @@ export class App {
       this.startTitlesView(),
       this.startMinePickView(),
     ]);
-    // Everything below WRITES a day (a released extension, a daily chapter, a quest, the autosave):
-    // the clock is trusted before it runs, as it was before, but that wait no longer holds the first
-    // screen back.
+    // The friend packs and the expired currencies below WRITE a day: the clock is trusted before
+    // they run, as it was before, but that wait no longer holds the first screen back.
     await timeSync;
-    // The quests listen to the events of the other features: they must be attached before the
-    // first screen lets the player act, not when the quests dialog is first opened.
-    illagerQuestManager.start();
-    autosaveManager.start();
     // The friend packs of the Mine Pick: the openings of this account travel to the worker (the
     // last ten are sent again at boot, so a missed upload repairs itself), and the packs of the
     // day are read on the first load of the day.
@@ -746,7 +751,8 @@ export class App {
     await this.startTrophies();
     // The identity of the header is drawn once the level is known: the avatar and the ring are the
     // first thing the player looks at, and a ring filled from a guess would be a lie for the whole
-    // session. The boot overlay is still on screen, so this paints nothing visible late.
+    // session. The opening screen is already playable, so the ring fills in on it a moment after
+    // the loader left.
     await this.headerView.refreshIdentity();
     void this.changelogAnnouncement.refreshBadge();
     // The titles are derived from that very evaluation (a level, an unlocked trophy) and have to be
@@ -772,10 +778,14 @@ export class App {
   /**
    * Starts the booster opening view (step 4): extension picker, quota, 3D scene, reveal.
    *
-   * A load failure must not break the whole boot: the view then shows its own error message
-   * and the header keeps working.
+   * It is the default screen, so the boot overlay leaves here as soon as it is ready (or has shown
+   * its error): the other views, the trophies, the titles, the notifications and the trades keep
+   * initializing behind a playable opening.
    *
-   * @returns {Promise<void>} Resolves once the view is ready or has failed gracefully.
+   * A load failure must not break the whole boot: the view shows its own error message and the
+   * header keeps working.
+   *
+   * @returns {Promise<void>} Resolves once the view is ready (or has shown its error).
    */
   async startOpeningView() {
     const root = document.querySelector(`[data-view="${OPENING_VIEW_NAME}"]`);
@@ -791,6 +801,10 @@ export class App {
       console.error('[App] The opening view could not be loaded.', error);
       this.openingView.setFeedback('opening.error.load', 'error');
       return;
+    } finally {
+      // The player must see this screen, not the loader: a failure is explained in the view, and the
+      // rest of the boot keeps its own order behind it, so no action reads half-built data.
+      this.hideBootOverlay();
     }
     console.info('[App] Opening view ready.');
     if (this.router?.getCurrentView() === OPENING_VIEW_NAME) {
@@ -2536,12 +2550,18 @@ export class App {
   }
 
   /**
-   * Removes the boot overlay once the application is ready (or has failed).
+   * Removes the boot overlay once the opening screen is ready (or the boot has failed).
+   *
+   * Called by `startOpeningView()` as soon as the default view can be played; `start()` keeps a
+   * last call for the onboarding and for a failure that happens before that view is built.
    *
    * @returns {void}
    */
   hideBootOverlay() {
-    document.getElementById(BOOT_OVERLAY_ID)?.remove();
+    const overlay = document.getElementById(BOOT_OVERLAY_ID);
+    if (!overlay) return;
+    overlay.remove();
+    console.info('[App] Boot overlay removed.');
   }
 
   /**

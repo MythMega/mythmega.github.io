@@ -60,6 +60,9 @@ const PURCHASE_PREFIX = Object.freeze({
 /** Number of slots of a binder (`BinderManager.BINDER_SLOT_COUNT`). */
 const BINDER_SLOT_COUNT = 30;
 
+/** Cap of the Ender Eye stock of the trades (`TradeManager.TRADE_MAX_ENDER_EYES`). */
+const ENDER_EYES_CAP = 5;
+
 /** @type {{cards: object[], cardsByKey: Map<string, object>, sets: object[], chapters: object[], colors: object[], icons: object[], titles: object[], currencies: object[], resources: object[], config: object|null}|null} */
 let catalogs = null;
 
@@ -858,6 +861,134 @@ function selectField(label, options, value, onChange, help = '') {
  */
 function section(title, ...children) {
   return h('section', { class: 'section-block' }, h('h3', { class: 'section-block__title' }, title), ...children);
+}
+
+/**
+ * Builds an editor for a record of counters, one number field per key.
+ *
+ * The shapes it covers (`stats.drawsByCard`, `stats.boostersOpenedBySet`, `stats.sparksEarnedBySource`,
+ * `user_state["items"]`…) are free-form maps whose keys come from the save, not from a catalogue, so
+ * the fields are built from the record itself. A long map (one entry per card) is filtered and capped:
+ * the operator narrows it with the search field instead of scrolling hundreds of rows.
+ *
+ * @param {string} label - Section title.
+ * @param {Record<string, number>} record - The writable record (created by the caller when missing).
+ * @param {(key: string, value: number) => void} write - Writes one counter.
+ * @param {object} [options] - Display options.
+ * @param {string} [options.help=''] - Help line under the title.
+ * @param {string} [options.placeholder='clé'] - Placeholder of the "add" field.
+ * @param {number} [options.limit=60] - Rows painted at once.
+ * @returns {HTMLElement} The section.
+ */
+function counterRecordEditor(label, record, write, { help = '', placeholder = 'clé', limit = 60 } = {}) {
+  const keys = Object.keys(record).sort();
+  const search = h('input', {
+    class: 'field__input',
+    type: 'search',
+    placeholder: 'Filtrer les entrées…',
+    autocomplete: 'off',
+    'aria-label': `Filtrer ${label}`,
+  });
+  const grid = h('div', { class: 'field-grid' });
+  const empty = h('p', { class: 'muted' }, 'Aucune entrée.');
+  const count = h('p', { class: 'muted' });
+
+  /**
+   * Paints the rows matching the search, capped at `limit`.
+   *
+   * @returns {void}
+   */
+  const paint = () => {
+    const query = normalizeSearch(search.value);
+    const visible = keys.filter((key) => !query || normalizeSearch(key).includes(query)).slice(0, limit);
+    clear(grid);
+    visible.forEach((key) => {
+      grid.append(h('div', { class: 'counter-row' },
+        numberField(key, Number(record[key]) || 0, (value) => write(key, value)),
+        h('button', {
+          type: 'button',
+          class: 'icon-button',
+          title: `Supprimer ${key}`,
+          'aria-label': `Supprimer ${key}`,
+          onclick: () => {
+            delete record[key];
+            keys.splice(keys.indexOf(key), 1);
+            markDirty();
+            paint();
+          },
+        }, '✕')
+      ));
+    });
+    empty.hidden = visible.length > 0;
+    count.textContent = `${number(keys.length)} entrée(s) · ${number(visible.length)} affichée(s)${
+      keys.length > visible.length ? ' · filtrez pour voir les autres' : ''
+    }`;
+  };
+  search.addEventListener('input', paint);
+  paint();
+
+  const keyInput = h('input', {
+    class: 'field__input',
+    type: 'text',
+    autocomplete: 'off',
+    placeholder,
+    'aria-label': `Nouvelle entrée de ${label}`,
+  });
+  const add = h('button', {
+    type: 'button',
+    class: 'btn btn--ghost',
+    onclick: () => {
+      const key = keyInput.value.trim();
+      if (key === '' || Object.prototype.hasOwnProperty.call(record, key)) return;
+      write(key, 0);
+      keys.push(key);
+      keys.sort();
+      keyInput.value = '';
+      search.value = '';
+      markDirty();
+      paint();
+    },
+  }, '+ Ajouter');
+
+  return section(
+    label,
+    help ? h('p', { class: 'muted' }, help) : null,
+    search,
+    grid,
+    empty,
+    count,
+    h('div', { class: 'filters' }, h('div', { class: 'search' }, keyInput), add)
+  );
+}
+
+/**
+ * Returns one object entry of a state, creating it when missing.
+ *
+ * @param {string} stateKey - `user_state` key (`stats`, `items`…).
+ * @param {string} recordKey - Entry of that state.
+ * @returns {Record<string, number>} The writable record.
+ */
+function ensureRecord(stateKey, recordKey) {
+  const state = ensureState(stateKey);
+  if (!state[recordKey] || typeof state[recordKey] !== 'object' || Array.isArray(state[recordKey])) {
+    state[recordKey] = {};
+  }
+  return state[recordKey];
+}
+
+/**
+ * Builds the editor of one counter record of the statistics.
+ *
+ * @param {string} label - Section title.
+ * @param {string} key - Entry of `user_state["stats"]` (`drawsByCard`, `craftedByResult`…).
+ * @param {object} [options] - Options of {@link counterRecordEditor}.
+ * @returns {HTMLElement} The section.
+ */
+function statsRecordEditor(label, key, options = {}) {
+  const record = ensureRecord('stats', key);
+  return counterRecordEditor(label, record, (entry, value) => {
+    record[entry] = value;
+  }, options);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1926,15 +2057,32 @@ function renderProgress() {
     ['cardsSold', 'Cartes vendues'],
     ['sparksEarned', 'Sparks gagnés'],
     ['sparksSpent', 'Sparks dépensés'],
-  ].forEach(([key, label]) => {
+    ['friendsPeak', 'Amis maximum'],
+    ['likesSent', 'Likes envoyés'],
+    ['likesReceived', 'Likes reçus'],
+    ['itemsCrafted', 'Objets craftés'],
+    [
+      'bestfriend',
+      'Meilleure amitié (XP)',
+      'Miroir du meilleur niveau d’amitié : l’état « friendship » le réécrit.',
+    ],
+  ].forEach(([key, label, help]) => {
     const value = Number(stats[key]);
     statsGrid.append(numberField(label, Number.isFinite(value) ? value : 0, (next) => {
       ensureState('stats')[key] = next;
-    }));
+    }, { help }));
   });
   root.append(section('Statistiques générales', statsGrid));
   root.append(rarityCounters('Tirages par rareté', 'drawsByRarity'));
   root.append(rarityCounters('Ventes par rareté', 'soldByRarity'));
+  root.append(statsRecordEditor('Boosters ouverts par extension', 'boostersOpenedBySet', { placeholder: 'A1' }));
+  root.append(statsRecordEditor('Cartes tirées par carte', 'drawsByCard', {
+    placeholder: 'zombie_classic',
+    help: 'Une entrée par clé de collection ; le filtre évite de peindre toute la liste.',
+  }));
+  root.append(statsRecordEditor('Sparks gagnés par source', 'sparksEarnedBySource', { placeholder: 'mine' }));
+  root.append(statsRecordEditor('Sparks dépensés par source', 'sparksSpentBySource', { placeholder: 'shop' }));
+  root.append(statsRecordEditor('Objets craftés par résultat', 'craftedByResult', { placeholder: 'pearl' }));
 
   root.append(section('Récompenses de connexion', dailyRewardsEditor(daily)));
 
@@ -2009,6 +2157,30 @@ function renderProgress() {
     })
   );
   root.append(section('Mine Pick', pickGrid));
+
+  // The items of the inventory are a free-form map (`user_state["items"]`), so every stock is editable
+  // without waiting for a dedicated field per item: a missing id is added from here.
+  const items = ensureState('items');
+  root.append(counterRecordEditor(
+    'Inventaire',
+    items,
+    (key, value) => { items[key] = value; },
+    {
+      placeholder: 'pearl',
+      help: 'Objets portés par la sauvegarde : `pearl` (perles de l’End), `golden_pickaxe`…',
+    }
+  ));
+
+  const trades = ensureState('trades');
+  const enderEyes = Number(trades.enderEyes);
+  root.append(section('Échanges', h('div', { class: 'field-grid' },
+    numberField(
+      'Yeux de l’End',
+      Number.isInteger(enderEyes) ? Math.min(ENDER_EYES_CAP, Math.max(0, enderEyes)) : ENDER_EYES_CAP,
+      (value) => { trades.enderEyes = value; },
+      { min: 0, max: ENDER_EYES_CAP, help: 'Stock consommé par les échanges et rechargé par les perles (plafond 5).' }
+    )
+  )));
 
   if (!illager.balances || typeof illager.balances !== 'object') illager.balances = {};
   const currencyGrid = h('div', { class: 'tile-grid' });

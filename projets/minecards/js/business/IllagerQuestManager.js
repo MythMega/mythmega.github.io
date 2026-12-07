@@ -121,6 +121,13 @@ export class IllagerQuestManager {
     this.initPromise = null;
     /** @type {boolean} Whether the progress listeners were attached. */
     this.started = false;
+    /**
+     * First clock synchronization attempt. Day-dependent writes wait for it: an event of the first
+     * seconds (a booster opened before the network answered) must not be filed under the frozen day
+     * of the previous session.
+     * @type {Promise<unknown>}
+     */
+    this.clockReady = Promise.resolve();
     /** @type {Array<Function>} Unsubscribers of the progress listeners. */
     this.unsubscribers = [];
     /** @type {string|null} Last UTC day the availability check ran on. */
@@ -389,6 +396,7 @@ export class IllagerQuestManager {
   async record(type, amount = 1) {
     if (!Number.isInteger(amount) || amount <= 0) return false;
     await this.init();
+    await this.clockReady;
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return false;
 
@@ -443,6 +451,7 @@ export class IllagerQuestManager {
   async trackMinedBlocks(totalMined) {
     if (!Number.isInteger(totalMined) || totalMined < 0) return;
     await this.init();
+    await this.clockReady;
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return;
 
@@ -523,6 +532,7 @@ export class IllagerQuestManager {
    */
   async claim(questId) {
     await this.init();
+    await this.clockReady;
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) {
       throw new IllagerQuestError(ILLAGER_QUEST_ERRORS.NO_DAY, 'The trusted clock never gave a day.');
@@ -628,11 +638,15 @@ export class IllagerQuestManager {
    * The manager listens instead of being called by each flow: the events already describe what
    * happened, and a quest never changes a feature it observes.
    *
+   * @param {Promise<unknown>|null} [clockReady=null] - First clock synchronization attempt (it
+   *   never rejects). A day-dependent write waits for it, so a counter written before the network
+   *   answered still lands on the right day.
    * @returns {void}
    */
-  start() {
+  start(clockReady = null) {
     if (this.started) return;
     this.started = true;
+    this.clockReady = clockReady ?? Promise.resolve();
 
     const safely = (promise) => promise.catch((error) => {
       console.warn('[IllagerQuestManager] A quest counter could not be written.', error);
@@ -757,6 +771,7 @@ export class IllagerQuestManager {
    */
   async announceAvailable() {
     await this.init();
+    await this.clockReady;
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return [];
 

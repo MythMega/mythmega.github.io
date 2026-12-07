@@ -1650,6 +1650,14 @@
                 }
             },
             {
+                "Type": "QoL",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Démarrage plus rapide : environ deux fois moins d'attente sur mobile avec un cache chaud (~54 %). Vues et réglages se chargent en parallèle, images masquées à l'affichage.",
+                    "En": "Faster boot: about half the wait on mobile with a warm cache (~54%). Views and settings load in parallel, hidden images only when shown."
+                }
+            },
+            {
                 "Type": "Fix",
                 "IsImportant": false,
                 "Text": {

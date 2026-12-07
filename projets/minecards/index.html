@@ -838,7 +838,7 @@
       <div class="shop__layout">
         <section class="panel shop__product" data-shop-booster-section>
           <div class="shop__product-head">
-            <img class="shop__product-art" src="assets/img/booster.png" alt="" aria-hidden="true" decoding="async">
+            <img class="shop__product-art" src="assets/img/booster.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <div class="shop__product-copy">
               <h3 class="shop__title" data-i18n="shop.booster.title">Booster mensuel</h3>
               <p class="shop__stock">
@@ -889,7 +889,7 @@
 
         <section class="panel shop__product" data-shop-bundle-section>
           <div class="shop__product-head">
-            <img class="shop__product-art" src="assets/img/bundle.png" alt="" aria-hidden="true" decoding="async">
+            <img class="shop__product-art" src="assets/img/bundle.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <div class="shop__product-copy">
               <h3 class="shop__title" data-i18n="shop.bundle.title">Bundles de blocs</h3>
               <p class="shop__stock">
@@ -955,7 +955,7 @@
                own, not one more filter of the grid. It opens the list of the player's binders, and
                the editor behind it. -->
           <button type="button" class="btn btn--ghost collection__binders-open" data-collection-binders-open aria-haspopup="dialog" aria-expanded="false">
-            <img class="collection__binders-icon" data-icon="binders" alt="" aria-hidden="true">
+            <img class="collection__binders-icon" data-icon="binders" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="binders.title">Binders</span>
           </button>
         </div>
@@ -1272,7 +1272,7 @@
                   <svg class="profile-card-panel__lock" data-profile-card-layout-lock viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M7 10V8a5 5 0 0 1 10 0v2"/><rect x="5" y="10" width="14" height="10" rx="2"/></svg>
                   <span data-profile-card-layout-label data-i18n="profile.card.layout.fullart">Full Art</span>
                   <span class="profile-card-panel__price" data-profile-card-layout-price hidden>
-                    <img class="profile-card-panel__price-icon" src="assets/img/sparks.png" alt="" aria-hidden="true">
+                    <img class="profile-card-panel__price-icon" src="assets/img/sparks.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
                     <span data-profile-card-layout-price-value>0</span>
                   </span>
                 </button>
@@ -1733,20 +1733,20 @@
              is the modal below. -->
         <div class="view__header-actions mineblock__header-actions">
           <button type="button" class="btn btn--ghost btn--small" data-mineblock-trader aria-haspopup="dialog" aria-expanded="false">
-            <img class="mineblock__trader-icon" src="assets/img/wanderingtrader.png" alt="" aria-hidden="true" decoding="async">
+            <img class="mineblock__trader-icon" src="assets/img/wanderingtrader.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.trader">Marchand itinérant</span>
           </button>
           <!-- The Illager Shop: the second merchant of the mine, paid in a custom currency. It is
                greyed while no set of offers is open, but it stays clickable: the dialog then tells
                when the patrol comes back. -->
           <button type="button" class="btn btn--ghost btn--small mineblock__illager-button" data-mineblock-illager aria-haspopup="dialog" aria-expanded="false">
-            <img class="mineblock__trader-icon" src="assets/img/illager_shop.webp" alt="" aria-hidden="true" decoding="async">
+            <img class="mineblock__trader-icon" src="assets/img/illager_shop.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.illager">Illager Shop</span>
           </button>
           <!-- The Illager quests: dated objectives paid in the currency of the shop. Greyed while
                none is available, but still clickable: the dialog then counts down to the next ones. -->
           <button type="button" class="btn btn--ghost btn--small mineblock__illager-button mineblock__quests-button" data-mineblock-quests aria-haspopup="dialog" aria-expanded="false">
-            <img class="mineblock__trader-icon" src="assets/img/illager_quest.webp" alt="" aria-hidden="true" decoding="async">
+            <img class="mineblock__trader-icon" src="assets/img/illager_quest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.quests">Illager Quests</span>
             <span class="mineblock__quests-badge" data-quests-badge hidden aria-hidden="true"></span>
           </button>
@@ -1782,7 +1782,7 @@
           <p class="mineblock__empty" data-mineblock-empty hidden data-i18n="mineblock.empty">Tous les blocs du jour sont minés : revenez après minuit UTC.</p>
 
           <div class="mineblock__bundle" data-mineblock-bundle hidden>
-            <img class="mineblock__bundle-art" src="assets/img/bundle.png" alt="" aria-hidden="true" decoding="async">
+            <img class="mineblock__bundle-art" src="assets/img/bundle.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <div class="mineblock__bundle-copy">
               <h3 class="mineblock__bundle-title" data-i18n="mineblock.bundle.title">Recharger la mine</h3>
               <p class="mineblock__bundle-description" data-mineblock-bundle-description></p>
@@ -1908,7 +1908,7 @@
             </section>
             <!-- The patrol: nobody is here today. The next set is never revealed, only counted down. -->
             <div class="illager-shop__patrol" data-illager-patrol hidden>
-              <img class="illager-shop__patrol-image" src="assets/img/patrol.webp" alt="" aria-hidden="true" decoding="async">
+              <img class="illager-shop__patrol-image" src="assets/img/patrol.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
               <p class="illager-shop__patrol-text" data-i18n="mineblock.illager.patrol">Les Illagers sont partis en patrouille. Ils installent leur étal bientôt.</p>
               <p class="illager-shop__patrol-timer" data-illager-patrol-row hidden>
                 <span class="illager-shop__patrol-label" data-i18n="mineblock.illager.patrolTimer">Prochain étal dans</span>
@@ -1938,7 +1938,7 @@
             </div>
             <ul class="illager-quests__list" data-quest-list></ul>
             <div class="illager-quests__empty" data-quest-empty hidden>
-              <img class="illager-quests__empty-image" src="assets/img/no_quest.webp" alt="" aria-hidden="true" decoding="async">
+              <img class="illager-quests__empty-image" src="assets/img/no_quest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
               <p class="illager-shop__empty" data-i18n="mineblock.quests.empty">Aucune quête disponible pour le moment : les Illagers préparent la suite.</p>
             </div>
             <!-- Kept OUTSIDE the empty block: a player who claimed every quest still sees when the
@@ -1986,7 +1986,7 @@
         <!-- The crafting book: a button above the table, which opens the list of the recipes. -->
         <section class="panel craft__book-panel">
           <button type="button" class="craft__book" data-craft-book-open aria-haspopup="dialog" aria-expanded="false" aria-controls="craft-book-modal">
-            <img class="craft__book-icon" src="assets/img/Knowledge_Book.webp" alt="" aria-hidden="true" decoding="async">
+            <img class="craft__book-icon" src="assets/img/Knowledge_Book.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span class="craft__book-text">
               <span class="craft__book-title" data-i18n="craft.book.title">Livre de crafts</span>
               <span class="craft__book-hint" data-i18n="craft.book.hint">Toutes les recettes et comment les fabriquer</span>
@@ -2936,7 +2936,7 @@
           <!-- Trade screen: the balance, the live requests, and the way into the history page. -->
           <div class="trade__main" data-trade-main>
             <section class="panel trade__balance">
-              <img class="trade__eye" src="assets/img/endereye.webp" alt="" width="48" height="48" decoding="async">
+              <img class="trade__eye" src="assets/img/endereye.webp" alt="" width="48" height="48" loading="lazy" decoding="async">
               <div class="trade__balance-text">
                 <strong class="trade__balance-value" data-trade-eyes>-</strong>
                 <span class="trade__balance-label" data-i18n="trade.eyes.label">Œils de l'End</span>

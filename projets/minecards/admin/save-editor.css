@@ -241,6 +241,18 @@
   margin-top: 0;
 }
 
+/* One counter of a record: its field, plus the button that removes the key. */
+.counter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.counter-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
 .field__textarea {
   min-height: 120px;
   padding: var(--space-3);

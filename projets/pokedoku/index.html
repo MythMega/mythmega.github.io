@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pokédoku — Sudoku Pokémon par types et critères</title>
+  <meta name="description" content="Pokédoku, le sudoku Pokémon gratuit : croise types et critères (stats, poids, taille, génération, forme régionale, évolution, gimmick) sur des grilles de 3×3 à 9×9. Mode niveaux, défi quotidien et jeu libre, sans compte, en français et en anglais.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141021">
+  <meta name="application-name" content="Pokédoku">
+  <meta name="author" content="JM Dev">
+
+  <link rel="canonical" href="https://web.jmdev.fr/projets/pokedoku/">
+  <link rel="alternate" hreflang="fr" href="https://web.jmdev.fr/projets/pokedoku/">
+  <link rel="alternate" hreflang="en" href="https://web.jmdev.fr/projets/pokedoku/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://web.jmdev.fr/projets/pokedoku/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pokédoku">
+  <meta property="og:title" content="Pokédoku — Sudoku Pokémon par types et critères">
+  <meta property="og:description" content="Croise types et critères Pokémon sur des grilles de 3×3 à 9×9 : niveaux, défi quotidien et jeu libre. Gratuit, sans compte, en français et en anglais.">
+  <meta property="og:url" content="https://web.jmdev.fr/projets/pokedoku/">
+  <meta property="og:image" content="https://web.jmdev.fr/projets/pokedoku/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1392">
+  <meta property="og:image:height" content="752">
+  <meta property="og:image:alt" content="Grille de Pokédoku en pixel art sur fond étoilé bleu nuit">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pokédoku — Sudoku Pokémon par types et critères">
+  <meta name="twitter:description" content="Croise types et critères Pokémon sur des grilles de 3×3 à 9×9 : niveaux, défi quotidien et jeu libre. Gratuit, sans compte, en français et en anglais.">
+  <meta name="twitter:image" content="https://web.jmdev.fr/projets/pokedoku/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="Grille de Pokédoku en pixel art sur fond étoilé bleu nuit">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/game.css">
+
+  <script>
+    try {
+      if (localStorage.getItem('pokedoku.theme') === 'night') {
+        document.documentElement.dataset.theme = 'night';
+      }
+    } catch (error) {}
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://web.jmdev.fr/projets/pokedoku/#website",
+        "url": "https://web.jmdev.fr/projets/pokedoku/",
+        "name": "Pokédoku",
+        "description": "Sudoku Pokémon gratuit par types et critères.",
+        "inLanguage": ["fr", "en"]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://web.jmdev.fr/projets/pokedoku/#app",
+        "name": "Pokédoku",
+        "url": "https://web.jmdev.fr/projets/pokedoku/",
+        "description": "Sudoku Pokémon gratuit : chaque colonne est un type, chaque ligne un critère (stats, poids, taille, génération, forme régionale, évolution, gimmick). Grilles de 3×3 à 9×9, mode niveaux, défi quotidien et jeu libre, en français et en anglais.",
+        "applicationCategory": "GameApplication",
+        "applicationSubCategory": "Puzzle",
+        "operatingSystem": "Any",
+        "browserRequirements": "Nécessite un navigateur moderne avec JavaScript.",
+        "isAccessibleForFree": true,
+        "inLanguage": ["fr", "en"],
+        "image": "https://web.jmdev.fr/projets/pokedoku/assets/og-image.jpg",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "JM Dev",
+          "url": "https://web.jmdev.fr/"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="starfield" id="starfield" aria-hidden="true"></div>
+
+  <div class="site">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Pokédoku">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="28" height="28" fill="#0a0712"/>
+          <rect x="4" y="4" width="11" height="11" fill="#ffd23f"/>
+          <rect x="17" y="4" width="11" height="11" fill="#ff5c7a"/>
+          <rect x="4" y="17" width="11" height="11" fill="#8fd3ff"/>
+          <rect x="17" y="17" width="11" height="11" fill="#7ff0a8"/>
+        </svg>
+        <span>POKÉDOKU</span>
+      </a>
+      <nav class="header-actions" aria-label="Options">
+        <button class="icon-btn" id="theme-toggle" type="button" data-i18n-aria="theme.toggle" data-i18n-title="theme.toggle">
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2a10 10 0 1 0 7 17 8 8 0 0 1-7-17z" fill="currentColor"/></svg>
+          <svg class="theme-icon theme-icon--stars" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/></svg>
+        </button>
+        <button class="lang-btn" id="lang-toggle" type="button" data-i18n-aria="lang.toggle" data-i18n-title="lang.toggle">
+          <span data-lang="fr">FR</span>
+          <span data-lang="en">EN</span>
+        </button>
+        <button class="icon-btn help-btn" id="help-toggle" type="button" data-i18n-aria="help.open" data-i18n-title="help.open" aria-haspopup="dialog">?</button>
+      </nav>
+    </header>
+
+    <main class="app" id="app">
+      <section class="screen screen--menu" id="screen-menu" aria-labelledby="menu-title">
+        <h1 class="menu-title" id="menu-title">POKÉDOKU</h1>
+        <p class="menu-tagline" data-i18n="menu.tagline">LE SUDOKU POKÉMON</p>
+
+        <div class="mode-list" id="mode-list">
+          <button class="mode-card mode-card--levels" id="mode-levels" type="button">
+            <span class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                <rect x="2" y="14" width="5" height="8" fill="currentColor"/>
+                <rect x="9.5" y="9" width="5" height="13" fill="currentColor"/>
+                <rect x="17" y="4" width="5" height="18" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="mode-name" data-i18n="mode.levels">NIVEAUX</span>
+            <span class="mode-sub" id="mode-levels-sub">NIVEAU 1</span>
+          </button>
+          <button class="mode-card mode-card--daily" id="mode-daily" type="button">
+            <span class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                <rect x="2" y="4" width="20" height="18" fill="none" stroke="currentColor" stroke-width="2"/>
+                <rect x="2" y="4" width="20" height="5" fill="currentColor"/>
+                <rect x="6" y="12" width="3" height="3" fill="currentColor"/>
+                <rect x="11" y="12" width="3" height="3" fill="currentColor"/>
+                <rect x="16" y="12" width="3" height="3" fill="currentColor"/>
+                <rect x="6" y="17" width="3" height="3" fill="currentColor"/>
+                <rect x="11" y="17" width="3" height="3" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="mode-name" data-i18n="mode.daily">QUOTIDIEN</span>
+            <span class="mode-sub" id="mode-daily-sub">4×4</span>
+          </button>
+          <button class="mode-card mode-card--free" id="mode-free" type="button" aria-expanded="false" aria-controls="size-picker">
+            <span class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                <rect x="2" y="2" width="6" height="6" fill="currentColor"/>
+                <rect x="9" y="2" width="6" height="6" fill="currentColor" opacity=".45"/>
+                <rect x="16" y="2" width="6" height="6" fill="currentColor"/>
+                <rect x="2" y="9" width="6" height="6" fill="currentColor" opacity=".45"/>
+                <rect x="9" y="9" width="6" height="6" fill="currentColor"/>
+                <rect x="16" y="9" width="6" height="6" fill="currentColor" opacity=".45"/>
+                <rect x="2" y="16" width="6" height="6" fill="currentColor"/>
+                <rect x="9" y="16" width="6" height="6" fill="currentColor" opacity=".45"/>
+                <rect x="16" y="16" width="6" height="6" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="mode-name" data-i18n="mode.free">JEU LIBRE</span>
+            <span class="mode-sub" data-i18n="mode.free.desc">3×3 - 9×9</span>
+          </button>
+        </div>
+
+        <div class="size-picker" id="size-picker" hidden>
+          <p class="size-title" data-i18n="free.size">TAILLE</p>
+          <div class="size-list" id="size-list"></div>
+        </div>
+
+        <p class="menu-rule" data-i18n="menu.rule">1 POKÉMON PAR CASE · 1 SEUL USAGE</p>
+      </section>
+
+      <section class="screen screen--game" id="screen-game" aria-labelledby="game-difficulty" hidden>
+        <div class="game-bar">
+          <button class="icon-btn" id="game-back" type="button" data-i18n-aria="game.back" data-i18n-title="game.back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+          </button>
+          <div class="game-meta">
+            <span class="chip" id="game-difficulty">FACILE</span>
+            <span class="progress" id="game-progress" aria-live="polite">0/9</span>
+          </div>
+          <button class="icon-btn" id="game-restart" type="button" data-i18n-aria="game.restart" data-i18n-title="game.restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20 3v6h-6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>
+          </button>
+        </div>
+        <div class="board-wrap" id="board-container"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-credit">
+        <span data-i18n="footer.credit">FAIT PAR</span>
+        <a href="https://web.jmdev.fr" target="_blank" rel="noopener">JM DEV</a>
+      </p>
+      <p data-i18n="footer.disclaimer">FAN GAME NON OFFICIEL · POKÉMON © NINTENDO, GAME FREAK, CREATURES</p>
+    </footer>
+  </div>
+
+  <dialog class="modal help-modal" id="help-dialog" aria-labelledby="help-title">
+    <div class="modal-panel">
+      <h2 id="help-title" data-i18n="help.title">RÈGLES</h2>
+      <ul class="help-list">
+        <li><span class="help-bullet" aria-hidden="true">▦</span><span data-i18n="help.rule1">UNE LIGNE = UN CRITÈRE, UNE COLONNE = UN TYPE.</span></li>
+        <li><span class="help-bullet" aria-hidden="true">✓</span><span data-i18n="help.rule2">LE POKÉMON DOIT VALIDER LES DEUX.</span></li>
+        <li><span class="help-bullet" aria-hidden="true">✕</span><span data-i18n="help.rule3">1 POKÉMON NE SERT QU'UNE FOIS.</span></li>
+        <li><span class="help-bullet" aria-hidden="true">!</span><span data-i18n="help.rule4">PLUS DE SOLUTION = PERDU.</span></li>
+      </ul>
+      <button class="btn btn--primary" type="button" data-close-dialog data-i18n="common.close">FERMER</button>
+    </div>
+  </dialog>
+
+  <div id="overlay-root"></div>
+
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p data-i18n="common.loading">CHARGEMENT</p>
+  </div>
+
+  <noscript>
+    <div class="noscript">POKÉDOKU NÉCESSITE JAVASCRIPT · POKÉDOKU REQUIRES JAVASCRIPT</div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

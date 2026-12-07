@@ -1,0 +1,45 @@
+{
+  "stat": {
+    "hp": true,
+    "atk": true,
+    "def": true,
+    "spa": true,
+    "spd": true,
+    "spe": true,
+    "total": true
+  },
+  "weight": {
+    "any": true
+  },
+  "height": {
+    "any": true
+  },
+  "gen": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true
+  },
+  "region": {
+    "any": true,
+    "galar": true,
+    "hisui": true,
+    "paldea": true
+  },
+  "evolution": {
+    "basic": true,
+    "evolved": true,
+    "hasEvo": true,
+    "noEvo": true
+  },
+  "gimmick": {
+    "any": true,
+    "gmax": true,
+    "mega": false
+  }
+}

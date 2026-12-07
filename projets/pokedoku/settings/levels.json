@@ -1,0 +1,112 @@
+[
+    {
+        "min": 1,
+        "max": 9,
+        "grid_size": [
+            {
+                "Size":3,
+                "Percent": 100
+            }
+        ]
+    },
+    {
+        "min": 10,
+        "max": 19,
+        "grid_size": [
+            {
+                "Size":3,
+                "Percent": 50
+            },
+            {
+                "Size":4,
+                "Percent": 50
+            }
+        ]
+    },
+    {
+        "min": 20,
+        "max": 29,
+        "grid_size": [
+            {
+                "Size":3,
+                "Percent": 25
+            },
+            {
+                "Size":4,
+                "Percent": 25
+            },
+            {
+                "Size": 5,
+                "Percent": 50
+            }
+        ]
+    },
+    {
+        "min": 30,
+        "max": 39,
+        "grid_size": [
+            {
+                "Size":4,
+                "Percent": 15
+            },
+            {
+                "Size": 5,
+                "Percent": 65
+            },
+            {
+                "Size": 6,
+                "Percent": 20
+            }
+        ]
+    },
+    {
+        "min": 40,
+        "max": 49,
+        "grid_size": [
+            {
+                "Size":4,
+                "Percent": 5
+            },
+            {
+                "Size": 5,
+                "Percent": 45
+            },
+            {
+                "Size": 6,
+                "Percent": 50
+            }
+        ]
+    },
+    {
+        "min": 50,
+        "max": 99,
+        "grid_size": [
+            {
+                "Size": 5,
+                "Percent": 50
+            },
+            {
+                "Size": 6,
+                "Percent": 50
+            }
+        ]
+    },
+    {
+        "min": 100,
+        "max": null,
+        "grid_size": [
+            {
+                "Size": 5,
+                "Percent": 33
+            },
+            {
+                "Size": 6,
+                "Percent": 33
+            },
+            {
+                "Size": 7,
+                "Percent": 34
+            }
+        ]
+    }
+]

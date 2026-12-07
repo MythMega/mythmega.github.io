@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://web.jmdev.fr/projets/pokedoku/sitemap.xml

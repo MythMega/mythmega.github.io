@@ -7,9 +7,20 @@ from urllib.request import Request, urlopen
 
 DATA_PATH = Path("data.json")
 BACKUP_PATH = Path("data.json.d")
-REGIONS = ["galar", "hisui", "paldea"]
+REGIONS = ["galar", "hisui", "paldea", "alola"]
 BASE_URL = "https://tyradex.app/api/v1/pokemon"
-REQUEST_DELAY_SEC = 0.15
+REQUEST_DELAY_SEC = 0.8
+
+
+def build_entry_key(
+    pokedex_id: int | str | None,
+    fr_name: str | None,
+    region: str | None,
+    is_regional_form: bool,
+) -> tuple:
+    normalized_name = (fr_name or "").strip().lower()
+    normalized_region = (region or "").strip().lower()
+    return (pokedex_id, normalized_name, normalized_region, bool(is_regional_form))
 
 
 def fetch_regional_form(pokemon_fr_name: str, region: str) -> dict | None:
@@ -128,34 +139,49 @@ def main() -> None:
         enriched_data.append(base_item)
 
     seen_keys = {
-        (
+        build_entry_key(
             entry.get("pokedex_id"),
-            (entry.get("name") or {}).get("fr", "").lower(),
-            (entry.get("region") or "").lower(),
+            (entry.get("name") or {}).get("fr"),
+            entry.get("region"),
             bool(entry.get("is_regional_form", False)),
         )
         for entry in enriched_data
     }
 
     added_count = 0
+    skipped_count = 0
 
     for entry in original_data:
+        # On ignore les entrées qui sont déjà des formes régionales pour ne pas multiplier les appels
+        if bool(entry.get("is_regional_form", False)):
+            continue
+
         fr_name = (entry.get("name") or {}).get("fr")
+        pokedex_id = entry.get("pokedex_id")
         if not fr_name:
             continue
 
         for region in REGIONS:
+            pre_key = build_entry_key(pokedex_id, fr_name, region, True)
+            if pre_key in seen_keys:
+                skipped_count += 1
+                print(f"[SKIP] {fr_name} ({region}) existe déjà")
+                continue
+
             api_form = fetch_regional_form(fr_name, region)
             if api_form:
                 formatted = normalize_form(api_form, region, entry)
-                key = (
+                post_key = build_entry_key(
                     formatted.get("pokedex_id"),
-                    (formatted.get("name") or {}).get("fr", "").lower(),
-                    region.lower(),
+                    (formatted.get("name") or {}).get("fr"),
+                    region,
                     True,
                 )
-                if key not in seen_keys:
-                    seen_keys.add(key)
+                if post_key in seen_keys:
+                    skipped_count += 1
+                    print(f"[SKIP] {fr_name} ({region}) déjà présent après normalisation")
+                else:
+                    seen_keys.add(post_key)
                     enriched_data.append(formatted)
                     added_count += 1
                     print(f"[AJOUT] {fr_name} ({region})")
@@ -170,7 +196,10 @@ def main() -> None:
         json.dumps(enriched_data, ensure_ascii=False, indent=4),
         encoding="utf-8",
     )
-    print(f"Terminé. {added_count} forme(s) ajoutée(s). Ancien fichier : {BACKUP_PATH}")
+    print(
+        f"Terminé. {added_count} forme(s) ajoutée(s), "
+        f"{skipped_count} ignorée(s). Ancien fichier : {BACKUP_PATH}"
+    )
 
 
 if __name__ == "__main__":

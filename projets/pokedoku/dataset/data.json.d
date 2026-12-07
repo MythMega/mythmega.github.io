@@ -21,7 +21,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/0/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1,
@@ -41,6 +42,7 @@
         "weight": "6,9 kg",
         "has_evolution": true,
         "is_evolved": false,
+        "is_mega": false,
         "stats": {
             "hp": 45,
             "atk": 49,
@@ -60,8 +62,10 @@
         "sprites": {
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1/shiny.png",
-            "gmax": null
-        }
+            "gmax": null,
+            "mega": null
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 2,
@@ -101,7 +105,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/2/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/2/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 3,
@@ -144,7 +149,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/3/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/3/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 4,
@@ -183,7 +189,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/4/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/4/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 5,
@@ -222,7 +229,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/5/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/5/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 6,
@@ -265,7 +273,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/6/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/6/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 7,
@@ -304,7 +313,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/7/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/7/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 8,
@@ -343,7 +353,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/8/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/8/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 9,
@@ -385,7 +396,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/9/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/9/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 10,
@@ -423,7 +435,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/10/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/10/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 11,
@@ -460,7 +473,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/11/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/11/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 12,
@@ -502,7 +516,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/12/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/12/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 13,
@@ -541,7 +556,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/13/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/13/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 14,
@@ -579,7 +595,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/14/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/14/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 15,
@@ -618,7 +635,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/15/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/15/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 16,
@@ -658,7 +676,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/16/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/16/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 17,
@@ -698,7 +717,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/17/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/17/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 18,
@@ -738,7 +758,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/18/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/18/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 19,
@@ -777,7 +798,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/19/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/19/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 20,
@@ -816,7 +838,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/20/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/20/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 21,
@@ -855,7 +878,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/21/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/21/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 22,
@@ -894,7 +918,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/22/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/22/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 23,
@@ -934,7 +959,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/23/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/23/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 24,
@@ -974,7 +1000,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/24/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/24/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 25,
@@ -1016,7 +1043,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/25/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/25/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 26,
@@ -1055,7 +1083,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 27,
@@ -1093,7 +1122,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/27/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/27/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 28,
@@ -1131,7 +1161,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/28/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/28/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 29,
@@ -1171,7 +1202,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/29/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/29/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 30,
@@ -1208,7 +1240,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/30/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/30/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 31,
@@ -1246,7 +1279,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/31/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/31/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 32,
@@ -1286,7 +1320,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/32/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/32/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 33,
@@ -1326,7 +1361,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/33/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/33/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 34,
@@ -1367,7 +1403,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/34/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/34/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 35,
@@ -1406,7 +1443,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/35/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/35/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 36,
@@ -1445,7 +1483,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/36/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/36/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 37,
@@ -1483,7 +1522,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/37/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/37/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 38,
@@ -1521,7 +1561,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/38/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/38/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 39,
@@ -1561,7 +1602,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/39/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/39/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 40,
@@ -1601,7 +1643,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/40/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/40/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 41,
@@ -1640,7 +1683,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/41/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/41/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 42,
@@ -1679,7 +1723,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/42/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/42/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 43,
@@ -1718,7 +1763,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/43/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/43/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 44,
@@ -1757,7 +1803,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/44/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/44/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 45,
@@ -1796,7 +1843,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/45/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/45/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 46,
@@ -1837,7 +1885,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/46/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/46/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 47,
@@ -1878,7 +1927,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/47/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/47/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 48,
@@ -1918,7 +1968,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/48/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/48/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 49,
@@ -1958,7 +2009,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/49/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/49/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 50,
@@ -1997,7 +2049,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/50/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/50/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 51,
@@ -2036,7 +2089,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/51/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/51/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 52,
@@ -2078,7 +2132,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 53,
@@ -2117,7 +2172,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/53/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/53/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 54,
@@ -2157,7 +2213,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/54/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/54/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 55,
@@ -2197,7 +2254,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/55/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/55/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 56,
@@ -2236,7 +2294,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/56/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/56/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 57,
@@ -2275,7 +2334,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/57/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/57/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 58,
@@ -2314,7 +2374,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/58/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/58/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 59,
@@ -2353,7 +2414,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/59/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/59/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 60,
@@ -2392,7 +2454,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/60/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/60/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 61,
@@ -2431,7 +2494,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/61/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/61/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 62,
@@ -2471,7 +2535,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/62/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/62/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 63,
@@ -2510,7 +2575,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/63/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/63/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 64,
@@ -2549,7 +2615,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/64/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/64/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 65,
@@ -2588,7 +2655,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/65/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/65/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 66,
@@ -2627,7 +2695,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/66/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/66/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 67,
@@ -2666,7 +2735,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/67/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/67/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 68,
@@ -2708,7 +2778,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/68/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/68/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 69,
@@ -2747,7 +2818,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/69/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/69/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 70,
@@ -2786,7 +2858,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/70/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/70/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 71,
@@ -2825,7 +2898,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/71/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/71/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 72,
@@ -2865,7 +2939,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/72/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/72/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 73,
@@ -2905,7 +2980,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/73/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/73/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 74,
@@ -2945,7 +3021,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/74/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/74/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 75,
@@ -2985,7 +3062,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/75/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/75/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 76,
@@ -3025,7 +3103,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/76/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/76/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 77,
@@ -3064,7 +3143,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/77/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/77/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 78,
@@ -3103,7 +3183,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/78/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/78/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 79,
@@ -3144,7 +3225,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/79/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/79/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 80,
@@ -3185,7 +3267,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 81,
@@ -3225,7 +3308,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/81/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/81/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 82,
@@ -3265,7 +3349,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/82/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/82/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 83,
@@ -3306,7 +3391,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/83/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/83/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 84,
@@ -3346,7 +3432,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/84/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/84/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 85,
@@ -3386,7 +3473,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/85/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/85/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 86,
@@ -3426,7 +3514,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/86/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/86/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 87,
@@ -3467,7 +3556,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/87/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/87/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 88,
@@ -3506,7 +3596,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/88/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/88/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 89,
@@ -3545,7 +3636,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/89/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/89/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 90,
@@ -3584,7 +3676,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/90/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/90/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 91,
@@ -3624,7 +3717,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/91/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/91/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 92,
@@ -3662,7 +3756,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/92/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/92/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 93,
@@ -3700,7 +3795,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/93/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/93/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 94,
@@ -3742,7 +3838,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/94/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/94/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 95,
@@ -3782,7 +3879,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/95/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/95/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 96,
@@ -3821,7 +3919,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/96/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/96/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 97,
@@ -3860,7 +3959,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/97/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/97/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 98,
@@ -3899,7 +3999,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/98/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/98/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 99,
@@ -3941,7 +4042,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/99/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/99/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 100,
@@ -3980,7 +4082,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/100/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/100/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 101,
@@ -4019,7 +4122,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/101/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/101/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 102,
@@ -4058,7 +4162,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/102/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/102/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 103,
@@ -4097,7 +4202,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/103/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/103/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 104,
@@ -4136,7 +4242,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/104/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/104/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 105,
@@ -4175,7 +4282,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/105/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/105/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 106,
@@ -4214,7 +4322,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/106/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/106/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 107,
@@ -4253,7 +4362,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/107/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/107/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 108,
@@ -4292,7 +4402,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/108/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/108/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 109,
@@ -4331,7 +4442,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/109/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/109/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 110,
@@ -4370,7 +4482,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/110/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/110/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 111,
@@ -4411,7 +4524,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/111/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/111/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 112,
@@ -4452,7 +4566,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/112/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/112/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 113,
@@ -4491,7 +4606,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/113/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/113/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 114,
@@ -4530,7 +4646,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/114/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/114/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 115,
@@ -4569,7 +4686,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/115/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/115/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 116,
@@ -4609,7 +4727,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/116/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/116/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 117,
@@ -4649,7 +4768,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/117/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/117/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 118,
@@ -4688,7 +4808,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/118/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/118/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 119,
@@ -4727,7 +4848,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/119/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/119/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 120,
@@ -4766,7 +4888,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/120/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/120/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 121,
@@ -4806,7 +4929,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/121/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/121/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 122,
@@ -4846,7 +4970,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/122/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/122/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 123,
@@ -4886,7 +5011,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/123/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/123/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 124,
@@ -4926,7 +5052,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/124/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/124/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 125,
@@ -4964,7 +5091,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/125/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/125/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 126,
@@ -5002,7 +5130,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/126/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/126/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 127,
@@ -5041,7 +5170,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/127/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/127/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 128,
@@ -5080,7 +5210,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/128/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/128/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 129,
@@ -5119,7 +5250,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/129/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/129/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 130,
@@ -5159,7 +5291,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/130/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/130/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 131,
@@ -5203,7 +5336,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/131/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/131/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 132,
@@ -5241,7 +5375,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/132/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/132/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 133,
@@ -5283,7 +5418,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/133/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/133/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 134,
@@ -5321,7 +5457,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/134/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/134/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 135,
@@ -5359,7 +5496,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/135/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/135/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 136,
@@ -5397,7 +5535,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/136/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/136/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 137,
@@ -5436,7 +5575,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/137/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/137/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 138,
@@ -5477,7 +5617,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/138/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/138/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 139,
@@ -5518,7 +5659,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/139/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/139/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 140,
@@ -5559,7 +5701,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/140/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/140/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 141,
@@ -5600,7 +5743,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/141/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/141/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 142,
@@ -5640,7 +5784,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/142/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/142/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 143,
@@ -5682,7 +5827,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/143/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/143/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 144,
@@ -5719,7 +5865,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/144/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/144/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 145,
@@ -5756,7 +5903,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/145/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/145/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 146,
@@ -5793,7 +5941,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/146/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/146/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 147,
@@ -5832,7 +5981,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/147/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/147/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 148,
@@ -5871,7 +6021,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/148/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/148/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 149,
@@ -5911,7 +6062,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/149/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/149/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 150,
@@ -5947,7 +6099,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/150/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/150/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 151,
@@ -5982,7 +6135,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/151/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/151/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 152,
@@ -6021,7 +6175,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/152/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/152/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 153,
@@ -6060,7 +6215,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/153/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/153/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 154,
@@ -6099,7 +6255,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/154/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/154/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 155,
@@ -6137,7 +6294,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/155/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/155/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 156,
@@ -6175,7 +6333,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/156/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/156/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 157,
@@ -6213,7 +6372,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/157/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/157/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 158,
@@ -6252,7 +6412,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/158/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/158/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 159,
@@ -6291,7 +6452,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/159/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/159/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 160,
@@ -6330,7 +6492,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/160/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/160/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 161,
@@ -6369,7 +6532,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/161/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/161/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 162,
@@ -6408,7 +6572,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/162/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/162/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 163,
@@ -6448,7 +6613,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/163/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/163/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 164,
@@ -6488,7 +6654,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/164/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/164/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 165,
@@ -6528,7 +6695,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/165/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/165/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 166,
@@ -6568,7 +6736,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/166/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/166/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 167,
@@ -6608,7 +6777,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/167/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/167/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 168,
@@ -6648,7 +6818,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/168/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/168/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 169,
@@ -6687,7 +6858,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/169/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/169/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 170,
@@ -6727,7 +6899,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/170/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/170/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 171,
@@ -6767,7 +6940,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/171/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/171/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 172,
@@ -6803,7 +6977,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/172/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/172/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 173,
@@ -6840,7 +7015,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/173/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/173/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 174,
@@ -6878,7 +7054,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/174/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/174/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 175,
@@ -6915,7 +7092,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/175/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/175/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 176,
@@ -6956,7 +7134,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/176/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/176/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 177,
@@ -6996,7 +7175,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/177/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/177/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 178,
@@ -7036,7 +7216,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/178/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/178/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 179,
@@ -7075,7 +7256,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/179/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/179/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 180,
@@ -7114,7 +7296,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/180/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/180/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 181,
@@ -7153,7 +7336,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/181/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/181/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 182,
@@ -7191,7 +7375,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/182/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/182/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 183,
@@ -7232,7 +7417,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/183/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/183/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 184,
@@ -7273,7 +7459,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/184/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/184/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 185,
@@ -7312,7 +7499,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/185/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/185/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 186,
@@ -7351,7 +7539,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/186/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/186/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 187,
@@ -7392,7 +7581,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/187/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/187/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 188,
@@ -7433,7 +7623,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/188/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/188/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 189,
@@ -7474,7 +7665,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/189/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/189/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 190,
@@ -7513,7 +7705,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/190/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/190/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 191,
@@ -7552,7 +7745,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/191/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/191/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 192,
@@ -7591,7 +7785,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/192/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/192/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 193,
@@ -7631,7 +7826,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/193/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/193/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 194,
@@ -7672,7 +7868,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/194/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/194/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 195,
@@ -7713,7 +7910,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/195/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/195/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 196,
@@ -7751,7 +7949,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/196/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/196/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 197,
@@ -7789,7 +7988,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/197/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/197/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 198,
@@ -7829,7 +8029,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/198/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/198/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 199,
@@ -7870,7 +8071,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/199/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/199/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 200,
@@ -7907,7 +8109,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/200/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/200/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 201,
@@ -7942,7 +8145,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/201/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/201/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 202,
@@ -7980,7 +8184,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/202/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/202/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 203,
@@ -8020,7 +8225,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/203/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/203/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 204,
@@ -8058,7 +8264,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/204/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/204/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 205,
@@ -8097,7 +8304,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/205/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/205/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 206,
@@ -8136,7 +8344,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/206/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/206/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 207,
@@ -8176,7 +8385,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/207/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/207/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 208,
@@ -8216,7 +8426,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/208/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/208/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 209,
@@ -8256,7 +8467,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/209/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/209/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 210,
@@ -8296,7 +8508,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/210/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/210/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 211,
@@ -8336,7 +8549,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/211/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/211/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 212,
@@ -8376,7 +8590,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/212/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/212/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 213,
@@ -8416,7 +8631,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/213/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/213/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 214,
@@ -8456,7 +8672,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/214/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/214/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 215,
@@ -8496,7 +8713,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/215/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/215/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 216,
@@ -8535,7 +8753,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/216/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/216/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 217,
@@ -8574,7 +8793,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/217/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/217/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 218,
@@ -8613,7 +8833,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/218/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/218/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 219,
@@ -8653,7 +8874,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/219/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/219/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 220,
@@ -8693,7 +8915,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/220/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/220/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 221,
@@ -8733,7 +8956,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/221/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/221/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 222,
@@ -8774,7 +8998,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/222/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/222/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 223,
@@ -8814,7 +9039,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/223/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/223/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 224,
@@ -8854,7 +9080,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/224/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/224/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 225,
@@ -8895,7 +9122,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/225/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/225/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 226,
@@ -8935,7 +9163,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/226/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/226/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 227,
@@ -8975,7 +9204,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/227/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/227/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 228,
@@ -9015,7 +9245,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/228/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/228/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 229,
@@ -9055,7 +9286,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/229/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/229/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 230,
@@ -9096,7 +9328,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/230/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/230/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 231,
@@ -9134,7 +9367,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/231/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/231/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 232,
@@ -9172,7 +9406,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/232/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/232/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 233,
@@ -9211,7 +9446,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/233/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/233/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 234,
@@ -9250,7 +9486,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/234/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/234/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 235,
@@ -9289,7 +9526,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/235/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/235/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 236,
@@ -9326,7 +9564,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/236/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/236/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 237,
@@ -9365,7 +9604,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/237/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/237/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 238,
@@ -9403,7 +9643,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/238/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/238/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 239,
@@ -9439,7 +9680,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/239/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/239/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 240,
@@ -9475,7 +9717,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/240/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/240/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 241,
@@ -9514,7 +9757,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/241/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/241/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 242,
@@ -9553,7 +9797,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/242/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/242/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 243,
@@ -9589,7 +9834,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/243/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/243/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 244,
@@ -9625,7 +9871,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/244/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/244/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 245,
@@ -9661,7 +9908,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/245/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/245/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 246,
@@ -9700,7 +9948,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/246/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/246/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 247,
@@ -9738,7 +9987,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/247/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/247/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 248,
@@ -9777,7 +10027,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/248/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/248/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 249,
@@ -9814,7 +10065,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/249/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/249/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 250,
@@ -9851,7 +10103,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/250/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/250/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 251,
@@ -9887,7 +10140,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/251/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/251/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 252,
@@ -9926,7 +10180,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/252/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/252/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 253,
@@ -9965,7 +10220,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/253/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/253/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 254,
@@ -10004,7 +10260,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/254/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/254/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 255,
@@ -10042,7 +10299,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/255/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/255/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 256,
@@ -10081,7 +10339,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/256/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/256/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 257,
@@ -10120,7 +10379,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/257/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/257/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 258,
@@ -10159,7 +10419,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/258/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/258/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 259,
@@ -10199,7 +10460,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/259/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/259/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 260,
@@ -10239,7 +10501,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/260/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/260/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 261,
@@ -10278,7 +10541,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/261/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/261/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 262,
@@ -10317,7 +10581,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/262/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/262/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 263,
@@ -10356,7 +10621,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/263/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/263/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 264,
@@ -10395,7 +10661,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/264/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/264/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 265,
@@ -10433,7 +10700,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/265/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/265/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 266,
@@ -10470,7 +10738,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/266/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/266/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 267,
@@ -10509,7 +10778,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/267/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/267/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 268,
@@ -10546,7 +10816,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/268/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/268/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 269,
@@ -10585,7 +10856,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/269/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/269/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 270,
@@ -10626,7 +10898,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/270/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/270/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 271,
@@ -10667,7 +10940,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/271/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/271/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 272,
@@ -10708,7 +10982,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/272/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/272/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 273,
@@ -10748,7 +11023,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/273/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/273/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 274,
@@ -10789,7 +11065,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/274/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/274/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 275,
@@ -10830,7 +11107,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/275/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/275/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 276,
@@ -10869,7 +11147,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/276/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/276/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 277,
@@ -10908,7 +11187,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/277/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/277/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 278,
@@ -10949,7 +11229,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/278/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/278/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 279,
@@ -10990,7 +11271,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/279/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/279/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 280,
@@ -11031,7 +11313,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/280/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/280/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 281,
@@ -11072,7 +11355,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/281/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/281/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 282,
@@ -11113,7 +11397,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/282/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/282/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 283,
@@ -11153,7 +11438,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/283/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/283/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 284,
@@ -11193,7 +11479,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/284/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/284/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 285,
@@ -11233,7 +11520,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/285/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/285/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 286,
@@ -11274,7 +11562,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/286/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/286/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 287,
@@ -11311,7 +11600,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/287/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/287/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 288,
@@ -11348,7 +11638,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/288/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/288/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 289,
@@ -11385,7 +11676,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/289/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/289/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 290,
@@ -11424,7 +11716,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/290/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/290/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 291,
@@ -11463,7 +11756,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/291/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/291/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 292,
@@ -11501,7 +11795,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/292/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/292/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 293,
@@ -11540,7 +11835,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/293/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/293/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 294,
@@ -11579,7 +11875,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/294/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/294/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 295,
@@ -11618,7 +11915,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/295/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/295/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 296,
@@ -11657,7 +11955,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/296/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/296/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 297,
@@ -11696,7 +11995,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/297/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/297/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 298,
@@ -11734,7 +12034,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/298/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/298/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 299,
@@ -11773,7 +12074,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/299/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/299/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 300,
@@ -11813,7 +12115,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/300/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/300/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 301,
@@ -11853,7 +12156,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/301/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/301/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 302,
@@ -11893,7 +12197,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/302/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/302/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 303,
@@ -11934,7 +12239,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/303/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/303/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 304,
@@ -11974,7 +12280,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/304/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/304/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 305,
@@ -12014,7 +12321,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/305/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/305/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 306,
@@ -12054,7 +12362,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/306/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/306/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 307,
@@ -12093,7 +12402,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/307/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/307/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 308,
@@ -12132,7 +12442,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/308/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/308/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 309,
@@ -12171,7 +12482,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/309/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/309/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 310,
@@ -12210,7 +12522,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/310/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/310/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 311,
@@ -12248,7 +12561,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/311/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/311/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 312,
@@ -12286,7 +12600,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/312/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/312/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 313,
@@ -12326,7 +12641,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/313/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/313/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 314,
@@ -12366,7 +12682,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/314/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/314/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 315,
@@ -12407,7 +12724,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/315/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/315/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 316,
@@ -12446,7 +12764,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/316/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/316/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 317,
@@ -12485,7 +12804,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/317/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/317/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 318,
@@ -12524,7 +12844,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/318/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/318/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 319,
@@ -12563,7 +12884,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/319/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/319/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 320,
@@ -12603,7 +12925,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/320/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/320/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 321,
@@ -12643,7 +12966,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/321/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/321/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 322,
@@ -12683,7 +13007,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/322/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/322/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 323,
@@ -12723,7 +13048,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/323/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/323/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 324,
@@ -12762,7 +13088,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/324/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/324/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 325,
@@ -12801,7 +13128,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/325/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/325/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 326,
@@ -12840,7 +13168,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/326/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/326/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 327,
@@ -12880,7 +13209,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/327/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/327/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 328,
@@ -12920,7 +13250,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/328/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/328/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 329,
@@ -12959,7 +13290,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/329/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/329/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 330,
@@ -12998,7 +13330,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/330/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/330/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 331,
@@ -13037,7 +13370,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/331/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/331/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 332,
@@ -13077,7 +13411,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/332/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/332/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 333,
@@ -13117,7 +13452,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/333/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/333/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 334,
@@ -13157,7 +13493,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/334/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/334/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 335,
@@ -13195,7 +13532,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/335/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/335/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 336,
@@ -13234,7 +13572,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/336/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/336/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 337,
@@ -13272,7 +13611,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/337/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/337/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 338,
@@ -13310,7 +13650,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/338/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/338/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 339,
@@ -13350,7 +13691,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/339/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/339/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 340,
@@ -13390,7 +13732,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/340/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/340/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 341,
@@ -13430,7 +13773,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/341/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/341/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 342,
@@ -13471,7 +13815,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/342/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/342/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 343,
@@ -13509,7 +13854,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/343/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/343/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 344,
@@ -13547,7 +13893,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/344/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/344/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 345,
@@ -13586,7 +13933,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/345/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/345/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 346,
@@ -13625,7 +13973,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/346/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/346/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 347,
@@ -13664,7 +14013,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/347/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/347/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 348,
@@ -13703,7 +14053,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/348/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/348/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 349,
@@ -13743,7 +14094,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/349/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/349/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 350,
@@ -13783,7 +14135,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/350/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/350/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 351,
@@ -13821,7 +14174,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/351/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/351/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 352,
@@ -13859,7 +14213,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/352/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/352/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 353,
@@ -13898,7 +14253,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/353/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/353/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 354,
@@ -13937,7 +14293,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/354/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/354/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 355,
@@ -13975,7 +14332,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/355/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/355/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 356,
@@ -14013,7 +14371,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/356/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/356/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 357,
@@ -14054,7 +14413,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/357/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/357/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 358,
@@ -14091,7 +14451,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/358/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/358/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 359,
@@ -14130,7 +14491,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/359/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/359/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 360,
@@ -14166,7 +14528,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/360/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/360/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 361,
@@ -14206,7 +14569,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/361/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/361/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 362,
@@ -14246,7 +14610,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/362/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/362/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 363,
@@ -14287,7 +14652,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/363/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/363/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 364,
@@ -14328,7 +14694,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/364/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/364/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 365,
@@ -14369,7 +14736,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/365/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/365/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 366,
@@ -14407,7 +14775,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/366/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/366/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 367,
@@ -14445,7 +14814,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/367/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/367/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 368,
@@ -14483,7 +14853,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/368/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/368/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 369,
@@ -14524,7 +14895,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/369/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/369/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 370,
@@ -14562,7 +14934,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/370/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/370/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 371,
@@ -14600,7 +14973,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/371/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/371/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 372,
@@ -14638,7 +15012,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/372/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/372/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 373,
@@ -14677,7 +15052,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/373/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/373/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 374,
@@ -14716,7 +15092,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/374/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/374/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 375,
@@ -14755,7 +15132,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/375/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/375/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 376,
@@ -14794,7 +15172,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/376/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/376/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 377,
@@ -14830,7 +15209,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/377/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/377/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 378,
@@ -14866,7 +15246,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/378/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/378/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 379,
@@ -14902,7 +15283,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/379/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/379/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 380,
@@ -14938,7 +15320,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/380/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/380/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 381,
@@ -14974,7 +15357,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/381/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/381/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 382,
@@ -15009,7 +15393,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/382/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/382/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 383,
@@ -15044,7 +15429,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/383/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/383/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 384,
@@ -15080,7 +15466,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/384/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/384/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 385,
@@ -15116,7 +15503,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/385/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/385/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 386,
@@ -15151,7 +15539,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/386/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/386/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 387,
@@ -15190,7 +15579,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/387/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/387/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 388,
@@ -15229,7 +15619,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/388/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/388/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 389,
@@ -15269,7 +15660,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/389/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/389/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 390,
@@ -15308,7 +15700,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/390/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/390/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 391,
@@ -15348,7 +15741,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/391/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/391/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 392,
@@ -15388,7 +15782,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/392/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/392/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 393,
@@ -15427,7 +15822,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/393/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/393/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 394,
@@ -15466,7 +15862,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/394/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/394/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 395,
@@ -15506,7 +15903,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/395/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/395/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 396,
@@ -15545,7 +15943,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/396/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/396/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 397,
@@ -15584,7 +15983,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/397/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/397/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 398,
@@ -15623,7 +16023,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/398/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/398/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 399,
@@ -15663,7 +16064,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/399/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/399/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 400,
@@ -15704,7 +16106,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/400/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/400/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 401,
@@ -15742,7 +16145,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/401/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/401/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 402,
@@ -15780,7 +16184,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/402/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/402/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 403,
@@ -15819,7 +16224,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/403/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/403/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 404,
@@ -15858,7 +16264,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/404/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/404/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 405,
@@ -15897,7 +16304,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/405/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/405/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 406,
@@ -15935,7 +16343,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/406/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/406/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 407,
@@ -15976,7 +16385,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/407/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/407/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 408,
@@ -16014,7 +16424,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/408/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/408/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 409,
@@ -16052,7 +16463,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/409/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/409/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 410,
@@ -16091,7 +16503,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/410/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/410/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 411,
@@ -16130,7 +16543,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/411/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/411/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 412,
@@ -16168,7 +16582,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/412/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/412/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 413,
@@ -16207,7 +16622,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/413/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/413/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 414,
@@ -16246,7 +16662,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/414/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/414/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 415,
@@ -16285,7 +16702,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/415/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/415/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 416,
@@ -16324,7 +16742,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/416/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/416/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 417,
@@ -16364,7 +16783,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/417/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/417/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 418,
@@ -16403,7 +16823,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/418/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/418/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 419,
@@ -16442,7 +16863,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/419/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/419/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 420,
@@ -16480,7 +16902,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/420/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/420/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 421,
@@ -16518,7 +16941,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/421/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/421/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 422,
@@ -16558,7 +16982,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/422/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/422/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 423,
@@ -16599,7 +17024,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/423/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/423/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 424,
@@ -16638,7 +17064,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/424/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/424/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 425,
@@ -16678,7 +17105,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/425/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/425/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 426,
@@ -16718,7 +17146,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/426/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/426/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 427,
@@ -16758,7 +17187,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/427/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/427/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 428,
@@ -16798,7 +17228,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/428/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/428/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 429,
@@ -16835,7 +17266,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/429/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/429/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 430,
@@ -16875,7 +17307,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/430/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/430/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 431,
@@ -16914,7 +17347,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/431/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/431/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 432,
@@ -16953,7 +17387,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/432/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/432/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 433,
@@ -16988,7 +17423,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/433/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/433/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 434,
@@ -17028,7 +17464,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/434/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/434/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 435,
@@ -17068,7 +17505,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/435/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/435/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 436,
@@ -17108,7 +17546,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/436/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/436/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 437,
@@ -17148,7 +17587,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/437/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/437/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 438,
@@ -17185,7 +17625,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/438/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/438/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 439,
@@ -17223,7 +17664,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/439/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/439/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 440,
@@ -17260,7 +17702,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/440/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/440/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 441,
@@ -17300,7 +17743,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/441/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/441/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 442,
@@ -17339,7 +17783,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/442/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/442/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 443,
@@ -17379,7 +17824,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/443/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/443/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 444,
@@ -17419,7 +17865,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/444/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/444/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 445,
@@ -17459,7 +17906,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/445/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/445/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 446,
@@ -17496,7 +17944,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/446/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/446/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 447,
@@ -17533,7 +17982,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/447/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/447/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 448,
@@ -17574,7 +18024,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/448/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/448/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 449,
@@ -17612,7 +18063,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/449/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/449/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 450,
@@ -17650,7 +18102,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/450/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/450/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 451,
@@ -17691,7 +18144,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/451/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/451/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 452,
@@ -17732,7 +18186,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/452/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/452/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 453,
@@ -17772,7 +18227,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/453/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/453/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 454,
@@ -17812,7 +18268,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/454/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/454/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 455,
@@ -17849,7 +18306,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/455/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/455/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 456,
@@ -17888,7 +18346,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/456/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/456/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 457,
@@ -17927,7 +18386,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/457/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/457/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 458,
@@ -17965,7 +18425,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/458/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/458/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 459,
@@ -18005,7 +18466,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/459/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/459/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 460,
@@ -18045,7 +18507,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/460/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/460/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 461,
@@ -18084,7 +18547,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/461/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/461/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 462,
@@ -18124,7 +18588,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/462/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/462/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 463,
@@ -18163,7 +18628,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/463/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/463/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 464,
@@ -18204,7 +18670,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/464/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/464/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 465,
@@ -18243,7 +18710,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/465/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/465/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 466,
@@ -18281,7 +18749,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/466/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/466/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 467,
@@ -18319,7 +18788,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/467/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/467/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 468,
@@ -18360,7 +18830,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/468/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/468/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 469,
@@ -18400,7 +18871,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/469/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/469/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 470,
@@ -18438,7 +18910,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/470/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/470/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 471,
@@ -18476,7 +18949,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/471/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/471/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 472,
@@ -18516,7 +18990,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/472/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/472/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 473,
@@ -18556,7 +19031,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/473/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/473/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 474,
@@ -18595,7 +19071,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/474/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/474/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 475,
@@ -18636,7 +19113,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/475/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/475/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 476,
@@ -18676,7 +19154,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/476/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/476/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 477,
@@ -18714,7 +19193,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/477/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/477/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 478,
@@ -18754,7 +19234,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/478/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/478/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 479,
@@ -18792,7 +19273,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/479/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/479/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 480,
@@ -18827,7 +19309,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/480/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/480/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 481,
@@ -18862,7 +19345,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/481/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/481/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 482,
@@ -18897,7 +19381,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/482/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/482/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 483,
@@ -18934,7 +19419,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/483/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/483/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 484,
@@ -18971,7 +19457,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/484/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/484/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 485,
@@ -19008,7 +19495,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/485/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/485/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 486,
@@ -19043,7 +19531,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/486/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/486/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 487,
@@ -19080,7 +19569,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/487/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/487/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 488,
@@ -19115,7 +19605,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/488/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/488/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 489,
@@ -19153,7 +19644,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/489/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/489/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 490,
@@ -19191,7 +19683,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/490/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/490/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 491,
@@ -19226,7 +19719,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/491/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/491/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 492,
@@ -19261,7 +19755,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/492/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/492/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 493,
@@ -19296,7 +19791,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/493/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/493/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 494,
@@ -19332,7 +19828,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/494/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 495,
@@ -19371,7 +19868,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/495/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/495/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 496,
@@ -19410,7 +19908,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/496/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/496/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 497,
@@ -19449,7 +19948,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/497/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/497/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 498,
@@ -19487,7 +19987,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/498/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/498/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 499,
@@ -19526,7 +20027,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/499/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/499/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 500,
@@ -19565,7 +20067,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/500/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/500/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 501,
@@ -19603,7 +20106,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/501/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/501/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 502,
@@ -19641,7 +20145,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/502/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/502/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 503,
@@ -19679,7 +20184,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/503/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/503/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 504,
@@ -19718,7 +20224,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/504/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/504/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 505,
@@ -19757,7 +20264,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/505/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/505/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 506,
@@ -19796,7 +20304,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/506/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/506/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 507,
@@ -19835,7 +20344,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/507/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/507/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 508,
@@ -19874,7 +20384,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/508/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/508/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 509,
@@ -19913,7 +20424,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/509/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/509/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 510,
@@ -19952,7 +20464,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/510/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/510/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 511,
@@ -19990,7 +20503,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/511/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/511/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 512,
@@ -20028,7 +20542,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/512/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/512/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 513,
@@ -20066,7 +20581,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/513/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/513/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 514,
@@ -20104,7 +20620,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/514/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/514/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 515,
@@ -20142,7 +20659,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/515/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/515/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 516,
@@ -20180,7 +20698,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/516/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/516/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 517,
@@ -20219,7 +20738,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/517/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/517/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 518,
@@ -20258,7 +20778,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/518/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/518/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 519,
@@ -20298,7 +20819,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/519/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/519/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 520,
@@ -20338,7 +20860,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/520/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/520/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 521,
@@ -20378,7 +20901,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/521/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/521/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 522,
@@ -20417,7 +20941,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/522/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/522/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 523,
@@ -20456,7 +20981,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/523/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/523/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 524,
@@ -20495,7 +21021,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/524/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/524/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 525,
@@ -20534,7 +21061,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/525/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/525/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 526,
@@ -20573,7 +21101,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/526/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/526/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 527,
@@ -20614,7 +21143,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/527/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/527/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 528,
@@ -20655,7 +21185,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/528/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/528/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 529,
@@ -20694,7 +21225,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/529/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/529/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 530,
@@ -20734,7 +21266,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/530/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/530/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 531,
@@ -20773,7 +21306,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/531/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/531/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 532,
@@ -20812,7 +21346,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/532/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/532/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 533,
@@ -20851,7 +21386,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/533/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/533/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 534,
@@ -20890,7 +21426,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/534/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/534/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 535,
@@ -20929,7 +21466,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/535/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/535/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 536,
@@ -20969,7 +21507,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/536/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/536/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 537,
@@ -21009,7 +21548,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/537/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/537/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 538,
@@ -21048,7 +21588,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/538/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/538/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 539,
@@ -21087,7 +21628,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/539/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/539/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 540,
@@ -21127,7 +21669,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/540/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/540/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 541,
@@ -21167,7 +21710,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/541/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/541/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 542,
@@ -21207,7 +21751,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/542/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/542/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 543,
@@ -21247,7 +21792,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/543/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/543/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 544,
@@ -21287,7 +21833,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/544/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/544/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 545,
@@ -21328,7 +21875,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/545/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/545/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 546,
@@ -21369,7 +21917,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/546/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/546/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 547,
@@ -21410,7 +21959,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/547/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/547/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 548,
@@ -21449,7 +21999,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/548/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/548/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 549,
@@ -21488,7 +22039,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/549/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/549/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 550,
@@ -21527,7 +22079,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/550/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/550/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 551,
@@ -21567,7 +22120,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/551/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/551/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 552,
@@ -21607,7 +22161,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/552/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/552/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 553,
@@ -21647,7 +22202,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/553/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/553/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 554,
@@ -21685,7 +22241,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/554/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/554/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 555,
@@ -21723,7 +22280,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/555/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/555/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 556,
@@ -21762,7 +22320,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/556/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/556/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 557,
@@ -21803,7 +22362,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/557/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/557/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 558,
@@ -21844,7 +22404,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/558/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/558/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 559,
@@ -21885,7 +22446,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/559/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/559/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 560,
@@ -21926,7 +22488,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/560/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/560/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 561,
@@ -21966,7 +22529,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/561/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/561/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 562,
@@ -22004,7 +22568,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/562/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/562/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 563,
@@ -22042,7 +22607,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/563/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/563/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 564,
@@ -22083,7 +22649,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/564/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/564/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 565,
@@ -22124,7 +22691,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/565/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/565/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 566,
@@ -22163,7 +22731,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/566/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/566/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 567,
@@ -22202,7 +22771,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/567/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/567/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 568,
@@ -22241,7 +22811,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/568/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/568/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 569,
@@ -22283,7 +22854,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/569/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/569/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 570,
@@ -22320,7 +22892,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/570/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/570/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 571,
@@ -22357,7 +22930,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/571/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/571/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 572,
@@ -22396,7 +22970,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/572/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/572/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 573,
@@ -22435,7 +23010,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/573/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/573/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 574,
@@ -22474,7 +23050,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/574/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/574/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 575,
@@ -22513,7 +23090,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/575/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/575/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 576,
@@ -22552,7 +23130,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/576/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/576/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 577,
@@ -22591,7 +23170,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/577/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/577/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 578,
@@ -22630,7 +23210,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/578/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/578/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 579,
@@ -22669,7 +23250,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/579/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/579/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 580,
@@ -22710,7 +23292,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/580/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/580/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 581,
@@ -22751,7 +23334,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/581/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/581/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 582,
@@ -22790,7 +23374,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/582/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/582/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 583,
@@ -22829,7 +23414,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/583/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/583/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 584,
@@ -22868,7 +23454,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/584/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/584/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 585,
@@ -22908,7 +23495,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/585/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/585/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 586,
@@ -22948,7 +23536,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/586/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/586/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 587,
@@ -22987,7 +23576,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/587/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/587/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 588,
@@ -23026,7 +23616,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/588/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/588/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 589,
@@ -23066,7 +23657,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/589/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/589/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 590,
@@ -23105,7 +23697,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/590/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/590/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 591,
@@ -23144,7 +23737,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/591/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/591/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 592,
@@ -23184,7 +23778,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/592/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/592/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 593,
@@ -23224,7 +23819,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/593/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/593/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 594,
@@ -23264,7 +23860,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/594/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/594/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 595,
@@ -23304,7 +23901,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/595/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/595/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 596,
@@ -23344,7 +23942,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/596/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/596/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 597,
@@ -23383,7 +23982,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/597/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/597/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 598,
@@ -23423,7 +24023,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/598/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/598/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 599,
@@ -23462,7 +24063,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/599/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/599/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 600,
@@ -23501,7 +24103,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/600/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/600/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 601,
@@ -23540,7 +24143,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/601/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/601/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 602,
@@ -23577,7 +24181,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/602/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/602/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 603,
@@ -23614,7 +24219,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/603/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/603/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 604,
@@ -23651,7 +24257,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/604/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/604/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 605,
@@ -23690,7 +24297,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/605/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/605/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 606,
@@ -23729,7 +24337,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/606/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/606/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 607,
@@ -23769,7 +24378,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/607/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/607/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 608,
@@ -23809,7 +24419,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/608/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/608/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 609,
@@ -23850,7 +24461,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/609/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/609/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 610,
@@ -23890,7 +24502,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/610/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/610/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 611,
@@ -23930,7 +24543,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/611/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/611/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 612,
@@ -23970,7 +24584,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/612/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/612/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 613,
@@ -24009,7 +24624,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/613/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/613/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 614,
@@ -24048,7 +24664,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/614/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/614/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 615,
@@ -24085,7 +24702,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/615/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/615/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 616,
@@ -24124,7 +24742,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/616/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/616/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 617,
@@ -24163,7 +24782,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/617/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/617/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 618,
@@ -24204,7 +24824,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/618/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/618/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 619,
@@ -24244,7 +24865,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/619/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/619/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 620,
@@ -24284,7 +24906,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/620/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/620/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 621,
@@ -24324,7 +24947,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/621/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/621/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 622,
@@ -24364,7 +24988,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/622/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/622/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 623,
@@ -24404,7 +25029,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/623/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/623/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 624,
@@ -24444,7 +25070,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/624/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/624/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 625,
@@ -24484,7 +25111,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/625/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/625/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 626,
@@ -24523,7 +25151,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/626/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/626/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 627,
@@ -24563,7 +25192,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/627/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/627/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 628,
@@ -24603,7 +25233,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/628/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/628/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 629,
@@ -24643,7 +25274,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/629/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/629/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 630,
@@ -24683,7 +25315,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/630/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/630/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 631,
@@ -24722,7 +25355,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/631/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/631/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 632,
@@ -24762,7 +25396,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/632/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/632/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 633,
@@ -24800,7 +25435,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/633/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/633/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 634,
@@ -24838,7 +25474,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/634/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/634/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 635,
@@ -24876,7 +25513,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/635/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/635/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 636,
@@ -24915,7 +25553,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/636/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/636/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 637,
@@ -24954,7 +25593,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/637/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/637/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 638,
@@ -24990,7 +25630,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/638/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/638/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 639,
@@ -25026,7 +25667,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/639/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/639/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 640,
@@ -25062,7 +25704,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/640/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/640/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 641,
@@ -25098,7 +25741,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/641/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/641/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 642,
@@ -25135,7 +25779,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/642/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/642/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 643,
@@ -25171,7 +25816,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/643/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/643/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 644,
@@ -25207,7 +25853,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/644/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/644/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 645,
@@ -25244,7 +25891,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/645/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/645/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 646,
@@ -25280,7 +25928,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/646/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/646/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 647,
@@ -25316,7 +25965,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/647/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 648,
@@ -25352,7 +26002,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/648/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 649,
@@ -25388,7 +26039,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/649/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/649/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 650,
@@ -25426,7 +26078,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/650/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/650/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 651,
@@ -25464,7 +26117,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/651/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/651/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 652,
@@ -25503,7 +26157,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/652/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/652/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 653,
@@ -25541,7 +26196,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/653/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/653/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 654,
@@ -25579,7 +26235,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/654/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/654/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 655,
@@ -25618,7 +26275,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/655/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/655/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 656,
@@ -25656,7 +26314,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/656/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/656/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 657,
@@ -25694,7 +26353,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/657/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/657/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 658,
@@ -25734,7 +26394,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/658/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/658/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 659,
@@ -25773,7 +26434,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/659/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/659/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 660,
@@ -25813,7 +26475,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/660/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/660/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 661,
@@ -25852,7 +26515,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/661/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/661/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 662,
@@ -25891,7 +26555,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/662/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/662/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 663,
@@ -25930,7 +26595,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/663/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/663/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 664,
@@ -25969,7 +26635,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/664/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/664/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 665,
@@ -26007,7 +26674,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/665/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/665/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 666,
@@ -26047,7 +26715,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/666/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/666/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 667,
@@ -26087,7 +26756,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/667/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/667/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 668,
@@ -26127,7 +26797,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/668/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/668/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 669,
@@ -26165,7 +26836,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/669/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/669/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 670,
@@ -26203,7 +26875,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/670/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/670/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 671,
@@ -26241,7 +26914,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/671/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/671/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 672,
@@ -26279,7 +26953,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/672/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/672/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 673,
@@ -26317,7 +26992,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/673/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/673/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 674,
@@ -26357,7 +27033,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/674/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/674/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 675,
@@ -26398,7 +27075,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/675/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/675/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 676,
@@ -26435,7 +27113,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/676/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/676/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 677,
@@ -26474,7 +27153,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/677/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/677/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 678,
@@ -26513,7 +27193,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/678/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/678/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 679,
@@ -26551,7 +27232,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/679/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/679/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 680,
@@ -26589,7 +27271,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/680/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/680/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 681,
@@ -26627,7 +27310,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/681/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/681/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 682,
@@ -26665,7 +27349,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/682/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/682/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 683,
@@ -26703,7 +27388,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/683/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/683/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 684,
@@ -26741,7 +27427,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/684/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/684/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 685,
@@ -26779,7 +27466,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/685/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/685/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 686,
@@ -26820,7 +27508,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/686/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/686/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 687,
@@ -26861,7 +27550,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/687/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/687/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 688,
@@ -26901,7 +27591,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/688/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/688/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 689,
@@ -26941,7 +27632,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/689/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/689/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 690,
@@ -26982,7 +27674,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/690/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/690/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 691,
@@ -27023,7 +27716,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/691/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/691/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 692,
@@ -27061,7 +27755,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/692/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/692/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 693,
@@ -27099,7 +27794,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/693/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/693/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 694,
@@ -27140,7 +27836,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/694/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/694/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 695,
@@ -27181,7 +27878,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/695/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/695/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 696,
@@ -27221,7 +27919,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/696/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/696/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 697,
@@ -27261,7 +27960,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/697/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/697/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 698,
@@ -27300,7 +28000,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/698/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/698/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 699,
@@ -27339,7 +28040,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/699/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/699/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 700,
@@ -27377,7 +28079,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/700/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/700/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 701,
@@ -27418,7 +28121,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/701/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/701/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 702,
@@ -27459,7 +28163,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/702/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/702/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 703,
@@ -27499,7 +28204,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/703/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/703/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 704,
@@ -27538,7 +28244,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/704/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/704/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 705,
@@ -27577,7 +28284,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/705/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/705/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 706,
@@ -27616,7 +28324,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/706/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/706/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 707,
@@ -27655,7 +28364,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/707/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/707/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 708,
@@ -27696,7 +28406,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/708/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/708/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 709,
@@ -27737,7 +28448,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/709/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/709/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 710,
@@ -27777,7 +28489,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/710/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/710/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 711,
@@ -27817,7 +28530,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/711/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/711/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 712,
@@ -27857,7 +28571,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/712/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/712/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 713,
@@ -27897,7 +28612,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/713/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/713/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 714,
@@ -27938,7 +28654,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/714/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/714/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 715,
@@ -27979,7 +28696,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/715/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/715/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 716,
@@ -28014,7 +28732,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/716/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/716/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 717,
@@ -28050,7 +28769,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/717/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/717/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 718,
@@ -28087,7 +28807,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/718/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/718/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 719,
@@ -28123,7 +28844,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/719/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/719/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 720,
@@ -28159,7 +28881,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/720/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 721,
@@ -28195,7 +28918,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/721/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 722,
@@ -28234,7 +28958,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/722/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/722/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 723,
@@ -28273,7 +28998,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/723/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/723/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 724,
@@ -28312,7 +29038,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/724/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/724/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 725,
@@ -28350,7 +29077,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/725/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/725/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 726,
@@ -28388,7 +29116,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/726/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/726/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 727,
@@ -28427,7 +29156,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/727/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/727/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 728,
@@ -28466,7 +29196,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/728/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/728/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 729,
@@ -28505,7 +29236,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/729/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/729/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 730,
@@ -28545,7 +29277,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/730/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/730/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 731,
@@ -28585,7 +29318,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/731/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/731/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 732,
@@ -28625,7 +29359,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/732/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/732/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 733,
@@ -28665,7 +29400,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/733/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/733/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 734,
@@ -28704,7 +29440,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/734/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/734/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 735,
@@ -28743,7 +29480,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/735/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/735/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 736,
@@ -28780,7 +29518,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/736/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/736/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 737,
@@ -28818,7 +29557,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/737/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/737/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 738,
@@ -28856,7 +29596,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/738/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/738/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 739,
@@ -28895,7 +29636,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/739/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/739/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 740,
@@ -28935,7 +29677,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/740/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/740/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 741,
@@ -28973,7 +29716,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/741/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/741/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 742,
@@ -29014,7 +29758,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/742/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/742/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 743,
@@ -29055,7 +29800,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/743/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/743/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 744,
@@ -29095,7 +29841,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/744/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/744/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 745,
@@ -29134,7 +29881,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/745/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/745/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 746,
@@ -29171,7 +29919,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/746/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/746/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 747,
@@ -29211,7 +29960,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/747/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/747/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 748,
@@ -29251,7 +30001,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/748/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/748/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 749,
@@ -29290,7 +30041,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/749/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/749/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 750,
@@ -29329,7 +30081,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/750/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/750/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 751,
@@ -29369,7 +30122,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/751/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/751/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 752,
@@ -29409,7 +30163,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/752/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/752/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 753,
@@ -29447,7 +30202,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/753/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/753/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 754,
@@ -29485,7 +30241,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/754/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/754/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 755,
@@ -29525,7 +30282,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/755/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/755/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 756,
@@ -29565,7 +30323,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/756/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/756/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 757,
@@ -29605,7 +30364,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/757/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/757/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 758,
@@ -29645,7 +30405,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/758/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/758/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 759,
@@ -29685,7 +30446,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/759/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/759/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 760,
@@ -29725,7 +30487,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/760/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/760/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 761,
@@ -29764,7 +30527,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/761/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/761/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 762,
@@ -29803,7 +30567,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/762/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/762/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 763,
@@ -29842,7 +30607,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/763/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/763/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 764,
@@ -29881,7 +30647,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/764/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/764/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 765,
@@ -29921,7 +30688,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/765/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/765/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 766,
@@ -29959,7 +30727,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/766/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/766/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 767,
@@ -29998,7 +30767,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/767/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/767/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 768,
@@ -30037,7 +30807,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/768/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/768/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 769,
@@ -30076,7 +30847,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/769/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/769/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 770,
@@ -30115,7 +30887,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/770/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/770/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 771,
@@ -30153,7 +30926,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/771/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/771/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 772,
@@ -30188,7 +30962,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/772/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/772/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 773,
@@ -30223,7 +30998,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/773/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/773/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 774,
@@ -30261,7 +31037,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/774/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/774/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 775,
@@ -30298,7 +31075,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/775/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/775/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 776,
@@ -30337,7 +31115,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/776/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/776/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 777,
@@ -30378,7 +31157,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/777/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/777/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 778,
@@ -30416,7 +31196,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/778/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/778/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 779,
@@ -30456,7 +31237,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/779/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/779/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 780,
@@ -30497,7 +31279,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/780/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/780/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 781,
@@ -30535,7 +31318,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/781/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/781/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 782,
@@ -30574,7 +31358,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/782/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/782/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 783,
@@ -30614,7 +31399,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/783/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/783/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 784,
@@ -30654,7 +31440,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/784/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/784/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 785,
@@ -30691,7 +31478,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/785/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/785/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 786,
@@ -30728,7 +31516,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/786/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/786/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 787,
@@ -30765,7 +31554,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/787/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/787/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 788,
@@ -30802,7 +31592,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/788/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/788/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 789,
@@ -30837,7 +31628,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/789/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 790,
@@ -30872,7 +31664,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/790/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 791,
@@ -30908,7 +31701,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/791/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/791/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 792,
@@ -30944,7 +31738,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/792/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/792/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 793,
@@ -30980,7 +31775,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/793/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/793/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 794,
@@ -31016,7 +31812,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/794/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/794/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 795,
@@ -31052,7 +31849,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/795/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/795/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 796,
@@ -31087,7 +31885,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/796/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/796/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 797,
@@ -31123,7 +31922,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/797/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/797/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 798,
@@ -31159,7 +31959,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/798/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/798/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 799,
@@ -31195,7 +31996,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/799/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/799/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 800,
@@ -31230,7 +32032,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/800/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/800/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 801,
@@ -31266,7 +32069,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/801/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 802,
@@ -31302,7 +32106,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/802/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 803,
@@ -31337,7 +32142,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/803/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/803/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 804,
@@ -31373,7 +32179,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/804/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/804/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 805,
@@ -31409,7 +32216,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/805/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/805/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 806,
@@ -31445,7 +32253,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/806/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/806/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 807,
@@ -31480,7 +32289,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/807/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/807/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 808,
@@ -31515,7 +32325,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/808/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/808/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 809,
@@ -31553,7 +32364,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/809/gmax-regular.png",
                 "shiny": null
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 810,
@@ -31592,7 +32404,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/810/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/810/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 811,
@@ -31631,7 +32444,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/811/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/811/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 812,
@@ -31673,7 +32487,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/812/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/812/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 813,
@@ -31712,7 +32527,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/813/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/813/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 814,
@@ -31751,7 +32567,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/814/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/814/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 815,
@@ -31793,7 +32610,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/815/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/815/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 816,
@@ -31832,7 +32650,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/816/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/816/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 817,
@@ -31871,7 +32690,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/817/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/817/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 818,
@@ -31913,7 +32733,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/818/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/818/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 819,
@@ -31951,7 +32772,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/819/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/819/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 820,
@@ -31989,7 +32811,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/820/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/820/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 821,
@@ -32028,7 +32851,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/821/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/821/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 822,
@@ -32067,7 +32891,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/822/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/822/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 823,
@@ -32110,7 +32935,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/823/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/823/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 824,
@@ -32149,7 +32975,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/824/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/824/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 825,
@@ -32189,7 +33016,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/825/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/825/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 826,
@@ -32232,7 +33060,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/826/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/826/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 827,
@@ -32271,7 +33100,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/827/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/827/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 828,
@@ -32310,7 +33140,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/828/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/828/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 829,
@@ -32349,7 +33180,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/829/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/829/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 830,
@@ -32388,7 +33220,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/830/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/830/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 831,
@@ -32427,7 +33260,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/831/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/831/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 832,
@@ -32466,7 +33300,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/832/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/832/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 833,
@@ -32506,7 +33341,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/833/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/833/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 834,
@@ -32550,7 +33386,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/834/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/834/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 835,
@@ -32588,7 +33425,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/835/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/835/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 836,
@@ -32626,7 +33464,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/836/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/836/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 837,
@@ -32665,7 +33504,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/837/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/837/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 838,
@@ -32705,7 +33545,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/838/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/838/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 839,
@@ -32748,7 +33589,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/839/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/839/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 840,
@@ -32789,7 +33631,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/840/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/840/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 841,
@@ -32833,7 +33676,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/841/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/841/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 842,
@@ -32877,7 +33721,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/842/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/842/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 843,
@@ -32917,7 +33762,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/843/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/843/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 844,
@@ -32960,7 +33806,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/844/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/844/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 845,
@@ -32999,7 +33846,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/845/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/845/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 846,
@@ -33037,7 +33885,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/846/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/846/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 847,
@@ -33075,7 +33924,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/847/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/847/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 848,
@@ -33113,7 +33963,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/848/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/848/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 849,
@@ -33154,7 +34005,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/849/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/849/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 850,
@@ -33194,7 +34046,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/850/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/850/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 851,
@@ -33237,7 +34090,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/851/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/851/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 852,
@@ -33276,7 +34130,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/852/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/852/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 853,
@@ -33315,7 +34170,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/853/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/853/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 854,
@@ -33354,7 +34210,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/854/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/854/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 855,
@@ -33393,7 +34250,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/855/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/855/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 856,
@@ -33432,7 +34290,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/856/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/856/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 857,
@@ -33471,7 +34330,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/857/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/857/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 858,
@@ -33514,7 +34374,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/858/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/858/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 859,
@@ -33555,7 +34416,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/859/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/859/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 860,
@@ -33596,7 +34458,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/860/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/860/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 861,
@@ -33640,7 +34503,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/861/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/861/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 862,
@@ -33680,7 +34544,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/862/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/862/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 863,
@@ -33719,7 +34584,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/863/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/863/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 864,
@@ -33758,7 +34624,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/864/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/864/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 865,
@@ -33797,7 +34664,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/865/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/865/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 866,
@@ -33837,7 +34705,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/866/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/866/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 867,
@@ -33876,7 +34745,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/867/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/867/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 868,
@@ -33915,7 +34785,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/868/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/868/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 869,
@@ -33957,7 +34828,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/869/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/869/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 870,
@@ -33996,7 +34868,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/870/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/870/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 871,
@@ -34035,7 +34908,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/871/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/871/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 872,
@@ -34074,7 +34948,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/872/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/872/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 873,
@@ -34113,7 +34988,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/873/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/873/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 874,
@@ -34150,7 +35026,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/874/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/874/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 875,
@@ -34188,7 +35065,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/875/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/875/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 876,
@@ -34228,7 +35106,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/876/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/876/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 877,
@@ -34267,7 +35146,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/877/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/877/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 878,
@@ -34306,7 +35186,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/878/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/878/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 879,
@@ -34348,7 +35229,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/879/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/879/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 880,
@@ -34386,7 +35268,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/880/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/880/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 881,
@@ -34424,7 +35307,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/881/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/881/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 882,
@@ -34462,7 +35346,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/882/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/882/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 883,
@@ -34500,7 +35385,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/883/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/883/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 884,
@@ -34544,7 +35430,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/884/gmax-regular.png",
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/884/gmax-shiny.png"
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 885,
@@ -34585,7 +35472,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/885/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/885/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 886,
@@ -34626,7 +35514,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/886/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/886/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 887,
@@ -34667,7 +35556,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/887/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/887/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 888,
@@ -34702,7 +35592,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/888/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/888/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 889,
@@ -34737,7 +35628,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/889/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/889/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 890,
@@ -34773,7 +35665,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/890/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/890/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 891,
@@ -34808,7 +35701,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/891/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 892,
@@ -34847,7 +35741,8 @@
                 "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/892/gmax-regular.png",
                 "shiny": null
             }
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 893,
@@ -34882,7 +35777,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/893/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 894,
@@ -34917,7 +35813,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/894/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/894/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 895,
@@ -34952,7 +35849,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/895/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/895/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 896,
@@ -34987,7 +35885,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/896/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 897,
@@ -35022,7 +35921,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/897/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 898,
@@ -35058,7 +35958,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/898/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 899,
@@ -35098,7 +35999,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/899/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/899/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 900,
@@ -35138,7 +36040,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/900/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/900/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 901,
@@ -35178,7 +36081,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/901/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/901/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 902,
@@ -35218,7 +36122,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/902/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/902/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 903,
@@ -35258,7 +36163,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/903/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/903/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 904,
@@ -35298,7 +36204,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/904/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/904/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 905,
@@ -35335,7 +36242,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/905/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 906,
@@ -35374,7 +36282,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/906/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/906/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 907,
@@ -35413,7 +36322,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/907/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/907/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 908,
@@ -35453,7 +36363,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/908/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/908/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 909,
@@ -35491,7 +36402,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/909/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/909/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 910,
@@ -35529,7 +36441,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/910/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/910/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 911,
@@ -35568,7 +36481,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/911/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/911/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 912,
@@ -35607,7 +36521,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/912/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/912/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 913,
@@ -35646,7 +36561,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/913/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/913/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 914,
@@ -35686,7 +36602,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/914/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/914/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 915,
@@ -35725,7 +36642,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/915/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/915/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 916,
@@ -35765,7 +36683,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/916/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/916/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 917,
@@ -35803,7 +36722,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/917/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/917/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 918,
@@ -35841,7 +36761,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/918/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/918/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 919,
@@ -35879,7 +36800,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/919/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/919/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 920,
@@ -35918,7 +36840,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/920/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/920/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 921,
@@ -35957,7 +36880,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/921/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/921/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 922,
@@ -35997,7 +36921,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/922/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/922/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 923,
@@ -36037,7 +36962,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/923/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/923/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 924,
@@ -36077,7 +37003,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/924/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/924/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 925,
@@ -36117,7 +37044,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/925/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/925/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 926,
@@ -36156,7 +37084,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/926/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/926/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 927,
@@ -36195,7 +37124,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/927/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/927/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 928,
@@ -36234,7 +37164,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/928/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/928/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 929,
@@ -36273,7 +37204,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/929/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/929/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 930,
@@ -36312,7 +37244,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/930/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/930/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 931,
@@ -36352,7 +37285,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/931/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/931/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 932,
@@ -36391,7 +37325,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/932/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/932/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 933,
@@ -36430,7 +37365,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/933/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/933/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 934,
@@ -36469,7 +37405,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/934/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/934/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 935,
@@ -36507,7 +37444,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/935/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/935/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 936,
@@ -36546,7 +37484,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/936/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/936/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 937,
@@ -36585,7 +37524,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/937/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/937/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 938,
@@ -36624,7 +37564,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/938/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/938/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 939,
@@ -36663,7 +37604,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/939/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/939/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 940,
@@ -36704,7 +37646,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/940/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/940/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 941,
@@ -36745,7 +37688,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/941/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/941/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 942,
@@ -36784,7 +37728,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/942/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/942/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 943,
@@ -36823,7 +37768,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/943/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/943/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 944,
@@ -36863,7 +37809,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/944/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/944/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 945,
@@ -36903,7 +37850,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/945/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/945/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 946,
@@ -36942,7 +37890,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/946/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/946/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 947,
@@ -36981,7 +37930,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/947/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/947/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 948,
@@ -37019,7 +37969,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/948/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/948/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 949,
@@ -37057,7 +38008,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/949/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/949/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 950,
@@ -37096,7 +38048,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/950/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/950/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 951,
@@ -37135,7 +38088,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/951/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/951/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 952,
@@ -37175,7 +38129,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/952/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/952/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 953,
@@ -37213,7 +38168,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/953/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/953/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 954,
@@ -37252,7 +38208,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/954/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/954/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 955,
@@ -37291,7 +38248,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/955/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/955/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 956,
@@ -37330,7 +38288,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/956/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/956/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 957,
@@ -37370,7 +38329,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/957/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/957/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 958,
@@ -37410,7 +38370,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/958/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/958/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 959,
@@ -37450,7 +38411,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/959/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/959/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 960,
@@ -37489,7 +38451,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/960/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/960/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 961,
@@ -37528,7 +38491,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/961/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/961/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 962,
@@ -37568,7 +38532,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/962/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/962/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 963,
@@ -37606,7 +38571,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/963/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/963/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 964,
@@ -37644,7 +38610,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/964/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/964/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 965,
@@ -37683,7 +38650,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/965/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/965/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 966,
@@ -37722,7 +38690,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/966/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/966/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 967,
@@ -37761,7 +38730,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/967/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/967/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 968,
@@ -37799,7 +38769,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/968/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/968/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 969,
@@ -37838,7 +38809,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/969/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/969/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 970,
@@ -37877,7 +38849,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/970/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/970/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 971,
@@ -37915,7 +38888,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/971/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/971/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 972,
@@ -37953,7 +38927,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/972/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/972/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 973,
@@ -37993,7 +38968,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/973/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/973/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 974,
@@ -38032,7 +39008,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/974/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/974/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 975,
@@ -38071,7 +39048,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/975/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/975/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 976,
@@ -38110,7 +39088,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/976/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/976/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 977,
@@ -38149,7 +39128,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/977/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/977/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 978,
@@ -38188,7 +39168,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/978/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/978/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 979,
@@ -38228,7 +39209,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/979/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/979/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 980,
@@ -38269,7 +39251,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/980/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/980/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 981,
@@ -38309,7 +39292,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/981/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/981/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 982,
@@ -38348,7 +39332,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/982/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/982/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 983,
@@ -38388,7 +39373,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/983/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/983/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 984,
@@ -38424,7 +39410,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/984/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/984/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 985,
@@ -38460,7 +39447,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/985/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/985/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 986,
@@ -38496,7 +39484,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/986/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/986/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 987,
@@ -38532,7 +39521,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/987/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/987/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 988,
@@ -38568,7 +39558,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/988/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/988/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 989,
@@ -38604,7 +39595,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/989/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/989/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 990,
@@ -38640,7 +39632,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/990/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/990/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 991,
@@ -38676,7 +39669,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/991/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/991/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 992,
@@ -38712,7 +39706,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/992/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/992/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 993,
@@ -38748,7 +39743,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/993/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/993/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 994,
@@ -38784,7 +39780,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/994/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/994/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 995,
@@ -38820,7 +39817,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/995/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/995/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 996,
@@ -38860,7 +39858,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/996/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/996/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 997,
@@ -38900,7 +39899,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/997/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/997/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 998,
@@ -38940,7 +39940,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/998/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/998/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 999,
@@ -38975,7 +39976,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/999/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/999/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1000,
@@ -39011,7 +40013,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1000/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1000/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1001,
@@ -39047,7 +40050,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1001/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1002,
@@ -39083,7 +40087,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1002/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1003,
@@ -39119,7 +40124,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1003/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1004,
@@ -39155,7 +40161,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1004/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1005,
@@ -39191,7 +40198,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1005/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1005/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1006,
@@ -39227,7 +40235,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1006/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1006/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1007,
@@ -39263,7 +40272,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1007/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1008,
@@ -39299,7 +40309,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1008/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1009,
@@ -39335,7 +40346,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1009/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1010,
@@ -39371,7 +40383,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1010/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1011,
@@ -39412,7 +40425,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1011/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1011/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1012,
@@ -39452,7 +40466,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1012/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1012/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1013,
@@ -39492,7 +40507,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1013/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1013/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1014,
@@ -39529,7 +40545,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1014/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1015,
@@ -39566,7 +40583,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1015/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1016,
@@ -39603,7 +40621,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1016/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1017,
@@ -39639,7 +40658,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1017/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1018,
@@ -39680,7 +40700,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1018/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1018/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1019,
@@ -39721,7 +40742,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1019/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1019/shiny.png",
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1020,
@@ -39757,7 +40779,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1020/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1021,
@@ -39793,7 +40816,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1021/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1022,
@@ -39829,7 +40853,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1022/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1023,
@@ -39865,7 +40890,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1023/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1024,
@@ -39900,7 +40926,8 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1024/regular.png",
             "shiny": null,
             "gmax": null
-        }
+        },
+        "is_regional_form": false
     },
     {
         "pokedex_id": 1025,
@@ -39935,6 +40962,1287 @@
         "sprites": {
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1025/regular.png",
             "shiny": null,
+            "gmax": null
+        },
+        "is_regional_form": false
+    },
+    {
+        "pokedex_id": 52,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Miaouss de Galar",
+            "en": "Galarian Meowth",
+            "jp": "ガラルのニャース"
+        },
+        "category": "Pokémon Chadégout",
+        "catch_rate": 255,
+        "types": [
+            "Acier"
+        ],
+        "height": "0,4 m",
+        "weight": "7,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 50,
+            "atk": 65,
+            "def": 55,
+            "spe_atk": 40,
+            "spe_def": 40,
+            "vit": 40
+        },
+        "talents": [
+            "Ramassage",
+            "Griffe Dure",
+            "Tension"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 58,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Caninos de Hisui",
+            "en": "Hisuian Growlithe",
+            "jp": "ヒスイのガーディ"
+        },
+        "category": "Pokémon Espion",
+        "catch_rate": 190,
+        "types": [
+            "Feu",
+            "Roche"
+        ],
+        "height": "0,8 m",
+        "weight": "22,7 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 60,
+            "atk": 75,
+            "def": 45,
+            "spe_atk": 65,
+            "spe_def": 50,
+            "vit": 55
+        },
+        "talents": [
+            "Intimidation",
+            "Torche",
+            "Tête de Roc"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/58/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/58/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 59,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Arcanin de Hisui",
+            "en": "Hisuian Arcanine",
+            "jp": "ヒスイのウインディ"
+        },
+        "category": "Pokémon Légendaire",
+        "catch_rate": 75,
+        "types": [
+            "Feu",
+            "Roche"
+        ],
+        "height": "2,0 m",
+        "weight": "168,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 95,
+            "atk": 115,
+            "def": 80,
+            "spe_atk": 95,
+            "spe_def": 80,
+            "vit": 90
+        },
+        "talents": [
+            "Intimidation",
+            "Torche",
+            "Tête de Roc"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/59/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/59/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 77,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Ponyta de Galar",
+            "en": "Galarian Ponyta",
+            "jp": "ガラルのポニータ"
+        },
+        "category": "Pokémon Monocorne",
+        "catch_rate": 190,
+        "types": [
+            "Psy"
+        ],
+        "height": "0,8 m",
+        "weight": "24,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 50,
+            "atk": 85,
+            "def": 55,
+            "spe_atk": 65,
+            "spe_def": 65,
+            "vit": 90
+        },
+        "talents": [
+            "Fuite",
+            "Voile Pastel",
+            "Anticipation"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/77/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/77/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 78,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Galopa de Galar",
+            "en": "Galarian Rapidash",
+            "jp": "ガラルのギャロップ"
+        },
+        "category": "Pokémon Monocorne",
+        "catch_rate": 60,
+        "types": [
+            "Psy",
+            "Fée"
+        ],
+        "height": "1,7 m",
+        "weight": "80,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 65,
+            "atk": 100,
+            "def": 70,
+            "spe_atk": 80,
+            "spe_def": 80,
+            "vit": 105
+        },
+        "talents": [
+            "Fuite",
+            "Voile Pastel",
+            "Anticipation"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/78/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/78/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 79,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Ramoloss de Galar",
+            "en": "Galarian Slowpoke",
+            "jp": "ガラルのヤドン"
+        },
+        "category": "Pokémon Crétin",
+        "catch_rate": 190,
+        "types": [
+            "Psy"
+        ],
+        "height": "1,2 m",
+        "weight": "36,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 90,
+            "atk": 65,
+            "def": 65,
+            "spe_atk": 40,
+            "spe_def": 40,
+            "vit": 15
+        },
+        "talents": [
+            "Gloutonnerie",
+            "Tempo Perso",
+            "Régé-Force"
+        ],
+        "egg_groups": [
+            "Monstrueux",
+            "Aquatique 1"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/79/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/79/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 80,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Flagadoss de Galar",
+            "en": "Galarian Slowbro",
+            "jp": "ガラルのヤドラン"
+        },
+        "category": "Pokémon Symbiose",
+        "catch_rate": 75,
+        "types": [
+            "Poison",
+            "Psy"
+        ],
+        "height": "1,6 m",
+        "weight": "70,5 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 95,
+            "atk": 100,
+            "def": 95,
+            "spe_atk": 100,
+            "spe_def": 70,
+            "vit": 30
+        },
+        "talents": [
+            "Tir Vif",
+            "Tempo Perso",
+            "Régé-Force"
+        ],
+        "egg_groups": [
+            "Monstrueux",
+            "Aquatique 1"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 83,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Canarticho de Galar",
+            "en": "Galarian Farfetch'd",
+            "jp": "ガラルのカモネギ"
+        },
+        "category": "Pokémon Canard Fou",
+        "catch_rate": 45,
+        "types": [
+            "Combat"
+        ],
+        "height": "0,8 m",
+        "weight": "42,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 52,
+            "atk": 95,
+            "def": 55,
+            "spe_atk": 58,
+            "spe_def": 62,
+            "vit": 55
+        },
+        "talents": [
+            "Impassible",
+            "Querelleur"
+        ],
+        "egg_groups": [
+            "Aérien",
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/83/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/83/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 100,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Voltorbe de Hisui",
+            "en": "Hisuian Voltorb",
+            "jp": "ヒスイのビリリダマ"
+        },
+        "category": "Pokémon Sphère",
+        "catch_rate": 190,
+        "types": [
+            "Électrik",
+            "Plante"
+        ],
+        "height": "0,5 m",
+        "weight": "13,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 40,
+            "atk": 30,
+            "def": 50,
+            "spe_atk": 55,
+            "spe_def": 55,
+            "vit": 100
+        },
+        "talents": [
+            "Anti-Bruit",
+            "Statik",
+            "Boom Final"
+        ],
+        "egg_groups": [
+            "Minéral"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/100/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/100/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 110,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Smogogo de Galar",
+            "en": "Galarian Weezing",
+            "jp": "ガラルのマタドガス"
+        },
+        "category": "Pokémon Gaz Mortel",
+        "catch_rate": 60,
+        "types": [
+            "Poison",
+            "Fée"
+        ],
+        "height": "3,0 m",
+        "weight": "16,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 65,
+            "atk": 90,
+            "def": 120,
+            "spe_atk": 85,
+            "spe_def": 70,
+            "vit": 60
+        },
+        "talents": [
+            "Lévitation",
+            "Gaz Inhibiteur",
+            "Créa-Brume"
+        ],
+        "egg_groups": [
+            "Amorphe"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/110/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/110/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 128,
+        "generation": 9,
+        "region": "paldea",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Tauros de Paldea",
+            "en": "Paldean Tauros",
+            "jp": "パルデアのケンタロス"
+        },
+        "category": "Pokémon Buffle",
+        "catch_rate": 45,
+        "types": [
+            "Combat"
+        ],
+        "height": "1,4 m",
+        "weight": "115,5 kg",
+        "has_evolution": false,
+        "is_evolved": false,
+        "stats": {
+            "hp": 75,
+            "atk": 110,
+            "def": 105,
+            "spe_atk": 30,
+            "spe_def": 70,
+            "vit": 100
+        },
+        "talents": [
+            "Intimidation",
+            "Colérique",
+            "Ruminant"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/128/regular_paldea.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/128/shiny_paldea.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 144,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Artikodin de Galar",
+            "en": "Galarian Articuno",
+            "jp": "ガラルのフリーザー"
+        },
+        "category": "Pokémon Implacable",
+        "catch_rate": 3,
+        "types": [
+            "Psy",
+            "Vol"
+        ],
+        "height": "1,4 m",
+        "weight": "56,8 kg",
+        "has_evolution": false,
+        "is_evolved": false,
+        "stats": {
+            "hp": 90,
+            "atk": 85,
+            "def": 85,
+            "spe_atk": 125,
+            "spe_def": 100,
+            "vit": 95
+        },
+        "talents": [
+            "Battant"
+        ],
+        "egg_groups": [],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/144/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/144/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 146,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Sulfura de Galar",
+            "en": "Galarian Moltres",
+            "jp": "ガラルのファイヤー"
+        },
+        "category": "Pokémon Maléfique",
+        "catch_rate": 3,
+        "types": [
+            "Ténèbres",
+            "Vol"
+        ],
+        "height": "2,0 m",
+        "weight": "66,0 kg",
+        "has_evolution": false,
+        "is_evolved": false,
+        "stats": {
+            "hp": 90,
+            "atk": 85,
+            "def": 90,
+            "spe_atk": 100,
+            "spe_def": 125,
+            "vit": 90
+        },
+        "talents": [
+            "Dracolère"
+        ],
+        "egg_groups": [],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/146/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/146/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 157,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Typhlosion de Hisui",
+            "en": "Hisuian Typhlosion",
+            "jp": "ヒスイのバクフーン"
+        },
+        "category": "Pokémon Feu Follet",
+        "catch_rate": 45,
+        "types": [
+            "Feu",
+            "Spectre"
+        ],
+        "height": "1,6 m",
+        "weight": "69,8 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 73,
+            "atk": 84,
+            "def": 78,
+            "spe_atk": 119,
+            "spe_def": 85,
+            "vit": 95
+        },
+        "talents": [
+            "Brasier",
+            "Fouille"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/157/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/157/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 194,
+        "generation": 9,
+        "region": "paldea",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Axoloto de Paldea",
+            "en": "Paldean Wooper",
+            "jp": "パルデアのウパー"
+        },
+        "category": "Pokémon Poizzon",
+        "catch_rate": 255,
+        "types": [
+            "Poison",
+            "Sol"
+        ],
+        "height": "0,4 m",
+        "weight": "11,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 55,
+            "atk": 45,
+            "def": 45,
+            "spe_atk": 25,
+            "spe_def": 25,
+            "vit": 15
+        },
+        "talents": [
+            "Point Poison",
+            "Absorbe-Eau",
+            "Inconscient"
+        ],
+        "egg_groups": [
+            "Aquatique 1",
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/194/regular_paldea.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/194/shiny_paldea.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 199,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Roigada de Galar",
+            "en": "Galarian Slowking",
+            "jp": "ガラルのヤドキング"
+        },
+        "category": "Pokémon Ensorceleur",
+        "catch_rate": 70,
+        "types": [
+            "Poison",
+            "Psy"
+        ],
+        "height": "1,8 m",
+        "weight": "79,5 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 95,
+            "atk": 65,
+            "def": 80,
+            "spe_atk": 110,
+            "spe_def": 110,
+            "vit": 30
+        },
+        "talents": [
+            "Breuvage Suspect",
+            "Tempo Perso",
+            "Régé-Force"
+        ],
+        "egg_groups": [
+            "Monstrueux",
+            "Aquatique 1"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/199/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/199/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 211,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Qwilfish de Hisui",
+            "en": "Hisuian Qwilfish",
+            "jp": "ヒスイのハリーセン"
+        },
+        "category": "Pokémon Bouboule",
+        "catch_rate": 45,
+        "types": [
+            "Ténèbres",
+            "Poison"
+        ],
+        "height": "0,5 m",
+        "weight": "3,9 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 65,
+            "atk": 95,
+            "def": 85,
+            "spe_atk": 55,
+            "spe_def": 55,
+            "vit": 85
+        },
+        "talents": [
+            "Point Poison",
+            "Glissade",
+            "Intimidation"
+        ],
+        "egg_groups": [
+            "Aquatique 2"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/211/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/211/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 215,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Farfuret de Hisui",
+            "en": "Hisuian Sneasel",
+            "jp": "ヒスイのニューラ"
+        },
+        "category": "Pokémon Grifacérée",
+        "catch_rate": 60,
+        "types": [
+            "Combat",
+            "Poison"
+        ],
+        "height": "0,9 m",
+        "weight": "27,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 55,
+            "atk": 95,
+            "def": 55,
+            "spe_atk": 35,
+            "spe_def": 75,
+            "vit": 115
+        },
+        "talents": [
+            "Attention",
+            "Regard Vif",
+            "Pickpocket"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/215/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/215/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 222,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Corayon de Galar",
+            "en": "Galarian Corsola",
+            "jp": "ガラルのサニーゴ"
+        },
+        "category": "Pokémon Corail",
+        "catch_rate": 60,
+        "types": [
+            "Spectre"
+        ],
+        "height": "0,6 m",
+        "weight": "0,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 60,
+            "atk": 55,
+            "def": 100,
+            "spe_atk": 65,
+            "spe_def": 100,
+            "vit": 30
+        },
+        "talents": [
+            "Armurouillée",
+            "Corps Maudit"
+        ],
+        "egg_groups": [
+            "Aquatique 1",
+            "Aquatique 3"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/222/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/222/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 263,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Zigzaton de Galar",
+            "en": "Galarian Zigzagoon",
+            "jp": "ガラルのジグザグマ"
+        },
+        "category": "Pokémon Petit Raton",
+        "catch_rate": 255,
+        "types": [
+            "Ténèbres",
+            "Normal"
+        ],
+        "height": "0,4 m",
+        "weight": "17,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 38,
+            "atk": 30,
+            "def": 41,
+            "spe_atk": 30,
+            "spe_def": 41,
+            "vit": 60
+        },
+        "talents": [
+            "Ramassage",
+            "Gloutonnerie",
+            "Pied Véloce"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/263/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/263/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 503,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Clamiral de Hisui",
+            "en": "Hisuian Samurott",
+            "jp": "ヒスイのダイケンキ"
+        },
+        "category": "Pokémon Dignitaire",
+        "catch_rate": 45,
+        "types": [
+            "Eau",
+            "Ténèbres"
+        ],
+        "height": "0,9 m",
+        "weight": "27,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 90,
+            "atk": 108,
+            "def": 80,
+            "spe_atk": 100,
+            "spe_def": 65,
+            "vit": 85
+        },
+        "talents": [
+            "Torrent",
+            "Incisif"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/503/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/503/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 549,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Fragilady de Hisui",
+            "en": "Hisuian Lilligant",
+            "jp": "ヒスイのドレディア"
+        },
+        "category": "Pokémon Pirouette",
+        "catch_rate": 75,
+        "types": [
+            "Plante",
+            "Combat"
+        ],
+        "height": "1,2 m",
+        "weight": "19,2 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 70,
+            "atk": 105,
+            "def": 75,
+            "spe_atk": 50,
+            "spe_def": 75,
+            "vit": 105
+        },
+        "talents": [
+            "Chlorophylle",
+            "Agitation",
+            "Feuille Garde"
+        ],
+        "egg_groups": [
+            "Végétal"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/549/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/549/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 554,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Darumarond de Galar",
+            "en": "Galarian Darumaka",
+            "jp": "ガラルのダルマッカ"
+        },
+        "category": "Pokémon Daruma",
+        "catch_rate": 90,
+        "types": [
+            "Glace"
+        ],
+        "height": "0,7 m",
+        "weight": "40,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 70,
+            "atk": 90,
+            "def": 45,
+            "spe_atk": 15,
+            "spe_def": 45,
+            "vit": 50
+        },
+        "talents": [
+            "Agitation",
+            "Attention"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/554/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/554/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 555,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Darumacho de Galar",
+            "en": "Galarian Darmanitan",
+            "jp": "ガラルのヒヒダルマ"
+        },
+        "category": "Pokémon Daruma",
+        "catch_rate": 60,
+        "types": [
+            "Glace"
+        ],
+        "height": "1,7 m",
+        "weight": "120,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 105,
+            "atk": 140,
+            "def": 55,
+            "spe_atk": 30,
+            "spe_def": 55,
+            "vit": 95
+        },
+        "talents": [
+            "Entêtement",
+            "Mode Transe"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/555/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/555/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 562,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Tutafeh de Galar",
+            "en": "Galarian Yamask",
+            "jp": "ガラルのデスマス"
+        },
+        "category": "Pokémon Âme",
+        "catch_rate": 190,
+        "types": [
+            "Sol",
+            "Spectre"
+        ],
+        "height": "0,5 m",
+        "weight": "1,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 38,
+            "atk": 55,
+            "def": 85,
+            "spe_atk": 30,
+            "spe_def": 65,
+            "vit": 30
+        },
+        "talents": [
+            "Âme Vagabonde"
+        ],
+        "egg_groups": [
+            "Minéral",
+            "Amorphe"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/562/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/562/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 570,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Zorua de Hisui",
+            "en": "Hisuian Zorua",
+            "jp": "ヒスイのゾロア"
+        },
+        "category": "Pokémon Rancœurenard",
+        "catch_rate": 75,
+        "types": [
+            "Normal",
+            "Spectre"
+        ],
+        "height": "0,7 m",
+        "weight": "12,5 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 35,
+            "atk": 60,
+            "def": 40,
+            "spe_atk": 85,
+            "spe_def": 40,
+            "vit": 70
+        },
+        "talents": [
+            "Illusion"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/570/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/570/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 571,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Zoroark de Hisui",
+            "en": "Hisuian Zoroark",
+            "jp": "ヒスイのゾロアーク"
+        },
+        "category": "Pokémon Maudirenard",
+        "catch_rate": 45,
+        "types": [
+            "Normal",
+            "Spectre"
+        ],
+        "height": "1,6 m",
+        "weight": "73,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 60,
+            "atk": 105,
+            "def": 60,
+            "spe_atk": 120,
+            "spe_def": 60,
+            "vit": 105
+        },
+        "talents": [
+            "Illusion"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/571/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/571/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 618,
+        "generation": 8,
+        "region": "galar",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Limonde de Galar",
+            "en": "Galarian Stunfisk",
+            "jp": "ガラルのマッギョ"
+        },
+        "category": "Pokémon Piège",
+        "catch_rate": 75,
+        "types": [
+            "Sol",
+            "Acier"
+        ],
+        "height": "0,7 m",
+        "weight": "20,5 kg",
+        "has_evolution": false,
+        "is_evolved": false,
+        "stats": {
+            "hp": 109,
+            "atk": 81,
+            "def": 99,
+            "spe_atk": 66,
+            "spe_def": 84,
+            "vit": 32
+        },
+        "talents": [
+            "Mimétisme"
+        ],
+        "egg_groups": [
+            "Aquatique 1",
+            "Amorphe"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/618/regular_galar.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/618/shiny_galar.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 628,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Gueriaigle de Hisui",
+            "en": "Hisuian Braviary",
+            "jp": "ヒスイのウォーグル"
+        },
+        "category": "Pokémon Cri Guerrier",
+        "catch_rate": 60,
+        "types": [
+            "Psy",
+            "Vol"
+        ],
+        "height": "1,7 m",
+        "weight": "43,4 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 110,
+            "atk": 83,
+            "def": 70,
+            "spe_atk": 112,
+            "spe_def": 70,
+            "vit": 65
+        },
+        "talents": [
+            "Regard Vif",
+            "Sans Limite",
+            "Lentiteintée"
+        ],
+        "egg_groups": [
+            "Aérien"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/628/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/628/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 705,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Colimucus de Hisui",
+            "en": "Hisuian Sliggoo",
+            "jp": "ヒスイのヌメイル"
+        },
+        "category": "Pokémon Escargot",
+        "catch_rate": 45,
+        "types": [
+            "Acier",
+            "Dragon"
+        ],
+        "height": "0,7 m",
+        "weight": "68,5 kg",
+        "has_evolution": true,
+        "is_evolved": true,
+        "stats": {
+            "hp": 58,
+            "atk": 75,
+            "def": 83,
+            "spe_atk": 83,
+            "spe_def": 113,
+            "vit": 40
+        },
+        "talents": [
+            "Herbivore",
+            "Coque Armure",
+            "Poisseux"
+        ],
+        "egg_groups": [
+            "Draconique"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/705/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/705/shiny_hisui.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 706,
+        "generation": 8,
+        "region": "hisui",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Muplodocus de Hisui",
+            "en": "Hisuian Goodra",
+            "jp": "ヒスイのヌメルゴン"
+        },
+        "category": "Pokémon Escamoquille",
+        "catch_rate": 45,
+        "types": [
+            "Acier",
+            "Dragon"
+        ],
+        "height": "1,7 m",
+        "weight": "334,1 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 80,
+            "atk": 100,
+            "def": 100,
+            "spe_atk": 110,
+            "spe_def": 150,
+            "vit": 60
+        },
+        "talents": [
+            "Herbivore",
+            "Coque Armure",
+            "Poisseux"
+        ],
+        "egg_groups": [
+            "Draconique"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/706/regular_hisui.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/706/shiny_hisui.png",
             "gmax": null
         }
     }

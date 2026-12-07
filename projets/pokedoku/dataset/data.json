@@ -42245,5 +42245,751 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/706/shiny_hisui.png",
             "gmax": null
         }
+    },
+    {
+        "pokedex_id": 19,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Rattata d'Alola",
+            "en": "Alolan Rattata",
+            "jp": "アローラのコラッタ"
+        },
+        "category": "Pokémon Souris",
+        "catch_rate": 255,
+        "types": [
+            "Ténèbres",
+            "Normal"
+        ],
+        "height": "0,3 m",
+        "weight": "3,8 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 30,
+            "atk": 56,
+            "def": 35,
+            "spe_atk": 25,
+            "spe_def": 35,
+            "vit": 72
+        },
+        "talents": [
+            "Gloutonnerie",
+            "Agitation",
+            "Isograisse"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/19/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/19/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 20,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Rattatac d'Alola",
+            "en": "Alolan Raticate",
+            "jp": "アローラのラッタ"
+        },
+        "category": "Pokémon Souris",
+        "catch_rate": 255,
+        "types": [
+            "Ténèbres",
+            "Normal"
+        ],
+        "height": "0,7 m",
+        "weight": "25,5 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 75,
+            "atk": 71,
+            "def": 70,
+            "spe_atk": 40,
+            "spe_def": 80,
+            "vit": 77
+        },
+        "talents": [
+            "Gloutonnerie",
+            "Agitation",
+            "Isograisse"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/20/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/20/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 26,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Raichu d'Alola",
+            "en": "Alolan Raichu",
+            "jp": "アローラのライチュウ"
+        },
+        "category": "Pokémon Souris",
+        "catch_rate": 75,
+        "types": [
+            "Électrik",
+            "Psy"
+        ],
+        "height": "0,7 m",
+        "weight": "21,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 60,
+            "atk": 85,
+            "def": 50,
+            "spe_atk": 95,
+            "spe_def": 85,
+            "vit": 110
+        },
+        "talents": [
+            "Surf Caudal"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 27,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Sabelette d'Alola",
+            "en": "Alolan Sandshrew",
+            "jp": "アローラのサンド"
+        },
+        "category": "Pokémon Souris",
+        "catch_rate": 255,
+        "types": [
+            "Glace",
+            "Acier"
+        ],
+        "height": "0,7 m",
+        "weight": "40,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 50,
+            "atk": 75,
+            "def": 90,
+            "spe_atk": 10,
+            "spe_def": 35,
+            "vit": 40
+        },
+        "talents": [
+            "Rideau Neige",
+            "Chasse-Neige"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/27/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/27/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 28,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Sablaireau d'Alola",
+            "en": "Alolan Sandslash",
+            "jp": "アローラのサンドパン"
+        },
+        "category": "Pokémon Souris",
+        "catch_rate": 90,
+        "types": [
+            "Glace",
+            "Acier"
+        ],
+        "height": "1,2 m",
+        "weight": "55,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 75,
+            "atk": 100,
+            "def": 120,
+            "spe_atk": 25,
+            "spe_def": 65,
+            "vit": 65
+        },
+        "talents": [
+            "Rideau Neige",
+            "Chasse-Neige"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/28/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/28/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 37,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Goupix d'Alola",
+            "en": "Alolan Vulpix",
+            "jp": "アローラのロコン"
+        },
+        "category": "Pokémon Renard",
+        "catch_rate": 190,
+        "types": [
+            "Glace"
+        ],
+        "height": "0,6 m",
+        "weight": "9,9 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 38,
+            "atk": 41,
+            "def": 40,
+            "spe_atk": 50,
+            "spe_def": 65,
+            "vit": 65
+        },
+        "talents": [
+            "Rideau Neige",
+            "Alerte Neige"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/37/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/37/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 38,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Feunard d'Alola",
+            "en": "Alolan Ninetales",
+            "jp": "アローラのロコン"
+        },
+        "category": "Pokémon Renard",
+        "catch_rate": 75,
+        "types": [
+            "Glace",
+            "Fée"
+        ],
+        "height": "1,1 m",
+        "weight": "19,9 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 73,
+            "atk": 67,
+            "def": 75,
+            "spe_atk": 81,
+            "spe_def": 100,
+            "vit": 109
+        },
+        "talents": [
+            "Rideau Neige",
+            "Alerte Neige"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/38/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/38/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 50,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Taupiqueur d'Alola",
+            "en": "Alolan Diglett",
+            "jp": "アローラのディグダ"
+        },
+        "category": "Pokémon Taupe",
+        "catch_rate": 255,
+        "types": [
+            "Sol",
+            "Acier"
+        ],
+        "height": "0,2 m",
+        "weight": "1,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 10,
+            "atk": 55,
+            "def": 30,
+            "spe_atk": 35,
+            "spe_def": 45,
+            "vit": 90
+        },
+        "talents": [
+            "Voile Sable",
+            "Mèche Rebelle",
+            "Force Sable"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/50/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/50/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 51,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Triopikeur d'Alola",
+            "en": "Alolan Dugtrio",
+            "jp": "アローラのダグトリオ"
+        },
+        "category": "Pokémon Taupe",
+        "catch_rate": 50,
+        "types": [
+            "Sol",
+            "Acier"
+        ],
+        "height": "0,7 m",
+        "weight": "66,6 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 35,
+            "atk": 100,
+            "def": 60,
+            "spe_atk": 50,
+            "spe_def": 70,
+            "vit": 110
+        },
+        "talents": [
+            "Voile Sable",
+            "Mèche Rebelle",
+            "Force Sable"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/51/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/51/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 52,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Miaouss d'Alola",
+            "en": "Alolan Meowth",
+            "jp": "アローラのニャース"
+        },
+        "category": "Pokémon Chadégoït",
+        "catch_rate": 255,
+        "types": [
+            "Ténèbres"
+        ],
+        "height": "0,4 m",
+        "weight": "4,2 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 40,
+            "atk": 35,
+            "def": 35,
+            "spe_atk": 50,
+            "spe_def": 40,
+            "vit": 90
+        },
+        "talents": [
+            "Ramassage",
+            "Technicien",
+            "Phobique"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/52/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 53,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Persian d'Alola",
+            "en": "Alolan Persian",
+            "jp": "アローラのペルシアン"
+        },
+        "category": "Pokémon Chadeville",
+        "catch_rate": 255,
+        "types": [
+            "Ténèbres"
+        ],
+        "height": "0,4 m",
+        "weight": "4,2 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 65,
+            "atk": 60,
+            "def": 60,
+            "spe_atk": 75,
+            "spe_def": 65,
+            "vit": 115
+        },
+        "talents": [
+            "Toison Épaisse",
+            "Technicien",
+            "Phobique"
+        ],
+        "egg_groups": [
+            "Terrestre"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/53/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/53/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 74,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Racaillou d'Alola",
+            "en": "Alolan Geodude",
+            "jp": "アローラのイシツブテ"
+        },
+        "category": "Pokémon Roche",
+        "catch_rate": 255,
+        "types": [
+            "Roche",
+            "Électrik"
+        ],
+        "height": "0,4 m",
+        "weight": "20,3 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 40,
+            "atk": 80,
+            "def": 100,
+            "spe_atk": 30,
+            "spe_def": 30,
+            "vit": 20
+        },
+        "talents": [
+            "Magnépiège",
+            "Fermeté",
+            "Peau Électrique"
+        ],
+        "egg_groups": [
+            "Minéral"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/74/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/74/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 75,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Gravalanch d'Alola",
+            "en": "Alolan Graveler",
+            "jp": "アローラのゴローン"
+        },
+        "category": "Pokémon Roche",
+        "catch_rate": 120,
+        "types": [
+            "Roche",
+            "Électrik"
+        ],
+        "height": "1,0 m",
+        "weight": "110,0 kg",
+        "has_evolution": true,
+        "is_evolved": true,
+        "stats": {
+            "hp": 55,
+            "atk": 95,
+            "def": 115,
+            "spe_atk": 45,
+            "spe_def": 45,
+            "vit": 35
+        },
+        "talents": [
+            "Magnépiège",
+            "Fermeté",
+            "Peau Électrique"
+        ],
+        "egg_groups": [
+            "Minéral"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/75/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/75/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 76,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Grolem d'Alola",
+            "en": "Alolan Golem",
+            "jp": "アローラのゴローニャ"
+        },
+        "category": "Pokémon Titanesque",
+        "catch_rate": 45,
+        "types": [
+            "Roche",
+            "Électrik"
+        ],
+        "height": "1,7 m",
+        "weight": "316,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 80,
+            "atk": 120,
+            "def": 130,
+            "spe_atk": 55,
+            "spe_def": 65,
+            "vit": 45
+        },
+        "talents": [
+            "Magnépiège",
+            "Fermeté",
+            "Peau Électrique"
+        ],
+        "egg_groups": [
+            "Minéral"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/76/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/76/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 88,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Tadmorv d'Alola",
+            "en": "Alolan Grimer",
+            "jp": "アローラのベトベター"
+        },
+        "category": "Pokémon D裩gueu",
+        "catch_rate": 190,
+        "types": [
+            "Poison",
+            "Ténèbres"
+        ],
+        "height": "0,7 m",
+        "weight": "42,0 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 80,
+            "atk": 80,
+            "def": 50,
+            "spe_atk": 40,
+            "spe_def": 50,
+            "vit": 25
+        },
+        "talents": [
+            "Toxitouche",
+            "Gloutonnerie",
+            "Osmose"
+        ],
+        "egg_groups": [
+            "Amorphe"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/88/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/88/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 89,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Grotadmorv d'Alola",
+            "en": "Alolan Muk",
+            "jp": "アローラのベトベトン"
+        },
+        "category": "Pokémon D裩gueu",
+        "catch_rate": 75,
+        "types": [
+            "Poison",
+            "Ténèbres"
+        ],
+        "height": "1,0 m",
+        "weight": "52,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 105,
+            "atk": 105,
+            "def": 75,
+            "spe_atk": 65,
+            "spe_def": 100,
+            "vit": 50
+        },
+        "talents": [
+            "Toxitouche",
+            "Gloutonnerie",
+            "Osmose"
+        ],
+        "egg_groups": [
+            "Amorphe"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/89/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/89/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 103,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Noadkoko d'Alola",
+            "en": "Alolan Exeggutor",
+            "jp": "アローラのナッシー"
+        },
+        "category": "Pokémon Fruitpalme",
+        "catch_rate": 45,
+        "types": [
+            "Plante",
+            "Dragon"
+        ],
+        "height": "10,9 m",
+        "weight": "415,6 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 95,
+            "atk": 105,
+            "def": 85,
+            "spe_atk": 125,
+            "spe_def": 75,
+            "vit": 45
+        },
+        "talents": [
+            "Fouille",
+            "Récolte"
+        ],
+        "egg_groups": [
+            "Végétal"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/103/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/103/shiny_alola.png",
+            "gmax": null
+        }
+    },
+    {
+        "pokedex_id": 105,
+        "generation": 7,
+        "region": "alola",
+        "is_regional_form": true,
+        "name": {
+            "fr": "Ossatueur d'Alola",
+            "en": "Alolan Marowak",
+            "jp": "アローラガラガラ"
+        },
+        "category": "Pokémon Gard'Os",
+        "catch_rate": 75,
+        "types": [
+            "Feu",
+            "Spectre"
+        ],
+        "height": "1,0 m",
+        "weight": "34,0 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 60,
+            "atk": 80,
+            "def": 110,
+            "spe_atk": 50,
+            "spe_def": 80,
+            "vit": 45
+        },
+        "talents": [
+            "Corps Maudit",
+            "Paratonnerre",
+            "Tête de Roc"
+        ],
+        "egg_groups": [
+            "Monstrueux"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/105/regular_alola.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/105/shiny_alola.png",
+            "gmax": null
+        }
     }
 ]

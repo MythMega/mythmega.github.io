@@ -238,6 +238,7 @@
               <a class="dropdown-item dropdown-toggle" href="#" role="button">Pok\u00e9mon</a>
               <ul class="dropdown-menu">
                 <li><a class="dropdown-item" href="./projets/pokefeet/">Pokefeet</a></li>
+                <li><a class="dropdown-item" href="./projets/pokedoku/">Pokedoku</a></li>
                 <li><a class="dropdown-item" href="./projets/pokegg/">Pokegg</a></li>
                 <li><a class="dropdown-item" href="./projets/starteralaveugle/">Starter \u00e0 l'Aveugle</a></li>
                 <li><a class="dropdown-item" href="./projets/pokiece/">Pok\u00e9mon Qui est-ce\u202f?</a></li>

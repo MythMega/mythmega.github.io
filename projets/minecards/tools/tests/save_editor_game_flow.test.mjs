@@ -3,11 +3,17 @@
  * check by hand: open a save in the admin editor, change statistics, pearls and purchases, export
  * it, import the exported file through the game's onboarding and read the values back.
  *
- * The two halves run in their own fresh Chrome profiles, like the real gesture (an operator's
- * browser, then a player's install), so the game meets the onboarding and imports the file the way
- * a player does. The values are read twice on the game side: from the managers that own the state
- * (storage, pearls, purchases) and from the screens the player looks at (statistics panel, then
- * the inventory dialog).
+ * The two halves run in their own fresh Chrome profiles - the second pass of the player included -
+ * like the real gesture (an operator's browser, then a player's install), so the game meets the
+ * onboarding and imports the file the way a player does. The values are read twice on the game side: from the managers that own the state
+ * (storage, pearls, purchases) and from the screens the player looks at. Purchases are read on the
+ * profile page, where the game shows each one: the full-art layout unlocks, the favourite strip
+ * gains the fourth slot, the icon size and the title colour are marked as owned - with an
+ * unpurchased icon size checked as a control. The edited counters are then read on the statistics
+ * page and the item stocks in the inventory dialog.
+ *
+ * The player's journey is played twice: first with the save as the operator exported it, then with
+ * the same save switched to English, so no screen is ever proved against French strings only.
  *
  * The browser harness lives in `helpers/browser.mjs`; on a machine without Chrome or a global
  * `WebSocket` (Node 22+) the test is skipped.

@@ -282,7 +282,12 @@ export class InfoView extends View {
   }
 
   /**
-   * Writes the time left before a release day, `--:--:--` when the clock is not anchored yet.
+   * Writes the time left before a release day, `--:--:--` when the clock cannot be trusted.
+   *
+   * `DateSyncManager` freezes on the last known UTC value of a previous page load until a provider
+   * answers, and that value is positive: showing a countdown built on it would announce a release
+   * day that is already past. The placeholder is therefore used whenever the clock is not trusted,
+   * not only when it was never anchored - the same rule as the shop clock.
    *
    * @param {HTMLElement} element - Target element.
    * @param {number} now - Current trusted UTC time in milliseconds (0 when unknown).
@@ -290,7 +295,7 @@ export class InfoView extends View {
    * @returns {void}
    */
   writeCountdown(element, now, releaseAt) {
-    if (!(now > 0) || !Number.isFinite(releaseAt)) {
+    if (!dateSyncManager.isTimeTrusted() || !(now > 0) || !Number.isFinite(releaseAt)) {
       element.textContent = i18n.t('info.sets.countdown', { time: '--:--:--' });
       return;
     }

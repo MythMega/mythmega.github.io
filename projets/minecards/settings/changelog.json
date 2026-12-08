@@ -1610,6 +1610,22 @@
                 }
             },
             {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Rapport d'état : En plus des rapports d'erreur qui se déclenche en cas de soucis, si vous rencontrez un problème qui ne provoque pas d'erreur, vous pouvez dans paramètre > rapport d'erreur, envoyer un rapport d'état, avec une description du problème.",
+                    "En": "State report : send your reports, and get a code, send it to me if you have a problem with a short description of the problem."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Rapport en ligne : envoyez vos rapports, et obtenez un code, envoyez le moi si vous recontrez un soucis.",
+                    "En": "Online report : send your reports, and get a code, send it to me if you have a problem with a short description of the problem."
+                }
+            },
+            {
                 "Type": "Fix",
                 "IsImportant": true,
                 "Text": {

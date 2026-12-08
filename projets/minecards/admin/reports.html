@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>MineCards : rapports</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="reports.css">
+
+  <!-- Player reports stored by the worker in the `userreport` table. Local only: the worker key is
+       read from the git-ignored `../tools/yearly_recap.key` (absent from a deployed copy, so the
+       page refuses to open there), and the administrator password is then required. See
+       `reports.js` for the details. -->
+</head>
+
+<body>
+  <main class="admin">
+
+    <!-- Refusal: the local key file is missing (a deployed copy of the site has none). -->
+    <section class="lock" id="denied" hidden>
+      <h1 class="lock__title">Page indisponible</h1>
+      <p class="muted" id="denied-text"></p>
+    </section>
+
+    <!-- Password gate: no bypass, and nothing is revealed before the worker accepts the key. -->
+    <section class="lock" id="lock" hidden>
+      <h1 class="lock__title">Rapports</h1>
+      <p class="muted">Accès réservé. Saisissez le mot de passe administrateur.</p>
+      <form id="lock-form" autocomplete="off">
+        <label class="field">
+          <span class="field__label">Mot de passe</span>
+          <input class="field__input" type="password" id="lock-input" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn btn--primary" id="lock-submit">Déverrouiller</button>
+        <p class="feedback" id="lock-feedback" role="status" hidden></p>
+      </form>
+    </section>
+
+    <section class="app" id="app" hidden>
+      <header class="app__head">
+        <div>
+          <h1 class="app__title">Rapports <span class="badge">admin</span></h1>
+          <p class="muted" id="key-status">Rapports à traiter.</p>
+        </div>
+        <div class="app__actions">
+          <a class="btn btn--ghost" href="index.html">Codes</a>
+          <button type="button" class="btn btn--ghost" id="refresh">Rafraîchir</button>
+          <button type="button" class="btn btn--ghost" id="lock-again">Verrouiller</button>
+        </div>
+      </header>
+
+      <div class="reports-tabs" role="tablist" aria-label="État des rapports">
+        <button type="button" class="reports-tab is-active" role="tab" aria-selected="true"
+          data-report-tab="pending">Non terminés</button>
+        <button type="button" class="reports-tab" role="tab" aria-selected="false"
+          data-report-tab="done">Terminés</button>
+      </div>
+
+      <p class="feedback" id="feedback" role="status" hidden></p>
+
+      <ul class="reports" id="list"></ul>
+      <p class="reports__empty muted" id="empty" hidden></p>
+
+      <nav class="reports-pager" id="pager" hidden aria-label="Pagination">
+        <button type="button" class="btn btn--ghost" id="prev">Précédent</button>
+        <span class="muted" id="page-label"></span>
+        <button type="button" class="btn btn--ghost" id="next">Suivant</button>
+      </nav>
+    </section>
+  </main>
+
+  <dialog class="report-dialog" id="report-dialog">
+    <header class="report-dialog__head">
+      <div class="report-dialog__identity">
+        <span class="report-avatar report-avatar--large" data-detail-avatar aria-hidden="true">
+          <span data-detail-initial>?</span>
+          <img data-detail-photo alt="" hidden>
+        </span>
+        <div>
+          <h2 class="report-dialog__title" id="report-dialog-title">Rapport</h2>
+          <p class="muted" id="report-dialog-meta"></p>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost" id="dialog-close" aria-label="Fermer">✕</button>
+    </header>
+
+    <!-- The player's own words, when they wrote some (optional at send time). -->
+    <p class="report-dialog__note" id="report-dialog-note" hidden></p>
+
+    <pre class="report-dialog__text" id="report-dialog-text"></pre>
+
+    <footer class="report-dialog__actions">
+      <button type="button" class="btn btn--ghost" id="dialog-back">Retour</button>
+      <button type="button" class="btn btn--ghost" id="dialog-download">Télécharger rapport</button>
+      <a class="btn btn--ghost" id="dialog-issue" href="https://github.com/MythMega/mythmega.github.io/issues"
+        target="_blank" rel="noopener noreferrer">Ouvrir ticket</a>
+      <button type="button" class="btn btn--primary" id="dialog-done">Terminer rapport</button>
+    </footer>
+  </dialog>
+
+  <script type="module" src="reports.js"></script>
+</body>
+</html>

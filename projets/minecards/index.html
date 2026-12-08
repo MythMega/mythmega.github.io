@@ -253,7 +253,7 @@
   <link rel="stylesheet" href="css/fonts.css?v=e3f7422bcb">
   <link rel="stylesheet" href="css/themes.css?v=38b9ac149a">
   <link rel="stylesheet" href="css/base.css?v=2a4fa90973">
-  <link rel="stylesheet" href="css/views/onboarding.css?v=57b5efa900">
+  <link rel="stylesheet" href="css/views/onboarding.css?v=cc0aee0d68">
   <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
   <link rel="stylesheet" href="css/views/collection.css?v=f51fbd617d">
@@ -265,7 +265,7 @@
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
-  <link rel="stylesheet" href="css/views/settings.css?v=aa465aefc4">
+  <link rel="stylesheet" href="css/views/settings.css?v=857dc905cd">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
@@ -280,7 +280,7 @@
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
   <link rel="stylesheet" href="css/components/price.css?v=fc40f47afd">
   <link rel="stylesheet" href="css/components/changelog-popup.css?v=aca968efcc">
-  <link rel="stylesheet" href="css/components/toast.css?v=f8cc5e024f">
+  <link rel="stylesheet" href="css/components/toast.css?v=ecf37624fe">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
   <link rel="stylesheet" href="css/components/level-reward.css?v=dea4bc8eb2">
@@ -2802,6 +2802,15 @@
             <!-- One-click report: the text is built for Discord (bold headings, code spans) so a
                  player can paste it in a bug report without reformatting anything. -->
             <button type="button" class="btn btn--ghost error-log__copy" data-settings-error-copy data-i18n="settings.errors.copy">Copier le rapport</button>
+            <!-- State report: for what never threw (a button hidden under the overlay, an empty
+                 view). It is sent to the worker, which answers the code quoting it. -->
+            <p class="settings__help error-log__state-help" data-i18n="settings.errors.stateHelp">Un souci sans erreur (un bouton caché, un écran vide) ne laisse aucun incident. Le rapport d'état joint ce que le jeu sait de lui-même : la vue affichée, le navigateur, l'appareil, et les dernières lignes du journal, même celles d'information.</p>
+            <p class="settings__help" data-i18n="settings.errors.stateNoteLabel">Ajouter une précision (facultatif)</p>
+            <input class="field__input error-log__state-note" type="text" maxlength="250" autocomplete="off"
+              data-settings-state-report-note data-i18n-placeholder="settings.errors.stateNotePlaceholder"
+              placeholder="Ex. : le bouton Collection reste vide depuis la mise à jour">
+            <button type="button" class="btn btn--primary error-log__state" data-settings-state-report data-i18n="settings.errors.stateSend">Envoyer un rapport d'état</button>
+            <p class="settings__help error-log__state-status" data-settings-state-report-status role="status" hidden></p>
             <ul class="error-log" data-settings-error-log></ul>
           </section>
 
@@ -3879,7 +3888,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=b7535722fb"></script>
+  <script type="module" src="js/app.js?v=982c551bc9"></script>
 
 </body>
 </html>

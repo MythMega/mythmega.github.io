@@ -92,6 +92,7 @@ import autoClaimManager, { AUTO_CLAIM_REASONS } from '../../business/AutoClaimMa
 import Toast from '../components/Toast.js';
 import notificationCenter from '../components/NotificationCenter.js';
 import errorLog, { ERROR_SEVERITY } from '../../utils/ErrorLog.js';
+import reportManager from '../../business/ReportManager.js';
 import { applyShine } from '../components/CardComponent.js';
 import cardSourceManager, {
   CARD_SOURCE,
@@ -214,6 +215,9 @@ export class SettingsView extends View {
     this.errorLogElement = query('[data-settings-error-log]');
     this.errorLogReleaseElement = query('[data-settings-error-release]');
     this.errorLogCopyButton = query('[data-settings-error-copy]');
+    this.stateReportButton = query('[data-settings-state-report]');
+    this.stateReportStatusElement = query('[data-settings-state-report-status]');
+    this.stateReportNoteElement = query('[data-settings-state-report-note]');
     this.changelogAnnounceToggle = query('[data-settings-changelog-announce]');
     this.changelogAnnounceStateElement = query('[data-settings-changelog-announce-state]');
     /** @type {boolean} Last known state of the "new version" dialog preference. */
@@ -511,6 +515,9 @@ export class SettingsView extends View {
       ['[data-settings-card-languages]', this.cardLanguageContainer],
       ['[data-settings-error-log]', this.errorLogElement],
       ['[data-settings-error-copy]', this.errorLogCopyButton],
+      ['[data-settings-state-report]', this.stateReportButton],
+      ['[data-settings-state-report-status]', this.stateReportStatusElement],
+      ['[data-settings-state-report-note]', this.stateReportNoteElement],
       ['[data-settings-themes]', this.themeContainer],
       ['[data-settings-animations]', this.animationContainer],
       ['[data-settings-foil]', this.foilSlider],
@@ -2576,6 +2583,68 @@ export class SettingsView extends View {
   }
 
   /**
+   * Sends a state report to the worker and shows the code it answers.
+   *
+   * The report is for the problems that never throw: a stylesheet that hides a button, a view that
+   * opens empty. It carries the visible view, the browser, the device, the graphics stack and the
+   * last console lines (INFO included), so the developer can reproduce what the player sees. The
+   * code is copied as soon as it arrives: it is what the player quotes, and the administrator finds
+   * the report with it.
+   *
+   * @returns {Promise<void>} Resolves once the answer is displayed (or the failure announced).
+   */
+  async handleSendStateReport() {
+    const button = this.stateReportButton;
+    if (!button || button.disabled) return;
+
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = i18n.t('settings.errors.stateSending');
+    this.setStateReportStatus('');
+
+    try {
+      const answer = await reportManager.sendStateReport(this.stateReportNoteElement?.value ?? '');
+      this.setStateReportStatus(
+        i18n.t(
+          answer.created ? 'settings.errors.stateSent' : 'settings.errors.stateExisting',
+          { code: answer.code }
+        )
+      );
+      try {
+        await this.writeToClipboard(answer.code);
+      } catch (error) {
+        // The code stays on screen: an `execCommand` refused by the browser is not a failed report.
+        console.warn('[SettingsView] The report code could not be copied.', error);
+      }
+      // The note belongs to the report that was just stored: keeping it would push the next report
+      // to carry words about a problem that is already described.
+      if (this.stateReportNoteElement) this.stateReportNoteElement.value = '';
+      this.log(`State report sent (${answer.code}).`);
+    } catch (error) {
+      console.error('[SettingsView] The state report could not be sent.', error);
+      this.setStateReportStatus(i18n.t('settings.errors.stateError'), 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  /**
+   * Writes the answer of the state report under its button.
+   *
+   * @param {string} message - Text to display (empty hides the line).
+   * @param {'info'|'error'} [tone='info'] - Tone of the line.
+   * @returns {void}
+   */
+  setStateReportStatus(message, tone = 'info') {
+    const element = this.stateReportStatusElement;
+    if (!element) return;
+    element.hidden = message === '';
+    element.textContent = message;
+    element.dataset.tone = tone;
+  }
+
+  /**
    * Builds the text of the report, ready to paste on Discord.
    *
    * Discord markdown is used on purpose: the release line in bold, one bold heading per incident
@@ -4320,6 +4389,7 @@ export class SettingsView extends View {
     this.listen(this.authCodeCopyButton, 'click', () => void this.handleCopyAuthCode());
     this.listen(this.authCodeSaveButton, 'click', () => void this.handleSaveAuthCode());
     this.listen(this.errorLogCopyButton, 'click', () => void this.handleCopyErrorLog());
+    this.listen(this.stateReportButton, 'click', () => void this.handleSendStateReport());
     this.listen(this.exportButton, 'click', () => this.handleExport());
     this.listen(this.importButton, 'click', () => this.handleImportClick());
     this.listen(this.onlineUploadButton, 'click', () => this.handleOnlineUpload());

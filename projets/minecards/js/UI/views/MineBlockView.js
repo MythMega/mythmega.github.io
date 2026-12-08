@@ -1978,17 +1978,34 @@ export class MineBlockView extends View {
         label.textContent = i18n.t('mineblock.trader.endsIn');
         const value = document.createElement('time');
         value.className = 'mineblock__offer-countdown-value';
-        const now = dateSyncManager.getEstimatedUtcMs();
+        const now = this.clockNowMs();
         // Without a trusted clock there is no countdown to show: a wrong deadline would be worse
         // than a placeholder.
         value.textContent = now > 0 ? this.formatRemaining(endMs - now) : '--:--:--';
         countdown.append(label, value);
         wrapper.appendChild(countdown);
-        if (now > 0) this.traderCountdowns.push({ element: value, endMs });
+        // Registered whatever the clock: a placeholder painted before the first answer is repainted
+        // in place by the next tick, instead of waiting for a full re-render of the shop.
+        this.traderCountdowns.push({ element: value, endMs });
       }
     }
 
     return wrapper;
+  }
+
+  /**
+   * Reads the instant the countdowns of this screen may use.
+   *
+   * `DateSyncManager` keeps the last known UTC value of a PREVIOUS page load as a frozen anchor: no
+   * provider answered yet, `isTimeTrusted()` is false and `getEstimatedUtcMs()` still answers a
+   * positive value, which never moves. A countdown built on it would announce a deadline of another
+   * day, so every countdown here reads 0 until the clock is trusted and the `now > 0` branches of
+   * the render methods paint their `--:--:--` placeholder - the same rule as the shop clock.
+   *
+   * @returns {number} Trusted UTC milliseconds, or 0 when the clock cannot be trusted.
+   */
+  clockNowMs() {
+    return dateSyncManager.isTimeTrusted() ? dateSyncManager.getEstimatedUtcMs() : 0;
   }
 
   /**
@@ -2021,7 +2038,7 @@ export class MineBlockView extends View {
   renderTraderClock() {
     // The list of countdowns was started afresh by `renderOffers()`: the pinned ones are already in
     // it, and this method only adds the ones of the two rerolls before ticking them all.
-    const now = dateSyncManager.getEstimatedUtcMs();
+    const now = this.clockNowMs();
 
     // The daily trades end with the UTC day they were drawn from, exactly when the next ones begin.
     const tradeEndMs = MineBlockView.endOfUtcDay(this.traderState?.tradeDay ?? null);
@@ -2031,7 +2048,7 @@ export class MineBlockView extends View {
     if (tradeEndMs !== null && this.tradeRestock) {
       this.tradeRestock.textContent = now > 0 ? this.formatRemaining(tradeEndMs - now) : '--:--:--';
       this.tradeRestock.setAttribute('datetime', new Date(tradeEndMs).toISOString());
-      if (now > 0) this.traderCountdowns.push({ element: this.tradeRestock, endMs: tradeEndMs });
+      this.traderCountdowns.push({ element: this.tradeRestock, endMs: tradeEndMs });
     }
 
     // The Sparks offer belongs to the UTC day it was drawn from: it ends when the next one begins.
@@ -2042,7 +2059,7 @@ export class MineBlockView extends View {
         ? this.formatRemaining(sparkEndMs - now)
         : '--:--:--';
       this.sparkRestock.setAttribute('datetime', new Date(sparkEndMs).toISOString());
-      if (now > 0) this.traderCountdowns.push({ element: this.sparkRestock, endMs: sparkEndMs });
+      this.traderCountdowns.push({ element: this.sparkRestock, endMs: sparkEndMs });
     }
 
     // The weekly shop rerolls on the Monday that follows the one it was drawn from, at 00:00 UTC.
@@ -2056,7 +2073,7 @@ export class MineBlockView extends View {
     if (endMs !== null && this.traderRestock) {
       this.traderRestock.textContent = now > 0 ? this.formatRemaining(endMs - now) : '--:--:--';
       this.traderRestock.setAttribute('datetime', new Date(endMs).toISOString());
-      if (now > 0) this.traderCountdowns.push({ element: this.traderRestock, endMs });
+      this.traderCountdowns.push({ element: this.traderRestock, endMs });
     }
 
     if (now > 0) this.updateTraderCountdowns(now);
@@ -2069,10 +2086,13 @@ export class MineBlockView extends View {
    *   when omitted).
    * @returns {void}
    */
-  updateTraderCountdowns(now = dateSyncManager.getEstimatedUtcMs()) {
-    if (this.traderCountdowns.length === 0 || !(now > 0)) return;
+  updateTraderCountdowns(now = this.clockNowMs()) {
+    if (this.traderCountdowns.length === 0) return;
+    const at = dateSyncManager.isTimeTrusted() && now > 0 ? now : 0;
     this.traderCountdowns.forEach(({ element, endMs }) => {
-      if (element) element.textContent = this.formatRemaining(endMs - now);
+      if (element) {
+        element.textContent = at > 0 ? this.formatRemaining(endMs - at) : '--:--:--';
+      }
     });
   }
 
@@ -2136,7 +2156,7 @@ export class MineBlockView extends View {
     }
 
     // The window of the open set, or the countdown of the next one: never both.
-    const now = dateSyncManager.getEstimatedUtcMs();
+    const now = this.clockNowMs();
     const endMs = state.open
       ? MineBlockView.endOfUtcDay(state.endsOn)
       : state.nextStart
@@ -2156,7 +2176,9 @@ export class MineBlockView extends View {
     this.illagerEmpty.hidden = state.offers.length > 0;
     this.illagerList.textContent = '';
     state.offers.forEach((offer) => this.illagerList.appendChild(this.buildIllagerOffer(offer)));
-    this.illagerCountdown = now > 0 && deadline !== null ? { element: state.open ? this.illagerWindow : this.illagerPatrolTimer, endMs: deadline } : null;
+    this.illagerCountdown = deadline !== null
+      ? { element: state.open ? this.illagerWindow : this.illagerPatrolTimer, endMs: deadline }
+      : null;
   }
 
   /**
@@ -2373,11 +2395,12 @@ export class MineBlockView extends View {
    * @param {number} [now] - Current trusted UTC time in milliseconds.
    * @returns {void}
    */
-  updateIllagerCountdown(now = dateSyncManager.getEstimatedUtcMs()) {
-    if (!this.illagerCountdown || !(now > 0)) return;
-    this.illagerCountdown.element.textContent = this.formatRemaining(
-      this.illagerCountdown.endMs - now
-    );
+  updateIllagerCountdown(now = this.clockNowMs()) {
+    if (!this.illagerCountdown) return;
+    const at = dateSyncManager.isTimeTrusted() && now > 0 ? now : 0;
+    this.illagerCountdown.element.textContent = at > 0
+      ? this.formatRemaining(this.illagerCountdown.endMs - at)
+      : '--:--:--';
   }
 
   /**
@@ -2444,11 +2467,11 @@ export class MineBlockView extends View {
 
     // The next quests are only counted down when there is nothing left to do today: a list of
     // claimed quests already explains the grey button.
-    const now = dateSyncManager.getEstimatedUtcMs();
+    const now = this.clockNowMs();
     const nextMs = state.nextStart ? Date.parse(`${state.nextStart}T00:00:00.000Z`) : Number.NaN;
     const showNext = !state.open && Number.isFinite(nextMs);
     this.questsNextRow.hidden = !showNext;
-    this.questsCountdown = showNext && now > 0 ? { element: this.questsNextTimer, endMs: nextMs } : null;
+    this.questsCountdown = showNext ? { element: this.questsNextTimer, endMs: nextMs } : null;
     if (showNext) {
       this.questsNextTimer.textContent = now > 0 ? this.formatRemaining(nextMs - now) : '--:--:--';
       this.questsNextTimer.setAttribute('datetime', new Date(nextMs).toISOString());
@@ -2690,11 +2713,12 @@ export class MineBlockView extends View {
    * @param {number} [now] - Current trusted UTC time in milliseconds.
    * @returns {void}
    */
-  updateQuestCountdown(now = dateSyncManager.getEstimatedUtcMs()) {
-    if (!this.questsCountdown || !(now > 0)) return;
-    this.questsCountdown.element.textContent = this.formatRemaining(
-      this.questsCountdown.endMs - now
-    );
+  updateQuestCountdown(now = this.clockNowMs()) {
+    if (!this.questsCountdown) return;
+    const at = dateSyncManager.isTimeTrusted() && now > 0 ? now : 0;
+    this.questsCountdown.element.textContent = at > 0
+      ? this.formatRemaining(this.questsCountdown.endMs - at)
+      : '--:--:--';
   }
 
   /**

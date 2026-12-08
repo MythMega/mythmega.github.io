@@ -103,6 +103,21 @@ const reported = new Set();
 /** @type {string[]} Last `console.error` lines, used as context. */
 const consoleMemory = [];
 
+/** Maximum number of console lines kept for a state report, all levels together. */
+const CONSOLE_HISTORY_LIMIT = 80;
+
+/**
+ * Last console lines of the page, whatever their level.
+ *
+ * The error popup needs the recent `console.error` lines as context; a state report needs the whole
+ * story, including the `console.info` lines that say which step of the boot ran and what the views
+ * were doing. Those lines are kept in memory only: a state report describes the page that is
+ * running, never a previous one.
+ *
+ * @type {Array<{at: string, level: 'info'|'warn'|'error', text: string}>}
+ */
+const consoleHistory = [];
+
 /** @type {number} Number of dialogs already opened in this page. */
 let dialogCount = 0;
 
@@ -113,34 +128,71 @@ let fallbackScheduled = false;
 let originalConsoleError = null;
 
 /**
- * Stores one `console.error` call as context.
+ * Turns the arguments of a console call into one line.
  *
  * The values are stringified defensively: a console call may receive an Error, a DOM node or a huge
  * object, and this runs on the path that logs a failure.
+ *
+ * @param {unknown[]} args - Arguments of the console call.
+ * @returns {string} The line, whitespace collapsed and capped.
+ */
+function describeConsoleArgs(args) {
+  return args
+    .map((value) => {
+      if (value instanceof Error) return `${value.name}: ${value.message}`;
+      if (typeof value === 'string') return value;
+      try {
+        return JSON.stringify(value);
+      } catch (error) {
+        return String(value);
+      }
+    })
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .slice(0, CONSOLE_LINE_MAX_CHARS);
+}
+
+/**
+ * Stores one `console.error` call as context.
  *
  * @param {unknown[]} args - Arguments of the `console.error` call.
  * @returns {void}
  */
 function rememberConsoleError(args) {
   try {
-    const text = args
-      .map((value) => {
-        if (value instanceof Error) return `${value.name}: ${value.message}`;
-        if (typeof value === 'string') return value;
-        try {
-          return JSON.stringify(value);
-        } catch (error) {
-          return String(value);
-        }
-      })
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .slice(0, CONSOLE_LINE_MAX_CHARS);
-    consoleMemory.push(`${new Date().toISOString()} ${text}`);
+    consoleMemory.push(`${new Date().toISOString()} ${describeConsoleArgs(args)}`);
     while (consoleMemory.length > CONSOLE_MEMORY_LIMIT) consoleMemory.shift();
   } catch (error) {
     // Keeping context must never be the reason a failure becomes invisible.
   }
+}
+
+/**
+ * Stores one console line of any level for the state report of the settings.
+ *
+ * @param {'info'|'warn'|'error'} level - Console method that was called.
+ * @param {unknown[]} args - Arguments of the console call.
+ * @returns {void}
+ */
+function rememberConsoleLine(level, args) {
+  try {
+    consoleHistory.push({ at: new Date().toISOString(), level, text: describeConsoleArgs(args) });
+    while (consoleHistory.length > CONSOLE_HISTORY_LIMIT) consoleHistory.shift();
+  } catch (error) {
+    // A console line that cannot be kept must never break the call that logged it.
+  }
+}
+
+/**
+ * Returns the recent console lines kept so far, oldest first.
+ *
+ * Read by the state report of the settings, which is the only consumer: the error popup keeps its
+ * own, errors-only context.
+ *
+ * @returns {Array<{at: string, level: string, text: string}>} Copies of the lines.
+ */
+export function getConsoleHistory() {
+  return consoleHistory.map((line) => ({ ...line }));
 }
 
 /**
@@ -160,6 +212,7 @@ export function getRecentConsoleErrors() {
 export function resetErrorReporter() {
   reported.clear();
   consoleMemory.length = 0;
+  consoleHistory.length = 0;
   dialogCount = 0;
 }
 
@@ -385,8 +438,25 @@ export function installErrorReporter() {
     originalConsoleError = console.error.bind(console);
     console.error = (...args) => {
       rememberConsoleError(args);
+      rememberConsoleLine('error', args);
       originalConsoleError(...args);
     };
+    // The state report of the settings needs the INFO lines too: they are what says which step of
+    // the boot ran, which view was open and what the game was doing when nothing threw.
+    if (typeof console.info === 'function') {
+      const originalInfo = console.info.bind(console);
+      console.info = (...args) => {
+        rememberConsoleLine('info', args);
+        originalInfo(...args);
+      };
+    }
+    if (typeof console.warn === 'function') {
+      const originalWarn = console.warn.bind(console);
+      console.warn = (...args) => {
+        rememberConsoleLine('warn', args);
+        originalWarn(...args);
+      };
+    }
   }
 }
 

@@ -22,9 +22,7 @@ import {
 } from '../js/utils/ConfigLoader.js';
 import cardGenerateManager from '../js/utils/CardGenerateManager.js';
 import { resolveAnimatedLayersDuration } from '../js/utils/CardSourceManager.js';
-
-/** SHA-256 (hex) of the admin password, identical to the other admin pages. */
-const PASSWORD_HASH = '19768d6a62452099c450e0e7d1ba4be25597c2669dcab5fea88fe73ae74ca39e';
+import { checkAdminPassword } from './admin-password.js';
 
 /** Local-only development password, accepted only on the exact `localhost` host. */
 const LOCAL_SKIP_PASSWORD = '--skip';
@@ -222,37 +220,6 @@ function setFeedback(element, text, tone = 'info') {
   element.hidden = false;
   element.textContent = text;
   element.dataset.tone = tone;
-}
-
-/**
- * Hashes a string with SHA-256 and returns its lowercase hexadecimal digest.
- *
- * @param {string} value - Text to hash.
- * @returns {Promise<string>} The digest.
- */
-async function sha256Hex(value) {
-  if (!globalThis.crypto?.subtle) {
-    throw new Error('crypto.subtle est indisponible : servez la page en HTTPS ou sur localhost.');
-  }
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Compares two strings without returning early on the first differing byte.
- *
- * @param {string} left - First string.
- * @param {string} right - Second string.
- * @returns {boolean} True when the strings are identical.
- */
-function constantTimeEqual(left, right) {
-  const length = Math.max(left.length, right.length);
-  let difference = left.length ^ right.length;
-  for (let index = 0; index < length; index += 1) {
-    difference |= (left.charCodeAt(index) || 0) ^ (right.charCodeAt(index) || 0);
-  }
-  return difference === 0;
 }
 
 /**
@@ -1784,8 +1751,7 @@ lockForm.addEventListener('submit', async (event) => {
     return;
   }
   try {
-    const digest = await sha256Hex(typed);
-    if (!constantTimeEqual(digest, PASSWORD_HASH)) {
+    if (!(await checkAdminPassword(typed))) {
       setFeedback(lockFeedback, 'Mot de passe incorrect.', 'error');
       lockInput.value = '';
       return;

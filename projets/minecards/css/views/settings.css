@@ -852,6 +852,14 @@ body[data-connection="offline"] .settings__clock-value {
 }
 
 /* Copy button of the panel: aligned on the start of the panel, above the list it exports. */
+/* The optional note sent with a state report: the field is capped at 250 in the markup, and this
+   keeps it on one readable line instead of stretching over the whole panel. */
+.error-log__state-note {
+  width: 100%;
+  max-width: 46ch;
+  margin-bottom: var(--space-2);
+}
+
 .error-log__copy {
   align-self: flex-start;
   margin-bottom: var(--space-2);

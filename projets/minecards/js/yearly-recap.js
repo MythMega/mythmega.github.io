@@ -5,12 +5,20 @@
  * `settings/config.json` (`yearlyRecap`) and `minecard.backend/src/yearlyRecapService.ts` (the
  * precomputed community row).
  *
- * The page boots only what it reads: the database, the configuration, the translations and the
- * clock. It never starts the router, the header or a game view, and it never writes the yearly
- * counters (the baseline belongs to the boot of the game, see `App.startMainApp()`). The profile
- * header reads the level through `TrophyManager.getSummary()`, which keeps its normal persistence:
- * a trophy reached outside the game is saved like it would be at the next game boot. The page also
- * caches the public identity of the top friends, so a return visit costs no network read.
+ * The page boots only what it reads: the database, the configuration and the translations. It never
+ * starts the router, the header or a game view, and it never writes the yearly counters (the
+ * baseline belongs to the boot of the game, see `App.startMainApp()`).
+ *
+ * Its clock is the SYSTEM one, not the trusted clock of `DateSyncManager`: an anchor that comes from
+ * a previous page load is deliberately frozen there (this page never runs the network
+ * synchronization of the game boot), while what the page shows - a countdown and a season - must
+ * keep moving. Nothing is granted here (no quota, no reset), and the game menu reveals its own
+ * seasonal entry on the same clock.
+ *
+ * The profile header reads the level through `TrophyManager.getSummary()`, which keeps its normal
+ * persistence: a trophy reached outside the game is saved like it would be at the next game boot.
+ * The page also caches the public identity of the top friends, so a return visit costs no network
+ * read.
  *
  * States:
  *   - closed: the current instant is outside the window and its preview, so the page explains
@@ -26,7 +34,6 @@ import accountManager from './business/AccountManager.js';
 import configLoader from './utils/ConfigLoader.js';
 import i18n from './utils/I18n.js';
 import themeManager from './utils/ThemeManager.js';
-import dateSyncManager from './business/DateSyncManager.js';
 import boosterManager from './business/BoosterManager.js';
 import friendshipManager from './business/FriendshipManager.js';
 import profileManager from './business/ProfileManager.js';
@@ -621,8 +628,7 @@ function startCountdown(target) {
   stopCountdown();
   const clock = find('[data-recap-countdown]');
   const tick = () => {
-    const now = dateSyncManager.getEstimatedUtcMs() || Date.now();
-    const remaining = target - now;
+    const remaining = target - Date.now();
     if (clock) clock.textContent = formatCountdown(remaining);
     if (remaining <= 0) {
       stopCountdown();
@@ -641,7 +647,7 @@ function startCountdown(target) {
  */
 function isYearOpen(year) {
   if (!Number.isInteger(year) || !state.schedule) return false;
-  const now = dateSyncManager.getEstimatedUtcMs() || Date.now();
+  const now = Date.now();
   const window = YearlyRecapManager.getWindowForYear(state.schedule, year);
   return now >= window.start && now <= window.end;
 }
@@ -1110,7 +1116,7 @@ function showGate(kind) {
     return;
   }
 
-  const now = dateSyncManager.getEstimatedUtcMs() || Date.now();
+  const now = Date.now();
   const currentYear = new Date(now).getUTCFullYear();
   const year = Math.max(currentYear, state.schedule?.firstYear ?? currentYear);
   const window = YearlyRecapManager.getWindowForYear(state.schedule, year);
@@ -1262,7 +1268,7 @@ async function renderPersonal(year, provided = null) {
     return;
   }
 
-  const now = dateSyncManager.getEstimatedUtcMs() || Date.now();
+  const now = Date.now();
   const recap = provided?.recap ?? await yearlyRecapManager.getPersonalRecap(year, {
     firstYear: state.schedule.firstYear,
     openYear: state.openYear,
@@ -1563,14 +1569,8 @@ async function boot() {
     initDownloadButton();
     initShareButton();
 
-    try {
-      await dateSyncManager.initLocal();
-    } catch (error) {
-      console.warn('[YearlyRecap] The local clock could not be read, using the system one.', error);
-    }
-
     state.schedule = await yearlyRecapManager.getSchedule();
-    const now = dateSyncManager.getEstimatedUtcMs() || Date.now();
+    const now = Date.now();
     const { open, preview } = YearlyRecapManager.getSeasonState(state.schedule, now);
     state.preview = preview;
     state.openYear = open?.year ?? null;

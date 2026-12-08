@@ -42991,5 +42991,46 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/105/shiny_alola.png",
             "gmax": null
         }
+    },
+    {
+        "pokedex_id": 122,
+        "generation": 1,
+        "name": {
+            "fr": "M. Mime de Galar",
+            "en": "Galarian Mr. Mime",
+            "jp": "スターミー"
+        },
+        "category": "Pokémon Danse",
+        "catch_rate": 45,
+        "types": [
+            "Glace",
+            "Psy"
+        ],
+        "height": "1,4 m",
+        "weight": "56,8 kg",
+        "has_evolution": true,
+        "is_evolved": false,
+        "stats": {
+            "hp": 50,
+            "atk": 65,
+            "def": 65,
+            "spe_atk": 90,
+            "spe_def": 90,
+            "vit": 100
+        },
+        "talents": [
+            "Esprit Vital",
+            "Brise-Barrière",
+            "Corps Gel"
+        ],
+        "egg_groups": [
+            "Humanoïde"
+        ],
+        "sprites": {
+            "regular": "https://www.pokepedia.fr/images/f/fa/Sprite_0122_Galar_HOME.png",
+            "shiny": "https://www.pokepedia.fr/images/2/2b/Sprite_0122_Galar_chromatique_HOME.png?_=20230624114127",
+            "gmax": null
+        },
+        "is_regional_form": false
     }
 ]

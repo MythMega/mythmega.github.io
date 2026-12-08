@@ -94,7 +94,8 @@
     <footer class="report-dialog__actions">
       <button type="button" class="btn btn--ghost" id="dialog-back">Retour</button>
       <button type="button" class="btn btn--ghost" id="dialog-download">Télécharger rapport</button>
-      <a class="btn btn--ghost" id="dialog-issue" href="https://github.com/MythMega/mythmega.github.io/issues"
+      <!-- Pre-filled by `buildIssueUrl()` when the dialog opens: note, code and author of the report. -->
+      <a class="btn btn--ghost" id="dialog-issue" href="https://github.com/MythMega/mythmega.github.io/issues/new"
         target="_blank" rel="noopener noreferrer">Ouvrir ticket</a>
       <button type="button" class="btn btn--primary" id="dialog-done">Terminer rapport</button>
     </footer>

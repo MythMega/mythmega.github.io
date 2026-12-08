@@ -26,6 +26,9 @@ import { checkAdminPassword } from './admin-password.js';
 /** Base URL of the worker, shared with the game (`js/business/SocialManager.js`). */
 const API_BASE_URL = 'https://minecard-backend.jordanmorindev.workers.dev';
 
+/** New-issue page of the project, pre-filled from the report displayed in the dialog. */
+const ISSUE_NEW_URL = 'https://github.com/MythMega/mythmega.github.io/issues/new';
+
 /** Administration key of the worker, relative to this page. Git-ignored: never deployed. */
 const ADMIN_KEY_PATH = '../tools/yearly_recap.key';
 
@@ -90,6 +93,7 @@ const elements = {
   dialogBack: document.getElementById('dialog-back'),
   dialogClose: document.getElementById('dialog-close'),
   dialogDownload: document.getElementById('dialog-download'),
+  dialogIssue: document.getElementById('dialog-issue'),
   dialogDone: document.getElementById('dialog-done'),
 };
 
@@ -176,6 +180,18 @@ async function readApiEnvironment() {
  */
 function noteOf(report) {
   return String(report.note ?? '').trim();
+}
+
+/**
+ * Reads the display name of the author: the pseudo of their published card, or a short uuid.
+ *
+ * @param {object} report - Report row or report.
+ * @returns {string} The name shown to the operator.
+ */
+function authorOf(report) {
+  return typeof report.username === 'string' && report.username !== ''
+    ? report.username
+    : `#${String(report.uuid ?? '').slice(0, 8)}`;
 }
 
 /**
@@ -266,9 +282,7 @@ function lockApp(message = '') {
  * @returns {void}
  */
 function paintAvatar(container, initial, image, report) {
-  const name = typeof report.username === 'string' && report.username !== ''
-    ? report.username
-    : `#${String(report.uuid ?? '').slice(0, 8)}`;
+  const name = authorOf(report);
   const path = typeof report.profile_picture_id === 'string' ? report.profile_picture_id : '';
 
   initial.textContent = (name.trim().slice(0, 1) || '?').toUpperCase();
@@ -455,9 +469,7 @@ function setTab(tab) {
 function showReport(report) {
   state.report = report;
   const label = TYPE_LABELS[typeOf(report)];
-  const name = typeof report.username === 'string' && report.username !== ''
-    ? report.username
-    : `#${String(report.uuid ?? '').slice(0, 8)}`;
+  const name = authorOf(report);
 
   paintAvatar(elements.dialogAvatar, elements.dialogInitial, elements.dialogPhoto, report);
   elements.dialogTitle.textContent = `Rapport ${label.toLowerCase()} · ${report.code}`;
@@ -475,6 +487,7 @@ function showReport(report) {
   elements.dialogText.textContent = typeof report.text === 'string' ? report.text : '';
   elements.dialogDone.textContent = report.done ? 'Rouvrir le rapport' : 'Terminer rapport';
   elements.dialogDone.className = report.done ? 'btn btn--ghost' : 'btn btn--primary';
+  elements.dialogIssue.href = buildIssueUrl(report);
   elements.dialog.showModal();
 }
 
@@ -519,6 +532,24 @@ async function toggleReportDone() {
   } finally {
     elements.dialogDone.disabled = false;
   }
+}
+
+/**
+ * Builds the "new issue" URL of a report: the player's note, the code and the author.
+ *
+ * Everything the operator needs to open a ticket without retyping it is already in the report, so
+ * the pre-filled issue says who reported what.
+ *
+ * @param {object} report - Report displayed in the dialog.
+ * @returns {string} The pre-filled GitHub URL.
+ */
+function buildIssueUrl(report) {
+  const note = noteOf(report);
+  // One fact per line, each ending on its own comma: the issue is read in the browser's editor,
+  // where a paragraph is easier to complete than one long sentence.
+  const parts = [`code de rapport ${report.code ?? ''},`, `by ${authorOf(report)}`];
+  if (note !== '') parts.unshift(`${note},`);
+  return `${ISSUE_NEW_URL}?title=${encodeURIComponent('[Minecards]')}&body=${encodeURIComponent(parts.join('\n\n'))}`;
 }
 
 /**

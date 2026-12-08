@@ -2603,7 +2603,7 @@ export class SettingsView extends View {
     this.setStateReportStatus('');
 
     try {
-      const answer = await reportManager.sendStateReport(this.stateReportNoteElement?.value ?? '');
+      const answer = await reportManager.sendStateReport(this.stateReportNoteElement.value);
       this.setStateReportStatus(
         i18n.t(
           answer.created ? 'settings.errors.stateSent' : 'settings.errors.stateExisting',
@@ -2616,9 +2616,8 @@ export class SettingsView extends View {
         // The code stays on screen: an `execCommand` refused by the browser is not a failed report.
         console.warn('[SettingsView] The report code could not be copied.', error);
       }
-      // The note belongs to the report that was just stored: keeping it would push the next report
-      // to carry words about a problem that is already described.
-      if (this.stateReportNoteElement) this.stateReportNoteElement.value = '';
+      // The note described the report that was just stored.
+      this.stateReportNoteElement.value = '';
       this.log(`State report sent (${answer.code}).`);
     } catch (error) {
       console.error('[SettingsView] The state report could not be sent.', error);

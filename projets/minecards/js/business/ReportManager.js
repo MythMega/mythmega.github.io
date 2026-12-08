@@ -20,8 +20,8 @@
  * stores a second copy.
  *
  * THE NOTE
- * The player can add a few words of their own (`REPORT_NOTE_MAX_CHARS`), sent beside the text and
- * stored in its own column: the report itself is never edited by the player.
+ * The player can add a few words of their own (`NOTE_MAX_CHARS`), sent beside the text and stored
+ * in its own column: the report itself is never edited by the player.
  *
  * WHAT IT NEVER SENDS
  * The report is a text, capped at the size the worker accepts. The publication code (the 16
@@ -36,19 +36,14 @@ import { collectDiagnostics } from '../utils/Diagnostics.js';
 import { getConsoleHistory } from '../utils/ErrorReporter.js';
 import { errorLog } from '../utils/ErrorLog.js';
 
-/** Report types understood by the worker (`userreport.type`). */
-export const REPORT_TYPES = Object.freeze({
-  /** A failure the game reported on its own. */
-  ERROR: 'error',
-  /** The snapshot a player sends on purpose, from the settings. */
-  STATE: 'state',
-});
-
 /** Route creating a report. */
-export const REPORT_ENDPOINT = '/reports';
+const REPORT_ENDPOINT = '/reports';
+
+/** Kind the worker stores for this report (`userreport.type`). */
+const STATE_REPORT_TYPE = 'state';
 
 /** Largest text the worker accepts, in bytes (it answers 413 above). */
-export const REPORT_MAX_BYTES = 64000;
+const REPORT_MAX_BYTES = 64000;
 
 /**
  * Largest note the worker accepts, in characters.
@@ -57,7 +52,7 @@ export const REPORT_MAX_BYTES = 64000;
  * `sql/schema/17-user-report-note.sql`: the field is capped there too, this is the last guard before
  * the request leaves the page.
  */
-export const REPORT_NOTE_MAX_CHARS = 250;
+const NOTE_MAX_CHARS = 250;
 
 /** Console lines embedded at most, newest last. The text is capped anyway. */
 const CONSOLE_LINES_IN_REPORT = 60;
@@ -72,11 +67,7 @@ const MASKED_CODE = '[code]';
  * @returns {number} The size, in UTF-8 bytes.
  */
 function byteLength(text) {
-  try {
-    return new TextEncoder().encode(text).length;
-  } catch (error) {
-    return text.length;
-  }
+  return new TextEncoder().encode(text).length;
 }
 
 /**
@@ -146,7 +137,7 @@ function pushIncidents(lines) {
  * @param {Array<{at: string, level: string, text: string}>} options.history - Console history.
  * @returns {string} The plain-text report.
  */
-export function buildStateReportText({ diagnostics, history }) {
+function buildStateReportText({ diagnostics, history }) {
   const lines = ['=== MineCards state report ==='];
   const game = diagnostics?.game;
   const browser = diagnostics?.browser;
@@ -240,15 +231,14 @@ export function buildStateReportText({ diagnostics, history }) {
   return lines.join('\n');
 }
 
-export class ReportManager {
+class ReportManager {
   /**
    * Builds and sends the state report of the running page.
    *
    * The console history is trimmed until the text fits what the worker accepts, so a page that
    * logged a storm still produces a report instead of a 413.
    *
-   * @param {string} [note=''] - The player's own words, optional and capped at
-   *   `REPORT_NOTE_MAX_CHARS`.
+   * @param {string} [note=''] - The player's own words, optional and capped at `NOTE_MAX_CHARS`.
    * @returns {Promise<{code: string, created: boolean}>} The code quoting the report.
    * @throws {Error} When there is no account, no publication code, or the worker refuses.
    */
@@ -283,9 +273,9 @@ export class ReportManager {
       body: JSON.stringify({
         uuid,
         auth_code: authCode,
-        type: REPORT_TYPES.STATE,
+        type: STATE_REPORT_TYPE,
         text,
-        note: typeof note === 'string' ? note.trim().slice(0, REPORT_NOTE_MAX_CHARS) : '',
+        note: String(note ?? '').trim().slice(0, NOTE_MAX_CHARS),
       }),
     });
 
@@ -301,6 +291,6 @@ export class ReportManager {
 }
 
 /** Shared instance: the settings screen sends, nothing else uses it. */
-export const reportManager = new ReportManager();
+const reportManager = new ReportManager();
 
 export default reportManager;

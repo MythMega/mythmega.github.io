@@ -86,7 +86,7 @@
 
 .report__note {
   margin: 2px 0 0;
-  color: var(--text, inherit);
+  color: var(--text);
   font-size: 0.85rem;
   font-style: italic;
   overflow-wrap: anywhere;

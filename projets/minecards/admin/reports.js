@@ -169,6 +169,26 @@ async function readApiEnvironment() {
 }
 
 /**
+ * Reads the optional note of a report, trimmed.
+ *
+ * @param {object} report - Report row or report.
+ * @returns {string} The player's words, or an empty string.
+ */
+function noteOf(report) {
+  return String(report.note ?? '').trim();
+}
+
+/**
+ * Reads the report kind, defaulting to `state`.
+ *
+ * @param {object} report - Report row or report.
+ * @returns {'error'|'state'} The kind.
+ */
+function typeOf(report) {
+  return report.type === 'error' ? 'error' : 'state';
+}
+
+/**
  * Formats the timestamp of a report.
  *
  * The worker answers ISO with its `Z`; a bare SQLite value (`YYYY-MM-DD HH:MM:SS`, UTC) is also
@@ -297,8 +317,8 @@ function buildRow(report) {
   meta.className = 'report__meta';
   const type = document.createElement('span');
   type.className = 'report-type';
-  type.dataset.type = report.type === 'error' ? 'error' : 'state';
-  type.textContent = TYPE_LABELS[report.type] ?? report.type;
+  type.dataset.type = typeOf(report);
+  type.textContent = TYPE_LABELS[typeOf(report)];
   meta.append(
     type,
     document.createTextNode(
@@ -319,7 +339,7 @@ function buildRow(report) {
   identity.append(name, meta);
   // The player's own words, when they wrote some: they describe the problem better than the
   // report itself, so they come before its preview.
-  const note = typeof report.note === 'string' ? report.note.trim() : '';
+  const note = noteOf(report);
   if (note !== '') {
     const noteLine = document.createElement('p');
     noteLine.className = 'report__note';
@@ -434,7 +454,7 @@ function setTab(tab) {
  */
 function showReport(report) {
   state.report = report;
-  const label = TYPE_LABELS[report.type] ?? report.type;
+  const label = TYPE_LABELS[typeOf(report)];
   const name = typeof report.username === 'string' && report.username !== ''
     ? report.username
     : `#${String(report.uuid ?? '').slice(0, 8)}`;
@@ -449,7 +469,7 @@ function showReport(report) {
   ]
     .filter(Boolean)
     .join(' · ');
-  const note = typeof report.note === 'string' ? report.note.trim() : '';
+  const note = noteOf(report);
   elements.dialogNote.textContent = note === '' ? '' : `Note du joueur : ${note}`;
   elements.dialogNote.hidden = note === '';
   elements.dialogText.textContent = typeof report.text === 'string' ? report.text : '';
@@ -511,21 +531,19 @@ async function toggleReportDone() {
  * @returns {string} The content of the file.
  */
 function buildReportFile(report) {
-  const type = report.type === 'error' ? 'error' : 'state';
-  const createdAt = typeof report.created_at === 'string' ? report.created_at : '';
   return [
     '=== MineCards report ===',
     `Code: ${report.code ?? ''}`,
-    `Type: ${type}`,
-    `Date: ${formatDate(createdAt)} (${createdAt})`,
+    `Type: ${typeOf(report)}`,
+    `Date: ${formatDate(report.created_at)}`,
     `Compte: ${report.uuid ?? ''}`,
     `Auteur: ${report.username ?? ''}`,
     `Etat: ${report.done ? 'terminé' : 'à traiter'}`,
-    `Note: ${typeof report.note === 'string' ? report.note : ''}`,
+    `Note: ${noteOf(report)}`,
     '',
     '--- Rapport ---',
     '',
-    typeof report.text === 'string' ? report.text : '',
+    String(report.text ?? ''),
   ].join('\n');
 }
 
@@ -537,7 +555,6 @@ function buildReportFile(report) {
 function downloadReport() {
   const report = state.report;
   if (!report) return;
-  const type = report.type === 'error' ? 'error' : 'state';
   const url = URL.createObjectURL(
     new Blob([buildReportFile(report)], {
       type: 'text/plain;charset=utf-8',
@@ -545,7 +562,7 @@ function downloadReport() {
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = `minecard-report-${type}-${report.code}.txt`;
+  link.download = `minecard-report-${typeOf(report)}-${report.code}.txt`;
   document.body.appendChild(link);
   link.click();
   link.remove();

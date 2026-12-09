@@ -55,6 +55,39 @@ export function buildPriceSeparator() {
 }
 
 /**
+ * Builds a reduced price: the base price struck through, then the price really paid.
+ *
+ * The two halves are built by `buildPrice()` itself, so a number, an icon and the "+" can never
+ * differ between them. The pair carries one spoken label naming both prices, and the halves are
+ * hidden from assistive technologies: the player hears one sentence, not two prices.
+ *
+ * @param {{enderEyes?: number, sparks?: number}} base - Price before the friendship discount.
+ * @param {{enderEyes?: number, sparks?: number}} final - Price really paid.
+ * @returns {HTMLSpanElement} The pair.
+ */
+export function buildDiscountedPrice(base, final) {
+  const wrapper = document.createElement('span');
+  wrapper.className = 'price-pair';
+  const before = buildPrice(base);
+  before.classList.add('price--base');
+  before.setAttribute('aria-hidden', 'true');
+  const after = buildPrice(final);
+  after.classList.add('price--final');
+  after.setAttribute('aria-hidden', 'true');
+  const spoken = (cost) =>
+    i18n.t('trade.cost', {
+      eyes: Number(cost?.enderEyes) || 0,
+      sparks: Number(cost?.sparks) || 0,
+    });
+  const label = i18n.t('trade.costDiscounted', { base: spoken(base), final: spoken(final) });
+  wrapper.title = label;
+  wrapper.setAttribute('role', 'img');
+  wrapper.setAttribute('aria-label', label);
+  wrapper.append(before, after);
+  return wrapper;
+}
+
+/**
  * Builds a complete price: Ender Eyes, "+", Sparks.
  *
  * @param {{enderEyes?: number|string, sparks?: number|string}|object} cost - Anything carrying the

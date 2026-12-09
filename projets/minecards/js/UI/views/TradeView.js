@@ -37,7 +37,7 @@ import boosterManager from '../../business/BoosterManager.js';
 import accountManager from '../../business/AccountManager.js';
 import wishlistManager from '../../business/WishlistManager.js';
 import sparksManager from '../../business/SparksManager.js';
-import { buildPrice } from '../components/PriceIcons.js';
+import { buildDiscountedPrice, buildPrice } from '../components/PriceIcons.js';
 import {
   askWishlistRemoval,
   WISHLIST_POPUP_ANSWERS,
@@ -628,11 +628,17 @@ export class TradeView extends View {
     rarity.className = 'trade__rarity';
     rarity.dataset.rarity = String(trade.rarity);
     rarity.textContent = i18n.t(`rarity.${trade.rarity}`);
+    // The worker only knows the full price: the discount comes from the friendship with the other
+    // player, read here so the row shows what the balance really lost.
+    const stars = await friendshipManager.getStars(other?.uuid ?? '');
     const cost = document.createElement('span');
     cost.className = 'trade__cost';
     cost.append(
       document.createTextNode(i18n.t('trade.costLabel')),
-      buildPrice({ enderEyes: trade.ender_eyes_cost, sparks: trade.sparks_cost })
+      this.buildCostPrice(trade.rarity, stars, {
+        enderEyes: trade.ender_eyes_cost,
+        sparks: trade.sparks_cost,
+      })
     );
     const date = document.createElement('span');
     date.textContent = this.formatDate(trade.created_at);
@@ -912,6 +918,24 @@ export class TradeView extends View {
   }
 
   /**
+   * Builds the price of one side of a trade, base price included when friendship lowers it.
+   *
+   * @param {number} rarity - Shared rarity of the trade.
+   * @param {number} [stars=0] - Friendship stars with the other player.
+   * @param {{enderEyes: number, sparks: number}|null} [fallback=null] - Price to show when the table
+   *   refuses this rarity (a row of a trade the current configuration no longer prices).
+   * @returns {HTMLElement} The price, the struck-through base leading when it was reduced.
+   */
+  buildCostPrice(rarity, stars = 0, fallback = null) {
+    const final = getTradeCost(rarity, stars);
+    if (!final.tradable) return buildPrice(fallback ?? final);
+    const base = getTradeCost(rarity, 0);
+    const reduced =
+      base.tradable && (base.enderEyes !== final.enderEyes || base.sparks !== final.sparks);
+    return reduced ? buildDiscountedPrice(base, final) : buildPrice(final);
+  }
+
+  /**
    * Tells whether the balance covers the Ender Eyes of one trade.
    *
    * @param {{enderEyes: number}} cost - Cost returned by `getTradeCost()`.
@@ -1101,7 +1125,7 @@ export class TradeView extends View {
       },
       {
         quantity: entry.quantity,
-        cost: buildPrice(cost),
+        cost: this.buildCostPrice(entry.rarity, stars),
       }
     );
     const button = document.createElement('button');
@@ -1239,7 +1263,7 @@ export class TradeView extends View {
       {
         quantity: entry.quantity,
         // An untradable card carries no price: the badge already says why it cannot be offered.
-        cost: cost.tradable ? buildPrice(cost) : null,
+        cost: cost.tradable ? this.buildCostPrice(entry.rarity, stars) : null,
       }
     );
     const reason = i18n.t(reasonKey);
@@ -1405,7 +1429,7 @@ export class TradeView extends View {
     this.newCost.textContent = '';
     this.newCost.append(
       document.createTextNode(`${i18n.t('trade.costRarity', { rarity: i18n.t(`rarity.${entry.rarity}`) })} `),
-      buildPrice(cost)
+      this.buildCostPrice(entry.rarity, this.partnerStars)
     );
     this.newCost.dataset.tone = enoughEyes ? 'info' : 'error';
     if (!enoughEyes) {
@@ -1786,7 +1810,7 @@ export class TradeView extends View {
     this.proposalCost.textContent = '';
     this.proposalCost.append(
       document.createTextNode(`${i18n.t('trade.costRarity', { rarity: i18n.t(`rarity.${entry.rarity}`) })} `),
-      buildPrice(cost)
+      this.buildCostPrice(entry.rarity, this.proposalStars)
     );
     this.proposalConfirm.disabled = false;
   }

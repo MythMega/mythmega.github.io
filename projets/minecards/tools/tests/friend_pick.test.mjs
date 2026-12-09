@@ -568,7 +568,7 @@ test('a pick the worker refuses is dropped instead of being retried forever', as
   resetStorage();
   const stub = stubFriendEnvironment({
     answer: async () => {
-      throw Object.assign(new Error('refused'), { status: 409 });
+      throw Object.assign(new Error('refused'), { status: 403 });
     },
   });
   const manager = new FriendPickManager();

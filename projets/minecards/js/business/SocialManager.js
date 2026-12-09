@@ -95,6 +95,7 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   FOLLOW_LIMIT: 'limit',
   PLAYER_NOT_FOUND: 'playerNotFound',
   DELETED_USER: 'deletedUser',
+  ACCOUNT_UNAVAILABLE: 'accountUnavailable',
   USERNAME_TAKEN: 'usernameTaken',
   RESERVED_USERNAME: 'reservedUsername',
   AUTH_MISSING: 'authMissing',
@@ -103,6 +104,9 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   NETWORK: 'network',
   HTTP: 'http',
 });
+
+/** Every code of `SOCIAL_ERROR_CODES`, to recognise the one a refusal body may carry. */
+const KNOWN_ERROR_CODES = new Set(Object.values(SOCIAL_ERROR_CODES));
 
 /** Error raised by the social manager, carrying a stable code for the views. */
 export class SocialError extends Error {
@@ -808,17 +812,17 @@ export class SocialManager {
   }
 
   /**
-   * Erases the online data of this account.
+   * Erases the online identity of this account.
    *
-   * The worker deletes the trainer card, the favourites, the wishlist and every online save,
-   * cancels the open trades and moves the shared history to `deleted_user`. The local social
-   * state is then reset: the secret code no longer belongs to an account, and the Follow List is
-   * empty, so the next publication starts a fresh account with the same UUID.
+   * The worker empties the trainer card and renames it `deleted_user`, cancels the open trades and
+   * deletes the favourites, the wishlist and the online saves. The account itself stays, with its
+   * likes, its trade history and its friend picks: the UUID and the secret code are KEPT here, so
+   * publishing a trainer card again brings the very same account back.
    *
-   * The local collection and saves are deliberately untouched: this button deletes what the
-   * server stores, not the browser's game.
+   * Only the Follow List and the card caches are dropped: the account has no name to show and no
+   * followed player left to paint. The local collection and saves are deliberately untouched.
    *
-   * @returns {Promise<{deleted: boolean, cancelled_trades: number}>} The worker's answer.
+   * @returns {Promise<{cancelled_trades: number}>} The worker's answer.
    * @throws {SocialError} When the account, its code or the network is unavailable.
    */
   async deleteOnlineData() {
@@ -840,13 +844,16 @@ export class SocialManager {
       body: JSON.stringify({ uuid, auth_code: authCode }),
     });
 
-    // The account row is gone: keeping the old code or the old follows would only produce 403s
-    // and a list of players whose cards no longer answer.
-    await storageRepository.setUserState(USER_STATE_KEYS.SOCIAL, buildDefaultSocialState());
-    // The Follow List drops the players and the cards of the account that no longer exists.
+    // The account keeps its UUID and its secret code (already read above): publishing a trainer
+    // card again is the way back, and the worker wants exactly that pair. Everything that named
+    // other players or cached their cards goes, because the deleted account has no name to show.
+    await storageRepository.setUserState(USER_STATE_KEYS.SOCIAL, {
+      ...buildDefaultSocialState(),
+      authCode,
+    });
+    // The Follow List drops the players and the cards of an account that is now `deleted_user`.
     eventBus.emit(EVENTS.SOCIAL_RESET, null);
     return {
-      deleted: response?.deleted !== false,
       cancelled_trades: Math.max(0, Math.trunc(Number(response?.cancelled_trades) || 0)),
     };
   }
@@ -1414,8 +1421,13 @@ export class SocialManager {
 
     if (!response.ok) {
       const serverMessage = typeof payload?.error === 'string' ? payload.error : '';
+      // The worker names its refusal (`deletedUser`, `accountUnavailable`): keep that code when
+      // this manager knows it, so the view shows the reason instead of a generic HTTP failure.
+      const code = KNOWN_ERROR_CODES.has(payload?.code)
+        ? payload.code
+        : SOCIAL_ERROR_CODES.HTTP;
       const failure = new SocialError(
-        SOCIAL_ERROR_CODES.HTTP,
+        code,
         serverMessage || `HTTP ${response.status}`,
         { status: response.status, serverMessage }
       );

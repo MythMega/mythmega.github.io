@@ -27,6 +27,32 @@
   color: var(--color-text-muted);
 }
 
+/* A price lowered by the friendship: the base one stays readable but struck through, the paid one
+   turns green. Only the numbers and the "+" carry the strike: an icon is a picture, and a line over
+   it would read as a loading artefact. */
+.price-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.price--base {
+  color: var(--color-text-muted);
+}
+
+/* The strike goes on the number itself: `.price__amount` is an atomic inline box, and some
+   engines refuse to draw a decoration across one. */
+.price--base .price__amount > span,
+.price--base .price__sep {
+  text-decoration: line-through;
+}
+
+.price--final {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
 .price--untradable {
   color: var(--color-text-muted);
   font-style: italic;

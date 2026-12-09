@@ -76,7 +76,7 @@ async function fetchStub(url, options = {}) {
   const target = String(url);
   if (target === `${SOCIAL_API_BASE_URL}/account/delete`) {
     deleteRequests.push(JSON.parse(options.body));
-    return json({ deleted: true, cancelled_trades: 2 });
+    return json({ cancelled_trades: 2 });
   }
   if (target.startsWith(`${SOCIAL_API_BASE_URL}/cards?`)) {
     return json({ cards: cardsResponse, favorites: {}, wishlists: {} });
@@ -159,22 +159,25 @@ test('refollowing after a republication finds the same friendship stars', async 
   assert.equal(xp[FRIEND], FRIEND_XP);
 });
 
-test('deleting the online data clears the code and the Follow List but keeps the friendship', async () => {
+test('deleting the online data keeps the code and the friendship, and drops the Follow List', async () => {
   seed();
   const resetEvents = [];
   const unsubscribe = eventBus.on(EVENTS.SOCIAL_RESET, () => resetEvents.push(true));
 
   try {
     const result = await socialManager.deleteOnlineData();
-    assert.deepEqual(result, { deleted: true, cancelled_trades: 2 });
+    assert.deepEqual(result, { cancelled_trades: 2 });
   } finally {
     unsubscribe();
   }
 
   assert.deepEqual(deleteRequests, [{ uuid: OWNER, auth_code: AUTH_CODE }]);
   const state = await socialManager.getState();
-  assert.equal(state.authCode, '');
+  // The code survives the deletion: it is what publishing the card again needs, and that
+  // republication is the way back into the same account.
+  assert.equal(state.authCode, AUTH_CODE);
   assert.deepEqual(state.following, []);
+  assert.equal(state.cardCache[FRIEND] ?? null, null, 'the cached cards of others are dropped');
   // The views holding the old list were told to drop it.
   assert.equal(resetEvents.length, 1);
   // The friendship is local: refollowing the same players brings the stars back.

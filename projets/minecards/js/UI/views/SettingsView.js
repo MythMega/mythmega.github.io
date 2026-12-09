@@ -5024,9 +5024,10 @@ export class SettingsView extends View {
   /**
    * Asks for a confirmation before deleting the online data.
    *
-   * The dialog is deliberately explicit: the card, the favourites, the wishlist, the online
-   * saves and the Follow List go away, every open trade is cancelled, and the shared history is
-   * moved to `deleted_user`. The local game is not touched.
+   * The dialog is deliberately explicit: the card loses its content and becomes `deleted_user`,
+   * the favourites, the wishlist, the online saves and the Follow List go away, and every open
+   * trade is cancelled. The account itself stays - its likes, its trade history and its picks are
+   * kept - so publishing a card again brings it back. The local game is not touched.
    *
    * @returns {void}
    */
@@ -5045,9 +5046,10 @@ export class SettingsView extends View {
   /**
    * Deletes the online data of the account and empties the local social state.
    *
-   * The worker cancels the open trades before removing the account row, so no later refresh can
-   * read them: the local escrows are refunded here, from the copy stored in the browser. The
-   * local collection, the settings and the online-save switch stay as they are.
+   * The worker cancels the open trades before emptying the card, so no later refresh can read
+   * them: the local escrows are refunded here, from the copy stored in the browser. The secret
+   * code is kept, because republishing the card is what reactivates the account. The local
+   * collection, the settings and the online-save switch stay as they are.
    *
    * @returns {Promise<void>} Resolves once the flow finished (success or failure).
    */
@@ -5060,8 +5062,8 @@ export class SettingsView extends View {
     try {
       const result = await socialManager.deleteOnlineData();
       await tradeManager.refundAllEscrows();
-      // The secret code no longer exists online: repaint the account panel from the storage, so
-      // the old code does not stay on screen after the deletion.
+      // The card now reads `deleted_user` online: repaint the account panel from the storage, so
+      // the panel shows the state the account is really in.
       await this.renderAccount();
       this.setFeedback('settings.save.deleteOnlineSuccess', 'info', {
         count: result.cancelled_trades,

@@ -35,6 +35,14 @@
   font-weight: 700;
 }
 
+/* Frontier between the two families of actions of the save panel: what stays on this computer
+   (`.save` file, reset) and what reaches the worker (card, friends, online saves). Without it the
+   help text of the online deletion reads as the description of the reset button above it. */
+.settings__divider {
+  height: 1px;
+  background: var(--color-border);
+}
+
 .settings__help {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);

@@ -2606,11 +2606,17 @@
             </div>
           </section>
 
-          <!-- Save: the local file and the online backup, in one panel. Export / import / reset on
-               the local file, then the two online actions and their status. Import and reset ask for
-               a confirmation. -->
+          <!-- Save: the local file and the online backup, in one panel. Each heading owns the
+               description of the buttons just below it, so a text can never be read as if it
+               described the neighbouring action. The rule marks the frontier between what stays on
+               this computer (`.save` file, reset) and what leaves it (the worker). Import and the
+               two destructive actions ask for a confirmation. -->
           <section class="panel settings__panel">
             <h3 class="settings__title" data-i18n="settings.save.title">Sauvegarde</h3>
+
+            <!-- Local file: nothing here reaches the worker. -->
+            <h4 class="settings__subtitle" data-i18n="settings.save.localTitle">Fichier local</h4>
+            <p class="settings__help" data-i18n="settings.save.localHelp">Télécharge la partie dans un fichier, en recharge un, ou réinitialise la partie de ce navigateur. Aucune de ces trois actions ne modifie quoi que ce soit en ligne : votre carte de dresseur, vos amis, vos likes et vos sauvegardes en ligne restent en place.</p>
             <div class="settings__actions">
               <button type="button" class="btn btn--primary" data-settings-export data-i18n="settings.save.export">Télécharger fichier de sauvegarde</button>
               <button type="button" class="btn btn--ghost" data-settings-import data-i18n="settings.save.import">Charger fichier de sauvegarde</button>
@@ -2618,11 +2624,15 @@
             </div>
             <input type="file" data-settings-file accept=".save,application/octet-stream" hidden>
 
-            <!-- Online data deletion: removes the card, favourites, wishlist, online saves and
-                 follow list, cancels every open trade, and moves the shared history to the
-                 reserved `deleted_user` account. The local game stays untouched. -->
+            <div class="settings__divider" role="separator"></div>
+
+            <!-- Online data deletion: empties the card and renames it to the reserved
+                 `deleted_user`, removes the favourites, wishlist, online saves and follow list,
+                 and cancels every open trade. It also acts locally: `SettingsView` refunds the
+                 open escrows and the follow list is emptied. The account keeps its UUID, likes,
+                 trade history and picks, so publishing the card again brings it back. -->
             <h4 class="settings__subtitle" data-i18n="settings.save.deleteOnlineTitle">Données en ligne</h4>
-            <p class="settings__help" data-i18n="settings.save.deleteOnlineHelp">Supprime votre carte de dresseur, vos favoris, votre liste de souhaits et vos sauvegardes en ligne. Vos échanges en cours sont annulés et tous vos amis sont retirés.</p>
+            <p class="settings__help" data-i18n="settings.save.deleteOnlineHelp">Supprime votre carte de dresseur, vos favoris, votre liste de souhaits et vos sauvegardes en ligne. Vos échanges en cours sont annulés et remboursés dans la partie locale, et tous vos amis sont retirés. Votre compte reste : renvoyez votre carte de dresseur pour le réactiver.</p>
             <div class="settings__actions">
               <button type="button" class="btn btn--danger" data-settings-delete-online data-i18n="settings.save.deleteOnline">Supprimer mes données en ligne</button>
             </div>

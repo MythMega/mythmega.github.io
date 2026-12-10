@@ -625,12 +625,13 @@ export class AccountManager {
   }
 
   /**
-   * Brings a mining speed back into the three modes the settings slider offers.
+   * Brings a mining speed back into the modes the settings slider offers.
    *
    * The value is an id, not a number, so an unknown one is replaced instead of clamped: a beat has
    * no "closest" mode that would make sense to guess.
    *
-   * @param {unknown} value - Requested speed (`normal`, `fast` or `veryFast`).
+   * @param {unknown} value - Requested speed (`normal`, `fast`, `veryFast`, `ultra` or
+   *   `gamebreaker`).
    * @returns {string} A declared speed, `normal` when the value is missing or unknown.
    */
   static sanitizeMineSpeed(value) {
@@ -1652,11 +1653,11 @@ export class AccountManager {
 /**
  * Speeds of the automatic mining (`settings.mineSpeed`), slowest first.
  *
- * The order is the one of the settings slider, so the two cannot drift apart: `fast` divides the
- * beat of `mining.keyHoldIntervalMs` by 1.5 and `veryFast` by 2 (see `mineHoldInterval` in
+ * The order is the one of the settings slider, so the two cannot drift apart: each speed divides
+ * the beat of `mining.keyHoldIntervalMs` by its factor (1, 1.5, 2, 3, 4; see `mineHoldInterval` in
  * `MineBlockView`).
  */
-export const MINE_SPEEDS = Object.freeze(['normal', 'fast', 'veryFast']);
+export const MINE_SPEEDS = Object.freeze(['normal', 'fast', 'veryFast', 'ultra', 'gamebreaker']);
 
 /** Speed a new account starts at: the historical pace of `mining.keyHoldIntervalMs`. */
 export const DEFAULT_MINE_SPEED = 'normal';

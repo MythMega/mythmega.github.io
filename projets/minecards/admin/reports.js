@@ -13,8 +13,9 @@
  *
  * THE DATABASE
  * `settings/config.json` carries `env`, the same rule as the game and `tools/yearly_recap.bat`:
- * `test` sends `X-Minecard-Env: test` and reads the disposable database. The active base is written
- * in the header, beside the counts.
+ * `test` sends `X-Minecard-Env: test` and reads the disposable database. That value is the DEFAULT
+ * of the base selector of the header; picking the other base reloads the list on it, so one page
+ * reads both, and the counts beside the title always name the base they were read from.
  *
  * THE TWO LISTS
  *   pending: loaded on unlock and after every change;
@@ -73,6 +74,7 @@ const elements = {
   lockFeedback: document.getElementById('lock-feedback'),
   app: document.getElementById('app'),
   keyStatus: document.getElementById('key-status'),
+  envSelect: document.getElementById('env-select'),
   feedback: document.getElementById('feedback'),
   list: document.getElementById('list'),
   empty: document.getElementById('empty'),
@@ -170,6 +172,39 @@ async function readApiEnvironment() {
   } catch (error) {
     return 'prod';
   }
+}
+
+/**
+ * Writes the selected base on the selector.
+ *
+ * @returns {void}
+ */
+function paintEnv() {
+  if (!elements.envSelect) return;
+  elements.envSelect.value = state.env === 'test' ? 'test' : 'prod';
+}
+
+/**
+ * Switches the base the page reads, then reloads the list on it.
+ *
+ * The pending/finished tab is kept: an operator comparing two bases looks at the same list in both
+ * of them. The dialog is closed first, since its report belongs to the base that just went away.
+ *
+ * @param {string} value - Value of the selector (`prod` or `test`).
+ * @returns {void}
+ */
+function handleEnvChange(value) {
+  const env = value === 'test' ? 'test' : 'prod';
+  if (env === state.env) return;
+  state.env = env;
+  state.page = 1;
+  state.report = null;
+  if (elements.dialog.open) elements.dialog.close();
+  elements.list.replaceChildren();
+  elements.empty.hidden = true;
+  elements.pager.hidden = true;
+  setFeedback('');
+  void loadList(1);
 }
 
 /**
@@ -632,6 +667,7 @@ async function start() {
     return;
   }
   state.env = await readApiEnvironment();
+  paintEnv();
   elements.lock.hidden = false;
   elements.lockInput.focus();
 }
@@ -675,6 +711,7 @@ elements.lockForm.addEventListener('submit', async (event) => {
 });
 
 elements.lockAgain.addEventListener('click', () => lockApp());
+elements.envSelect?.addEventListener('change', () => handleEnvChange(elements.envSelect.value));
 elements.refresh.addEventListener('click', () => void loadList(state.page));
 elements.prev.addEventListener('click', () => void loadList(Math.max(1, state.page - 1)));
 elements.next.addEventListener('click', () => void loadList(state.page + 1));

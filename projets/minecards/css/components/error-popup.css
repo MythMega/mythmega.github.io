@@ -97,6 +97,19 @@
   color: var(--color-text-muted);
 }
 
+/* Answer of the online send: the code the worker answered, or the reason the player has to copy
+   the report instead. */
+.error-popup__sent {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.error-popup__sent[data-tone='error'] {
+  color: var(--color-error);
+}
+
 /* Three report buttons: the copy alone, then the two that also open a tab. They wrap on a phone
    rather than shrinking to an unreadable width. */
 .error-popup__dialog .modal__actions {

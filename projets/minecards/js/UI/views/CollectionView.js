@@ -32,6 +32,14 @@
  *   `PROMO_SELL_PRICE` (10 Sparks, whatever the rarity); the last copy stays protected like any
  *   other card. `SparksManager` enforces both rules whatever the caller does.
  *
+ * SELECTION MODE
+ *   The switch of the toolbar (off by default) turns the grid into a picker: the hearts and the
+ *   stars disappear, every tile carries a big select toggle (grey, then green once selected) and the
+ *   copy count at its bottom-right, and a floating "Action" button opens the batch actions (sell
+ *   one copy, sell every duplicate, create a binder, add to the wishlist, deselect all). The
+ *   selection is a set of keys, so a filter or a sort never loses it; leaving the mode clears it.
+ *   The toggle is a SIBLING of the tile, like the heart: the card itself still opens the detail.
+ *
  * DEVELOPER MODE
  *   When `settings["devMode"]` is on (`SettingsView`), the detail modal shows the collection key of
  *   the open card and a button copying it: the exact string stored in the `collection` store, which
@@ -61,6 +69,14 @@ import binderManager, {
   BINDER_COPY_UNAVAILABLE,
 } from '../../business/BinderManager.js';
 import Toast from '../components/Toast.js';
+import confirmPopup from '../components/ConfirmPopup.js';
+import {
+  SALE_MODE,
+  SALE_SKIP,
+  mergeSelection,
+  planBatchSale,
+  planWishlist,
+} from '../../utils/CollectionSelection.js';
 import { writeToClipboard } from '../../utils/Clipboard.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
@@ -196,6 +212,18 @@ export class CollectionView extends View {
     this.modalTitle = this.root.querySelector('[data-collection-modal-title]');
     this.modalBody = this.root.querySelector('[data-collection-modal-body]');
     this.modalClose = this.root.querySelector('[data-collection-modal-close]');
+    this.selectToggle = this.root.querySelector('[data-collection-select-toggle]');
+    this.actionsRoot = this.root.querySelector('[data-collection-actions]');
+    this.actionsFab = this.root.querySelector('[data-collection-actions-toggle]');
+    this.actionsPanel = this.root.querySelector('[data-collection-actions-panel]');
+    this.actionsSummary = this.root.querySelector('[data-collection-actions-summary]');
+    this.actionsList = this.root.querySelector('[data-collection-actions-list]');
+    this.actionsCount = this.root.querySelector('[data-collection-actions-count]');
+    this.sellModal = this.root.querySelector('[data-collection-sell-modal]');
+    this.sellBody = this.root.querySelector('[data-collection-sell-body]');
+    this.sellConfirm = this.root.querySelector('[data-collection-sell-confirm]');
+    this.sellClose = this.root.querySelector('[data-collection-sell-close]');
+    this.sellCancel = this.root.querySelector('[data-collection-sell-cancel]');
 
     this.assertMarkup();
 
@@ -282,6 +310,19 @@ export class CollectionView extends View {
       direction: COLLECTION_DIRECTION.ASC,
     };
 
+    /** @type {boolean} True while the selection mode of the grid is on (off by default). */
+    this.selectionMode = false;
+    /** @type {Set<string>} Keys selected in selection mode, in the order they were picked. */
+    this.selection = new Set();
+    /** @type {boolean} True while the floating action panel is open. */
+    this.actionsOpen = false;
+    /**
+     * @type {{mode: string, sold: object[], skipped: object[], copies: number, sparks: number}|null}
+     *   Plan shown by the recap dialog, and run by its confirm button.
+     */
+    this.sellPlan = null;
+    /** @type {Record<string, number>|null} Price per rarity, cached while the view lives. */
+    this.sellPrices = null;
   }
 
   /**
@@ -311,6 +352,13 @@ export class CollectionView extends View {
       ['[data-collection-modal-title]', this.modalTitle],
       ['[data-collection-modal-body]', this.modalBody],
       ['[data-collection-modal-close]', this.modalClose],
+      ['[data-collection-select-toggle]', this.selectToggle],
+      ['[data-collection-actions]', this.actionsRoot],
+      ['[data-collection-actions-toggle]', this.actionsFab],
+      ['[data-collection-actions-list]', this.actionsList],
+      ['[data-collection-sell-modal]', this.sellModal],
+      ['[data-collection-sell-body]', this.sellBody],
+      ['[data-collection-sell-confirm]', this.sellConfirm],
     ]);
   }
 
@@ -837,10 +885,34 @@ export class CollectionView extends View {
         );
       }
     });
+    // Selection mode: the switch of the toolbar, the floating button and its panel. The panel is
+    // rebuilt from the selection on every change, so its buttons are delegated to its own list.
+    this.listen(this.selectToggle, 'click', () => this.setSelectionMode(!this.selectionMode));
+    this.listen(this.actionsFab, 'click', () => void this.toggleActions());
+    this.listen(this.actionsList, 'click', (event) => {
+      const target = event?.target instanceof Element ? event.target : null;
+      const button = target?.closest('[data-collection-action]');
+      if (button && this.actionsList.contains(button)) {
+        void this.handleAction(button.dataset.collectionAction);
+      }
+    });
+    this.listen(this.sellClose, 'click', () => this.closeSellRecap());
+    this.listen(this.sellCancel, 'click', () => this.closeSellRecap());
+    this.listen(this.sellModal, 'click', (event) => {
+      if (event?.target === this.sellModal) this.closeSellRecap();
+    });
+    this.listen(this.sellConfirm, 'click', () => void this.confirmSell());
     this.listen(this.gridElement, 'click', (event) => {
       // `Element`, not `HTMLElement`: a click on the heart lands on its inline `<svg>`, which is an
       // `SVGElement` and would be discarded by an HTML-only guard.
       const target = event.target instanceof Element ? event.target : null;
+      // In selection mode the big toggle of the tile is checked first: it is a sibling of the tile,
+      // so both would match `closest()`.
+      const pick = target?.closest('[data-collection-pick]');
+      if (pick && this.gridElement.contains(pick)) {
+        this.toggleSelection(pick.dataset.collectionPick);
+        return;
+      }
       // The heart is checked first: it is a sibling of the tile, so both would match `closest()`.
       const heart = target?.closest('[data-collection-favorite]');
       if (heart && this.gridElement.contains(heart)) {
@@ -992,6 +1064,14 @@ export class CollectionView extends View {
     if (event.key === 'Escape') {
       // The popups stack: the card picker sits on the editor, which sits on the binder list, which
       // sits on the filter popup, which sits on the card detail. Escape closes the topmost one only.
+      if (this.sellModal && !this.sellModal.hidden) {
+        this.closeSellRecap();
+        return;
+      }
+      if (this.actionsOpen) {
+        this.closeActions();
+        return;
+      }
       if (this.binderPickerModal && !this.binderPickerModal.hidden) {
         this.closeBinderPicker();
         return;
@@ -1059,8 +1139,13 @@ export class CollectionView extends View {
    * @returns {boolean} True when the filter, the binders or the binder editor is open.
    */
   isPopupAboveDetail() {
-    return [this.filterModal, this.bindersModal, this.binderModal, this.binderPickerModal]
-      .some((modal) => modal && !modal.hidden);
+    return [
+      this.filterModal,
+      this.bindersModal,
+      this.binderModal,
+      this.binderPickerModal,
+      this.sellModal,
+    ].some((modal) => modal && !modal.hidden);
   }
 
   /**
@@ -1101,6 +1186,9 @@ export class CollectionView extends View {
         this.loadWishlist(),
       ]);
       this.entries = view.entries ?? [];
+      // A selected key the catalogue no longer carries has no tile: it is dropped here, so the
+      // selection and the grid always describe the same cards.
+      this.pruneSelection();
       this.completion = view.completion ?? { total: 0, owned: 0 };
       this.sets = view.sets ?? {};
       this.virtualGrid = await this.readVirtualGrid();
@@ -1569,6 +1657,9 @@ export class CollectionView extends View {
     if (this.emptyElement) {
       this.emptyElement.hidden = shown.length > 0;
     }
+    // The pills are built from the selection, so a filter or a sort repaints them without ever
+    // dropping the cards it hides.
+    this.syncSelectionControls();
     this.log(
       `Grid rendered: ${shown.length}/${this.entries.length} card(s) shown` +
         (deferred ? ' (illustrations deferred).' : '.')
@@ -1706,7 +1797,7 @@ export class CollectionView extends View {
       tile.appendChild(chip);
     }
 
-    if (entry.owned && entry.quantity > 1) {
+    if (!this.selectionMode && entry.owned && entry.quantity > 1) {
       const badge = document.createElement('span');
       badge.className = 'collection__badge';
       badge.textContent = i18n.t('collection.quantity', { count: entry.quantity });
@@ -1714,6 +1805,19 @@ export class CollectionView extends View {
     }
 
     cell.appendChild(tile);
+    if (this.selectionMode) {
+      // Selection mode trades the heart and the star for the big toggle and the copy count: a
+      // grid of three buttons per tile would leave no room for the artwork.
+      cell.classList.add('has-pick');
+      cell.appendChild(this.buildPickButton(entry));
+      const quantity = document.createElement('span');
+      quantity.className = 'collection__quantity';
+      quantity.textContent = i18n.t('collection.quantity', {
+        count: entry.owned && Number.isFinite(entry.quantity) ? entry.quantity : 0,
+      });
+      cell.appendChild(quantity);
+      return cell;
+    }
     // The heart is reserved to the cards the player actually owns: a favourite is a card pinned in
     // the collection, and its key must stay resolvable when the profile page renders it.
     if (entry.owned) {
@@ -1723,6 +1827,621 @@ export class CollectionView extends View {
     // where a player can wish for a card they do not own yet.
     cell.appendChild(this.buildWishlistButton(entry));
     return cell;
+  }
+
+  /**
+   * Turns the selection mode on or off.
+   *
+   * The mode is a way of reading the grid, not a stored preference: leaving it throws the
+   * selection away, which is exactly what the switch promises.
+   *
+   * @param {boolean} enabled - True for the selection mode.
+   * @returns {void}
+   */
+  setSelectionMode(enabled) {
+    const next = enabled === true;
+    if (next === this.selectionMode) return;
+    this.selectionMode = next;
+    this.selection.clear();
+    this.closeActions();
+    this.selectToggle?.setAttribute('aria-pressed', String(next));
+    this.gridElement?.classList.toggle('has-actions', next);
+    // The grid is rebuilt in the new mode, and repaints the counter, the tiles and the panel.
+    this.renderGrid();
+    soundManager.playUi(UI_SOUNDS.SECTION_SWITCH);
+    this.log(`Selection mode ${next ? 'on' : 'off'}.`);
+  }
+
+  /**
+   * Builds the big toggle laid over a tile in selection mode.
+   *
+   * It is a SIBLING of the tile and not a child, like the heart: the tile is itself a `<button>` and
+   * nested buttons are invalid HTML. The label says what the click does next.
+   *
+   * @param {object} entry - Collection entry.
+   * @returns {HTMLButtonElement} The toggle.
+   */
+  buildPickButton(entry) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'collection__pick';
+    button.dataset.collectionPick = entry.key;
+    button.textContent = i18n.t(
+      this.selection.has(entry.key) ? 'collection.select.deselect' : 'collection.select.select'
+    );
+    return button;
+  }
+
+  /**
+   * Paints one tile from the selection.
+   *
+   * @param {HTMLElement} cell - Cell of the tile.
+   * @param {string} key - Collection key of the card.
+   * @returns {void}
+   */
+  applySelectionState(cell, key) {
+    const selected = this.selection.has(key);
+    cell.classList.toggle('is-selected', selected);
+    const pick = cell.querySelector('[data-collection-pick]');
+    if (!pick) return;
+    pick.classList.toggle('is-selected', selected);
+    pick.textContent = i18n.t(
+      selected ? 'collection.select.deselect' : 'collection.select.select'
+    );
+  }
+
+  /**
+   * Repaints every selection control: the tiles, the counter of the floating button and, when it is
+   * open, the panel itself (its buttons are enabled or disabled from the selection).
+   *
+   * @returns {void}
+   */
+  syncSelectionControls() {
+    this.gridElement?.querySelectorAll('.collection__cell').forEach((cell) => {
+      const pick = cell.querySelector('[data-collection-pick]');
+      if (pick) this.applySelectionState(cell, pick.dataset.collectionPick);
+    });
+    if (this.actionsCount) this.actionsCount.textContent = String(this.selection.size);
+    if (this.actionsRoot) this.actionsRoot.hidden = !this.selectionMode;
+    if (this.actionsOpen) this.renderActions();
+  }
+
+  /**
+   * Selects or deselects one card.
+   *
+   * @param {string} key - Collection key.
+   * @returns {void}
+   */
+  toggleSelection(key) {
+    if (!this.selectionMode || typeof key !== 'string' || key === '') return;
+    if (this.selection.has(key)) {
+      this.selection.delete(key);
+    } else {
+      this.selection.add(key);
+    }
+    this.syncSelectionControls();
+    this.log(`Selection: ${this.selection.size} card(s).`);
+  }
+
+  /**
+   * Reads the selected keys, in the order they were picked.
+   *
+   * @returns {string[]} The keys.
+   */
+  selectionKeys() {
+    return [...this.selection];
+  }
+
+  /**
+   * Reads the selected entries, in the order they were picked.
+   *
+   * A key the catalogue no longer carries is skipped, so a caller never works on a card the grid
+   * cannot draw.
+   *
+   * @returns {object[]} The collection entries.
+   */
+  selectedEntries() {
+    const byKey = this.entriesByKey();
+    return this.selectionKeys().map((key) => byKey.get(key)).filter(Boolean);
+  }
+
+  /**
+   * Drops the selected keys the loaded catalogue does not carry.
+   *
+   * Called after every reload: an extension removed, or a card deleted from its JSON, leaves no
+   * tile behind, and a selection that kept the key would count a card nobody can see.
+   *
+   * @returns {void}
+   */
+  pruneSelection() {
+    const available = new Set(this.entries.map((entry) => entry.key));
+    const stale = this.selectionKeys().filter((key) => !available.has(key));
+    stale.forEach((key) => this.selection.delete(key));
+    if (stale.length > 0) this.log(`${stale.length} stale key(s) dropped from the selection.`);
+  }
+
+  /**
+   * Reads the sell prices of the economy, once per session.
+   *
+   * A read failure returns an empty table (no sale is offered, since no price can be promised) but
+   * is NOT cached: the next opening of the panel tries again.
+   *
+   * @returns {Promise<Record<string, number>>} Price per rarity.
+   */
+  async loadSellPrices() {
+    if (this.sellPrices) return this.sellPrices;
+    try {
+      const prices = await sparksManager.getPrices();
+      this.sellPrices = prices.sellPrice ?? {};
+      return this.sellPrices;
+    } catch (error) {
+      console.warn('[CollectionView] The sell prices could not be read.', error);
+      return {};
+    }
+  }
+
+  /**
+   * Opens or closes the floating action panel.
+   *
+   * @returns {Promise<void>} Resolves once the panel is painted.
+   */
+  async toggleActions() {
+    if (this.actionsOpen) {
+      this.closeActions();
+      return;
+    }
+    if (!this.selectionMode) return;
+    await this.loadSellPrices();
+    this.actionsOpen = true;
+    if (this.actionsPanel) this.actionsPanel.hidden = false;
+    this.actionsFab?.setAttribute('aria-expanded', 'true');
+    this.renderActions();
+    soundManager.playUi(UI_SOUNDS.PANEL_OPEN);
+  }
+
+  /**
+   * Closes the floating action panel (the selection is kept).
+   *
+   * @returns {void}
+   */
+  closeActions() {
+    if (!this.actionsOpen) return;
+    this.actionsOpen = false;
+    if (this.actionsPanel) this.actionsPanel.hidden = true;
+    this.actionsFab?.setAttribute('aria-expanded', 'false');
+    soundManager.playUi(UI_SOUNDS.PANEL_CLOSE);
+  }
+
+  /**
+   * Builds the buttons of the action panel from the selection.
+   *
+   * An action that would do nothing is DISABLED, not hidden: the player sees that it exists and
+   * its tooltip says what it would need. "Sell" needs a card with a duplicate, "create a binder"
+   * needs the page to be able to hold the selection, and the wishlist needs room for every card
+   * that is not wished for yet.
+   *
+   * @returns {void}
+   */
+  renderActions() {
+    if (!this.actionsList) return;
+    const count = this.selection.size;
+    if (this.actionsSummary) {
+      this.actionsSummary.textContent = i18n.t('collection.select.summary', { count });
+    }
+
+    const keys = this.selectionKeys();
+    const sellPrice = this.sellPrices ?? {};
+    const planOne = planBatchSale({
+      entries: this.entries,
+      keys,
+      mode: SALE_MODE.ONE,
+      sellPrice,
+      promoPrice: PROMO_SELL_PRICE,
+    });
+    const planDuplicates = planBatchSale({
+      entries: this.entries,
+      keys,
+      mode: SALE_MODE.DUPLICATES,
+      sellPrice,
+      promoPrice: PROMO_SELL_PRICE,
+    });
+    const wishlistPlan = planWishlist({
+      keys,
+      wishlist: [...this.wishlist],
+      max: WISHLIST_MAX,
+    });
+    const wishlistReady = wishlistPlan.added.length > 0 && wishlistPlan.skipped.length === 0;
+    // Only an OWNED card fills a binder slot: the selection may also hold silhouettes.
+    const ownedCount = this.selectedEntries().filter((entry) => entry.owned).length;
+    const binderReady = ownedCount > 0 && ownedCount <= BINDER_SLOT_COUNT;
+
+    const actions = [
+      { id: 'clear', labelKey: 'collection.select.clearAll', disabled: count === 0 },
+      { id: 'visible', labelKey: 'collection.select.selectVisible', disabled: false },
+      {
+        id: 'sellOne',
+        labelKey: 'collection.select.sellOne',
+        disabled: planOne.copies === 0,
+        titleKey: planOne.copies === 0 ? 'collection.select.nothingToSell' : null,
+      },
+      {
+        id: 'sellDuplicates',
+        labelKey: 'collection.select.sellDuplicates',
+        disabled: planDuplicates.copies === 0,
+        titleKey: planDuplicates.copies === 0 ? 'collection.select.nothingToSell' : null,
+      },
+      {
+        id: 'binder',
+        labelKey: 'collection.select.createBinder',
+        disabled: !binderReady,
+        titleKey: binderReady ? null : 'collection.select.binderLimit',
+      },
+      {
+        id: 'wishlist',
+        labelKey: 'collection.select.addWishlist',
+        disabled: !wishlistReady,
+        titleKey: wishlistReady ? null : 'collection.select.wishlistNoRoom',
+      },
+    ];
+
+    this.actionsList.textContent = '';
+    actions.forEach((action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'collection-actions__item';
+      button.dataset.collectionAction = action.id;
+      button.textContent = i18n.t(action.labelKey);
+      button.disabled = action.disabled;
+      if (action.titleKey) {
+        button.title = i18n.t(action.titleKey, { max: BINDER_SLOT_COUNT });
+      }
+      this.actionsList.appendChild(button);
+    });
+  }
+
+  /**
+   * Runs one action of the panel.
+   *
+   * @param {string} id - Action id (`data-collection-action`).
+   * @returns {Promise<void>} Resolves once the action finished.
+   */
+  async handleAction(id) {
+    switch (id) {
+      case 'clear':
+        this.confirmClearSelection();
+        return;
+      case 'visible':
+        this.selectVisible();
+        return;
+      case 'sellOne':
+        await this.openSellRecap(SALE_MODE.ONE);
+        return;
+      case 'sellDuplicates':
+        await this.openSellRecap(SALE_MODE.DUPLICATES);
+        return;
+      case 'binder':
+        this.createBinderFromSelection();
+        return;
+      case 'wishlist':
+        await this.addSelectionToWishlist();
+        return;
+      default:
+        return;
+    }
+  }
+
+  /**
+   * Asks for a confirmation, then empties the selection.
+   *
+   * Emptying a selection is the one action that throws work away, so it is the one that asks.
+   *
+   * @returns {void}
+   */
+  confirmClearSelection() {
+    const count = this.selection.size;
+    if (count === 0) return;
+    confirmPopup.open({
+      titleKey: 'collection.select.clearTitle',
+      messageKey: 'collection.select.clearMessage',
+      params: { count },
+      confirmKey: 'collection.select.clearConfirm',
+      onConfirm: () => {
+        this.selection.clear();
+        this.syncSelectionControls();
+        this.log('Selection cleared.');
+      },
+    });
+  }
+
+  /**
+   * Adds every card the current filter shows to the selection.
+   *
+   * The cards already selected stay selected even when the filter hides them: the action ADDS, it
+   * never replaces.
+   *
+   * @returns {void}
+   */
+  selectVisible() {
+    const visible = this.applyFilters(this.readFilters()).map((entry) => entry.key);
+    const before = this.selection.size;
+    this.selection = new Set(mergeSelection(this.selection, visible));
+    this.syncSelectionControls();
+    this.log(`${this.selection.size - before} visible card(s) added to the selection.`);
+  }
+
+  /**
+   * Reads the display name of one collection key.
+   *
+   * @param {string} key - Collection key.
+   * @returns {string} The translated name, or the card id, or the key itself.
+   */
+  resolveEntryName(key) {
+    const entry = this.entries.find((candidate) => candidate.key === key) ?? null;
+    return entry?.card?.getName(cardLanguage.getLang()) ?? entry?.cardId ?? key;
+  }
+
+  /**
+   * Opens the recap of a batch sale.
+   *
+   * The plan is built here and kept on the view: the confirm button runs exactly what the player
+   * read, and nothing is sold before that click.
+   *
+   * @param {string} mode - One of `SALE_MODE`.
+   * @returns {Promise<void>} Resolves once the recap is displayed.
+   */
+  async openSellRecap(mode) {
+    if (this.tradeBusy) return;
+    await this.loadSellPrices();
+    const plan = planBatchSale({
+      entries: this.entries,
+      keys: this.selectionKeys(),
+      mode,
+      sellPrice: this.sellPrices ?? {},
+      promoPrice: PROMO_SELL_PRICE,
+    });
+    if (plan.sold.length === 0) {
+      Toast.error('collection.select.nothingToSell');
+      return;
+    }
+    this.sellPlan = plan;
+    this.renderSellRecap(plan);
+    this.closeActions();
+    if (this.sellModal) {
+      this.sellModal.hidden = false;
+      this.sellConfirm?.focus();
+    }
+    this.log(`Sale recap: ${plan.copies} copy(ies) for ${plan.sparks} Sparks.`);
+  }
+
+  /**
+   * Tags the name of a recap line with the rarity that colours it.
+   *
+   * The CSS (`css/views/collection.css`) does the rest: one colour and one weight per rarity, so a
+   * legendary card that slipped into the selection is spotted before the confirm click.
+   *
+   * @param {HTMLElement} name - Name element of the line.
+   * @param {unknown} rarity - Rarity of the card, when the plan knows it.
+   * @returns {void}
+   */
+  static paintSellName(name, rarity) {
+    const value = Number(rarity);
+    if (Number.isInteger(value) && value >= 1) name.dataset.rarity = String(value);
+  }
+
+  /**
+   * Builds the body of the recap: what is sold, what stays, and the confirm label.
+   *
+   * The cards that stay are folded away behind a summary: the recap answers "what leaves my
+   * collection", and the second list is the safety net the player unfolds to check it.
+   *
+   * @param {object} plan - Plan from `planBatchSale()`.
+   * @returns {void}
+   */
+  renderSellRecap(plan) {
+    if (!this.sellBody) return;
+    this.sellBody.textContent = '';
+
+    const heading = document.createElement('p');
+    heading.className = 'collection-sell__heading';
+    heading.textContent = i18n.t('collection.select.sellLede', { count: plan.copies });
+    this.sellBody.appendChild(heading);
+
+    const sold = document.createElement('ul');
+    sold.className = 'collection-sell__list';
+    plan.sold.forEach((line) => {
+      const row = document.createElement('li');
+      row.className = 'collection-sell__row';
+
+      const name = document.createElement('span');
+      name.className = 'collection-sell__name';
+      CollectionView.paintSellName(name, line.rarity);
+      name.textContent = i18n.t('collection.select.sellLine', {
+        name: this.resolveEntryName(line.key),
+        copies: line.copies,
+      });
+
+      const gain = document.createElement('span');
+      gain.className = 'collection-sell__gain';
+      gain.textContent = i18n.t('collection.select.sellGain', { sparks: line.sparks });
+
+      row.append(name, gain);
+      sold.appendChild(row);
+    });
+    this.sellBody.appendChild(sold);
+
+    if (plan.skipped.length > 0) {
+      const skipped = document.createElement('details');
+      skipped.className = 'collection-sell__skipped';
+
+      const skippedHeading = document.createElement('summary');
+      skippedHeading.className = 'collection-sell__heading collection-sell__skipped-toggle';
+      skippedHeading.textContent = i18n.t('collection.select.sellSkippedToggle', {
+        count: plan.skipped.length,
+      });
+
+      const list = document.createElement('ul');
+      list.className = 'collection-sell__list';
+      plan.skipped.forEach((line) => {
+        const row = document.createElement('li');
+        row.className = 'collection-sell__row';
+        const name = document.createElement('span');
+        name.className = 'collection-sell__name';
+        CollectionView.paintSellName(name, line.rarity);
+        name.textContent = this.resolveEntryName(line.key);
+        const reason = document.createElement('span');
+        reason.className = 'collection-sell__reason';
+        reason.textContent = i18n.t(CollectionView.saleSkipLabelKey(line.reason));
+        row.append(name, reason);
+        list.appendChild(row);
+      });
+      skipped.append(skippedHeading, list);
+      this.sellBody.appendChild(skipped);
+    }
+
+    if (this.sellConfirm) {
+      this.sellConfirm.textContent = i18n.t('collection.select.sellConfirm', {
+        count: plan.copies,
+        sparks: plan.sparks,
+      });
+    }
+  }
+
+  /**
+   * Translates the reason a card stays out of a batch sale.
+   *
+   * @param {string} reason - One of `SALE_SKIP`.
+   * @returns {string} Translation key of the reason.
+   */
+  static saleSkipLabelKey(reason) {
+    switch (reason) {
+      case SALE_SKIP.LAST_COPY:
+        return 'collection.select.sellSkipLastCopy';
+      case SALE_SKIP.NO_PRICE:
+        return 'collection.select.sellSkipNoPrice';
+      default:
+        return 'collection.select.sellSkipMissing';
+    }
+  }
+
+  /**
+   * Closes the recap without selling anything.
+   *
+   * @returns {void}
+   */
+  closeSellRecap() {
+    if (!this.sellModal || this.sellModal.hidden) return;
+    this.sellModal.hidden = true;
+    this.sellPlan = null;
+    this.log('Sale recap closed.');
+  }
+
+  /**
+   * Runs the sale the recap showed, card by card, then reloads the grid.
+   *
+   * Each card is sold by `SparksManager`, which re-checks the last-copy rule: a card that changed
+   * hands in the meantime is reported and the rest of the plan still runs.
+   *
+   * @returns {Promise<void>} Resolves once the sale finished.
+   */
+  async confirmSell() {
+    const plan = this.sellPlan;
+    if (!plan || this.tradeBusy) return;
+    this.tradeBusy = true;
+    let copies = 0;
+    let sparks = 0;
+    let failed = 0;
+    try {
+      for (const line of plan.sold) {
+        try {
+          const result = await sparksManager.sellCard({
+            key: line.key,
+            rarity: line.rarity,
+            copies: line.copies,
+          });
+          copies += line.copies;
+          sparks += result.gained;
+        } catch (error) {
+          failed += 1;
+          console.error(`[CollectionView] The sale of "${line.key}" failed.`, error);
+        }
+      }
+      if (copies > 0) {
+        Toast.success('collection.trade.sold', { params: { count: copies, sparks } });
+      }
+      if (failed > 0) Toast.error('collection.error.sell');
+      try {
+        await binderManager.reconcile();
+      } catch (error) {
+        console.warn('[CollectionView] The binders could not be repaired after the sale.', error);
+      }
+      this.closeSellRecap();
+      await this.reload();
+      this.log(`Batch sale: ${copies} copy(ies) for ${sparks} Sparks (${failed} failure(s)).`);
+    } finally {
+      this.tradeBusy = false;
+    }
+  }
+
+  /**
+   * Adds the selection to the wishlist, as far as it has room.
+   *
+   * @returns {Promise<void>} Resolves once the list is written (or the refusal was reported).
+   */
+  async addSelectionToWishlist() {
+    if (this.wishlistBusy) return;
+    const plan = planWishlist({
+      keys: this.selectionKeys(),
+      wishlist: [...this.wishlist],
+      max: WISHLIST_MAX,
+    });
+    if (plan.added.length === 0) {
+      Toast.error('collection.select.wishlistNoRoom');
+      return;
+    }
+
+    this.wishlistBusy = true;
+    let added = 0;
+    try {
+      for (const key of plan.added) {
+        try {
+          if (await wishlistManager.add(key)) added += 1;
+        } catch (error) {
+          // A full list stops the batch: nothing after it would fit either.
+          if (error?.code === WISHLIST_ERRORS.FULL) break;
+          throw error;
+        }
+      }
+      this.wishlist = new Set(await wishlistManager.getCards());
+      this.syncWishlistControls();
+      this.closeActions();
+      if (added > 0) {
+        Toast.success('collection.select.wishlistAdded', { params: { count: added } });
+      }
+      this.log(`Wishlist: ${added}/${plan.added.length} card(s) added.`);
+    } catch (error) {
+      console.error('[CollectionView] The wishlist could not be saved.', error);
+      Toast.error('collection.wishlist.error');
+    } finally {
+      this.wishlistBusy = false;
+    }
+  }
+
+  /**
+   * Opens the binder editor on a draft prefilled with the selection.
+   *
+   * @returns {void}
+   */
+  createBinderFromSelection() {
+    const keys = this.selectedEntries()
+      .filter((entry) => entry.owned)
+      .map((entry) => entry.key);
+    if (keys.length === 0) return;
+    if (keys.length > BINDER_SLOT_COUNT) {
+      Toast.error('collection.select.binderLimit', { params: { max: BINDER_SLOT_COUNT } });
+      return;
+    }
+    this.closeActions();
+    void this.startCreateBinder(keys);
   }
 
   /**
@@ -2513,17 +3232,37 @@ export class CollectionView extends View {
   }
 
   /**
-   * Opens the editor on a brand-new, empty draft.
+   * Opens the editor on a brand-new draft.
    *
+   * The draft is empty unless `keys` is given: the selection mode prefills the page with the cards
+   * it has selected (one slot per card, at most `BINDER_SLOT_COUNT`), so the player continues a
+   * binder they already composed instead of picking everything again.
+   *
+   * @param {string[]} [keys=[]] - Collection keys to place on the page, in order.
    * @returns {Promise<void>} Resolves once the editor is displayed.
    */
-  async startCreateBinder() {
+  async startCreateBinder(keys = []) {
     if (this.binderBusy) return;
+    const slots = new Array(BINDER_SLOT_COUNT).fill(null);
+    let cover = null;
+    if (Array.isArray(keys)) {
+      const byKey = this.entriesByKey();
+      let index = 0;
+      keys.forEach((key) => {
+        const entry = byKey.get(key);
+        if (!entry?.owned || index >= BINDER_SLOT_COUNT) return;
+        // The cover lends its background to the page, so the first card WITH an illustration is
+        // the one taken; a card without one still fills its slot.
+        if (cover === null && entry.card) cover = key;
+        slots[index] = key;
+        index += 1;
+      });
+    }
     this.binderDraft = {
       id: null,
       name: '',
-      cover: null,
-      slots: new Array(BINDER_SLOT_COUNT).fill(null),
+      cover,
+      slots,
     };
     this.renderBinderEditor();
     this.binderModal.hidden = false;
@@ -3130,6 +3869,11 @@ export class CollectionView extends View {
    */
   handleViewDeactivated() {
     this.isActive = false;
+    // The floating panel is `position: fixed`, so it would stay on screen above another page: it is
+    // closed here without its sound, since the player is leaving the collection, not dismissing it.
+    this.actionsOpen = false;
+    if (this.actionsPanel) this.actionsPanel.hidden = true;
+    this.actionsFab?.setAttribute('aria-expanded', 'false');
     this.log('View deactivated.');
   }
 

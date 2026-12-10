@@ -93,6 +93,11 @@ import Toast from '../components/Toast.js';
 import notificationCenter from '../components/NotificationCenter.js';
 import errorLog, { ERROR_SEVERITY } from '../../utils/ErrorLog.js';
 import reportManager from '../../business/ReportManager.js';
+import {
+  REPORT_TYPES,
+  getSentReports,
+  setSentReportsAccount,
+} from '../../utils/SentReports.js';
 import { applyShine } from '../components/CardComponent.js';
 import cardSourceManager, {
   CARD_SOURCE,
@@ -218,6 +223,8 @@ export class SettingsView extends View {
     this.stateReportButton = query('[data-settings-state-report]');
     this.stateReportStatusElement = query('[data-settings-state-report-status]');
     this.stateReportNoteElement = query('[data-settings-state-report-note]');
+    this.sentReportsElement = query('[data-settings-sent-reports]');
+    this.sentReportsStatusElement = query('[data-settings-sent-status]');
     this.changelogAnnounceToggle = query('[data-settings-changelog-announce]');
     this.changelogAnnounceStateElement = query('[data-settings-changelog-announce-state]');
     /** @type {boolean} Last known state of the "new version" dialog preference. */
@@ -434,7 +441,8 @@ export class SettingsView extends View {
       trade: true,
       friend: true,
     };
-    /** @type {string} Speed of the automatic mining (`normal`, `fast` or `veryFast`). */
+    /** @type {string} Speed of the automatic mining (`normal`, `fast`, `veryFast`, `ultra`,
+     *   `gamebreaker`). */
     this.mineSpeed = DEFAULT_MINE_SPEED;
     /** @type {number} Minimum delay between two reads of a followed card, in minutes. */
     this.socialRefreshMinutes = 2;
@@ -518,6 +526,8 @@ export class SettingsView extends View {
       ['[data-settings-state-report]', this.stateReportButton],
       ['[data-settings-state-report-status]', this.stateReportStatusElement],
       ['[data-settings-state-report-note]', this.stateReportNoteElement],
+      ['[data-settings-sent-reports]', this.sentReportsElement],
+      ['[data-settings-sent-status]', this.sentReportsStatusElement],
       ['[data-settings-themes]', this.themeContainer],
       ['[data-settings-animations]', this.animationContainer],
       ['[data-settings-foil]', this.foilSlider],
@@ -676,6 +686,11 @@ export class SettingsView extends View {
     await this.renderChangelog();
     await this.syncChangelogAnnounceToggle();
     this.renderErrorLog();
+    // Painted from what this browser stored, for the account that is signed in: another person on
+    // the same browser reads an empty list. `showTab()` refreshes it from the worker when the panel
+    // is opened, which is when a player wants to know what became of what they sent.
+    setSentReportsAccount(await accountManager.getUuid());
+    this.renderSentReports();
     this.bindEvents();
     this.subscribeToEvents();
     this.log(
@@ -759,6 +774,10 @@ export class SettingsView extends View {
     this.tabPanels.forEach((panel, key) => {
       panel.hidden = key !== name;
     });
+
+    // Opening the "Error report" panel asks the worker about the reports this account sent: the
+    // stored list is already on screen, the answer is what turns its statuses into facts.
+    if (name === 'errors') void this.refreshSentReports();
 
     if (silent) return;
     // The changelog has a quest of its own: showing the panel is the visit it counts.
@@ -2505,6 +2524,101 @@ export class SettingsView extends View {
   }
 
   /**
+   * Paints the reports this browser sent, with their status.
+   *
+   * The list is a memory, not a source of truth: the worker only ever updates the status of a code
+   * it knows, and a code it does not know keeps what was stored when it was sent.
+   *
+   * @param {Array<object>} [entries=getSentReports()] - Entries to display.
+   * @returns {void}
+   */
+  renderSentReports(entries = getSentReports()) {
+    if (!this.sentReportsElement) return;
+    if (entries.length === 0) {
+      const notice = document.createElement('li');
+      notice.className = 'error-log__empty settings__help';
+      notice.textContent = i18n.t('settings.errors.sentEmpty');
+      this.sentReportsElement.replaceChildren(notice);
+      return;
+    }
+    this.sentReportsElement.replaceChildren(...entries.map((entry) => this.buildSentReportItem(entry)));
+  }
+
+  /**
+   * Builds one sent report: its kind, its code, the date and the status.
+   *
+   * @param {object} entry - Entry of `getSentReports()`.
+   * @returns {HTMLElement} The list item.
+   */
+  buildSentReportItem(entry) {
+    const item = document.createElement('li');
+    item.className = 'error-log__item sent-report';
+    item.dataset.status = entry.status;
+
+    const head = document.createElement('p');
+    head.className = 'error-log__head';
+    const badge = document.createElement('span');
+    badge.className = 'error-log__badge sent-report__badge';
+    badge.textContent = i18n.t(
+      entry.type === REPORT_TYPES.ERROR ? 'settings.errors.sentTypeError' : 'settings.errors.sentTypeState'
+    );
+    const code = document.createElement('code');
+    code.className = 'error-log__code';
+    code.textContent = entry.code;
+    head.append(badge, code);
+
+    const meta = document.createElement('p');
+    meta.className = 'error-log__meta';
+    meta.textContent = [
+      SettingsView.formatErrorDate(entry.sentAt),
+      i18n.t(`settings.errors.sentStatus.${entry.status}`),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    item.append(head, meta);
+    return item;
+  }
+
+  /**
+   * Asks the worker for the status of the reports this account sent.
+   *
+   * A worker without the route (or without network) leaves the stored list untouched and says so
+   * under it: an unknown status is not a wrong one.
+   *
+   * @returns {Promise<void>} Resolves once the list holds what could be read.
+   */
+  async refreshSentReports() {
+    if (!this.sentReportsElement) return;
+    try {
+      const entries = await reportManager.fetchSentReports();
+      this.renderSentReports(entries);
+      this.setSentReportsStatus('');
+    } catch (error) {
+      console.warn('[SettingsView] The status of the sent reports could not be read.', error);
+      this.setSentReportsStatus(
+        getSentReports().length > 0 ? i18n.t('settings.errors.sentStatusUnknown') : '',
+        'info'
+      );
+    }
+  }
+
+  /**
+   * Writes the line under the list of sent reports.
+   *
+   * @param {string} message - Text to display (empty hides the line).
+   * @param {'info'|'error'} [tone='info'] - Tone of the line.
+   * @returns {void}
+   */
+  setSentReportsStatus(message, tone = 'info') {
+    const element = this.sentReportsStatusElement;
+    if (!element) return;
+    element.hidden = message === '';
+    element.textContent = message;
+    element.dataset.tone = tone;
+  }
+
+  /**
    * Builds one incident: its severity, its code, its message, its detail and how often it was met.
    *
    * The code stays selectable so a player can quote it in a message, even for an incident the game
@@ -2618,6 +2732,7 @@ export class SettingsView extends View {
       }
       // The note described the report that was just stored.
       this.stateReportNoteElement.value = '';
+      this.renderSentReports();
       this.log(`State report sent (${answer.code}).`);
     } catch (error) {
       console.error('[SettingsView] The state report could not be sent.', error);
@@ -3781,10 +3896,10 @@ export class SettingsView extends View {
   /**
    * Fills the mining-speed slider from the stored preference.
    *
-   * The three stops are the speeds `AccountManager` accepts, in the order they are read: `normal`
-   * (the historical beat of `mining.keyHoldIntervalMs`), `fast`, and `veryFast`, which runs exactly
-   * twice as fast as `normal`. Nothing is applied live: the mine reads the preference when it opens,
-   * so storing it is enough.
+   * The stops are the speeds `AccountManager` accepts, in the order they are read: `normal` (the
+   * historical beat of `mining.keyHoldIntervalMs`), `fast`, `veryFast` (twice as fast as `normal`),
+   * `ultra` (three times) and `gamebreaker` (four times). Nothing is applied live: the mine reads
+   * the preference when it opens, so storing it is enough.
    *
    * @returns {Promise<void>} Resolves once the slider is painted.
    */
@@ -3826,6 +3941,8 @@ export class SettingsView extends View {
       normal: 'settings.mine.normal',
       fast: 'settings.mine.fast',
       veryFast: 'settings.mine.veryFast',
+      ultra: 'settings.mine.ultra',
+      gamebreaker: 'settings.mine.gamebreaker',
     };
     this.mineSpeedValue.textContent = i18n.t(labelKeys[speed] ?? 'settings.mine.normal');
   }

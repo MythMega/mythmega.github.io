@@ -144,43 +144,43 @@
   image-rendering: pixelated;
 }
 
-/* A card reward is a PRINTING, not a pictogram: the illustration keeps the portrait of the card and
-   grows until the tile is full, so the day reads as "a card" before anything else. The hairline and
-   the shadow are what separate a light illustration from the surface of the tile. */
-.daily-reward__day-icon--random {
-  width: auto;
-  height: 2.3rem;
-  max-height: none;
-  color: var(--color-text);
-  image-rendering: auto;
-}
-
-/* The tint of a random card tile: the reward wears the colour of the best rarity it can draw from
-   the super rare up (`RandomCardReward.randomCardTint`). Below that, and for a list reward, the ink
-   of the theme is enough: the day does not promise anything better than a regular card. */
-.daily-reward__day-icon--random[data-tint="super"] {
-  color: var(--color-rarity-super);
-}
-
-.daily-reward__day-icon--random[data-tint="legendary"] {
-  color: var(--color-rarity-legendary);
-}
-
-.daily-reward__day-icon--random[data-tint="mythic"] {
-  color: var(--color-rarity-mythic);
-}
-
-.daily-reward__day-icon--random[data-tint="unique"] {
-  color: var(--color-rarity-unique);
-}
-
+/* A card reward is a PRINTING, not a pictogram: the illustration (or the back of a card for a
+   random one) keeps the portrait of a card and grows until the tile is full, so the day reads as
+   "a card" before anything else. The shadow is what separates a light illustration from the
+   surface of the tile. */
 .daily-reward__day-icon--card {
   width: auto;
   height: 2.3rem;
   max-width: 88%;
   max-height: none;
   border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+/* A random card wears the colour of the best rarity it can draw from the super rare up, as a halo
+   around the card - the same one the level rewards give (`level-reward.css`). 8 px is what the room
+   of a tile allows at every width: a narrow tile leaves 7 px and the board clips what grows past
+   its 3 px of margin. */
+.daily-reward__day-icon--card[data-tint] {
+  filter:
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 8px var(--rarity-colour));
+}
+
+.daily-reward__day-icon--card[data-tint="super"] {
+  --rarity-colour: var(--color-rarity-super);
+}
+
+.daily-reward__day-icon--card[data-tint="legendary"] {
+  --rarity-colour: var(--color-rarity-legendary);
+}
+
+.daily-reward__day-icon--card[data-tint="mythic"] {
+  --rarity-colour: var(--color-rarity-mythic);
+}
+
+.daily-reward__day-icon--card[data-tint="unique"] {
+  --rarity-colour: var(--color-rarity-unique);
 }
 
 /* The booster reward is the ARTWORK of a pack (`assets/img/booster.png`, 512 px, a tall pack on a

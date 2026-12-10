@@ -10,10 +10,23 @@
       "Desc_EN": "A Minecraft easter egg: this chest only appears on 24 and 25 December.",
       "Rarity": 5,
       "Style": "Press Start 2P (Pixel)",
-    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
-    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/christmas_chest.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/christmas_chest.webp",
       "Layout": "fullart",
       "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D01_fullart.webp"
+    },
+    {
+      "Index": "PROMO-A2 / A01",
+      "Name_FR": "Javadrock S3",
+      "Name_EN": "Javadrock 3rd",
+      "Desc_FR": "3e saison du serveur Javadrock.",
+      "Desc_EN": "3rd season of javadrock server.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/javadrock.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/javadrock.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ A01_fullart.webp"
     },
     {
       "Index": "PROMO-A2 / D02",
@@ -23,8 +36,8 @@
       "Desc_EN": "A Minecraft easter egg: this double chest only appears on 24 and 25 December.",
       "Rarity": 5,
       "Style": "Press Start 2P (Pixel)",
-    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
-    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/NetherCore.webp",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/christmas_doublechest.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/christmas_doublechest.webp",
       "Layout": "fullart",
       "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D02_fullart.webp"
     },
@@ -36,10 +49,36 @@
       "Desc_EN": "In the early versions of Minecraft Pocket Edition, the Nether Reactor replaced the Nether. It's activation placed a Nether chunk in Overworld",
       "Rarity": 5,
       "Style": "Press Start 2P (Pixel)",
-    "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/waste-cropped.webp",
-    "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/reactor.webp",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/reactor.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/reactor.webp",
       "Layout": "fullart",
       "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ D03_fullart.webp"
+    },
+    {
+      "Index": "PROMO-A2 / M01",
+      "Name_FR": "Lama",
+      "Name_EN": "Llama",
+      "Desc_FR": "Le lama (en anglais : llama) est une créature neutre et apprivoisable qui peut être utilisée pour transporter des quantités importantes d'objets.",
+      "Desc_EN": "A llama is a tameable neutral mob that can be equipped with a chest to transport items, and can wear wool carpets for decoration. If attacked, it will retaliate using its spit.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/llama.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/llama.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ M01_fullart.webp"
+    },
+    {
+      "Index": "PROMO-A2 / M02",
+      "Name_FR": "Vex",
+      "Name_EN": "Vex",
+      "Desc_FR": "Les Vex sont des créatures hostiles volantes invoquées par petits groupes par les évocateurs pendant le combat.",
+      "Desc_EN": "A vex is a small flying hostile mob that wields an iron sword and is summoned by evokers. It attacks by lunging at its target with its sword and is capable of phasing through walls.",
+      "Rarity": 5,
+      "Style": "Press Start 2P (Pixel)",
+      "Background": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/vex.webp",
+      "Underlay": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/02-serie-a2/vex.webp",
+      "Layout": "fullart",
+      "Path": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/cardzzz/cards/A2-Promo/<lang>/PROMO-A2 _ M02_fullart.webp"
     }
   ]
 }

@@ -101,6 +101,10 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   AUTH_MISSING: 'authMissing',
   AUTH_REJECTED: 'authRejected',
   INVALID_AUTH_CODE: 'invalidAuthCode',
+  // Fast trade: the worker names these three refusals, and the trade view explains them.
+  WANTED_UNAVAILABLE: 'wantedUnavailable',
+  WANTED_MISMATCH: 'wantedMismatch',
+  NO_WANTED_CARD: 'noWantedCard',
   NETWORK: 'network',
   HTTP: 'http',
 });

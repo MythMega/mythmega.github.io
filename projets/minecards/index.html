@@ -256,7 +256,7 @@
   <link rel="stylesheet" href="css/views/onboarding.css?v=cc0aee0d68">
   <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
-  <link rel="stylesheet" href="css/views/collection.css?v=f51fbd617d">
+  <link rel="stylesheet" href="css/views/collection.css?v=97c75b2f17">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
   <link rel="stylesheet" href="css/views/stats.css?v=1030facd62">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
@@ -265,12 +265,12 @@
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
-  <link rel="stylesheet" href="css/views/settings.css?v=857dc905cd">
+  <link rel="stylesheet" href="css/views/settings.css?v=5d2d41e168">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
   <link rel="stylesheet" href="css/views/legal.css?v=9a3a75e8b6">
-  <link rel="stylesheet" href="css/views/social.css?v=db98dfec76">
+  <link rel="stylesheet" href="css/views/social.css?v=bc5a5a1771">
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
   <link rel="stylesheet" href="css/components/app-menu.css?v=db6cbdefac">
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
@@ -278,14 +278,14 @@
   <link rel="stylesheet" href="css/components/card-shine.css?v=8a3ac2a48e">
   <link rel="stylesheet" href="css/components/generated-card.css?v=e18d7ce898">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
-  <link rel="stylesheet" href="css/components/price.css?v=fc40f47afd">
+  <link rel="stylesheet" href="css/components/price.css?v=29eed905e0">
   <link rel="stylesheet" href="css/components/changelog-popup.css?v=aca968efcc">
   <link rel="stylesheet" href="css/components/toast.css?v=ecf37624fe">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
-  <link rel="stylesheet" href="css/components/daily-reward.css?v=d2e77327b4">
-  <link rel="stylesheet" href="css/components/level-reward.css?v=dea4bc8eb2">
+  <link rel="stylesheet" href="css/components/daily-reward.css?v=1478306f93">
+  <link rel="stylesheet" href="css/components/level-reward.css?v=6460a0d644">
   <link rel="stylesheet" href="css/components/card-roulette.css?v=8d1e9bac98">
-  <link rel="stylesheet" href="css/components/error-popup.css?v=6639af2fdc">
+  <link rel="stylesheet" href="css/components/error-popup.css?v=7532bb3c9d">
   <link rel="stylesheet" href="css/components/image-loader.css?v=40c1405fc5">
   <link rel="stylesheet" href="css/components/notifications.css?v=c902ce7950">
   <link rel="stylesheet" href="css/components/install-prompt.css?v=11cabfc4d6">
@@ -972,6 +972,13 @@
             <span data-i18n="collection.filter.open">Filtres &amp; tri</span>
             <span class="collection__filter-badge" data-collection-filter-badge hidden></span>
           </button>
+          <!-- Selection mode: a switch, off by default. While it is on, the hearts and the stars of
+               the tiles are replaced by a big select toggle, and the floating action button
+               appears. Leaving the mode clears the selection. -->
+          <button type="button" class="collection__select-toggle" data-collection-select-toggle aria-pressed="false">
+            <span class="collection__select-track" aria-hidden="true"><span class="collection__select-knob"></span></span>
+            <span data-i18n="collection.select.mode">Mode sélection</span>
+          </button>
           <p class="collection__summary" data-collection-filter-summary role="status"></p>
         </div>
 
@@ -987,6 +994,33 @@
       <div class="collection__grid" data-collection-grid></div>
       <p class="placeholder" data-collection-empty hidden data-i18n="collection.empty">Aucune carte ne correspond aux filtres.</p>
 
+      <!-- Selection mode: the floating "Action" button and the panel it opens. The panel is
+           rebuilt by `CollectionView.renderActions()` from the selection, so the markup only
+           carries the shell. It floats over the grid, above the bottom bar. -->
+      <div class="collection-actions" data-collection-actions hidden>
+        <div class="collection-actions__panel" id="collection-actions-panel" data-collection-actions-panel hidden>
+          <p class="collection-actions__summary" data-collection-actions-summary role="status"></p>
+          <div class="collection-actions__list" data-collection-actions-list></div>
+        </div>
+        <button type="button" class="collection-actions__fab" data-collection-actions-toggle aria-haspopup="true" aria-expanded="false" aria-controls="collection-actions-panel">
+          <span class="collection-actions__count" data-collection-actions-count>0</span>
+          <span data-i18n="collection.select.action">Action</span>
+        </button>
+      </div>
+
+      <!-- Recap of a batch sale: the cards that will go (with their quantity), the ones that stay
+           (not enough copies), then the one confirm button that runs the sale. -->
+      <div class="modal" data-collection-sell-modal hidden>
+        <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="collection-sell-title">
+          <button type="button" class="modal__close" data-collection-sell-close aria-label="×">×</button>
+          <h2 class="modal__title" id="collection-sell-title" data-i18n="collection.select.sellTitle">Récapitulatif de la vente</h2>
+          <div class="modal__body collection-sell" data-collection-sell-body></div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--ghost" data-collection-sell-cancel data-i18n="inventory.cancel">Annuler</button>
+            <button type="button" class="btn btn--primary" data-collection-sell-confirm></button>
+          </div>
+        </div>
+      </div>
 
       <!-- Filter & sort popup. Its body is rebuilt by `CollectionView` from the loaded catalog
            (the extension list is dynamic), so the markup only carries the shell. -->
@@ -2166,8 +2200,9 @@
           </section>
 
           <!-- Automatic mining: the pace of the taps landed while Shift+Space is held (or while a
-               finger stays on the block on a phone). Three stops, "normal" being the historical beat
-               of `mining.keyHoldIntervalMs`; the speed is a preference of the account
+               finger stays on the block on a phone). Five stops, "normal" being the historical beat
+               of `mining.keyHoldIntervalMs` and "gamebreaker" four times as fast; the speed is a
+               preference of the account
                (`settings.mineSpeed`), read by MineBlockView when the mine opens. -->
           <section class="panel settings__panel">
             <h3 class="settings__title" data-i18n="settings.mine.title">Minage automatique</h3>
@@ -2176,9 +2211,9 @@
                 <label class="foil-slider__label" for="settings-mine-speed" data-i18n="settings.mine.speed">Vitesse du minage automatique</label>
                 <output class="foil-slider__value" data-settings-mine-speed-value for="settings-mine-speed">Normal</output>
               </div>
-              <input type="range" class="foil-slider__input" id="settings-mine-speed" data-settings-mine-speed min="0" max="2" step="1" value="0" aria-describedby="settings-mine-speed-help">
+              <input type="range" class="foil-slider__input" id="settings-mine-speed" data-settings-mine-speed min="0" max="4" step="1" value="0" aria-describedby="settings-mine-speed-help">
             </div>
-            <p class="settings__help" id="settings-mine-speed-help" data-i18n="settings.mine.help">Cadence des coups portés quand vous maintenez Maj+Espace, ou quand vous gardez le doigt sur le bloc sur mobile. « Très rapide » va deux fois plus vite que « Normal ».</p>
+            <p class="settings__help" id="settings-mine-speed-help" data-i18n="settings.mine.help">Cadence des coups portés quand vous maintenez Maj+Espace, ou quand vous gardez le doigt sur le bloc sur mobile. « Normal » est la cadence de base ; « Ultra » va trois fois plus vite et « Gamebreaker » quatre fois plus vite.</p>
           </section>
 
           <!-- Friend packs: the extension the Mine Pick tries to borrow from the followed players
@@ -2821,6 +2856,12 @@
               placeholder="Ex. : le bouton Collection reste vide depuis la mise à jour">
             <button type="button" class="btn btn--primary error-log__state" data-settings-state-report data-i18n="settings.errors.stateSend">Envoyer un rapport d'état</button>
             <p class="settings__help error-log__state-status" data-settings-state-report-status role="status" hidden></p>
+            <!-- Reports this browser sent (state or blocking, from this panel or from the error
+                 dialog): the local list is painted first, then the worker refreshes the status
+                 each time the panel opens. -->
+            <p class="settings__help error-log__sent-title" data-i18n="settings.errors.sentTitle">Rapports envoyés depuis cet appareil</p>
+            <ul class="error-log error-log--sent" data-settings-sent-reports></ul>
+            <p class="settings__help error-log__sent-status" data-settings-sent-status role="status" hidden></p>
             <ul class="error-log" data-settings-error-log></ul>
           </section>
 
@@ -2965,6 +3006,7 @@
             <section class="panel">
               <div class="social__toolbar">
                 <button type="button" class="btn btn--primary" data-trade-new data-i18n="trade.new">Proposer un échange</button>
+                <button type="button" class="btn btn--ghost" data-trade-fast data-i18n="trade.fast.open">Trade rapide</button>
                 <button type="button" class="btn btn--ghost" data-trade-refresh data-i18n="trade.refresh">Actualiser</button>
               </div>
 
@@ -3153,6 +3195,18 @@
                 <span class="trade__partner-chevron" aria-hidden="true">›</span>
               </button>
             </div>
+            <div class="field">
+              <span class="field__label" id="trade-wanted-label" data-i18n="trade.wanted.label">Carte souhaitée (facultatif)</span>
+              <button type="button" class="trade__partner-button trade__wanted-button" data-trade-wanted-open aria-haspopup="dialog" aria-labelledby="trade-wanted-label">
+                <span class="trade__wanted-preview" data-trade-wanted-preview aria-hidden="true" hidden></span>
+                <span class="trade__partner-identity">
+                  <span class="trade__partner-name" data-trade-wanted-name>Choisir une carte</span>
+                  <span class="trade__wanted-owned" data-trade-wanted-owned></span>
+                </span>
+                <span class="trade__partner-chevron" aria-hidden="true">›</span>
+              </button>
+              <p class="trade__wanted-hint" data-trade-wanted-hint></p>
+            </div>
             <div class="trade__cards-block">
               <div class="trade__cards-head">
                 <span class="field__label" data-i18n="trade.new.card">Carte à donner</span>
@@ -3179,8 +3233,49 @@
         </div>
       </div>
 
+      <!-- Wanted card picker: the duplicates the chosen player could send back. A trade always
+           exchanges one rarity, so the filters and the offered cards follow the choice. -->
+      <div class="modal" data-trade-wanted-modal hidden>
+        <div class="modal__dialog modal__dialog--wide trade__dialog" role="dialog" aria-modal="true" aria-labelledby="trade-wanted-title">
+          <button type="button" class="modal__close" data-trade-wanted-close aria-label="×">×</button>
+          <h2 class="modal__title" id="trade-wanted-title" data-i18n="trade.wanted.picker.title">Cartes qu'il peut vous donner</h2>
+          <div class="trade__wanted-filters">
+            <input class="field__input" type="search" data-trade-wanted-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
+            <select class="field__input" data-trade-wanted-rarity data-i18n-aria-label="trade.wanted.picker.rarity" aria-label="Rareté"></select>
+            <select class="field__input" data-trade-wanted-set data-i18n-aria-label="trade.wanted.picker.set" aria-label="Extension"></select>
+          </div>
+          <div class="trade__card-grid trade__wanted-grid" data-trade-wanted-grid></div>
+          <p class="trade__empty-cards" data-trade-wanted-empty role="status" hidden></p>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--ghost" data-trade-wanted-clear data-i18n="trade.wanted.picker.clear">Ne demander aucune carte</button>
+            <button type="button" class="btn btn--ghost" data-trade-wanted-close data-i18n="social.cancel">Annuler</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Partner picker: the followed players, searchable and sorted by completed trades. Nested
            inside the new-trade dialog, so choosing a player only closes this overlay. -->
+      <!-- Trade rapide: balanced exchanges with the followed players, cheapest first. Each one names
+           the card it asks for, so the partner can confirm it at once (fast trade). -->
+      <div class="modal" data-trade-fast-modal hidden>
+        <div class="modal__dialog modal__dialog--wide trade__dialog" role="dialog" aria-modal="true" aria-labelledby="trade-fast-title">
+          <button type="button" class="modal__close" data-trade-fast-close aria-label="×">×</button>
+          <h2 class="modal__title" id="trade-fast-title" data-i18n="trade.fast.title">Trade rapide</h2>
+          <div class="trade__fast-goals" data-trade-fast-goals role="tablist" aria-label="Objectif" data-i18n-aria-label="trade.fast.goalsLabel">
+            <button type="button" class="trade__fast-goal is-active" data-trade-fast-goal="collection" role="tab" aria-selected="true" data-i18n="trade.fast.goal.collection">Compléter nos collections</button>
+            <button type="button" class="trade__fast-goal" data-trade-fast-goal="friendship" role="tab" aria-selected="false" tabindex="-1" data-i18n="trade.fast.goal.friendship">Gagner de l'amitié</button>
+          </div>
+          <p class="trade__fast-hint" data-trade-fast-hint></p>
+          <ul class="trade__fast-list" data-trade-fast-list></ul>
+          <p class="trade__empty-cards" data-trade-fast-empty role="status" hidden></p>
+          <ul class="trade__fast-why" data-trade-fast-why hidden></ul>
+          <p class="social__add-error" data-trade-fast-error role="alert" hidden></p>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--ghost" data-trade-fast-close data-i18n="social.cancel">Annuler</button>
+          </div>
+        </div>
+      </div>
+
       <div class="modal" data-trade-partner-modal hidden>
         <div class="modal__dialog trade__dialog" role="dialog" aria-modal="true" aria-labelledby="trade-partner-title">
           <button type="button" class="modal__close" data-trade-partner-close aria-label="×">×</button>

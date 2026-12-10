@@ -349,6 +349,29 @@
   image-rendering: pixelated;
 }
 
+/* The halo of a random card: the colour of the best rarity it can draw from the super rare up, the
+   same one the daily board gives (`daily-reward.css`). 5 px is what the room of a slot allows, since
+   the bar of the rewards clips what grows past it. */
+.level-reward__step-reward-icon[data-tint] {
+  filter: drop-shadow(0 0 5px var(--rarity-colour));
+}
+
+.level-reward__step-reward-icon[data-tint="super"] {
+  --rarity-colour: var(--color-rarity-super);
+}
+
+.level-reward__step-reward-icon[data-tint="legendary"] {
+  --rarity-colour: var(--color-rarity-legendary);
+}
+
+.level-reward__step-reward-icon[data-tint="mythic"] {
+  --rarity-colour: var(--color-rarity-mythic);
+}
+
+.level-reward__step-reward-icon[data-tint="unique"] {
+  --rarity-colour: var(--color-rarity-unique);
+}
+
 /* The count of the stack, bottom-right, in the white-with-a-black-outline of the hotbar. */
 .level-reward__step-count {
   position: absolute;

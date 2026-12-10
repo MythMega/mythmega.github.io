@@ -27,7 +27,7 @@ import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import { percentLabel } from '../../utils/Percent.js';
-import boosterManager from '../../business/BoosterManager.js';
+import boosterManager, { BoosterManager } from '../../business/BoosterManager.js';
 import collectionManager from '../../business/CollectionManager.js';
 import profileManager from '../../business/ProfileManager.js';
 import dateSyncManager, { BOOSTER_SOURCES } from '../../business/DateSyncManager.js';
@@ -371,7 +371,15 @@ export class OpeningView extends View {
     listed.forEach((set) => this.sets.set(set.setId, set));
     this.setOrder = listed.map((set) => set.setId);
 
-    this.selectedSetId = listed[0]?.setId ?? null;
+    // The screen opens on the extension of the last booster this account opened; an account that
+    // never opened one starts on the newest extension (the highest id). Only a RELEASED set
+    // qualifies: an announced one is listed for its 3D model, never to be opened, so it is never
+    // the default.
+    const openable = listed.filter((set) => set.released).map((set) => set.setId);
+    this.selectedSetId = BoosterManager.pickDefaultSetId(
+      openable,
+      await boosterManager.getLastOpenedSetId()
+    );
     await this.refreshSetOptions();
     this.log('Extensions loaded.', { sets: loaded.sets, selected: this.selectedSetId });
   }

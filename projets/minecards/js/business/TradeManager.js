@@ -128,6 +128,10 @@ export const TRADE_ERROR_CODES = Object.freeze({
   SET_NOT_TRADABLE: 'setNotTradable',
   SAME_EXTENSION: 'sameExtension',
   SELF: 'self',
+  // Fast trade: the responder confirms the card the initiator asked for.
+  WANTED_UNAVAILABLE: 'wantedUnavailable',
+  WANTED_MISMATCH: 'wantedMismatch',
+  NO_WANTED_CARD: 'noWantedCard',
   CONFLICT: 'conflict',
   NOT_FOUND: 'notFound',
   NETWORK: 'network',
@@ -159,6 +163,15 @@ export function getTradeErrorMessageKey(error) {
   if (error instanceof TradeError) return `trade.error.${error.code}`;
   if (error instanceof SocialError) {
     if (error.code === SOCIAL_ERROR_CODES.NETWORK) return 'trade.error.network';
+    // The fast-trade refusals say more than their HTTP status: the card is no longer a duplicate,
+    // or it is not the one the request named.
+    if (
+      error.code === SOCIAL_ERROR_CODES.WANTED_UNAVAILABLE ||
+      error.code === SOCIAL_ERROR_CODES.WANTED_MISMATCH ||
+      error.code === SOCIAL_ERROR_CODES.NO_WANTED_CARD
+    ) {
+      return `trade.error.${error.code}`;
+    }
     if (error.status === 403) return 'trade.error.auth';
     if (error.status === 404) return 'trade.error.notFound';
     if (error.status === 409) return 'trade.error.conflict';
@@ -798,10 +811,14 @@ export class TradeManager {
    * so it returns every key and the dialog filters the trade rarity itself. `exists: false` means
    * the player never uploaded a save: no aura can be drawn for them.
    *
+   * `quantities` names the copies of each key (`key` -> count). The fast-trade suggestions need
+   * it: only a card held twice can be given away. An older worker does not send it, and the field
+   * is then null, so nothing is guessed.
+   *
    * @param {string} partnerUuid - UUID of the player the trade is being prepared with.
    * @param {{rarity?: number|null}} [options] - Rarity of the exchange, echoed by the worker.
    * @returns {Promise<{exists: boolean, savedAt: string|null, cards: string[],
-   *   rarityKnown: boolean}>} Their owned collection keys.
+   *   quantities: Record<string, number>|null, rarityKnown: boolean}>} Their owned keys.
    * @throws {TradeError} When no account or auth code is available.
    * @throws {SocialError} On a network error or a refused request.
    */
@@ -825,6 +842,12 @@ export class TradeManager {
       cards: Array.isArray(payload?.cards)
         ? payload.cards.filter((key) => typeof key === 'string' && key.trim() !== '')
         : [],
+      quantities:
+        payload?.quantities &&
+        typeof payload.quantities === 'object' &&
+        !Array.isArray(payload.quantities)
+          ? payload.quantities
+          : null,
       rarityKnown: payload?.rarity_known === true,
     };
   }
@@ -1316,12 +1339,17 @@ export class TradeManager {
    * removed once the worker accepted the trade, and a removal that fails (a stale quantity) cancels
    * the request immediately.
    *
-   * @param {{responderUuid: string, entry: object}} options - Target and offered card.
+   * `wantedCardKey` names the card this player wants back (the fast trade). The worker stores it
+   * and never reads a catalogue: the receiver decides, and their own online save proves the card
+   * is a duplicate when they confirm it.
+   *
+   * @param {{responderUuid: string, entry: object, wantedCardKey?: string}} options - Target,
+   *   offered card, and the card asked for (empty for a plain request).
    * @returns {Promise<object>} The worker payload.
    * @throws {TradeError} On an invalid rarity or a local failure.
    * @throws {SocialError} When the worker refuses the request.
    */
-  async createTrade({ responderUuid, entry }) {
+  async createTrade({ responderUuid, entry, wantedCardKey = '' }) {
     if (!entry || !Number.isInteger(entry.rarity)) {
       throw new TradeError(TRADE_ERROR_CODES.INVALID_RARITY, 'The card has no usable rarity.');
     }
@@ -1360,6 +1388,9 @@ export class TradeManager {
           // price and refuses rarity 6 below four of them.
           friendship_stars: stars,
           card,
+          ...(typeof wantedCardKey === 'string' && wantedCardKey.trim() !== ''
+            ? { wanted_card_key: wantedCardKey.trim() }
+            : {}),
         }),
       });
 
@@ -1403,15 +1434,19 @@ export class TradeManager {
   /**
    * Publishes a proposal, replacing a previous one when B already answered.
    *
-   * @param {{tradeId: string, entry: object, otherSet?: string|null, partnerUuid?: string}} options
-   *   - Trade, offered card, the extension of the card already offered by the other player (what
-   *   `trades.sameExtension` compares against) and the UUID of that player, which carries the
-   *   friendship discount.
+   * `fast` answers a request that named a card: the worker checks that the card is exactly the one
+   * asked for AND that this player's newest online save holds it twice, then accepts the trade at
+   * once. A responder who prefers another card leaves `fast` off and keeps the slow workflow.
+   *
+   * @param {{tradeId: string, entry: object, otherSet?: string|null, partnerUuid?: string,
+   *   fast?: boolean}} options - Trade, offered card, the extension of the card already offered by
+   *   the other player (what `trades.sameExtension` compares against), the UUID of that player
+   *   (which carries the friendship discount) and the fast answer flag.
    * @returns {Promise<object>} The worker payload.
    * @throws {TradeError} On an invalid rarity or an offer the rules forbid.
    * @throws {SocialError} When the worker refuses the proposal.
    */
-  async proposeTrade({ tradeId, entry, otherSet = null, partnerUuid = '' }) {
+  async proposeTrade({ tradeId, entry, otherSet = null, partnerUuid = '', fast = false }) {
     if (!entry || !Number.isInteger(entry.rarity)) {
       throw new TradeError(TRADE_ERROR_CODES.INVALID_RARITY, 'The card has no usable rarity.');
     }
@@ -1444,7 +1479,7 @@ export class TradeManager {
         uuid: credentials.uuid,
         auth_code: credentials.authCode,
         trade_id: tradeId,
-        action: 'propose',
+        action: fast ? 'fast' : 'propose',
         friendship_stars: stars,
         card,
       }),
@@ -1462,7 +1497,17 @@ export class TradeManager {
         enderEyes: cost.enderEyes,
       });
     } catch (error) {
-      await this.cancelTrade(tradeId, { quiet: true });
+      if (fast) {
+        // The worker already accepted the trade, so a plain cancellation would be answered 409.
+        // It is closed for BOTH players instead (`/trades/refuse`), which every client refunds:
+        // the card never left this collection, so leaving the trade accepted would let this player
+        // claim the other card for free.
+        await this.requestRefusal(tradeId).catch((refusalError) => {
+          console.warn('[TradeManager] The fast trade could not be closed.', refusalError);
+        });
+      } else {
+        await this.cancelTrade(tradeId, { quiet: true });
+      }
       throw error;
     }
 

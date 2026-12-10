@@ -52,16 +52,27 @@ export const DEFAULT_NEXT_BLOCK_DELAY_MS = 100;
  */
 export const DEFAULT_KEY_HOLD_INTERVAL_MS = 250;
 
-/** Slowest accepted beat, in milliseconds: an edited configuration can never make a tap loop. */
-const MIN_HOLD_INTERVAL_MS = 100;
+/**
+ * Fastest accepted beat, in milliseconds: an edited configuration can never make a tap loop.
+ *
+ * The floor sits below the fastest declared speed (`gamebreaker`, 4× the base beat: 63 ms with the
+ * shipped 250 ms), so the two new stops never collapse onto the same beat.
+ */
+const MIN_HOLD_INTERVAL_MS = 50;
 
 /**
  * Speed factors of the automatic mining, keyed like `settings.mineSpeed` (`AccountManager`).
  *
- * `veryFast` is exactly twice the pace of `normal`, which is what the settings slider promises;
- * `fast` sits between the two.
+ * `veryFast` is exactly twice the pace of `normal`, `ultra` three times and `gamebreaker` four
+ * times; `fast` sits between `normal` and `veryFast`.
  */
-export const MINE_SPEED_FACTORS = Object.freeze({ normal: 1, fast: 1.5, veryFast: 2 });
+export const MINE_SPEED_FACTORS = Object.freeze({
+  normal: 1,
+  fast: 1.5,
+  veryFast: 2,
+  ultra: 3,
+  gamebreaker: 4,
+});
 
 /** Delay a finger must stay on the block before the press becomes an automatic tap. */
 const TOUCH_HOLD_DELAY_MS = 320;
@@ -73,7 +84,7 @@ const TOUCH_TAP_SUPPRESS_MS = 600;
  * Beat of the automatic mining for one speed.
  *
  * @param {number} baseIntervalMs - `mining.keyHoldIntervalMs` of `settings/config.json`.
- * @param {string} speed - `normal`, `fast` or `veryFast`.
+ * @param {string} speed - `normal`, `fast`, `veryFast`, `ultra` or `gamebreaker`.
  * @returns {number} Milliseconds between two taps, never under `MIN_HOLD_INTERVAL_MS`.
  */
 export function mineHoldInterval(baseIntervalMs, speed) {

@@ -62,9 +62,8 @@ export const RANDOM_CARD_REEL_LENGTH = 26;
 /** Minimum number of DIFFERENT tiles a reel shows before repeating them. */
 export const RANDOM_CARD_REEL_MIN_TILES = 5;
 
-/** Tints a random-card tile of the daily board can wear (see `randomCardTint()`). */
+/** Colours the halo of a random card can wear (see `randomCardTint()`). */
 export const RANDOM_CARD_TINTS = Object.freeze({
-  INK: 'ink',
   SUPER: 'super',
   LEGENDARY: 'legendary',
   MYTHIC: 'mythic',
@@ -348,22 +347,22 @@ export function buildRandomCardReel(pool, winner, { random = Math.random } = {})
 }
 
 /**
- * Tint of the tile a random card day wears on the board.
+ * Colour of the halo a random card wears on the two boards.
  *
- * A list reward, and a filter whose best rarity is an ordinary one, is drawn in the ink of the
- * text: the day does not promise anything better than a regular card. From the super rare up, the
- * tile takes the colour of that rarity, so the board says "there is a legendary behind this".
+ * A list reward, and a filter whose best rarity is an ordinary one, promises nothing better than
+ * a regular card: it gets no halo. From the super rare up, the halo takes the colour of that
+ * rarity, so the board says "there is a legendary behind this".
  *
  * @param {object|null} spec - Normalized spec.
- * @returns {'ink'|'super'|'legendary'|'mythic'|'unique'} The tint.
+ * @returns {'super'|'legendary'|'mythic'|'unique'|null} The colour, or null for no halo.
  */
 export function randomCardTint(spec) {
-  if (!isRecord(spec) || spec.mode !== RANDOM_CARD_MODES.FILTER) return RANDOM_CARD_TINTS.INK;
+  if (!isRecord(spec) || spec.mode !== RANDOM_CARD_MODES.FILTER) return null;
   if (spec.maxRarity >= CARD_RARITY.MAX) return RANDOM_CARD_TINTS.UNIQUE;
   if (spec.maxRarity >= 5) return RANDOM_CARD_TINTS.MYTHIC;
   if (spec.maxRarity === 4) return RANDOM_CARD_TINTS.LEGENDARY;
   if (spec.maxRarity === 3) return RANDOM_CARD_TINTS.SUPER;
-  return RANDOM_CARD_TINTS.INK;
+  return null;
 }
 
 /**

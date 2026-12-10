@@ -67,7 +67,11 @@ import dailyRewardManager, {
   DAILY_REWARD_KINDS,
   DailyRewardManager,
 } from './DailyRewardManager.js';
-import { loadRandomCardCatalog, resolveRandomCardReward } from './RandomCardReward.js';
+import {
+  loadRandomCardCatalog,
+  randomCardTint,
+  resolveRandomCardReward,
+} from './RandomCardReward.js';
 
 /** Path of the level reward file, relative to the application root. */
 export const LEVEL_REWARDS_PATH = 'settings/level_up_reward.json';
@@ -499,7 +503,7 @@ export class LevelRewardManager {
    * Describes one reward for the popup: the card behind it and the picture of its tile.
    *
    * @param {object} reward - Normalized reward.
-   * @returns {Promise<object>} `{ reward, card, icon, aura, unavailable }`.
+   * @returns {Promise<object>} `{ reward, card, icon, tint, aura, unavailable }`.
    */
   async describeReward(reward) {
     const card =
@@ -511,6 +515,8 @@ export class LevelRewardManager {
         reward.kind === DAILY_REWARD_KINDS.RANDOM_CARD
           ? CARD_REWARD_FALLBACK_TEXTURE
           : DailyRewardManager.iconOf(reward, card),
+      // The same halo as the daily board, on the slot of a level reward (`level-reward.css`).
+      tint: reward.kind === DAILY_REWARD_KINDS.RANDOM_CARD ? randomCardTint(reward.spec) : null,
       aura: DailyRewardManager.auraOf(reward),
       unavailable: reward.kind === DAILY_REWARD_KINDS.CARD && !card,
     };

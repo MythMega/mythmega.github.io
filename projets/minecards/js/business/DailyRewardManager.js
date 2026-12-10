@@ -127,6 +127,16 @@ export const DAILY_REWARD_KINDS = Object.freeze({
   GOLDEN_PICKAXE: 'goldenpickaxe',
 });
 
+/**
+ * True for the two kinds drawn as a card: a named printing and a random draw.
+ *
+ * @param {string} kind - Kind of a reward.
+ * @returns {boolean} True when the reward shows a card.
+ */
+export function isCardRewardKind(kind) {
+  return kind === DAILY_REWARD_KINDS.CARD || kind === DAILY_REWARD_KINDS.RANDOM_CARD;
+}
+
 /** Modes a chapter can run in (`Mode` of the file). */
 export const DAILY_REWARD_MODES = Object.freeze({
   // The next reward of the run, whatever day of the window the player connects.
@@ -782,18 +792,14 @@ export class DailyRewardManager {
     }
 
     const card = reward.kind === DAILY_REWARD_KINDS.CARD ? await this.resolveCard(reward.cardId) : null;
-    // A random card is drawn at claim time only: describing the day never reads the catalogue, so
-    // the board stays cheap and an empty pool fails at the claim, where the player can be told.
-    const randomCard = reward.kind === DAILY_REWARD_KINDS.RANDOM_CARD;
     return {
       entry,
       reward,
       card,
       icon: DailyRewardManager.iconOf(reward, card),
-      // The tile of a random card is drawn by the popup (a rounded card with a question mark),
-      // tinted with the best rarity the reward can give.
-      svg: randomCard ? 'random-card' : '',
-      tint: randomCard ? randomCardTint(reward.spec) : null,
+      // A random card wears the colour of the best rarity it can draw from the super rare up: the
+      // halo its tile draws (`daily-reward.css`).
+      tint: reward.kind === DAILY_REWARD_KINDS.RANDOM_CARD ? randomCardTint(reward.spec) : null,
       aura: DailyRewardManager.auraOf(reward),
       quantity: reward.quantity,
       unavailable: reward.kind === DAILY_REWARD_KINDS.CARD && !card,
@@ -822,6 +828,10 @@ export class DailyRewardManager {
         // A card the catalogue cannot resolve still reads as a card: the back is honest about it
         // (the tile and the preview both say the day is unavailable), where an empty box said nothing.
         return card?.illustration || CARD_REWARD_FALLBACK_TEXTURE;
+      case DAILY_REWARD_KINDS.RANDOM_CARD:
+        // A random card is only drawn at claim time, so the tile shows the back of a card - the
+        // same picture the level rewards use for the card they do not name yet.
+        return CARD_REWARD_FALLBACK_TEXTURE;
       case DAILY_REWARD_KINDS.CUSTOM_CURRENCY:
         // The texture of a currency belongs to the Illager Shop data, never to the chapter. Until
         // those files are read the tile simply stays empty, which is what an unknown id gives anyway.

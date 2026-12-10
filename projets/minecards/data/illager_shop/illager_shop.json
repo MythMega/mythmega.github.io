@@ -51,5 +51,58 @@
                 "Repeatable" : true
             }
         ]
+    },
+    {
+        "ID": 2,
+        "SetName": "Melting Illager items",
+        "Availabilities": {
+            "Start": "2026-12-12",
+            "End": "2027-01-16"
+        },
+        "CurrencyUsed": "GoldnuggetCurrency",
+        "TradeSet": [
+            {
+                "Price": 1,
+                "Rewards": [
+                    {
+                        "Type": "Sparks",
+                        "Qte": 25
+                    }
+                ],
+                "Repeatable" : true
+            },
+            {
+                "Price": 3,
+                "Rewards": [
+                    {
+                        "Type": "Card",
+                        "Qte": 1,
+                        "Data": "PROMO-A2 _ M02_fullart"
+                    }
+                ],
+                "Repeatable" : false
+            },
+            {
+                "Price": 3,
+                "Rewards": [
+                    {
+                        "Type": "Booster",
+                        "Qte": 3,
+                        "Data": "A2"
+                    }
+                ],
+                "Repeatable" : false
+            },
+            {
+                "Price": 1,
+                "Rewards": [
+                    {
+                        "Type": "Ultima",
+                        "Qte": 1
+                    }
+                ],
+                "Repeatable" : true
+            }
+        ]
     }
 ]

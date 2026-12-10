@@ -45,15 +45,19 @@ import {
 import friendshipManager from '../../business/FriendshipManager.js';
 import { buildFriendshipLevel } from '../components/FriendshipLevel.js';
 import tradeManager, {
+  TRADE_ERROR_CODES,
   TRADE_EXPIRY_HOURS,
   TRADE_MAX_ENDER_EYES,
   TRADE_MAX_RARITY,
   TRADE_MIN_RARITY,
   TRADE_STATUSES,
+  TradeError,
   getTradeCost,
   getTradeErrorMessageKey,
   isPromoCard,
 } from '../../business/TradeManager.js';
+import fastTradeManager, { FAST_TRADE_GOALS } from '../../business/FastTradeManager.js';
+import { API_ENV_TEST, getApiEnvironment } from '../../utils/ApiEnvironment.js';
 
 /** How long a loaded trade list is considered fresh when the tab is shown again. */
 const TRADE_VIEW_CACHE_MS = 15_000;
@@ -138,6 +142,7 @@ export class TradeView extends View {
     this.outgoingList = query('[data-trade-outgoing]');
     this.historyList = query('[data-trade-history]');
     this.newButton = query('[data-trade-new]');
+    this.fastButton = query('[data-trade-fast]');
     this.refreshButton = query('[data-trade-refresh]');
 
     this.newModal = modalQuery('[data-trade-new-modal]');
@@ -157,6 +162,28 @@ export class TradeView extends View {
     this.newConfirm = modalQuery('[data-trade-new-confirm]');
     this.newCost = modalQuery('[data-trade-new-cost]');
     this.newCloseButtons = scopeElement.querySelectorAll('[data-trade-new-close]');
+
+    this.fastModal = modalQuery('[data-trade-fast-modal]');
+    this.fastGoals = modalQuery('[data-trade-fast-goals]');
+    this.fastHint = modalQuery('[data-trade-fast-hint]');
+    this.fastList = modalQuery('[data-trade-fast-list]');
+    this.fastEmpty = modalQuery('[data-trade-fast-empty]');
+    this.fastWhy = modalQuery('[data-trade-fast-why]');
+    this.fastError = modalQuery('[data-trade-fast-error]');
+    this.fastCloseButtons = scopeElement.querySelectorAll('[data-trade-fast-close]');
+    this.wantedButton = modalQuery('[data-trade-wanted-open]');
+    this.wantedName = modalQuery('[data-trade-wanted-name]');
+    this.wantedOwned = modalQuery('[data-trade-wanted-owned]');
+    this.wantedPreview = modalQuery('[data-trade-wanted-preview]');
+    this.wantedHint = modalQuery('[data-trade-wanted-hint]');
+    this.wantedModal = modalQuery('[data-trade-wanted-modal]');
+    this.wantedSearch = modalQuery('[data-trade-wanted-search]');
+    this.wantedRaritySelect = modalQuery('[data-trade-wanted-rarity]');
+    this.wantedSetSelect = modalQuery('[data-trade-wanted-set]');
+    this.wantedGrid = modalQuery('[data-trade-wanted-grid]');
+    this.wantedEmpty = modalQuery('[data-trade-wanted-empty]');
+    this.wantedClearButton = modalQuery('[data-trade-wanted-clear]');
+    this.wantedCloseButtons = scopeElement.querySelectorAll('[data-trade-wanted-close]');
 
     this.partnerModal = modalQuery('[data-trade-partner-modal]');
     this.partnerSearch = modalQuery('[data-trade-partner-search]');
@@ -244,6 +271,30 @@ export class TradeView extends View {
     this.proposalCardKey = '';
     this.pendingConfirm = null;
     this.pendingFriend = null;
+    /** Goal of the fast-trade list, one of `FAST_TRADE_GOALS`. */
+    this.fastGoal = FAST_TRADE_GOALS.COLLECTION;
+    /** Suggestions currently painted, in display order. */
+    this.fastCandidates = [];
+    /** True while the suggestions are read. */
+    this.fastBusy = false;
+    /** Identifier of the last suggestion read: a late answer never paints over a newer one. */
+    this.fastToken = 0;
+    /** True while one suggestion is being sent. */
+    this.fastLaunching = false;
+    /** Card names already resolved, key -> name (`trade.wanted` note). */
+    this.nameCache = new Map();
+    /** Duplicates of the selected partner, read with their collection (wanted-card picker). */
+    this.partnerDuplicates = [];
+    /** Wanted card chosen in the new-trade dialog, or null for a classic request. */
+    this.wantedCard = null;
+    /** Collection key of the wanted card, empty for a classic request. */
+    this.wantedCardKey = '';
+    /** Text typed in the wanted-card picker. */
+    this.wantedQuery = '';
+    /** Copies of each key the partner owns, per UUID (`null` when their save is unreadable). */
+    this.quantitiesCache = new Map();
+    /** Copies of each key this account owns, read with the trade lists (wanted-card note). */
+    this.quantities = new Map();
     this.isBusy = false;
     this.isFriendBusy = false;
     this.loadedAt = 0;
@@ -270,6 +321,14 @@ export class TradeView extends View {
       ['[data-trade-outgoing]', this.outgoingList],
       ['[data-trade-history]', this.historyList],
       ['[data-trade-new]', this.newButton],
+      ['[data-trade-wanted-open]', this.wantedButton],
+      ['[data-trade-wanted-modal]', this.wantedModal],
+      ['[data-trade-wanted-grid]', this.wantedGrid],
+      ['[data-trade-fast]', this.fastButton],
+      ['[data-trade-fast-modal]', this.fastModal],
+      ['[data-trade-fast-goals]', this.fastGoals],
+      ['[data-trade-fast-list]', this.fastList],
+      ['[data-trade-fast-why]', this.fastWhy],
       ['[data-trade-refresh]', this.refreshButton],
       ['[data-trade-new-modal]', this.newModal],
       ['[data-trade-new-form]', this.newForm],
@@ -304,6 +363,16 @@ export class TradeView extends View {
    */
   init() {
     this.listen(this.newButton, 'click', () => void this.openNewTrade());
+    this.listen(this.fastButton, 'click', () => void this.openFastTrade());
+    this.listen(this.fastGoals, 'click', (event) => this.pickFastGoal(event));
+    this.listen(this.fastGoals, 'keydown', (event) => this.handleFastGoalKeys(event));
+    this.listen(this.fastList, 'click', (event) => void this.launchFastTrade(event));
+    this.fastCloseButtons.forEach((button) => {
+      this.listen(button, 'click', () => this.closeFastTrade());
+    });
+    this.listen(this.fastModal, 'click', (event) => {
+      if (event.target === this.fastModal) this.closeFastTrade();
+    });
     this.listen(this.refreshButton, 'click', () => void this.reload({ announce: true }));
     this.listen(this.historyButton, 'click', () => this.openHistory());
     this.listen(this.historyBackButton, 'click', () => this.closeHistory());
@@ -324,6 +393,21 @@ export class TradeView extends View {
       if (event.target === this.partnerModal) this.closePartnerPicker();
     });
     this.listen(this.cardList, 'click', (event) => this.selectCard(event, 'new'));
+    this.listen(this.wantedButton, 'click', () => this.openWantedPicker());
+    this.listen(this.wantedSearch, 'input', () => {
+      this.wantedQuery = this.wantedSearch.value;
+      void this.renderWantedGrid();
+    });
+    this.listen(this.wantedRaritySelect, 'change', () => void this.renderWantedGrid());
+    this.listen(this.wantedSetSelect, 'change', () => void this.renderWantedGrid());
+    this.listen(this.wantedGrid, 'click', (event) => this.pickWantedCard(event));
+    this.listen(this.wantedClearButton, 'click', () => this.clearWantedCard());
+    this.wantedCloseButtons.forEach((button) => {
+      this.listen(button, 'click', () => this.closeWantedPicker());
+    });
+    this.listen(this.wantedModal, 'click', (event) => {
+      if (event.target === this.wantedModal) this.closeWantedPicker();
+    });
     this.listen(this.missingButton, 'click', () => void this.showMissingCards('new'));
     this.listen(this.cardSearch, 'input', () => {
       this.cardQuery = this.cardSearch.value;
@@ -379,12 +463,16 @@ export class TradeView extends View {
 
     this.listen(document, 'keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (!this.partnerModal.hidden) {
+      if (!this.wantedModal.hidden) {
+        this.closeWantedPicker();
+      } else if (!this.partnerModal.hidden) {
         this.closePartnerPicker();
       } else if (!this.friendModal.hidden) {
         this.closeFriendPrompt();
       } else if (!this.claimModal.hidden) {
         this.closeClaim();
+      } else if (!this.fastModal.hidden) {
+        this.closeFastTrade();
       } else if (!this.historyPage.hidden) {
         this.closeHistory();
       } else if (!this.confirmModal.hidden) {
@@ -458,6 +546,7 @@ export class TradeView extends View {
     this.closeConfirm();
     this.closeClaim();
     this.closeFriendPrompt();
+    this.closeFastTrade();
     this.closeHistory();
   }
 
@@ -494,7 +583,12 @@ export class TradeView extends View {
     this.root.setAttribute('aria-busy', 'true');
     this.setFeedback(announce ? 'trade.refreshing' : null);
     try {
-      const view = await tradeManager.refresh({ silent: !this.isActive });
+      // The wanted-card note counts this account's copies, read with the lists in one batch.
+      const [view, quantities] = await Promise.all([
+        tradeManager.refresh({ silent: !this.isActive }),
+        collectionManager.getQuantities().catch(() => null),
+      ]);
+      if (quantities) this.quantities = quantities;
       this.view = view;
       this.loadedAt = Date.now();
       this.render();
@@ -616,8 +710,27 @@ export class TradeView extends View {
 
     const cards = document.createElement('div');
     cards.className = 'trade__item-cards';
+    // A request that names a card shows it where it would appear once answered: the slot of the
+    // card this account gives. It breathes (60 % to 80 % opacity) until the request is answered,
+    // and the note below keeps its name and the copies held.
+    const wantedPreview =
+      !isInitiator &&
+      !myCard &&
+      trade.status === TRADE_STATUSES.PENDING &&
+      typeof trade.wanted_card_key === 'string' &&
+      trade.wanted_card_key !== '';
+    const givenTile = wantedPreview
+      ? await this.buildCardTile(
+          {
+            key: trade.wanted_card_key,
+            card_id: trade.wanted_card_key,
+            name: await this.cardNameOf(trade.wanted_card_key),
+          },
+          { label: i18n.t('trade.given'), compact: true, wanted: true }
+        )
+      : await this.buildCardTile(myCard, { label: i18n.t('trade.given'), compact: true });
     cards.append(
-      await this.buildCardTile(myCard, { label: i18n.t('trade.given'), compact: true }),
+      givenTile,
       this.buildArrow(),
       await this.buildCardTile(otherCard, { label: i18n.t('trade.received'), compact: true })
     );
@@ -645,6 +758,11 @@ export class TradeView extends View {
     meta.append(rarity, cost, date);
 
     item.append(header, cards, meta);
+
+    // The request names the card it wants (fast trade): the responder sees it before choosing.
+    if (!isInitiator && trade.wanted_card_key && trade.status === TRADE_STATUSES.PENDING) {
+      item.appendChild(await this.buildWantedNote(trade.wanted_card_key));
+    }
 
     const actions = document.createElement('div');
     actions.className = 'trade__item-actions';
@@ -675,6 +793,20 @@ export class TradeView extends View {
     if (trade.status === TRADE_STATUSES.PENDING) {
       if (isInitiator) {
         button('cancel', 'trade.action.cancel', 'danger');
+      } else if (trade.wanted_card_key) {
+        // The fast trade leads: confirming the asked card accepts the exchange at once. It stays
+        // offered only while this account really holds a second copy: another trade may have taken
+        // the last one since the online save was uploaded, and the worker only sees that save.
+        if (this.countOwned(trade.wanted_card_key) >= 2) {
+          button('fast', 'trade.action.fast', 'primary');
+        } else {
+          const reason = document.createElement('span');
+          reason.className = 'trade__waiting';
+          reason.textContent = i18n.t('trade.fast.needTwo');
+          actions.appendChild(reason);
+        }
+        button('propose', 'trade.action.change');
+        button('deny', 'trade.action.deny', 'danger');
       } else {
         button('propose', 'trade.action.propose', 'primary');
         button('deny', 'trade.action.deny', 'danger');
@@ -706,17 +838,28 @@ export class TradeView extends View {
    *
    * @param {object|null} payload - Card stored in the trade.
    * @param {{label?: string, compact?: boolean, quantity?: number, cost?: string,
-   *   artOnly?: boolean}} [options] - Tile options. `artOnly` drops the caption and the name, which
-   *   the claim animation does not want over the artwork.
+   *   detail?: string, artOnly?: boolean, wanted?: boolean}} [options] - Tile options. `detail`
+   *   writes its own line under the name (the copies of a fast trade), `wanted` marks the card a
+   *   request asks for (its illustration breathes) and `artOnly` drops the caption and the name,
+   *   which the claim animation does not want over the artwork.
    * @returns {Promise<HTMLElement>} The tile.
    */
   async buildCardTile(
     payload,
-    { label = '', compact = false, quantity = 0, cost = null, artOnly = false } = {}
+    {
+      label = '',
+      compact = false,
+      quantity = 0,
+      cost = null,
+      detail = '',
+      artOnly = false,
+      wanted = false,
+    } = {}
   ) {
     const tile = document.createElement('div');
     tile.className = compact ? 'trade__card trade__card--compact' : 'trade__card';
     if (artOnly) tile.classList.add('trade__card--art');
+    if (wanted) tile.classList.add('is-wanted');
 
     if (!payload) {
       tile.classList.add('is-empty');
@@ -753,17 +896,16 @@ export class TradeView extends View {
     title.textContent = payload.name || payload.card_id || payload.key;
     body.appendChild(title);
 
-    if (quantity > 0 || cost) {
-      const detail = document.createElement('span');
-      detail.className = 'trade__card-detail';
-      if (quantity > 0) {
-        detail.textContent = i18n.t('trade.quantity', { count: quantity });
-      }
+    if (detail !== '' || quantity > 0 || cost) {
+      const line = document.createElement('span');
+      line.className = 'trade__card-detail';
+      const text = detail !== '' ? detail : quantity > 0 ? i18n.t('trade.quantity', { count: quantity }) : '';
+      if (text !== '') line.textContent = text;
       if (cost) {
-        if (quantity > 0) detail.append(' · ');
-        detail.appendChild(cost);
+        if (text !== '') line.append(' · ');
+        line.appendChild(cost);
       }
-      body.appendChild(detail);
+      body.appendChild(line);
     }
     tile.appendChild(body);
     return tile;
@@ -822,6 +964,17 @@ export class TradeView extends View {
     if (!trade) return;
 
     const action = button.dataset.tradeAction;
+    if (action === 'fast') {
+      this.openConfirm({
+        titleKey: 'trade.fast.confirm.title',
+        bodyKey: 'trade.fast.confirm.body',
+        bodyParams: { card: await this.cardNameOf(trade.wanted_card_key ?? '') },
+        confirmKey: 'trade.fast.confirm.action',
+        tone: 'primary',
+        action: () => this.fastValidate(trade),
+      });
+      return;
+    }
     if (action === 'propose') {
       await this.openProposal(trade);
       return;
@@ -982,6 +1135,8 @@ export class TradeView extends View {
     this.newConfirm.disabled = false;
     this.cardList.textContent = '';
     this.newCost.textContent = '';
+    this.partnerDuplicates = [];
+    this.resetWantedCard();
     this.resetMissingCards();
     this.newModal.hidden = false;
 
@@ -1046,11 +1201,15 @@ export class TradeView extends View {
    * @returns {Promise<void>} Resolves once the list is filled.
    */
   async renderNewTradeCards() {
+    // The card already chosen to give survives this repaint when the new list still offers it.
+    const previousKey = this.selectedCardKey;
     this.cardList.textContent = '';
     this.cardGroups = { wished: [], blocked: [], rest: [], untradable: [] };
     this.cardHeading = null;
     this.selectedCardKey = '';
-    this.updateNewCost();
+    // A chosen card keeps its price line until `restoreSelectedCard()` repaints it: the dialog never
+    // blinks empty while the grid is rebuilt.
+    if (previousKey === '') this.updateNewCost();
 
     const wished = this.partnerWishlist;
     // Every refusal is read once: the cards that fail a rule or the price leave the selectable
@@ -1058,7 +1217,9 @@ export class TradeView extends View {
     const refused = this.listRefusedEntries(this.collectionView);
     const refusedReasons = new Map(refused.map(({ entry, reasonKey }) => [entry.key, reasonKey]));
     const refusedKeys = new Set(refusedReasons.keys());
-    const offerable = this.collectionEntries.filter((entry) => !refusedKeys.has(entry.key));
+    const offerable = this.collectionEntries.filter(
+      (entry) => !refusedKeys.has(entry.key) && this.matchesWantedCard(entry)
+    );
     const tradableKeys = new Set(offerable.map((entry) => entry.key));
     const wishedEntries = offerable.filter((entry) => wished.has(entry.key));
     const otherEntries = offerable.filter((entry) => !wished.has(entry.key));
@@ -1076,6 +1237,8 @@ export class TradeView extends View {
     }
     for (const key of wished) {
       if (tradableKeys.has(key)) continue;
+      const known = this.collectionView?.entries?.find((entry) => entry.key === key) ?? null;
+      if (!this.matchesWantedCard(known)) continue;
       // `null` is a promo the partner wished for: it is hidden like every other promo.
       const blocked = await this.buildBlockedWishCard(key, refusedReasons.get(key) ?? null);
       if (blocked) this.cardGroups.blocked.push(blocked);
@@ -1092,7 +1255,9 @@ export class TradeView extends View {
     }
 
     // A wish that cannot be offered is already explained above: it must not appear twice.
-    const untradable = refused.filter(({ entry }) => !wished.has(entry.key));
+    const untradable = refused.filter(
+      ({ entry }) => !wished.has(entry.key) && this.matchesWantedCard(entry)
+    );
     if (untradable.length > 0) this.cardHeading = this.buildUntradableHeading();
     for (const { entry, reasonKey } of untradable) {
       this.cardGroups.untradable.push({
@@ -1104,6 +1269,35 @@ export class TradeView extends View {
 
     this.applyCardOrder();
     this.applyCardFilter();
+    this.restoreSelectedCard(previousKey);
+  }
+
+  /**
+   * Re-selects one tile of the new-trade chooser after a repaint.
+   *
+   * The wanted card narrows the list to its own rarity: the card already chosen to give stays
+   * selected as long as the new list offers it, and the selection is dropped otherwise. The price
+   * line is repainted here, once the answer is known, so it never shows an empty state in between.
+   *
+   * @param {string} key - Collection key that was selected, or an empty string.
+   * @returns {void}
+   */
+  restoreSelectedCard(key) {
+    const tile =
+      key === ''
+        ? null
+        : ([...this.cardGroups.wished, ...this.cardGroups.rest].find(
+            (candidate) => candidate.entry?.key === key
+          ) ?? null);
+    if (tile === null) {
+      this.selectedCardKey = '';
+      this.updateNewCost();
+      return;
+    }
+    this.selectedCardKey = key;
+    tile.button.classList.add('is-selected');
+    tile.button.setAttribute('aria-pressed', 'true');
+    this.updateNewCost();
   }
 
   /**
@@ -1379,8 +1573,18 @@ export class TradeView extends View {
   updateCardEmptyState(visible, unfiltered) {
     if (!this.cardEmpty) return;
     this.cardEmpty.hidden = visible > 0;
+    // With a wanted card chosen the list is narrowed to its rarity: saying "no duplicate" would be
+    // wrong when the collection holds duplicates of other rarities.
     this.cardEmpty.textContent =
-      visible > 0 ? '' : i18n.t(unfiltered ? 'trade.error.noDuplicates' : 'trade.cards.noMatch');
+      visible > 0
+        ? ''
+        : i18n.t(
+            !unfiltered
+              ? 'trade.cards.noMatch'
+              : this.wantedCard
+                ? 'trade.cards.noneOfRarity'
+                : 'trade.error.noDuplicates'
+          );
   }
 
   /**
@@ -1412,6 +1616,324 @@ export class TradeView extends View {
   }
 
   /**
+   * Paints the wanted-card button of the new-trade dialog.
+   *
+   * The friend must be chosen first: the picker lists their duplicates, and every name comes from
+   * that read. The chosen card keeps its name and the copies the partner holds, so the request
+   * never asks for a card nobody could send back.
+   *
+   * @returns {void}
+   */
+  renderWantedDisplay() {
+    const hasPartner = this.partnerUuid !== '';
+    this.wantedButton.disabled = !hasPartner;
+    this.wantedPreview.textContent = '';
+    this.wantedPreview.hidden = this.wantedCard === null;
+    const card = this.wantedCard;
+    this.wantedName.textContent = card
+      ? card.name
+      : i18n.t(hasPartner ? 'trade.wanted.choose' : 'trade.wanted.choosePartner');
+    this.wantedName.classList.toggle('is-placeholder', card === null);
+    this.wantedOwned.textContent = card
+      ? i18n.t('trade.fast.copies.theirs', { count: card.quantity })
+      : '';
+    if (card) this.paintWantedPreview(card.key);
+    if (!hasPartner) {
+      this.wantedHint.textContent = '';
+      return;
+    }
+    if (this.partnerDuplicates.length > 0) {
+      this.wantedHint.textContent = i18n.t('trade.wanted.hint');
+    } else {
+      this.wantedHint.textContent = i18n.t(
+        this.quantitiesCache.has(this.partnerUuid)
+          ? 'trade.wanted.noneAvailableAll'
+          : 'trade.wanted.noSave'
+      );
+    }
+  }
+
+  /**
+   * Paints the thumbnail of the chosen wanted card.
+   *
+   * @param {string} key - Collection key of the wanted card.
+   * @returns {void}
+   */
+  paintWantedPreview(key) {
+    void this.resolveCardImage(key).then((source) => {
+      // A quick change of mind: a late answer never paints another card than the current one.
+      if (!source || this.wantedCard?.key !== key) return;
+      const image = document.createElement('img');
+      image.className = 'trade__wanted-preview-image';
+      image.src = source;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      this.wantedPreview.textContent = '';
+      this.wantedPreview.appendChild(image);
+      this.wantedPreview.hidden = false;
+    });
+  }
+
+  /**
+   * Forgets the wanted card: the request becomes a classic one.
+   *
+   * @returns {void}
+   */
+  resetWantedCard() {
+    this.wantedCard = null;
+    this.wantedCardKey = '';
+    this.wantedQuery = '';
+    if (this.wantedSearch) this.wantedSearch.value = '';
+    if (this.wantedGrid) this.wantedGrid.textContent = '';
+    if (this.wantedPreview) {
+      this.wantedPreview.textContent = '';
+      this.wantedPreview.hidden = true;
+    }
+    this.renderWantedDisplay();
+  }
+
+  /**
+   * Opens the wanted-card picker on the partner's duplicates.
+   *
+   * @returns {void}
+   */
+  openWantedPicker() {
+    if (this.partnerUuid === '') return;
+    this.wantedQuery = '';
+    this.wantedSearch.value = '';
+    this.fillWantedFilters();
+    void this.renderWantedGrid();
+    this.wantedModal.hidden = false;
+    this.wantedSearch.focus();
+  }
+
+  /**
+   * Closes the wanted-card picker, leaving the new-trade dialog underneath.
+   *
+   * @returns {void}
+   */
+  closeWantedPicker() {
+    this.wantedModal.hidden = true;
+  }
+
+  /**
+   * Fills the rarity and extension filters with what the partner holds twice.
+   *
+   * @returns {void}
+   */
+  fillWantedFilters() {
+    const rarities = [...new Set(this.partnerDuplicates.map((card) => card.rarity))].sort(
+      (left, right) => left - right
+    );
+    const sets = [...new Set(this.partnerDuplicates.map((card) => card.set).filter(Boolean))].sort();
+    this.fillWantedFilter(
+      this.wantedRaritySelect,
+      i18n.t('trade.wanted.picker.allRarities'),
+      rarities.map((rarity) => ({ value: String(rarity), label: i18n.t(`rarity.${rarity}`) }))
+    );
+    this.fillWantedFilter(
+      this.wantedSetSelect,
+      i18n.t('trade.wanted.picker.allSets'),
+      sets.map((set) => ({ value: set, label: set }))
+    );
+  }
+
+  /**
+   * Replaces the options of one wanted-picker filter.
+   *
+   * @param {HTMLSelectElement} select - Filter to fill.
+   * @param {string} placeholder - Label of the "all" option.
+   * @param {Array<{value: string, label: string}>} options - Choices.
+   * @returns {void}
+   */
+  fillWantedFilter(select, placeholder, options) {
+    select.textContent = '';
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = placeholder;
+    select.appendChild(all);
+    for (const option of options) {
+      const element = document.createElement('option');
+      element.value = option.value;
+      element.textContent = option.label;
+      select.appendChild(element);
+    }
+    select.value = '';
+  }
+
+  /**
+   * Paints the wanted cards matching the search, the filters, and the card chosen to give.
+   *
+   * A trade always exchanges one rarity, so the card already chosen to give narrows this list to
+   * its rarity (and to its extension when `trades.sameExtension` is on).
+   *
+   * @returns {Promise<void>} Resolves once the grid is filled.
+   */
+  async renderWantedGrid() {
+    const query = normalizeCardQuery(this.wantedQuery);
+    const rarity = Number(this.wantedRaritySelect.value) || 0;
+    const set = this.wantedSetSelect.value;
+    const offer = this.collectionEntries.find((entry) => entry.key === this.selectedCardKey) ?? null;
+    const sameExtension = this.tradeRules?.sameExtension === true;
+    const cards = this.partnerDuplicates.filter((card) => {
+      if (query !== '' && !normalizeCardQuery(`${card.name} ${card.key}`).includes(query)) return false;
+      if (rarity !== 0 && card.rarity !== rarity) return false;
+      if (set !== '' && card.set !== set) return false;
+      if (offer && card.rarity !== offer.rarity) return false;
+      if (offer && sameExtension && card.set !== offer.set) return false;
+      // Asking back the very card that is being given would make an empty exchange.
+      if (offer && card.key === offer.key) return false;
+      return true;
+    });
+
+    this.wantedGrid.textContent = '';
+    const tiles = await Promise.all(cards.map((card) => this.buildWantedTile(card)));
+    tiles.forEach((tile) => this.wantedGrid.appendChild(tile));
+    this.wantedEmpty.hidden = cards.length > 0;
+    this.wantedEmpty.textContent =
+      cards.length > 0
+        ? ''
+        : i18n.t(
+            this.partnerDuplicates.length === 0
+              ? 'trade.wanted.noneAvailableAll'
+              : 'trade.cards.noMatch'
+          );
+  }
+
+  /**
+   * Builds one wanted card of the picker.
+   *
+   * @param {object} card - Duplicate of the partner.
+   * @returns {Promise<HTMLElement>} The button.
+   */
+  async buildWantedTile(card) {
+    const tile = await this.buildCardTile(
+      { key: card.key, card_id: card.key, name: card.name },
+      { detail: i18n.t('trade.fast.copies.theirs', { count: card.quantity }) }
+    );
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'trade__card-button';
+    button.dataset.tradeWantedKey = card.key;
+    button.dataset.rarity = String(card.rarity);
+    button.dataset.set = card.set;
+    const selected = card.key === this.wantedCardKey;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+    button.appendChild(tile);
+    return button;
+  }
+
+  /**
+   * Picks one wanted card in the picker.
+   *
+   * @param {MouseEvent} event - Click event.
+   * @returns {void}
+   */
+  pickWantedCard(event) {
+    const button =
+      event.target instanceof Element ? event.target.closest('[data-trade-wanted-key]') : null;
+    if (!button) return;
+    const card = this.partnerDuplicates.find(
+      (candidate) => candidate.key === button.dataset.tradeWantedKey
+    );
+    if (!card) return;
+    this.chooseWantedCard(card);
+    this.closeWantedPicker();
+  }
+
+  /**
+   * Sets (or clears) the wanted card and repaints the offered cards.
+   *
+   * The picker only lists the compatible cards, so the card already chosen to give stays selected:
+   * the repaint keeps it (`restoreSelectedCard`) and drops it only when it no longer matches.
+   *
+   * @param {object|null} card - Chosen duplicate of the partner, or null.
+   * @returns {void}
+   */
+  chooseWantedCard(card) {
+    this.wantedCard = card ? { ...card } : null;
+    this.wantedCardKey = card?.key ?? '';
+    this.renderWantedDisplay();
+    void this.renderNewTradeCards();
+  }
+
+  /**
+   * Clears the wanted card from the picker.
+   *
+   * @returns {void}
+   */
+  clearWantedCard() {
+    this.chooseWantedCard(null);
+    this.closeWantedPicker();
+  }
+
+  /**
+   * Counts the copies of one card this account holds.
+   *
+   * The store read wins, because another trade may have taken a copy since the last save; the
+   * collection of the view is the fallback, for a list painted before the read came back.
+   *
+   * @param {string} key - Collection key.
+   * @returns {number} Copies held.
+   */
+  countOwned(key) {
+    const fromStore = this.quantities.get(key);
+    if (Number.isFinite(fromStore)) return Number(fromStore);
+    const entry = this.collectionEntries.find((candidate) => candidate.key === key);
+    return Number(entry?.quantity ?? 0);
+  }
+
+  /**
+   * Tells whether one offered card can complete the wanted card under the trade rules.
+   *
+   * @param {object|null} entry - Collection entry offered.
+   * @returns {boolean} True when the entry may stay in the chooser.
+   */
+  matchesWantedCard(entry) {
+    if (!this.wantedCard || !entry) return true;
+    if (entry.key === this.wantedCard.key) return false;
+    if (entry.rarity !== this.wantedCard.rarity) return false;
+    return this.tradeRules?.sameExtension !== true || entry.set === this.wantedCard.set;
+  }
+
+  /**
+   * Lists the duplicates of one partner, using this account's catalogue for the names.
+   *
+   * @param {Record<string, number>|null} quantities - Copies per key, from their online save.
+   * @returns {Array<{key: string, name: string, rarity: number, set: string}>} The duplicates.
+   */
+  buildPartnerDuplicates(quantities) {
+    if (!quantities) return [];
+    const entries = Array.isArray(this.collectionView?.entries) ? this.collectionView.entries : [];
+    const byKey = new Map(entries.map((entry) => [entry.key, entry]));
+    const duplicates = [];
+    for (const [key, rawCount] of Object.entries(quantities)) {
+      const count = Number(rawCount);
+      if (!Number.isInteger(count) || count < 2) continue;
+      const entry = byKey.get(key);
+      if (!entry || isPromoCard(entry)) continue;
+      if (
+        !Number.isInteger(entry.rarity) ||
+        entry.rarity < TRADE_MIN_RARITY ||
+        entry.rarity > TRADE_MAX_RARITY
+      ) {
+        continue;
+      }
+      if (!tradeManager.isSetTradable(entry.set)) continue;
+      duplicates.push({
+        key,
+        name: entry.card?.getName?.(i18n.getLang()) || entry.cardId || key,
+        rarity: entry.rarity,
+        set: entry.set ?? '',
+        quantity: count,
+      });
+    }
+    return duplicates.sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  /**
    * Updates the cost line and the confirm state of the new-trade dialog.
    *
    * @returns {void}
@@ -1422,6 +1944,7 @@ export class TradeView extends View {
     const entry = this.collectionEntries.find((candidate) => candidate.key === this.selectedCardKey);
     if (!entry) {
       this.newCost.textContent = '';
+      this.renderWantedDisplay();
       return;
     }
     const cost = getTradeCost(entry.rarity, this.partnerStars);
@@ -1435,6 +1958,7 @@ export class TradeView extends View {
     if (!enoughEyes) {
       this.newCost.append(` · ${i18n.t('trade.error.notEnoughEnderEyes')}`);
     }
+    this.renderWantedDisplay();
   }
 
   /**
@@ -1463,7 +1987,13 @@ export class TradeView extends View {
     this.newConfirm.disabled = true;
     this.newError.hidden = true;
     try {
-      await tradeManager.createTrade({ responderUuid, entry });
+      await tradeManager.createTrade({
+        responderUuid,
+        entry,
+        // Empty when the player keeps the classic request: only a named card can be confirmed at
+        // once by the partner.
+        wantedCardKey: this.wantedCardKey,
+      });
       this.closeNewTrade();
       Toast.success('trade.created');
       await this.reload();
@@ -1500,13 +2030,453 @@ export class TradeView extends View {
     this.partnerUuid = '';
     this.partnerStars = 0;
     this.partnerWishlist = new Set();
+    this.partnerDuplicates = [];
+    this.resetWantedCard();
+    this.closeWantedPicker();
     this.resetMissingCards();
     // The cached collections belong to ONE opening of the dialog: closing it drops them.
     this.missingCache.clear();
     this.missingPending.clear();
+    this.quantitiesCache.clear();
     this.updatePartnerDisplay();
     this.newError.hidden = true;
     this.newError.textContent = '';
+  }
+
+  /**
+   * Opens the fast-trade list: exchanges that help both players.
+   *
+   * @returns {Promise<void>} Resolves once the suggestions are painted.
+   */
+  async openFastTrade() {
+    if (this.isBusy) return;
+    const blocker = await this.getTradeBlocker();
+    if (blocker) {
+      this.showBlocked('trade.blocked.title', blocker);
+      return;
+    }
+    this.fastError.hidden = true;
+    this.fastError.textContent = '';
+    this.fastModal.hidden = false;
+    this.paintFastGoals();
+    await this.loadFastTrades();
+  }
+
+  /**
+   * Paints the two goals and their explanation.
+   *
+   * @returns {void}
+   */
+  paintFastGoals() {
+    this.fastGoals.querySelectorAll('[data-trade-fast-goal]').forEach((button) => {
+      const active = button.dataset.tradeFastGoal === this.fastGoal;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    this.fastHint.textContent = i18n.t(`trade.fast.hint.${this.fastGoal}`);
+  }
+
+  /**
+   * Switches the goal of the list: the analysis is reused, only the order changes.
+   *
+   * @param {MouseEvent} event - Click on one goal button.
+   * @returns {void}
+   */
+  pickFastGoal(event) {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-trade-fast-goal]')
+      : null;
+    if (!button) return;
+    this.selectFastGoal(button.dataset.tradeFastGoal);
+  }
+
+  /**
+   * Moves between the two goals with the arrow keys, like a tab list.
+   *
+   * @param {KeyboardEvent} event - Key pressed inside the tab list.
+   * @returns {void}
+   */
+  handleFastGoalKeys(event) {
+    const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    if (step === 0) return;
+    const buttons = [...this.fastGoals.querySelectorAll('[data-trade-fast-goal]')];
+    if (buttons.length === 0) return;
+    event.preventDefault();
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    const next = buttons[(Math.max(0, current) + step + buttons.length) % buttons.length];
+    this.selectFastGoal(next.dataset.tradeFastGoal);
+    next.focus();
+  }
+
+  /**
+   * Switches the goal of the list: the analysis is reused, only the cards and the order change.
+   *
+   * @param {string} goal - One of `FAST_TRADE_GOALS`.
+   * @returns {void}
+   */
+  selectFastGoal(goal) {
+    if (!Object.values(FAST_TRADE_GOALS).includes(goal) || goal === this.fastGoal) return;
+    this.fastGoal = goal;
+    this.paintFastGoals();
+    void this.loadFastTrades();
+  }
+
+  /**
+   * Reads the suggestions and paints the list.
+   *
+   * @param {{force?: boolean}} [options] - `force` ignores the manager cache.
+   * @returns {Promise<void>} Resolves once the list is painted.
+   */
+  async loadFastTrades({ force = false } = {}) {
+    // Two reads can overlap (a tab switch during the analysis): only the newest one paints.
+    const token = ++this.fastToken;
+    this.fastBusy = true;
+    this.fastError.hidden = true;
+    this.fastEmpty.hidden = true;
+    this.fastList.textContent = '';
+    const loading = document.createElement('li');
+    loading.className = 'trade__fast-loading';
+    loading.textContent = i18n.t('trade.fast.loading');
+    this.fastList.appendChild(loading);
+    try {
+      const { rows, report } = await fastTradeManager.getSuggestions({
+        goal: this.fastGoal,
+        force,
+      });
+      if (token !== this.fastToken) return;
+      await this.renderFastTrades(rows, report);
+    } catch (error) {
+      if (token !== this.fastToken) return;
+      console.error('[TradeView] The fast trades could not be read.', error);
+      this.fastList.textContent = '';
+      this.fastCandidates = [];
+      this.fastError.hidden = false;
+      this.fastError.textContent = i18n.t(getTradeErrorMessageKey(error));
+    } finally {
+      if (token === this.fastToken) this.fastBusy = false;
+    }
+  }
+
+  /**
+   * Paints one row per suggestion.
+   *
+   * @param {object[]} rows - Suggestion returned by `fastTradeManager`.
+   * @param {{entries: object[], noFriend: boolean}} [report] - Why the partners bring nothing.
+   * @returns {Promise<void>} Resolves once the list is filled.
+   */
+  async renderFastTrades(rows, report = null) {
+    this.fastCandidates = rows;
+    this.fastList.textContent = '';
+    this.fastEmpty.hidden = rows.length > 0;
+    this.renderFastWhy(rows.length === 0 ? report : null);
+    if (rows.length === 0) {
+      this.fastEmpty.textContent = i18n.t('trade.fast.empty');
+      return;
+    }
+    const items = await Promise.all(rows.map((row) => this.buildFastRow(row)));
+    // A newer read started while the illustrations were loading: its rows own the list.
+    if (this.fastCandidates !== rows) return;
+    items.forEach((item) => this.fastList.appendChild(item));
+  }
+
+  /**
+   * Explains an empty suggestion list, in the test environment only.
+   *
+   * A test account can follow a player without an online save, or follow a player whose collection
+   * is the same as its own: the list is then empty for a reason the player cannot guess. The
+   * production dialog stays silent, as the game never shows its internals to a player.
+   *
+   * @param {{entries: object[], noFriend: boolean}|null} report - Report of the last analysis.
+   * @returns {void}
+   */
+  renderFastWhy(report) {
+    this.fastWhy.textContent = '';
+    const entries = Array.isArray(report?.entries) ? report.entries : [];
+    const testEnv = getApiEnvironment() === API_ENV_TEST;
+    this.fastWhy.hidden = !testEnv || (entries.length === 0 && report?.noFriend !== true);
+    if (this.fastWhy.hidden) return;
+    const title = document.createElement('li');
+    title.className = 'trade__fast-why-title';
+    title.textContent = i18n.t('trade.fast.diag.title');
+    this.fastWhy.appendChild(title);
+    if (report?.noFriend) {
+      const line = document.createElement('li');
+      line.textContent = i18n.t('trade.fast.diag.noFriend');
+      this.fastWhy.appendChild(line);
+    }
+    for (const entry of entries) {
+      const line = document.createElement('li');
+      line.textContent = i18n.t(`trade.fast.diag.${entry.reason}`, { name: entry.name });
+      this.fastWhy.appendChild(line);
+    }
+  }
+
+  /**
+   * Builds one suggestion: the partner, both cards, the price and the launch button.
+   *
+   * @param {object} row - Suggestion returned by `fastTradeManager`.
+   * @returns {Promise<HTMLLIElement>} The row.
+   */
+  async buildFastRow(row) {
+    const item = document.createElement('li');
+    item.className = 'trade__fast-item';
+    item.dataset.rarity = String(row.rarity);
+
+    const head = document.createElement('div');
+    head.className = 'trade__fast-head';
+    const avatar = document.createElement('span');
+    avatar.className = 'trade__fast-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    if (row.iconPath) {
+      const image = document.createElement('img');
+      image.src = row.iconPath;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      avatar.appendChild(image);
+    }
+    const identity = document.createElement('div');
+    identity.className = 'trade__fast-identity';
+    const name = document.createElement('strong');
+    name.className = 'trade__fast-name';
+    name.textContent = row.partnerName;
+    const meta = document.createElement('span');
+    meta.className = 'trade__fast-meta';
+    meta.textContent = i18n.t('trade.fast.partner', { stars: row.stars, trades: row.trades });
+    identity.append(name, meta);
+    head.append(avatar, identity);
+
+    const cards = document.createElement('div');
+    cards.className = 'trade__fast-cards';
+    cards.append(
+      await this.buildCardTile(
+        { key: row.give.key, card_id: row.give.cardId, name: row.give.name },
+        {
+          label: i18n.t('trade.given'),
+          compact: true,
+          detail: i18n.t('trade.fast.copies.mine', { count: row.give.quantity }),
+        }
+      ),
+      this.buildArrow(),
+      // The card this account asks for: it breathes in the list (see `trade__card.is-wanted`).
+      await this.buildCardTile(
+        { key: row.receive.key, card_id: row.receive.cardId, name: row.receive.name },
+        {
+          label: i18n.t('trade.received'),
+          compact: true,
+          wanted: true,
+          detail: i18n.t('trade.fast.copies.theirs', { count: row.receive.quantity }),
+        }
+      )
+    );
+
+    const badges = document.createElement('p');
+    badges.className = 'trade__fast-badges';
+    // Only one side gains a card (or none): the row says it, the list never hides it.
+    if (row.tier === 1) {
+      const badge = document.createElement('span');
+      badge.className = 'trade__fast-badge trade__fast-badge--warn';
+      badge.textContent = i18n.t(row.myNew ? 'trade.fast.new.mine' : 'trade.fast.new.theirs');
+      badges.appendChild(badge);
+    } else if (row.tier === 0) {
+      const badge = document.createElement('span');
+      badge.className = 'trade__fast-badge trade__fast-badge--warn';
+      badge.textContent = i18n.t('trade.fast.new.none');
+      badges.appendChild(badge);
+    }
+    if (row.theirWish) {
+      const badge = document.createElement('span');
+      badge.className = 'trade__fast-badge';
+      badge.textContent = i18n.t('trade.fast.theirWish');
+      badges.appendChild(badge);
+    }
+    if (row.myWish) {
+      const badge = document.createElement('span');
+      badge.className = 'trade__fast-badge';
+      badge.textContent = i18n.t('trade.fast.myWish');
+      badges.appendChild(badge);
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'trade__fast-footer';
+    const cost = document.createElement('span');
+    cost.className = 'trade__fast-cost';
+    cost.append(
+      document.createTextNode(
+        `${i18n.t('trade.costRarity', { rarity: i18n.t(`rarity.${row.rarity}`) })} `
+      ),
+      this.buildCostPrice(row.rarity, row.stars)
+    );
+    const xp = document.createElement('span');
+    xp.className = 'trade__fast-xp';
+    xp.textContent = i18n.t('trade.fast.xp', { xp: row.xp });
+    footer.append(cost, xp);
+
+    const launch = document.createElement('button');
+    launch.type = 'button';
+    launch.className = 'btn btn--primary';
+    launch.dataset.tradeFastLaunch = row.id;
+    launch.textContent = i18n.t('trade.fast.launch');
+    // The balance is read from the trade tab, not from the analysis: a balance spent elsewhere must
+    // grey the button at once instead of after the cache expires.
+    if (!this.hasEnoughEyes(getTradeCost(row.rarity, row.stars))) {
+      launch.disabled = true;
+      launch.title = i18n.t('trade.fast.unaffordable');
+    }
+    footer.appendChild(launch);
+
+    item.append(head, cards);
+    if (badges.childElementCount > 0) item.appendChild(badges);
+    item.appendChild(footer);
+    return item;
+  }
+
+  /**
+   * Sends one suggestion as a trade request (player A).
+   *
+   * The request names the card this account wants back, so the partner can confirm it at once.
+   *
+   * @param {MouseEvent} event - Click on a launch button.
+   * @returns {Promise<void>} Resolves once the worker answered.
+   */
+  async launchFastTrade(event) {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-trade-fast-launch]')
+      : null;
+    if (!button || this.fastLaunching) return;
+    const row = this.fastCandidates.find(
+      (candidate) => candidate.id === button.dataset.tradeFastLaunch
+    );
+    if (!row) return;
+
+    this.fastLaunching = true;
+    button.disabled = true;
+    this.fastError.hidden = true;
+    try {
+      await tradeManager.createTrade({
+        responderUuid: row.partnerUuid,
+        entry: row.give.entry,
+        wantedCardKey: row.receive.key,
+      });
+      // The duplicate that just left the collection must not be offered again.
+      fastTradeManager.invalidate();
+      this.closeFastTrade();
+      Toast.success('trade.created');
+      await this.reload();
+      this.scheduleRefresh();
+    } catch (error) {
+      console.warn('[TradeView] The fast trade could not be created.', error);
+      if (error?.status === 409 || error?.status === 404) {
+        fastTradeManager.invalidate();
+        this.closeFastTrade();
+        Toast.error(getTradeErrorMessageKey(error));
+        await this.reload();
+      } else {
+        this.fastError.hidden = false;
+        this.fastError.textContent = i18n.t(getTradeErrorMessageKey(error));
+      }
+    } finally {
+      this.fastLaunching = false;
+      // The dialog may be closed (a successful launch): the button no longer exists.
+      if (button.isConnected) button.disabled = false;
+    }
+  }
+
+  /**
+   * Closes the fast-trade dialog.
+   *
+   * @returns {void}
+   */
+  closeFastTrade() {
+    // A read still running must not paint into the closed dialog.
+    this.fastToken += 1;
+    this.fastBusy = false;
+    this.fastModal.hidden = true;
+    this.fastList.textContent = '';
+    this.fastCandidates = [];
+    this.fastError.hidden = true;
+    this.fastError.textContent = '';
+    this.fastEmpty.hidden = true;
+    this.renderFastWhy(null);
+  }
+
+  /**
+   * Confirms the card an incoming request asked for (player B).
+   *
+   * The worker checks that this account's newest online save holds the card twice and accepts the
+   * trade at once; this method only verifies the local collection first, so a card that is no
+   * longer a duplicate is refused with an explanation instead of a request.
+   *
+   * @param {object} trade - Incoming trade naming a wanted card.
+   * @returns {Promise<void>} Resolves once the worker answered.
+   */
+  async fastValidate(trade) {
+    const key = trade.wanted_card_key ?? '';
+    const collection = await collectionManager.getCollectionView();
+    const entries = Array.isArray(collection?.entries) ? collection.entries : [];
+    const entry = entries.find((candidate) => candidate.key === key);
+    if (!entry || !Number.isInteger(entry.quantity) || entry.quantity < 2) {
+      throw new TradeError(
+        TRADE_ERROR_CODES.NOT_DUPLICATE,
+        `"${key}" is not a duplicate anymore.`
+      );
+    }
+    await tradeManager.proposeTrade({
+      tradeId: trade.id,
+      entry,
+      otherSet: trade.initiator?.card?.set ?? '',
+      partnerUuid: trade.initiator?.uuid ?? '',
+      fast: true,
+    });
+    fastTradeManager.invalidate();
+    Toast.success('trade.fast.done');
+  }
+
+  /**
+   * Builds the note that shows the card an incoming request asks for.
+   *
+   * The illustration is the one of the local catalogue, like every other card of the page, and it
+   * breathes between 60 % and 80 % opacity so the asked card stands out without hiding the rest.
+   *
+   * @param {string} key - Collection key of the wanted card.
+   * @returns {Promise<HTMLElement>} The note.
+   */
+  async buildWantedNote(key) {
+    const note = document.createElement('p');
+    note.className = 'trade__wanted';
+    const body = document.createElement('span');
+    body.className = 'trade__wanted-body';
+    const text = document.createElement('span');
+    text.textContent = i18n.t('trade.fast.wanted', { card: await this.cardNameOf(key) });
+    const count = this.countOwned(key);
+    const owned = document.createElement('span');
+    owned.className = 'trade__wanted-owned';
+    owned.dataset.enough = count >= 2 ? 'yes' : 'no';
+    owned.textContent = i18n.t('trade.fast.wantedOwned', { count });
+    body.append(text, owned);
+    note.appendChild(body);
+    return note;
+  }
+
+  /**
+   * Reads the display name of one card, cached for the page.
+   *
+   * @param {string} key - Collection key.
+   * @returns {Promise<string>} The name, or the key itself when the catalogue has no entry.
+   */
+  async cardNameOf(key) {
+    if (typeof key !== 'string' || key === '') return '';
+    if (this.nameCache.has(key)) return this.nameCache.get(key);
+    let name = key;
+    try {
+      const card = await boosterManager.getCardByKey(key);
+      if (card && typeof card.getName === 'function') name = card.getName(i18n.getLang()) || key;
+    } catch (error) {
+      console.warn(`[TradeView] The card "${key}" could not be read.`, error);
+    }
+    this.nameCache.set(key, name);
+    return name;
   }
 
   /**
@@ -1651,6 +2621,9 @@ export class TradeView extends View {
     if (!row) return;
     this.partnerUuid = row.dataset.tradePartnerUuid || '';
     this.partnerWishlist = new Set(this.wishlists.get(this.partnerUuid) ?? []);
+    this.partnerDuplicates = [];
+    // The wanted card belongs to the previous partner's collection: a new friend clears it.
+    this.resetWantedCard();
     this.resetMissingCards();
     this.updatePartnerDisplay();
     this.closePartnerPicker();
@@ -1959,9 +2932,10 @@ export class TradeView extends View {
   async readPartnerCards(partnerUuid, { rarity = null } = {}) {
     if (rarity === null && this.missingCache.has(partnerUuid)) {
       const cached = this.missingCache.get(partnerUuid);
+      const quantities = this.quantitiesCache.get(partnerUuid) ?? null;
       return cached === null
-        ? { exists: false, cards: [] }
-        : { exists: true, cards: [...cached] };
+        ? { exists: false, cards: [], quantities: null }
+        : { exists: true, cards: [...cached], quantities };
     }
 
     const key = `${partnerUuid}:${rarity ?? 'all'}`;
@@ -1974,6 +2948,7 @@ export class TradeView extends View {
           // collections only live as long as one opening (see `closeNewTrade()`).
           if (rarity === null && !this.newModal.hidden) {
             this.missingCache.set(partnerUuid, result.exists ? new Set(result.cards) : null);
+            this.quantitiesCache.set(partnerUuid, result.quantities ?? null);
           }
           return result;
         })
@@ -1996,11 +2971,21 @@ export class TradeView extends View {
   async loadPartnerCards() {
     const uuid = this.partnerUuid;
     if (uuid === '' || this.newModal.hidden) return;
+    this.partnerDuplicates = [];
+    this.renderWantedDisplay();
     try {
       const result = await this.readPartnerCards(uuid);
       if (this.partnerUuid !== uuid || this.newModal.hidden) return;
       this.partnerCards = result.exists ? new Set(result.cards) : null;
       this.missingFor = result.exists ? uuid : '';
+      this.partnerDuplicates = this.buildPartnerDuplicates(result.quantities);
+      // The wanted card of a previous friend is gone with their collection: it may not exist twice
+      // in this one, and the request would name a card the new partner cannot send.
+      if (this.wantedCard && !this.partnerDuplicates.some((card) => card.key === this.wantedCard.key)) {
+        this.resetWantedCard();
+      } else {
+        this.renderWantedDisplay();
+      }
       this.paintMissingCards('new');
     } catch (error) {
       console.warn('[TradeView] The partner collection could not be read in the background.', error);
@@ -2085,10 +3070,10 @@ export class TradeView extends View {
    *   action: () => Promise<unknown>}} options - Dialog content and action.
    * @returns {void}
    */
-  openConfirm({ titleKey, bodyKey, confirmKey, tone, action }) {
+  openConfirm({ titleKey, bodyKey, confirmKey, tone, action, bodyParams = undefined }) {
     this.pendingConfirm = action;
     this.confirmTitle.textContent = i18n.t(titleKey);
-    this.confirmBody.textContent = i18n.t(bodyKey);
+    this.confirmBody.textContent = i18n.t(bodyKey, bodyParams);
     this.confirmAction.textContent = i18n.t(confirmKey);
     this.confirmAction.className = `btn btn--${tone}`;
     this.confirmError.hidden = true;

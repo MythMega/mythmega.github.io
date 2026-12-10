@@ -45,6 +45,16 @@
           <p class="muted" id="key-status">Rapports à traiter.</p>
         </div>
         <div class="app__actions">
+          <!-- Database selector: the same two bases the game and the worker know. The default is
+               the one `settings/config.json` declares, so the page opens on what the game
+               currently writes to; the operator can read the other one without editing a file. -->
+          <label class="field reports-env">
+            <span class="field__label">Base</span>
+            <select class="field__select" id="env-select" aria-label="Base de données">
+              <option value="prod">Production</option>
+              <option value="test">Test</option>
+            </select>
+          </label>
           <a class="btn btn--ghost" href="index.html">Codes</a>
           <button type="button" class="btn btn--ghost" id="refresh">Rafraîchir</button>
           <button type="button" class="btn btn--ghost" id="lock-again">Verrouiller</button>

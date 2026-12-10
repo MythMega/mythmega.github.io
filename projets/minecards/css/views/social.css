@@ -1747,3 +1747,302 @@
 .social-collection__item[data-state='missing'] .social-collection__name {
   color: var(--color-text-muted);
 }
+
+/* Trade rapide: two goals read as tabs (one underlined segment each), then one row per balanced
+   exchange, cheapest first. */
+.trade__fast-goals {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.trade__fast-goal {
+  flex: 1 1 0;
+  min-height: var(--touch-target);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+}
+
+.trade__fast-goal:hover,
+.trade__fast-goal:focus-visible {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+}
+
+.trade__fast-goal.is-active {
+  border-bottom-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+}
+
+.trade__fast-hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.trade__fast-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(60vh, 620px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.trade__fast-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+}
+
+.trade__fast-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trade__fast-avatar {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--color-surface-alt);
+}
+
+.trade__fast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trade__fast-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.trade__fast-name {
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+}
+
+.trade__fast-meta {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+}
+
+.trade__fast-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.trade__fast-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.trade__fast-badge {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* One side only gains a card (or none): the row says it, with the warning tone of the game. */
+.trade__fast-badge--warn {
+  border-color: var(--color-warning, #f0b13f);
+  color: var(--color-warning, #f0b13f);
+}
+
+/* Test environment: the reasons an empty list is empty. Never painted in production. */
+.trade__fast-why {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  list-style: none;
+}
+
+.trade__fast-why[hidden] {
+  display: none;
+}
+
+.trade__fast-why-title {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.trade__fast-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trade__fast-cost,
+.trade__fast-xp {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.trade__fast-footer .btn {
+  margin-left: auto;
+}
+
+.trade__fast-loading {
+  padding: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* The card an incoming request asks for (fast trade). */
+.trade__wanted {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.trade__wanted-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.trade__wanted-owned {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* A single copy cannot confirm the fast trade: the count says so before the click. */
+.trade__wanted-owned[data-enough='no'] {
+  color: var(--color-warning, #f0b13f);
+}
+
+/* The wanted card breathes between 60 % and 80 % opacity: the eye finds it, the rest of the row
+   stays readable. The illustration alone moves, never its name. */
+.trade__card.is-wanted .trade__card-image {
+  animation: trade-wanted-pulse 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes trade-wanted-pulse {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trade__card.is-wanted .trade__card-image {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* Wanted card of the new-trade dialog: a trigger like the partner one, with its thumbnail. */
+.trade__wanted-preview {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.75rem;
+  height: 2.45rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.trade__wanted-preview[hidden] {
+  display: none;
+}
+
+.trade__wanted-preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.trade__wanted-owned {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The wanted-card picker: the search field, then the two filters, then the cards. */
+.trade__wanted-filters {
+  display: grid;
+  /* The search field keeps a full row: its placeholder stays readable, and the two filters share
+     the next one without ever cutting their own label. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.trade__wanted-filters > * {
+  min-width: 0;
+}
+
+.trade__wanted-filters input {
+  grid-column: 1 / -1;
+}
+
+.trade__wanted-grid {
+  flex: 1 1 auto;
+}
+
+.trade__wanted-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}

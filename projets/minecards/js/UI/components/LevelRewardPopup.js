@@ -24,7 +24,7 @@
  */
 
 import levelRewardManager, { LEVEL_REWARD_ERRORS } from '../../business/LevelRewardManager.js';
-import { DAILY_REWARD_KINDS } from '../../business/DailyRewardManager.js';
+import { DAILY_REWARD_KINDS, isCardRewardKind } from '../../business/DailyRewardManager.js';
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
@@ -382,6 +382,8 @@ export class LevelRewardPopup extends Modal {
         image.alt = '';
         image.loading = 'lazy';
         image.decoding = 'async';
+        // The rarity of a random card is a glow around its back, drawn by the stylesheet.
+        if (entry.tint) image.dataset.tint = entry.tint;
         chip.append(image);
       } else {
         chip.textContent = '?';
@@ -417,12 +419,7 @@ export class LevelRewardPopup extends Modal {
    * @returns {'items'|'card'|'booster'} The family.
    */
   kindOf(reward) {
-    if (
-      reward.kind === DAILY_REWARD_KINDS.CARD ||
-      reward.kind === DAILY_REWARD_KINDS.RANDOM_CARD
-    ) {
-      return 'card';
-    }
+    if (isCardRewardKind(reward.kind)) return 'card';
     if (reward.kind === DAILY_REWARD_KINDS.BOOSTER) return 'booster';
     return 'items';
   }

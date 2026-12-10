@@ -27,6 +27,7 @@
 
 import i18n from '../../utils/I18n.js';
 import { writeToClipboard } from '../../utils/Clipboard.js';
+import reportManager from '../../business/ReportManager.js';
 import Modal from './Modal.js';
 
 /** Discord invite of the game: where the copied code has to be pasted. */
@@ -55,6 +56,12 @@ const FALLBACK_TEXTS = Object.freeze({
   'error.popup.bodyReload':
     "S'il apparaît juste après une mise à jour, il peut venir de fichiers pas encore à jour : recharge la page (Ctrl+F5), c'est souvent tout ce qu'il faut.",
   'error.popup.code': "Code d'erreur",
+  'error.popup.send': 'Envoyer le rapport',
+  'error.popup.sending': 'Envoi…',
+  'error.popup.sent': 'Rapport envoyé en ligne · code {code}. Gardez-le pour le retrouver.',
+  'error.popup.sentExisting': 'Ce rapport était déjà en ligne · code {code}.',
+  'error.popup.sendFailed':
+    "Le rapport n'a pas pu être envoyé. Copiez-le et envoyez-le sur Discord ou sur GitHub.",
   'error.popup.copy': 'Copier le code',
   'error.popup.discord': 'Copier & report Discord',
   'error.popup.github': 'Copier & report GitHub',
@@ -151,24 +158,38 @@ export class ErrorPopup extends Modal {
     pre.dataset.errorPopupDetail = '';
     details.append(summary, pre);
 
-    // The three reports copy the very same text; they differ by where they send the player next.
+    // The online send comes first: it is the one action that needs nothing from the player. The
+    // three copy buttons stay, because a page whose worker is unreachable must still be reportable.
+    const sendButton = document.createElement('button');
+    sendButton.type = 'button';
+    sendButton.className = 'btn btn--primary';
+    sendButton.dataset.errorPopupSend = '';
+    sendButton.addEventListener('click', () => void this.sendReport());
+
     const actions = document.createElement('div');
     actions.className = 'modal__actions';
     const copyButton = this.buildAction('data-error-popup-copy', 'btn--ghost', null);
-    const discordButton = this.buildAction('data-error-popup-discord', 'btn--primary', DISCORD_INVITE_URL);
+    const discordButton = this.buildAction('data-error-popup-discord', 'btn--ghost', DISCORD_INVITE_URL);
     const githubButton = this.buildAction('data-error-popup-github', 'btn--ghost', GITHUB_ISSUE_URL);
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'btn btn--ghost';
     closeButton.dataset.errorPopupClose = '';
     closeButton.addEventListener('click', () => this.close());
-    actions.append(copyButton, discordButton, githubButton, closeButton);
+    actions.append(sendButton, copyButton, discordButton, githubButton, closeButton);
+
+    // Answer of the online send: a code, or the reason the player has to copy the report instead.
+    const sent = document.createElement('p');
+    sent.className = `${ERROR_POPUP_CLASS}__sent`;
+    sent.dataset.errorPopupSent = '';
+    sent.setAttribute('role', 'status');
+    sent.hidden = true;
 
     const hint = document.createElement('p');
     hint.className = `${ERROR_POPUP_CLASS}__hint`;
     hint.dataset.errorPopupHint = '';
 
-    dialog.append(dismissButton, badge, title, body, codeRow, details, actions, hint);
+    dialog.append(dismissButton, badge, title, body, codeRow, details, sent, actions, hint);
   }
 
   /**
@@ -232,6 +253,8 @@ export class ErrorPopup extends Modal {
     const details = query('[data-error-popup-details]');
     const detailsLabel = query('[data-error-popup-details-label]');
     const detail = query('[data-error-popup-detail]');
+    const send = query('[data-error-popup-send]');
+    const sent = query('[data-error-popup-sent]');
     const copy = query('[data-error-popup-copy]');
     const discord = query('[data-error-popup-discord]');
     const github = query('[data-error-popup-github]');
@@ -259,6 +282,15 @@ export class ErrorPopup extends Modal {
     if (details) details.open = false;
     if (detailsLabel) detailsLabel.textContent = this.translate('error.popup.details');
     if (detail) detail.textContent = report.text ?? '';
+    if (send) {
+      send.textContent = this.translate('error.popup.send');
+      send.disabled = false;
+    }
+    if (sent) {
+      sent.hidden = true;
+      sent.textContent = '';
+      delete sent.dataset.tone;
+    }
     if (copy) {
       copy.textContent = this.translate('error.popup.copy');
       copy.disabled = false;
@@ -283,6 +315,81 @@ export class ErrorPopup extends Modal {
     window.requestAnimationFrame(() => {
       if (this.isOpen() && copy instanceof HTMLElement) copy.focus();
     });
+  }
+
+  /**
+   * Sends the report on screen to the worker, so it is stored before the dialog is closed.
+   *
+   * The two copy buttons stay usable whatever happens: a page without an account, without a
+   * publication code or without network still has to be reportable by hand.
+   *
+   * @returns {Promise<void>} Resolves once the answer is displayed.
+   */
+  async sendReport() {
+    const report = this.report;
+    const button = this.root?.querySelector('[data-error-popup-send]');
+    if (!report || !(button instanceof HTMLElement) || button.disabled) return;
+
+    button.disabled = true;
+    button.textContent = this.translate('error.popup.sending');
+    this.setSentStatus('');
+
+    try {
+      const answer = await reportManager.sendErrorReport(report);
+      this.setSentStatus(
+        this.translateWithParams(
+          answer.created ? 'error.popup.sent' : 'error.popup.sentExisting',
+          { code: answer.code }
+        ),
+        'info'
+      );
+      this.log(`Report ${report.code ?? ''} sent online (${answer.code}).`);
+    } catch (error) {
+      console.warn('[ErrorPopup] The report could not be sent online.', error);
+      this.setSentStatus(this.translate('error.popup.sendFailed'), 'error');
+    } finally {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = this.translate('error.popup.send');
+      }
+    }
+  }
+
+  /**
+   * Writes the answer of the online send under the details block.
+   *
+   * @param {string} message - Text to display (empty hides the line).
+   * @param {'info'|'error'} [tone='info'] - Tone of the line.
+   * @returns {void}
+   */
+  setSentStatus(message, tone = 'info') {
+    const element = this.root?.querySelector('[data-error-popup-sent]');
+    if (!(element instanceof HTMLElement)) return;
+    element.hidden = message === '';
+    element.textContent = message;
+    element.dataset.tone = tone;
+  }
+
+  /**
+   * Translates a key carrying `{placeholder}` values, falling back to a French sentence.
+   *
+   * @param {string} key - i18n key.
+   * @param {Record<string, string|number>} [params={}] - Values of the placeholders.
+   * @returns {string} The translated text, or its fallback with the values filled in.
+   */
+  translateWithParams(key, params = {}) {
+    const fallback = FALLBACK_TEXTS[key] ?? key;
+    let text;
+    try {
+      const translated = i18n.t(key, params);
+      text = translated === key ? fallback : translated;
+    } catch (error) {
+      text = fallback;
+    }
+    return Object.entries(params).reduce(
+      (result, [name, value]) => result.replaceAll(`{${name}}`, String(value)),
+      text
+    );
   }
 
   /**

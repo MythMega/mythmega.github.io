@@ -212,4 +212,22 @@
   border-top: 1px solid var(--border);
 }
 
+/* Base selector of the header: one row beside the buttons, so the two databases are one click
+   apart. The label is small enough not to push the buttons out. */
+.reports-env {
+  margin-top: 0;
+  gap: 2px;
+}
+
+.reports-env .field__label {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.reports-env .field__select {
+  min-height: 38px;
+  padding: 0 var(--space-3);
+}
+
 [hidden] { display: none !important; }

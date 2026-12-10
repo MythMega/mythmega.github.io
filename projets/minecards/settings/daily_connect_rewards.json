@@ -579,7 +579,7 @@
         ]
     },
     {
-        "_comment": "Melting : même déroulé que Genesis Departure, sur les cartes de A2. Les 16 laines A1 (SERIE-A1 / W001 à W016) deviennent les 16 premiers blocs du Nether (SERIE-A2 / B001 à B016), toutes les roulettes sont restreintes à A2, et la monnaie Allays est remplacée par 1 Spark (en attendant une monnaie custom).",
+        "_comment": "Melting : même déroulé que Genesis Departure, sur les cartes de A2. Les 16 laines A1 (SERIE-A1 / W001 à W016) deviennent les 16 premiers blocs du Nether (SERIE-A2 / B001 à B016), toutes les roulettes sont restreintes à A2, et les Allay's Sparks des jours 11, 15, 18 et 25 (2, 2, 3 et 3) deviennent des Golden Nuggets.",
         "ID": "dailyconnectreward_4",
         "RewardListName": "Melting",
         "Mode": "progressive",
@@ -694,8 +694,9 @@
             {
                 "Day": 11,
                 "Reward": {
-                    "Type": "Sparks",
-                    "Qte": 1
+                    "Type": "Currency",
+                    "Qte": 2,
+                    "Data": "GoldnuggetCurrency"
                 }
             },
             {
@@ -716,14 +717,15 @@
                 "Day": 14,
                 "Reward": {
                     "Type": "Booster",
-                    "Qte": 1
+                    "Qte": 2
                 }
             },
             {
                 "Day": 15,
                 "Reward": {
-                    "Type": "Sparks",
-                    "Qte": 1
+                    "Type": "Currency",
+                    "Qte": 2,
+                    "Data": "GoldnuggetCurrency"
                 }
             },
             {
@@ -763,8 +765,9 @@
             {
                 "Day": 18,
                 "Reward": {
-                    "Type": "Sparks",
-                    "Qte": 1
+                    "Type": "Currency",
+                    "Qte": 3,
+                    "Data": "GoldnuggetCurrency"
                 }
             },
             {
@@ -776,31 +779,29 @@
             },
             {
                 "Day": 20,
+                "_comment": "Une carte mythique (rareté 5) au hasard parmi les A2 : c'est le jour qui montre le halo rose de la grille. Toutes les mythiques de A2 sont des fullart.",
                 "Reward": {
-                        "Type": "RandomCard-Filter",
-                        "Qte": 1,
-                        "Data": {
-                            "layouts": [
-                                "classic"
-                            ],
-                            "Sets": [
-                                "A2"
-                            ]
-                        }
+                    "Type": "RandomCard-Filter",
+                    "Qte": 1,
+                    "Data": {
+                        "Rarities": [ 5 ],
+                        "layouts": [ "fullart" ],
+                        "Sets": [ "A2" ]
+                    }
                 }
             },
             {
                 "Day": 21,
                 "Reward": {
                     "Type": "Booster",
-                    "Qte": 1
+                    "Qte": 2
                 }
             },
             {
                 "Day": 22,
                 "Reward": {
                     "Type": "Bundle",
-                    "Qte": 1
+                    "Qte": 2
                 }
             },
             {
@@ -820,8 +821,9 @@
             {
                 "Day": 25,
                 "Reward": {
-                    "Type": "Sparks",
-                    "Qte": 1
+                    "Type": "Currency",
+                    "Qte": 3,
+                    "Data": "GoldnuggetCurrency"
                 }
             },
             {
@@ -862,7 +864,7 @@
                 "Day": 28,
                 "Reward": {
                     "Type": "Booster",
-                    "Qte": 1
+                    "Qte": 3
                 }
             },
             {

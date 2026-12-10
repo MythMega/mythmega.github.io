@@ -873,6 +873,32 @@ body[data-connection="offline"] .settings__clock-value {
   margin-bottom: var(--space-2);
 }
 
+/* Reports this browser sent, under the state report: a memory of what left the page, not a
+   failure, so the left edge carries the colour of a send instead of the one of a severity. */
+.error-log__sent-title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.error-log--sent .error-log__item {
+  border-left-color: var(--color-success);
+}
+
+.sent-report[data-status='sent'] .error-log__badge,
+.sent-report[data-status='pending'] .error-log__badge {
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.sent-report[data-status='done'] .error-log__badge {
+  background-color: var(--color-success);
+}
+
+.error-log__sent-status {
+  margin-top: var(--space-2);
+}
+
 /* --- Wide screens --------------------------------------------------------- */
 
 /* From the tablet up the panels of a section are laid out two by two, but the strip of sections

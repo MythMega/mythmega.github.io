@@ -29,6 +29,7 @@ import dailyRewardManager, {
   DEFAULT_CHAPTER_IMAGE,
   HIDDEN_REWARD_ICON,
   DailyRewardManager,
+  isCardRewardKind,
 } from '../../business/DailyRewardManager.js';
 import illagerShopManager from '../../business/IllagerShopManager.js';
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
@@ -605,17 +606,17 @@ export class DailyRewardPopup extends Modal {
         lock.setAttribute('aria-hidden', 'true');
         button.dataset.hidden = 'true';
         button.append(lock);
-      } else if (day.svg === 'random-card') {
-        button.append(this.buildRandomCardIcon(day));
       } else if (day.icon) {
         const icon = document.createElement('img');
         // The two rewards that are drawn rather than spelled (a card printing, the artwork of a pack)
         // keep their own proportions instead of the square of a pictogram: the tile is then read as
         // "a card" or "a pack" before the player reads anything.
         icon.className = `${DAILY_REWARD_CLASS}__day-icon`;
-        if (day.reward?.kind === DAILY_REWARD_KINDS.CARD) {
+        if (isCardRewardKind(day.reward?.kind)) {
           icon.classList.add(`${DAILY_REWARD_CLASS}__day-icon--card`);
         }
+        // The rarity of a random card is a glow around its back, drawn by the stylesheet.
+        if (day.tint) icon.dataset.tint = day.tint;
         if (day.reward?.kind === DAILY_REWARD_KINDS.BOOSTER) {
           icon.classList.add(`${DAILY_REWARD_CLASS}__day-icon--booster`);
         }
@@ -650,47 +651,6 @@ export class DailyRewardPopup extends Modal {
     });
   }
 
-  /**
-   * Builds the tile of a "random card" day: a rounded card frame with a question mark.
-   *
-   * The tile is drawn rather than picked from `assets/img`, because its colour is information: the
-   * reward wears the ink of the theme when it promises an ordinary card, and the colour of the best
-   * rarity it can draw from the super rare up (`RandomCardReward.randomCardTint`).
-   *
-   * @param {object} day - Day entry of the snapshot (`svg`, `tint`).
-   * @returns {SVGElement} The glyph, ready to append to the tile.
-   */
-  buildRandomCardIcon(day) {
-    const namespace = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(namespace, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 32');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add(`${DAILY_REWARD_CLASS}__day-icon`, `${DAILY_REWARD_CLASS}__day-icon--random`);
-    svg.dataset.tint = day.tint || 'ink';
-
-    const frame = document.createElementNS(namespace, 'rect');
-    frame.setAttribute('x', '1.5');
-    frame.setAttribute('y', '1.5');
-    frame.setAttribute('width', '21');
-    frame.setAttribute('height', '29');
-    frame.setAttribute('rx', '4');
-    frame.setAttribute('ry', '4');
-    frame.setAttribute('fill', 'none');
-    frame.setAttribute('stroke', 'currentColor');
-    frame.setAttribute('stroke-width', '2.5');
-
-    const mark = document.createElementNS(namespace, 'text');
-    mark.setAttribute('x', '12');
-    mark.setAttribute('y', '21');
-    mark.setAttribute('text-anchor', 'middle');
-    mark.setAttribute('font-size', '14');
-    mark.setAttribute('font-weight', '700');
-    mark.setAttribute('fill', 'currentColor');
-    mark.textContent = '?';
-
-    svg.append(frame, mark);
-    return svg;
-  }
 
   /**
    * Writes the preview of the selected day under the board.

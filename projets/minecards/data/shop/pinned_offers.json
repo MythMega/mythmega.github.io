@@ -17,5 +17,24 @@
             "Min": "2026-10-15",
             "Max": "2026-12-11"
         }
+    },
+    {
+        "OfferID": 2,
+        "MaxUse": 1,
+        "Card": {
+            "Index": "PROMO-A2 / M01",
+            "isPromotional": true
+        },
+        "Price": {
+            "Stone Dust": 50,
+            "Sculk Dust": 25,
+            "Glowstone Dust": 5,
+            "Void Dust": 3,
+            "Ultima": 1
+        },
+        "Period": {
+            "Min": "2026-12-12",
+            "Max": "2027-01-23"
+        }
     }
 ]

@@ -196,5 +196,305 @@
                 "RewardXP": 10
             }
         ]
+    },
+    {
+        "ID": "GoldnuggetCurrency",
+        "_comment": "Monnaie temporaire, avec expiration le 16 janvier 2027, utilisable dans l'Illager Shop. Quand la date d'expiration arrive, la monnaie est reset a 0 et disparait, mais le total restant est multiplié par ConversionRate en Sparks",
+        "Name": "Golden Nugget",
+        "ExpirationDate": "2027-01-16",
+        "Texture": "./assets/img/currencies/goldnugget.webp",
+        "ConversionRate": 20,
+        "Quests": [
+            {
+                "ID": "gold_A1_W1_01",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "OpenBooster_Daily",
+                "RequirementsToUnlock": 6,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_02",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "DailyRewardClaim",
+                "RequirementsToUnlock": 3,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_03",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "SellCard",
+                "RequirementsToUnlock": 3,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_04",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "MineBlock",
+                "RequirementsToUnlock": 250,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_05",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "ShareBinder",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_06",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "MinePickCards",
+                "RequirementsToUnlock": 5,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W1_07",
+                "StartDate": "2026-12-12",
+                "ExpirationDate": "2026-12-19",
+                "Type": "DownloadProfilCard",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_01",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "OpenBooster_Daily",
+                "RequirementsToUnlock": 6,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_02",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "DailyRewardClaim",
+                "RequirementsToUnlock": 3,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_03",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "SellCard",
+                "RequirementsToUnlock": 3,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_04",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "OpenChangelog",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_05",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "ChangeSelectedTitle",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_06",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "DownloadCurrentSaveBackup",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W2_07",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "PublishProfilCard",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_01",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "OpenBooster_Daily",
+                "RequirementsToUnlock": 6,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_02",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "AddFriend",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_03",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "TradeComplete",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_04",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "UploadSave",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_05",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "ChangeCardRendering",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W4_01",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "OpenBooster_Daily",
+                "RequirementsToUnlock": 6,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W4_02",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "MineBlock",
+                "RequirementsToUnlock": 500,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W4_03",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "MinePickCards",
+                "RequirementsToUnlock": 10,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W4_04",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "SellCard",
+                "RequirementsToUnlock": 5,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W4_05",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "TradeComplete",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_01",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "OpenBooster_Daily",
+                "RequirementsToUnlock": 6,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_02",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "MineBlock",
+                "RequirementsToUnlock": 750,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_03",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "DailyRewardClaim",
+                "RequirementsToUnlock": 5,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_04",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "ShareBinder",
+                "RequirementsToUnlock": 2,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_05",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "ChangeCardRendering",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 5,
+                "RewardXP": 10
+            }
+        ]
     }
 ]

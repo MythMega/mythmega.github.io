@@ -109,6 +109,24 @@ export class CollectionManager {
   }
 
   /**
+   * Reads the copies of each owned card, without building the whole collection view.
+   *
+   * The trade view only needs `key -> copies` (the note naming the card a request asks for, and
+   * whether this account holds it twice), so it reads the `collection` store alone: no extension
+   * file, no silhouette, no promo merge.
+   *
+   * @returns {Promise<Map<string, number>>} Collection key -> copies held.
+   */
+  async getQuantities() {
+    const rows = await storageRepository.getAll(STORES.COLLECTION);
+    const quantities = new Map();
+    for (const row of rows ?? []) {
+      if (row && typeof row.key === 'string') quantities.set(row.key, Number(row.quantity) || 0);
+    }
+    return quantities;
+  }
+
+  /**
    * Merges the extension catalogs with the owned rows.
    *
    * Every declared `Card` produces one entry; unknown `collection` rows (a card removed from

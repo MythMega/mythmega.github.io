@@ -126,6 +126,18 @@ export function buildCollectionTimestamp() {
   return `${trustedDay}T${dateSyncManager.getUtcDate().toISOString().slice(11, 19)}.000Z`;
 }
 
+/**
+ * Compares two extension ids the way a player reads them: `A2` comes after `A1`, and `A10` after
+ * `A2` (a plain string compare would put `A10` before `A2`).
+ *
+ * @param {string} left - First id.
+ * @param {string} right - Second id.
+ * @returns {number} A negative number, zero or a positive number, like `localeCompare`.
+ */
+function compareSetIds(left, right) {
+  return left.localeCompare(right, undefined, { numeric: true });
+}
+
 export class BoosterManager {
   /**
    * @param {object} [options] - Manager options.
@@ -890,6 +902,48 @@ export class BoosterManager {
         Array.isArray(entry.keys) &&
         entry.keys.every((key) => typeof key === 'string')
     );
+  }
+
+  /**
+   * Picks the extension the opening screen starts on.
+   *
+   * The last booster the player opened, when that extension is still listed. Otherwise the HIGHEST
+   * id of the list (`A2` above `A1`): the newest extension, which is what an account that never
+   * opened a pack is looking for.
+   *
+   * @param {string[]} setIds - Listed extension ids, in display order.
+   * @param {string|null} [lastOpenedSetId=null] - Extension of the newest opening, if any.
+   * @returns {string|null} The default extension, or null when nothing is listed.
+   */
+  static pickDefaultSetId(setIds, lastOpenedSetId = null) {
+    const ids = (Array.isArray(setIds) ? setIds : []).filter(
+      (id) => typeof id === 'string' && id !== ''
+    );
+    if (ids.length === 0) return null;
+    if (lastOpenedSetId && ids.includes(lastOpenedSetId)) return lastOpenedSetId;
+    return ids.reduce((highest, id) => (compareSetIds(id, highest) > 0 ? id : highest));
+  }
+
+  /**
+   * Reads the extension of the newest booster the player opened.
+   *
+   * The history keeps the last openings (`user_state["boosterHistory"]`), most recent first. A
+   * history that cannot be read is not an error here: the opening screen simply falls back on its
+   * default extension.
+   *
+   * @returns {Promise<string|null>} The set id, or null when nothing was ever opened.
+   */
+  async getLastOpenedSetId() {
+    try {
+      const raw = await storageRepository.getItem(
+        STORES.USER_STATE,
+        USER_STATE_KEYS.BOOSTER_HISTORY
+      );
+      return BoosterManager.normalizeHistory(raw)[0]?.setId ?? null;
+    } catch (error) {
+      console.warn('[BoosterManager] The last opened booster could not be read.', error);
+      return null;
+    }
   }
 
   /**

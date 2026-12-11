@@ -251,8 +251,8 @@
   <!-- Fonts first: the two `@font-face` of the pixel face a player title is written in are
        declared before anything that uses them (see `css/fonts.css`). -->
   <link rel="stylesheet" href="css/fonts.css?v=e3f7422bcb">
-  <link rel="stylesheet" href="css/themes.css?v=38b9ac149a">
-  <link rel="stylesheet" href="css/base.css?v=2a4fa90973">
+  <link rel="stylesheet" href="css/themes.css?v=617569e554">
+  <link rel="stylesheet" href="css/base.css?v=15324854e4">
   <link rel="stylesheet" href="css/views/onboarding.css?v=cc0aee0d68">
   <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
@@ -265,7 +265,7 @@
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
-  <link rel="stylesheet" href="css/views/settings.css?v=5d2d41e168">
+  <link rel="stylesheet" href="css/views/settings.css?v=e2cc547de1">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
@@ -377,10 +377,18 @@
         console.warn('[bootstrap] localStorage is not readable, falling back to the default theme.');
       }
       document.documentElement.dataset.theme = theme;
+      // The icon ink follows the SCHEME of the theme (`settings/themes.json`), mirrored here so the
+      // very first paint already draws the right glyph colour. An unknown theme keeps the dark ink.
+      var THEME_SCHEMES = {
+        dark: 'dark', light: 'light', classic: 'light', day: 'light', night: 'dark', nether: 'dark',
+        end: 'dark'
+      };
+      document.documentElement.dataset.scheme = THEME_SCHEMES[theme] || 'dark';
 
       // Keeps the mobile status bar in sync with the JS theme of the frame (`css/themes.css`).
       var THEME_COLORS = {
-        dark: '#0b0e14', light: '#eef1f8', classic: '#efe3c8', day: '#7fc0ea', night: '#050b1c'
+        dark: '#0b0e14', light: '#eef1f8', classic: '#efe3c8', day: '#7fc0ea', night: '#050b1c',
+        nether: '#1b0507', end: '#0b0620'
       };
       var themeColor = document.getElementById('meta-theme-color');
       if (themeColor && THEME_COLORS[theme]) {
@@ -409,6 +417,11 @@
   <!-- Decoration of the sky themes (filled by `js/utils/ThemeManager.js`, empty for the three
        historical palettes). It is purely decorative and never receives a pointer event. -->
   <div class="theme-scenery" data-theme-scenery aria-hidden="true"></div>
+
+  <!-- The artwork of a rare reveal, laid over the whole window by `js/utils/CardBackdrop.js`
+       (blurred hard and very faint, see `css/base.css`). Decorative only: it never receives a
+       pointer event and it is not in the tab order. -->
+  <div class="card-backdrop" data-card-backdrop aria-hidden="true"></div>
 
   <noscript>
     <p class="app-fatal" data-i18n="app.noscript">Cette application nécessite JavaScript pour fonctionner.</p>
@@ -3993,7 +4006,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=982c551bc9"></script>
+  <script type="module" src="js/app.js?v=d7395250d0"></script>
 
 </body>
 </html>

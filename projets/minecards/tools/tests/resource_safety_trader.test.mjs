@@ -303,6 +303,52 @@ test('a rewritten weekly record cannot hand a pinned offer back', async () => {
   await assert.rejects(() => trader.buy(pinned.key), (error) => error.code === 'SOLD_OUT');
 });
 
+test('a card bought from the trader is never sold again, even under a new offer', async () => {
+  // The stock of 1 is permanent, and the CARD is what is remembered: a pinned offer rewritten
+  // under another `OfferID` (or a weekly reroll drawing the same card) cannot sell it twice.
+  seedTraderState();
+  const trader = buildTrader();
+  const first = {
+    key: `${PINNED_OFFER_PREFIX}-1`,
+    source: 'pinned',
+    card: CARD,
+    price: [{ slug: 'stone_dust', quantity: 2, type: 'stone_dust' }],
+    maxUses: 1,
+  };
+  trader.getOffers = async () => [first];
+  miningManager.getState = async () => ({
+    day: DAY,
+    minedToday: 0,
+    remaining: 1,
+    blocksPerDay: 1,
+    totalMined: 0,
+  });
+
+  await trader.buy(first.key);
+  assert.equal(readState(USER_STATE_KEYS.TRADER_BOUGHT)[CARD.uniqueKey], 1);
+
+  const second = { ...first, key: `${PINNED_OFFER_PREFIX}-2` };
+  trader.getOffers = async () => [second];
+  await assert.rejects(() => trader.buy(second.key), (error) => error.code === 'SOLD_OUT');
+});
+
+test('the shop marks a card already bought as sold out, whatever its offer key', async () => {
+  seedTraderState();
+  const trader = buildTrader();
+  trader.pinnedEntries = [
+    { OfferID: 2, MaxUse: 1, Card: { Index: 'SERIE-A1 / T001' }, Price: { 'Stone Dust': 1 } },
+  ];
+  trader.resolveCard = async () => CARD;
+  trader.resolvePinnedPrice = () => [
+    { slug: 'stone_dust', quantity: 1, type: 'stone_dust', value: 1, total: 1 },
+  ];
+
+  const offers = await trader.buildPinnedOffers({}, { [CARD.uniqueKey]: 1 });
+
+  assert.equal(offers[0].exhausted, true);
+  assert.equal(offers[0].remaining, 0);
+});
+
 test('a failed swap write moves neither resource and keeps the use count', async () => {
   seedTraderState({ resources: { stone_dust: 5, sculk_dust: 0 } });
   failWrite((store, key) => store === STORES.USER_STATE && key === TRADER);

@@ -257,8 +257,10 @@ Vue : popup de `MineBlockView`, logique via `TraderManager`, réglages dans la s
   `itemsValues` sont dans la même unité, donc le prix vaut la valeur de la rareté. Les quantités
   sont énumérées puis la combinaison la plus sobre est choisie ; une ressource que la mine ne
   produit pas ne peut jamais être demandée.
-- **Stock** : `shop.allItemsUniques` (true) → une offre achetée est épuisée jusqu'au lundi suivant ;
-  à false, la boutique la revend tant que le joueur a les ressources.
+- **Stock** : `shop.allItemsUniques` (true) → une offre achetée est épuisée **pour toujours** : la
+  carte achetée est retenue dans `user_state.traderBought`, donc ni le reroll du lundi ni une offre
+  épinglée réécrite sous un autre `OfferID` ne la revend ; à false, la boutique la revend tant que le
+  joueur a les ressources.
 - **Offres épinglées** : `data/shop/pinned_offers.json` — carte, prix, fenêtre de vente, stock
   **définitif** (une offre achetée ne revient jamais, même après un reroll).
   Jamais aléatoires, **construites avant les offres tirées** et affichées en tête, mises en avant
@@ -722,6 +724,10 @@ Vue : `js/UI/views/SettingsView.js`. Panneaux :
   ont leur propre source dans les statistiques (`SPARKS_SOURCES.QUEST`).
 ## 26. Amis, likes et niveau d'amitié
 
+- **Publier sa carte** : le pseudo doit faire **au moins 3 caractères** (`SOCIAL_USERNAME_MIN_LENGTH`) :
+  une carte publiée sous un nom plus court ne serait ni lisible ni cherchable. La publication est
+  refusée avant d'atteindre le worker (`social.error.usernameTooShort`), et le dialogue de changement
+  de pseudo s'ouvre avec sa propre explication, comme pour un pseudo pris ou réservé.
 - **Suivre un joueur** : la page Social (`SocialManager`) lit la carte de dresseur publiée d'un
   compte, par son pseudo ou son UUID. Lui-même doit avoir publié sa carte, et le nombre d'amis
   augmente avec le niveau (`social.baseMaxFriend`, +`friendStepIncrease` tous les

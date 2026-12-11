@@ -110,6 +110,15 @@
       "titlePrice": 300,
       "usernamePrice": 300,
       "borderPrice": 800
+    },
+    {
+      "id": "nether",
+      "name": { "fr": "Nether", "en": "Nether" },
+      "hex": ["#ffd166", "#ff7a3d", "#b32208"],
+      "direction": 135,
+      "titlePrice": 300,
+      "usernamePrice": 300,
+      "borderPrice": 800
     }
   ]
 }

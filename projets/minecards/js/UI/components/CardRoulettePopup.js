@@ -19,7 +19,9 @@
  *
  * FOCUS MODE
  * The roulette is a ritual, exactly like a booster opening or a Mine Pick choice: the app chrome
- * steps aside for its whole duration (`setFocusMode`), and comes back when it closes.
+ * steps aside for its whole duration (`setFocusMode`), and comes back when it closes. A MYTHIC or
+ * UNIQUE winner also colours the room: `CardBackdrop` takes its illustration, moved into this
+ * overlay so that the veil of the dialog does not hide it (see `js/utils/CardBackdrop.js`).
  */
 
 import i18n from '../../utils/I18n.js';
@@ -28,6 +30,7 @@ import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
+import { setCardBackdrop, clearCardBackdrop } from '../../utils/CardBackdrop.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import { preloadImages, isImageReady } from '../../utils/ImagePreloader.js';
 import { createCardVisual, replaceCardVisual } from '../../utils/CardSourceManager.js';
@@ -127,6 +130,8 @@ export class CardRoulettePopup extends Modal {
    * @returns {void}
    */
   handleClose() {
+    // The reveal is over: the layer goes back to the page before the dialog is hidden.
+    clearCardBackdrop();
     setFocusMode(false);
     const resolve = this.closedResolver;
     this.closedResolver = null;
@@ -344,6 +349,8 @@ export class CardRoulettePopup extends Modal {
    */
   async startSpin(winnerIndex) {
     if (!this.root) return;
+    // A new wheel never starts under the colours of the previous winner.
+    clearCardBackdrop();
     this.clearTimers();
     this.spinning = true;
     const token = this.spinToken + 1;
@@ -443,6 +450,9 @@ export class CardRoulettePopup extends Modal {
       confirm.disabled = false;
       confirm.focus();
     }
+    // The card is face up: a rare one colours the room, `this.root` being what carries the layer
+    // above the veil of the dialog.
+    setCardBackdrop(this.state.winner, { host: this.root });
     soundManager.playUi(UI_SOUNDS.NOTIFICATION_SHOW);
     this.log(`Revealed \"${this.state.winner.uniqueKey}\" (new: ${this.state.isNew}).`);
   }

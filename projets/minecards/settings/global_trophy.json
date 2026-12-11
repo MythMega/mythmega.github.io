@@ -72,6 +72,14 @@
         "diamond": 50,
         "emerald": 100
     },
+    "dailyquest": {
+        "_comment": "number of daily quests completed (claimed); medals in 'assets/img/trophy/Global/dailyquest/'",
+        "bronze": 10,
+        "silver": 25,
+        "gold": 50,
+        "diamond": 250,
+        "emerald": 500
+    },
     "dailyconnect": {
         "_comment": "number of days connected (daily reward claims); medals in 'assets/img/trophy/Global/dailyconnect/'",
         "bronze": 3,

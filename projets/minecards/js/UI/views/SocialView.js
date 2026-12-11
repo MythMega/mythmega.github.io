@@ -12,7 +12,7 @@ import { formatCompactNumber } from '../../utils/CompactNumber.js';
 import { percentLabel, truncatePercent } from '../../utils/Percent.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import socialManager, {
-  SOCIAL_ERROR_CODES,
+  getPseudoRefusalReason,
   getSocialErrorMessageKey,
   isPseudoRefusal,
   safeSocialAssetPath,
@@ -1133,7 +1133,7 @@ export class SocialView extends View {
         // it again itself, so the player never has to press "Update My Account" twice.
         this.setFeedback(null);
         void renamePseudoDialog.open({
-          reason: error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN ? 'taken' : 'reserved',
+          reason: getPseudoRefusalReason(error),
           onConfirm: async () => {
             await socialManager.publishOwnCard();
             this.setFeedback('social.publish.success', 'info');

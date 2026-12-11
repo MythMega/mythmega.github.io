@@ -564,9 +564,14 @@ export class App {
       cardLanguage.setPreference(targetCardLang);
     }
 
-    const targetTheme = themeManager.isAvailableTheme(settings.theme)
+    const storedTheme = themeManager.isAvailableTheme(settings.theme)
       ? settings.theme
       : themeManager.getTheme() || (await configLoader.getDefaultTheme());
+    // A theme whose condition is not reached (`settings/themes.json`) is never applied, even when
+    // it is the stored preference: the picker refuses it, and the boot must not open it either.
+    const targetTheme = (await themeManager.isThemeAllowed(storedTheme))
+      ? storedTheme
+      : themeManager.defaultTheme || (await configLoader.getDefaultTheme());
     themeManager.applyTheme(targetTheme);
 
     // Animation mode: fall back to the neutral one when the stored value is unknown (a mode

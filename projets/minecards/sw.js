@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v287';
+const VERSION = 'v297';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -296,6 +296,7 @@ const PRECACHE_URLS = [
   './js/utils/CardRenderManager.js',
   './js/utils/CardSourceManager.js',
   './js/utils/CardTilt.js',
+  './js/utils/CardBackdrop.js',
   './js/utils/Clipboard.js',
   './js/utils/CompactNumber.js',
   './js/utils/Percent.js',
@@ -327,6 +328,7 @@ const PRECACHE_URLS = [
   './assets/img/social.svg',
   './developpers.json',
   './settings/cardsets.json',
+  './settings/themes.json',
   './settings/changelog.json',
   './settings/colors.json',
   './settings/i18n/fr.json',

@@ -69,6 +69,19 @@ export const CONFIG_PATH = 'settings/config.json';
 export const CARDSETS_PATH = 'settings/cardsets.json';
 
 /**
+ * Theme catalogue, relative to the application root.
+ *
+ * One entry per theme: its id, its label key, whether it is read as a dark or a light palette, and
+ * the optional condition that unlocks it. It is the source of the list `ThemeManager` applies and
+ * `SettingsView` draws; the `themes` array of `settings/config.json` is only the fallback used when
+ * an older cache still serves a configuration without this file.
+ */
+export const THEMES_PATH = 'settings/themes.json';
+
+/** Unlock condition types `settings/themes.json` may ask for. */
+export const THEME_UNLOCK_TYPES = Object.freeze(['openBoosters']);
+
+/**
  * Release notes of the game, relative to the application root.
  *
  * One entry per published version, written in release order, each carrying notes translated per
@@ -117,6 +130,12 @@ export class ConfigLoader {
     this.cachedChangelog = null;
     /** @type {Promise<Array<object>>|null} In-flight request of the release notes. */
     this.pendingChangelog = null;
+    /** @type {Array<object>|null} Theme catalogue (`themes.json`). */
+    this.cachedThemes = null;
+    /** @type {string|null} Theme id `themes.json` declares as the default one. */
+    this.cachedThemeDefault = null;
+    /** @type {Promise<Array<object>>|null} In-flight request of the theme catalogue. */
+    this.pendingThemes = null;
     /** @type {Array<object>|null} Card render presets (`cardrender.json`). */
     this.cachedCardRenderModes = null;
     /** @type {Promise<Array<object>>|null} In-flight request of those presets. */
@@ -1643,16 +1662,141 @@ export class ConfigLoader {
   }
 
   /**
-   * Available themes with their i18n label keys.
+   * Theme catalogue (`settings/themes.json`), cached for the page.
    *
-   * @returns {Promise<Array<{id: string, labelKey: string}>>} Theme descriptors.
+   * The file is optional as far as keeping the game alive goes: when it cannot be read, the
+   * `themes` array of `settings/config.json` is used instead, without unlock condition and with the
+   * scheme of the historical blocks. A theme without an id is dropped, a duplicate keeps its first
+   * declaration, and an `unlock` block that this class does not understand is dropped (the theme
+   * then stays available) rather than trusted.
+   *
+   * @param {object} [options] - Load options.
+   * @param {boolean} [options.force=false] - Re-read the file even when a cached copy exists.
+   * @returns {Promise<Array<{id: string, labelKey: string, scheme: 'dark'|'light',
+   *   unlock: {type: string, setId: string, count: number}|null}>>} Theme descriptors.
    * @throws {Error} See `load()`.
    */
+  async loadThemes({ force = false } = {}) {
+    if (this.cachedThemes && !force) return this.cachedThemes;
+    if (this.pendingThemes && !force) return this.pendingThemes;
+
+    this.pendingThemes = this.fetchThemes();
+    try {
+      return await this.pendingThemes;
+    } catch (error) {
+      this.pendingThemes = null;
+      throw error;
+    }
+  }
+
+  /**
+   * Performs the fetch, parse and validate steps of `loadThemes()`.
+   *
+   * @returns {Promise<Array<object>>} The validated theme descriptors.
+   * @throws {Error} When the file is missing, unreadable or not valid JSON.
+   */
+  async fetchThemes() {
+    const response = await fetch(THEMES_PATH, { cache: 'no-store' }).catch((error) => {
+      throw new Error(`Unable to fetch "${THEMES_PATH}" (network error).`, { cause: error });
+    });
+    if (!response.ok) {
+      throw new Error(`Unable to fetch "${THEMES_PATH}" (HTTP ${response.status}).`);
+    }
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      throw new Error(`"${THEMES_PATH}" is not valid JSON.`, { cause: error });
+    }
+
+    const themes = ConfigLoader.normalizeThemes(payload);
+    if (themes.length === 0) {
+      throw new Error(`"${THEMES_PATH}" must declare at least one theme.`);
+    }
+    const declared = typeof payload.default === 'string' ? payload.default.trim().toLowerCase() : '';
+    this.cachedThemeDefault = themes.some((entry) => entry.id === declared) ? declared : null;
+    this.cachedThemes = themes;
+    this.pendingThemes = null;
+    return themes;
+  }
+
+  /**
+   * Validates a raw `themes.json` payload.
+   *
+   * Kept static so a caller that already holds the parsed file (or a test) can normalize it without
+   * fetching anything.
+   *
+   * @param {unknown} payload - Parsed JSON payload.
+   * @returns {Array<{id: string, labelKey: string, scheme: 'dark'|'light', unlock: object|null}>}
+   *   The descriptors, in declaration order.
+   */
+  static normalizeThemes(payload) {
+    const list = Array.isArray(payload?.themes) ? payload.themes : [];
+    const themes = [];
+    const seen = new Set();
+
+    list.forEach((entry) => {
+      const id = typeof entry?.id === 'string' ? entry.id.trim().toLowerCase() : '';
+      if (id === '' || seen.has(id)) return;
+      seen.add(id);
+
+      const unlock = ConfigLoader.normalizeThemeUnlock(entry.unlock);
+      themes.push({
+        id,
+        labelKey:
+          typeof entry.labelKey === 'string' && entry.labelKey.trim() !== ''
+            ? entry.labelKey.trim()
+            : `settings.theme.${id}`,
+        scheme: entry.scheme === 'light' ? 'light' : 'dark',
+        unlock,
+      });
+    });
+
+    return themes;
+  }
+
+  /**
+   * Validates the `unlock` block of a theme entry.
+   *
+   * @param {unknown} raw - Raw `unlock` value.
+   * @returns {{type: string, setId: string, count: number}|null} The condition, or null when the
+   *   block is absent or incomplete (an unreadable condition would otherwise lock a theme forever).
+   */
+  static normalizeThemeUnlock(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const type = typeof raw.type === 'string' ? raw.type.trim() : '';
+    if (!THEME_UNLOCK_TYPES.includes(type)) return null;
+    const setId = typeof raw.setId === 'string' ? raw.setId.trim() : '';
+    const count = Math.trunc(Number(raw.count));
+    if (setId === '' || !Number.isFinite(count) || count <= 0) return null;
+    return { type, setId, count };
+  }
+
+  /**
+   * Available themes with their labels, their scheme and their unlock condition.
+   *
+   * Reads `settings/themes.json`; when it cannot be read, falls back to the `themes` array of
+   * `settings/config.json`, which never carries a condition. The returned descriptors are the ones
+   * `ThemeManager` and `SettingsView` share, so a picker can never offer a theme the app cannot
+   * apply.
+   *
+   * @returns {Promise<Array<{id: string, labelKey: string, scheme: 'dark'|'light',
+   *   unlock: object|null}>>} Theme descriptors.
+   * @throws {Error} When neither file can be read.
+   */
   async getThemeOptions() {
+    try {
+      return await this.loadThemes();
+    } catch (error) {
+      console.warn('[ConfigLoader] The theme catalogue could not be read, using config.json.', error);
+    }
+
     const config = await this.getConfig();
     return config.themes.map((entry) => ({
       id: entry.id,
       labelKey: entry.labelKey || `settings.theme.${entry.id}`,
+      scheme: entry.scheme === 'light' ? 'light' : 'dark',
+      unlock: ConfigLoader.normalizeThemeUnlock(entry.unlock),
     }));
   }
 
@@ -1675,8 +1819,13 @@ export class ConfigLoader {
    * @throws {Error} See `load()`.
    */
   async getDefaultTheme() {
+    const themes = await this.getThemeOptions().catch(() => []);
+    const ids = themes.map((entry) => entry.id);
+    if (this.cachedThemeDefault && ids.includes(this.cachedThemeDefault)) {
+      return this.cachedThemeDefault;
+    }
+    // A cache that predates `themes.json` still names its default in `config.json`.
     const config = await this.getConfig();
-    const ids = config.themes.map((entry) => entry.id);
     return ids.includes(config.defaultTheme) ? config.defaultTheme : ids[0];
   }
 

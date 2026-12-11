@@ -153,6 +153,15 @@ export const DEFAULT_COLOR_CATALOG = Object.freeze([
     usernamePrice: 300,
     borderPrice: 800,
   }),
+  Object.freeze({
+    id: 'nether',
+    name: Object.freeze({ fr: 'Nether', en: 'Nether' }),
+    hex: Object.freeze(['#ffd166', '#ff7a3d', '#b32208']),
+    direction: 135,
+    titlePrice: 300,
+    usernamePrice: 300,
+    borderPrice: 800,
+  }),
 ]);
 
 /** Pattern of a colour id accepted from a save or from the catalogue. */

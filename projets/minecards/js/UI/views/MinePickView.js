@@ -53,6 +53,7 @@ import CardComponent, { applyCardGlow } from '../components/CardComponent.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import animationManager from '../../utils/AnimationManager.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
+import { setCardBackdrop } from '../../utils/CardBackdrop.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
 import { safeSocialAssetPath } from '../../business/SocialManager.js';
 import View from './View.js';
@@ -1131,6 +1132,9 @@ export class MinePickView extends View {
     if (kept?.flip()) {
       // The kept card gets the full sting of its rarity: it is the one that joins the collection.
       soundManager.playCardReveal(result.card.rarity);
+      // A mythic or a unique one colours the whole screen (`js/utils/CardBackdrop.js`). The four
+      // cards turned over around it do not: the room belongs to the card the player leaves with.
+      setCardBackdrop(result.card);
     }
     this.announceResult(result);
     this.revealOtherCards(cardIndex);
@@ -1356,6 +1360,7 @@ export class MinePickView extends View {
     this.keptIndex = null;
     this.isPicking = false;
     this.canPick = false;
+    setCardBackdrop(null);
   }
 
   /**

@@ -1,5 +1,5 @@
 {
-  "env": "prod",
+  "env": "test",
   "languages": [
     { "code": "fr", "label": "Français" },
     { "code": "en", "label": "English" }
@@ -11,12 +11,15 @@
   ],
   "defaultCardLang": "en",
 
+  "_themesComment": "The theme catalogue now lives in `settings/themes.json` (id, label, dark/light scheme, unlock condition). This list is only the fallback used when that file cannot be read: keep the same ids, no condition.",
   "themes": [
-    { "id": "dark", "labelKey": "settings.theme.dark" },
-    { "id": "light", "labelKey": "settings.theme.light" },
-    { "id": "classic", "labelKey": "settings.theme.classic" },
-    { "id": "day", "labelKey": "settings.theme.day" },
-    { "id": "night", "labelKey": "settings.theme.night" }
+    { "id": "dark", "labelKey": "settings.theme.dark", "scheme": "dark" },
+    { "id": "light", "labelKey": "settings.theme.light", "scheme": "light" },
+    { "id": "classic", "labelKey": "settings.theme.classic", "scheme": "light" },
+    { "id": "day", "labelKey": "settings.theme.day", "scheme": "light" },
+    { "id": "night", "labelKey": "settings.theme.night", "scheme": "dark" },
+    { "id": "nether", "labelKey": "settings.theme.nether", "scheme": "dark" },
+    { "id": "end", "labelKey": "settings.theme.end", "scheme": "dark" }
   ],
   "defaultTheme": "dark",
 
@@ -410,7 +413,7 @@
   },
 
   "shop": {
-    "_comment": "Wandering Trader (the trading screen of the Mine, `js/business/TraderManager.js`). Four kinds of offers. THE WEEKLY SHOP is drawn from a seed built on the date of the MONDAY of the current week and nothing else - no account, no device: every player sees the same cards at the same price, and the shop rerolls by itself every Monday at 00:00 UTC ('seedSalt' changes the draw for everyone, and rebuilds the CURRENT week). 'offers' is its composition (rarity -> how many cards, pooled from every loaded extension, never twice the same card). A card is paid in exactly three kinds of mined resource, and 'rarityValues' (what a card of that rarity is worth) and 'itemsValues' (what one unit of a resource is worth) are read in the same unit, so the price of a card is always worth its rarity to the unit - a name in 'itemsValues' that matches no reward of 'settings/mining.json' can never be asked for. 'allItemsUniques' decides whether an offer can be bought again once it was bought: true, it is exhausted until the next reroll; false, the shop sells it as long as the player has the resources. THE PINNED OFFERS are hand-written in 'pinnedPath' (card, price, days it is sold in and stock, see the file itself): they are never random and always open the shop. THE DAILY TRADES are 'tradesPerDay' resource-for-resource swaps drawn from the UTC DAY alone (same trades for everyone, new ones at midnight UTC): the dearest side counts 1 unit and the cheapest one as many units as 'itemsValues' asks for (1 Ultima against 2 Void Dust), so a trade is always worth the same on both sides and can be taken in either direction, once per day. A pair whose values are not a multiple of one another (Glowstone Dust at 20 against Void Dust at 50) has no such exchange and is never drawn. THE DAILY SPARKS OFFER ('dailySparkOffer') draws one resource and a quantity whose total value never exceeds 'maxResourceValue'; it is sold once a day for 'priceMultiplier' times that value, in Sparks. Both numbers are read on every render, so the economy is tuned here.",
+    "_comment": "Wandering Trader (the trading screen of the Mine, `js/business/TraderManager.js`). Four kinds of offers. THE WEEKLY SHOP is drawn from a seed built on the date of the MONDAY of the current week and nothing else - no account, no device: every player sees the same cards at the same price, and the shop rerolls by itself every Monday at 00:00 UTC ('seedSalt' changes the draw for everyone, and rebuilds the CURRENT week). 'offers' is its composition (rarity -> how many cards, pooled from every loaded extension, never twice the same card). A card is paid in exactly three kinds of mined resource, and 'rarityValues' (what a card of that rarity is worth) and 'itemsValues' (what one unit of a resource is worth) are read in the same unit, so the price of a card is always worth its rarity to the unit - a name in 'itemsValues' that matches no reward of 'settings/mining.json' can never be asked for. 'allItemsUniques' decides whether an offer can be bought again once it was bought: true, it is exhausted for good (the card is remembered in 'user_state.traderBought', so neither a reroll nor a pinned offer rewritten under another OfferID ever sells it again); false, the shop sells it as long as the player has the resources. THE PINNED OFFERS are hand-written in 'pinnedPath' (card, price, days it is sold in and stock, see the file itself): they are never random and always open the shop. THE DAILY TRADES are 'tradesPerDay' resource-for-resource swaps drawn from the UTC DAY alone (same trades for everyone, new ones at midnight UTC): the dearest side counts 1 unit and the cheapest one as many units as 'itemsValues' asks for (1 Ultima against 2 Void Dust), so a trade is always worth the same on both sides and can be taken in either direction, once per day. A pair whose values are not a multiple of one another (Glowstone Dust at 20 against Void Dust at 50) has no such exchange and is never drawn. THE DAILY SPARKS OFFER ('dailySparkOffer') draws one resource and a quantity whose total value never exceeds 'maxResourceValue'; it is sold once a day for 'priceMultiplier' times that value, in Sparks. Both numbers are read on every render, so the economy is tuned here.",
     "seedSalt": "minecards-trader-v1",
     "allItemsUniques": true,
     "tradesPerDay": 3,

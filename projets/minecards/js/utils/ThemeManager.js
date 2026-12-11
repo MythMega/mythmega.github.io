@@ -9,8 +9,9 @@
  * is already dark. The attribute is duplicated on `<html>` and `<body>`: the inline script
  * runs while `<body>` does not exist yet and must already be able to pick a theme.
  *
- * The available themes come from `settings/config.json` (`themes`), so adding a theme only
- * requires a new CSS block and a new `config.json` entry.
+ * The available themes come from `settings/themes.json`, which also says whether a theme is read as
+ * a dark or a light palette and which condition unlocks it, so adding a theme only requires a new
+ * CSS block and a new entry in that file.
  *
  * The preference is mirrored into `localStorage` (`mc_theme`) for the pre-render script; the
  * authoritative value lives in `user_state["settings"].theme` (written by the caller).
@@ -18,6 +19,10 @@
 
 import { configLoader } from './ConfigLoader.js';
 import eventBus, { EVENTS } from './EventBus.js';
+import { storageRepository } from '../models/StorageRepository.js';
+
+/** `user_state` key holding the statistics the unlock conditions are read from. */
+const STATS_KEY = 'stats';
 
 /** `localStorage` key mirrored before the first paint (namespaced to avoid cross-project clashes). */
 export const THEME_STORAGE_KEY = 'mc_theme';
@@ -34,16 +39,47 @@ const THEME_COLORS = {
   classic: '#efe3c8',
   day: '#7fc0ea',
   night: '#050b1c',
+  nether: '#1b0507',
+  end: '#0b0620',
 };
 
-/** Themes that draw the decorative layer (clouds or stars) behind the application. */
-const DECORATED_THEMES = new Set(['day', 'night']);
+/**
+ * Scheme of a theme that `settings/themes.json` does not describe (older cache, or a theme added to
+ * the CSS alone): the palettes shipped before the catalogue existed.
+ */
+const THEME_SCHEMES = {
+  dark: 'dark',
+  light: 'light',
+  classic: 'light',
+  day: 'light',
+  night: 'dark',
+  nether: 'dark',
+  end: 'dark',
+};
+
+/** Themes that draw the decorative layer (clouds, stars or the End galaxy) behind the application. */
+const DECORATED_THEMES = new Set(['day', 'night', 'end']);
 
 /** Number of clouds of the day theme. */
 const CLOUD_COUNT = 14;
 
 /** Number of stars of the night theme. */
 const STAR_COUNT = 220;
+
+/** Number of stars scattered around the galaxy of the End theme. */
+const GALAXY_STAR_COUNT = 160;
+
+/** Number of spiral arms of the End galaxy. */
+const GALAXY_ARMS = 3;
+
+/** SVG namespace of the galaxy drawn by `renderGalaxy()`. */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Radius of the drawn galaxy, in the 1000-unit viewBox of its SVG. */
+const GALAXY_RADIUS = 470;
+
+/** Radius of the black hole at its centre, in the same units. */
+const GALAXY_CORE_RADIUS = 52;
 
 /**
  * Reads the mirrored theme from `localStorage`.
@@ -90,8 +126,10 @@ export class ThemeManager {
   constructor() {
     /** @type {string|null} Currently applied theme id. */
     this.theme = null;
-    /** @type {string[]} Theme ids declared in `config.json`. */
+    /** @type {string[]} Theme ids declared in `themes.json`. */
     this.availableThemes = [];
+    /** @type {Array<object>} Full descriptors of those themes (label, scheme, unlock). */
+    this.themeOptions = [];
     /** @type {string|null} Fallback theme id. */
     this.defaultTheme = null;
   }
@@ -119,6 +157,7 @@ export class ThemeManager {
    */
   async loadAvailableThemes() {
     const options = await configLoader.getThemeOptions();
+    this.themeOptions = options;
     this.availableThemes = options.map((option) => option.id);
     this.defaultTheme = await configLoader.getDefaultTheme();
     return options;
@@ -149,6 +188,15 @@ export class ThemeManager {
     if (document.body) {
       document.body.dataset.theme = requested;
     }
+
+    // The palette block paints the surfaces; the scheme paints the icons that sit on them (white
+    // glyphs on a dark theme, black ones on a light theme). `css/themes.css` reads it, so a theme
+    // added to `themes.json` alone still gets the right ink.
+    const scheme = this.getScheme(requested);
+    document.documentElement.dataset.scheme = scheme;
+    if (document.body) {
+      document.body.dataset.scheme = scheme;
+    }
     if (mirror) writeMirroredTheme(requested);
     this.renderScenery(requested);
     const themeColor = document.getElementById('meta-theme-color');
@@ -161,11 +209,11 @@ export class ThemeManager {
   }
 
   /**
-   * Fills the decorative layer of the sky themes: clouds for `day`, stars for `night`.
+   * Fills the decorative layer: clouds for `day`, stars for `night`, the galaxy of `end`.
    *
    * The layer is a single fixed element behind the application (`data-theme-scenery` in
    * `index.html`). The other themes own no decoration at all, so the layer is simply emptied: the
-   * palettes of `dark`, `light` and `classic` are untouched.
+   * palettes of `dark`, `light`, `classic` and `nether` are untouched.
    *
    * @param {string} theme - Theme being applied.
    * @returns {void}
@@ -177,9 +225,87 @@ export class ThemeManager {
     if (!DECORATED_THEMES.has(theme)) return;
     if (theme === 'day') {
       this.renderClouds(layer);
-    } else {
+    } else if (theme === 'night') {
       this.renderStars(layer);
+    } else {
+      this.renderGalaxy(layer);
     }
+  }
+
+  /**
+   * Draws the galaxy of the End theme: spiral arms, the stars around them, and the black hole.
+   *
+   * The arms are SVG paths so they can really curve: a conic gradient would draw straight beams,
+   * which read as a starburst and not as a vortex. The whole drawing turns as one group (CSS
+   * animation of `.theme-scenery__galaxy`), so the arms trail around the dark core.
+   *
+   * @param {HTMLElement} layer - Decorative layer.
+   * @returns {void}
+   */
+  renderGalaxy(layer) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'theme-scenery__galaxy');
+    svg.setAttribute('viewBox', '0 0 1000 1000');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+
+    for (let arm = 0; arm < GALAXY_ARMS; arm += 1) {
+      this.appendGalaxyArm(svg, arm, false);
+      this.appendGalaxyArm(svg, arm, true);
+    }
+
+    // The black hole: an opaque core, then the thin ring of light it bends around itself.
+    const halo = document.createElementNS(SVG_NS, 'circle');
+    halo.setAttribute('class', 'theme-scenery__core-halo');
+    halo.setAttribute('cx', '500');
+    halo.setAttribute('cy', '500');
+    halo.setAttribute('r', String(GALAXY_CORE_RADIUS + 6));
+    svg.appendChild(halo);
+
+    const core = document.createElementNS(SVG_NS, 'circle');
+    core.setAttribute('class', 'theme-scenery__core');
+    core.setAttribute('cx', '500');
+    core.setAttribute('cy', '500');
+    core.setAttribute('r', String(GALAXY_CORE_RADIUS));
+    svg.appendChild(core);
+
+    layer.appendChild(svg);
+    this.renderStars(layer, GALAXY_STAR_COUNT);
+  }
+
+  /**
+   * Adds one spiral arm to the galaxy.
+   *
+   * The arm is a polyline of the archimedean spiral `r = r0 + k * angle`, which is the shape that
+   * reads as a trail of stars around a core. The inner pass is brighter and thinner: it is the
+   * part of the arm closest to the black hole, where the light is compressed.
+   *
+   * @param {SVGElement} svg - Drawing receiving the path.
+   * @param {number} arm - Index of the arm.
+   * @param {boolean} inner - True for the bright inner pass.
+   * @returns {void}
+   */
+  appendGalaxyArm(svg, arm, inner) {
+    const steps = 96;
+    const turns = inner ? 1.1 : 1.4;
+    const start = (arm / GALAXY_ARMS) * Math.PI * 2;
+    const r0 = inner ? GALAXY_CORE_RADIUS + 6 : GALAXY_CORE_RADIUS + 22;
+    const r1 = inner ? GALAXY_CORE_RADIUS + 250 : GALAXY_RADIUS;
+    const points = [];
+    for (let index = 0; index <= steps; index += 1) {
+      const t = index / steps;
+      const angle = start + t * turns * Math.PI * 2;
+      const radius = r0 + t * (r1 - r0);
+      points.push(
+        `${(500 + Math.cos(angle) * radius).toFixed(1)} ${(500 + Math.sin(angle) * radius).toFixed(1)}`
+      );
+    }
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', `M${points.join(' L')}`);
+    path.setAttribute('class', inner
+      ? 'theme-scenery__arm theme-scenery__arm--inner'
+      : 'theme-scenery__arm');
+    svg.appendChild(path);
   }
 
   /**
@@ -205,13 +331,14 @@ export class ThemeManager {
   }
 
   /**
-   * Scatters the stars of the night sky, with their own size, glow and twinkle.
+   * Scatters the stars of the night sky (and of the galaxy), with their size, glow and twinkle.
    *
    * @param {HTMLElement} layer - Decorative layer.
+   * @param {number} [count=STAR_COUNT] - Number of stars to draw.
    * @returns {void}
    */
-  renderStars(layer) {
-    for (let index = 0; index < STAR_COUNT; index += 1) {
+  renderStars(layer, count = STAR_COUNT) {
+    for (let index = 0; index < count; index += 1) {
       const star = document.createElement('span');
       star.className = 'theme-scenery__star';
       const roll = Math.random();
@@ -276,11 +403,107 @@ export class ThemeManager {
   /**
    * Themes with their i18n label keys, for theme pickers.
    *
-   * @returns {Promise<Array<{id: string, labelKey: string}>>} Theme descriptors.
-   * @throws {Error} When `config.json` cannot be loaded.
+   * @returns {Promise<Array<{id: string, labelKey: string, scheme: string,
+   *   unlock: object|null}>>} Theme descriptors.
+   * @throws {Error} When the catalogue cannot be loaded.
    */
   async getThemeOptions() {
     return configLoader.getThemeOptions();
+  }
+
+  /**
+   * Scheme of a theme: which ink its icons are drawn in.
+   *
+   * Read from the descriptor of `settings/themes.json`, then from the shipped map, so a theme that
+   * the catalogue does not describe is still painted in one of the two inks.
+   *
+   * @param {string} theme - Theme id.
+   * @returns {'dark'|'light'} The scheme.
+   */
+  getScheme(theme) {
+    const option = this.themeOptions.find((entry) => entry.id === theme);
+    if (option) return option.scheme === 'light' ? 'light' : 'dark';
+    return THEME_SCHEMES[theme] === 'light' ? 'light' : 'dark';
+  }
+
+  /**
+   * Number of boosters the account opened, per extension.
+   *
+   * Read from `stats.boostersOpenedBySet`, the counter `BoosterManager` writes with every pack. A
+   * save that cannot be read answers zero, which can only keep a theme locked, never unlock it by
+   * accident.
+   *
+   * @returns {Promise<{bySet: Record<string, number>, total: number}>} The counts.
+   */
+  async readBoosterCounts() {
+    try {
+      const stats = await storageRepository.getUserState(STATS_KEY);
+      const bySet = {};
+      if (stats && typeof stats.boostersOpenedBySet === 'object' && stats.boostersOpenedBySet) {
+        Object.entries(stats.boostersOpenedBySet).forEach(([setId, count]) => {
+          if (typeof setId === 'string' && setId !== '' && Number.isFinite(count) && count >= 0) {
+            bySet[setId] = Math.trunc(count);
+          }
+        });
+      }
+      const total = Number.isInteger(stats?.boostersOpened) && stats.boostersOpened > 0
+        ? stats.boostersOpened
+        : 0;
+      return { bySet, total };
+    } catch (error) {
+      console.warn('[ThemeManager] The statistics could not be read, no theme is unlocked.', error);
+      return { bySet: {}, total: 0 };
+    }
+  }
+
+  /**
+   * Tells whether a theme may be applied right now.
+   *
+   * Used by the boot: a stored preference, or a hand-edited `localStorage` mirror, must not open a
+   * theme whose `unlock` condition is not reached.
+   *
+   * @param {string} theme - Theme id.
+   * @returns {Promise<boolean>} True when the theme is declared and unlocked.
+   */
+  async isThemeAllowed(theme) {
+    if (!this.isAvailableTheme(theme)) return false;
+    const choices = await this.getThemeChoices();
+    const choice = choices.find((entry) => entry.id === theme);
+    return choice ? choice.unlocked : false;
+  }
+
+  /**
+   * Tells whether an unlock condition is satisfied.
+   *
+   * @param {{type: string, setId: string, count: number}|null} unlock - Condition of the theme.
+   * @param {{bySet: Record<string, number>, total: number}} counts - Counts of `readBoosterCounts()`.
+   * @returns {boolean} True when the theme may be chosen.
+   */
+  static isUnlocked(unlock, counts) {
+    if (!unlock) return true;
+    if (unlock.type !== 'openBoosters') return true;
+    const opened = counts?.bySet?.[unlock.setId] ?? 0;
+    return opened >= unlock.count;
+  }
+
+  /**
+   * Themes ready for a picker: each one with its state and its progress toward its condition.
+   *
+   * @returns {Promise<Array<{id: string, labelKey: string, scheme: string, unlock: object|null,
+   *   unlocked: boolean, opened: number, required: number}>>} The choices.
+   */
+  async getThemeChoices() {
+    const options = await this.getThemeOptions();
+    const counts = await this.readBoosterCounts();
+    return options.map((option) => {
+      const opened = option.unlock ? counts.bySet[option.unlock.setId] ?? 0 : 0;
+      return {
+        ...option,
+        unlocked: ThemeManager.isUnlocked(option.unlock, counts),
+        opened,
+        required: option.unlock ? option.unlock.count : 0,
+      };
+    });
   }
 }
 

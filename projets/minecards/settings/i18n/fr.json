@@ -1037,6 +1037,9 @@
   "settings.theme.classic": "Classic",
   "settings.theme.day": "Ciel",
   "settings.theme.night": "Nuit",
+  "settings.theme.nether": "Nether",
+  "settings.theme.end": "End",
+  "settings.theme.locked": "Ouvre {count} boosters {set} pour débloquer ce thème ({opened}/{count}).",
 
   "settings.animation.title": "Animations",
   "settings.animation.normal": "Normal",
@@ -1865,6 +1868,7 @@
 
   "menu.label": "Menu",
   "menu.title": "MineCards - Menu",
+  "menu.title.test": "MineCards - TEST",
   "menu.open": "Ouvrir le menu",
   "nav.social": "Social",
   "nav.recap": "Block Recap {year}",
@@ -1970,9 +1974,11 @@
   "social.rename.label": "Nouveau pseudo",
   "social.rename.reason.taken": "Ce pseudo est déjà pris par un autre joueur. Choisissez-en un autre pour envoyer votre carte.",
   "social.rename.reason.reserved": "Ce pseudo est réservé. Choisissez-en un autre pour envoyer votre carte.",
+  "social.rename.reason.short": "Votre pseudo fait moins de 3 caractères. Choisissez-en un plus long pour envoyer votre carte.",
   "social.rename.required": "Choisissez un pseudo avant de réessayer.",
   "social.rename.reserved": "Ce pseudo est réservé, veuillez mettre un autre pseudo.",
   "social.rename.taken": "Ce pseudo est déjà pris, veuillez mettre un autre pseudo.",
+  "social.rename.tooShort": "Le pseudo fait au moins 3 caractères.",
   "social.rename.failed": "Le pseudo n'a pas pu être enregistré.",
   "social.rename.retry": "Réessayer",
 
@@ -2170,6 +2176,7 @@
   "social.error.accountUnavailable": "Votre compte est indisponible en ligne. Republiez votre carte de dresseur pour le réactiver.",
   "social.error.usernameTaken": "Ce pseudo est déjà pris : choisissez-en un autre avant de publier.",
   "social.error.reservedUsername": "Ce pseudo est réservé : choisissez-en un autre avant de publier.",
+  "social.error.usernameTooShort": "Votre pseudo fait moins de 3 caractères : choisissez-en un plus long avant de publier.",
   "social.error.authMissing": "Votre carte existe en ligne, mais son code secret est absent de ce navigateur.",
   "social.error.authRejected": "Le serveur refuse le code secret de ce compte.",
   "social.error.invalidAuthCode": "Le code secret doit contenir exactement 16 lettres ou chiffres.",

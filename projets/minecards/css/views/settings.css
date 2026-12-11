@@ -63,6 +63,22 @@
   border-radius: var(--radius-sm);
 }
 
+/* A theme that is still locked (`unlock` of `settings/themes.json`) keeps its name and shows how
+   far the player is: the badge is part of the label, so the count is never a hover-only hint on a
+   phone. The button stays in the row instead of disappearing, which is what makes the condition
+   itself readable. */
+.settings__choices .lang-switch__option.is-locked {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.theme-option__lock {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
 .settings__actions {
   display: flex;
   flex-wrap: wrap;

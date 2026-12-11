@@ -6,7 +6,10 @@
    Every theme declares the exact same variable set, so `css/base.css` and the view
    stylesheets never contain a hard-coded color. Adding a theme means:
      1. adding a block below (and, when needed, the `color-scheme` hint);
-     2. declaring it in `settings/config.json` under `themes`.
+     2. declaring it in `settings/themes.json` (id, label, dark or light scheme, unlock condition).
+
+   The icon ink of a theme is decided by its SCHEME (`data-scheme`, see the end of this file), not
+   by its id: it is the one thing the JSON has to say about the glyphs.
 
    Dark is the default: it is declared on `:root` so the very first paint (before the inline
    bootstrap script of `index.html`) is already dark and no flash occurs.
@@ -258,6 +261,212 @@ body[data-theme="night"] {
   background: linear-gradient(to top, #0d2350 0%, #050b1c 55%, #000000 100%) fixed;
 }
 
+/* Nether.
+
+   The crimson rock of the Nether: a dark scarlet palette, lit from below by a lake of lava. The
+   palette stays dark (white text, inverted glyphs) because nothing in the Nether is pale except
+   the lava, which is the point. */
+body[data-theme="nether"],
+:root[data-theme="nether"] body {
+  color-scheme: dark;
+
+  --icon-filter: invert(1);
+
+  --icon-variant: dark;
+  --icon-ink: #ffffff;
+
+  --color-bg: #1b0507;
+  --color-bg-elevated: #240708;
+  --color-surface: #2a0b0c;
+  --color-surface-alt: #35100f;
+  --color-border: #4d1c16;
+  --color-text: #ffdfd6;
+  --color-text-muted: #cb948a;
+  --color-accent: #ff7a3d;
+  --color-accent-hover: #ff9a63;
+  --color-accent-contrast: #1b0507;
+  --color-success: #7ee081;
+  --color-error: #ff6272;
+  --color-warning: #ffc857;
+  --color-title: #ffd166;
+
+  --glow-accent: 0 0 12px rgba(255, 122, 61, 0.5);
+  --glow-rarity-4: 0 0 14px rgba(255, 170, 90, 0.55);
+  --glow-rarity-5: 0 0 18px rgba(255, 200, 90, 0.65);
+  --glow-rarity-6: 0 0 20px rgba(194, 87, 0, 0.72);
+
+  --shine: rgba(255, 236, 220, 0.85);
+  --shine-soft: rgba(255, 236, 220, 0.22);
+  --foil-mid: rgba(255, 236, 220, 0.5);
+  --foil-faint: rgba(255, 236, 220, 0.13);
+  --foil-shade: rgba(0, 0, 0, 0.4);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --overlay: rgba(12, 2, 3, 0.76);
+}
+
+body[data-theme="nether"] {
+  background: linear-gradient(180deg, #070102 0%, #150306 45%, #260807 100%) fixed;
+}
+
+/* The lava: one rectangle along the bottom edge of the screen, behind the application. It is taller
+   than the bottom bar so its bright line and its glow stay visible above it, and it sits at
+   `z-index: 0`, under the content that the `.app-main` rule below lifts one step up. Two radial
+   pools over a vertical gradient read as molten rock; the inner line is the crust, the outer shadow
+   is the light it throws on the rock behind. */
+body[data-theme="nether"]::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 0;
+  height: clamp(110px, 18vh, 180px);
+  pointer-events: none;
+  background-image:
+    radial-gradient(45% 140% at 15% 100%, rgba(255, 224, 130, 0.9), rgba(255, 145, 40, 0.5) 45%, transparent 75%),
+    radial-gradient(55% 160% at 78% 100%, rgba(255, 190, 70, 0.7), rgba(226, 70, 20, 0.45) 50%, transparent 80%),
+    linear-gradient(0deg, #ff7a1a 0%, #e2431a 38%, #8f1408 70%, rgba(60, 10, 6, 0) 100%);
+  box-shadow: 0 -14px 60px rgba(255, 96, 24, 0.45), inset 0 2px 0 rgba(255, 214, 120, 0.5);
+  /* A slow breath of the glow and of the molten pools: one element, opacity and brightness only, so
+     the animation never triggers a reflow. */
+  animation: theme-nether-breathe 12s ease-in-out infinite alternate;
+  will-change: opacity, filter;
+}
+
+@keyframes theme-nether-breathe {
+  from {
+    opacity: 0.88;
+    filter: brightness(0.94) saturate(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.08) saturate(1.1);
+  }
+}
+
+/* End.
+
+   The purple void of the End: a near-black violet palette, a galaxy of cold glow, and the black
+   hole the dimension is named after, drawn behind the application. The palette stays dark (white
+   text, inverted glyphs): nothing in the End is pale except the galaxy itself. */
+body[data-theme="end"],
+:root[data-theme="end"] body {
+  color-scheme: dark;
+
+  --icon-filter: invert(1);
+
+  --icon-variant: dark;
+  --icon-ink: #ffffff;
+
+  --color-bg: #0b0620;
+  --color-bg-elevated: #130a2b;
+  --color-surface: #1a1036;
+  --color-surface-alt: #241645;
+  --color-border: #3d2a66;
+  --color-text: #f1e9ff;
+  --color-text-muted: #b3a0d8;
+  --color-accent: #b388ff;
+  --color-accent-hover: #cbb0ff;
+  --color-accent-contrast: #12082a;
+  --color-success: #6ee7a8;
+  --color-error: #ff6b8b;
+  --color-warning: #ffd166;
+  --color-title: #e9d5ff;
+
+  --glow-accent: 0 0 12px rgba(179, 136, 255, 0.5);
+  --glow-rarity-4: 0 0 14px rgba(160, 130, 255, 0.55);
+  --glow-rarity-5: 0 0 18px rgba(230, 190, 255, 0.65);
+  --glow-rarity-6: 0 0 20px rgba(194, 87, 0, 0.72);
+
+  --shine: rgba(240, 230, 255, 0.85);
+  --shine-soft: rgba(240, 230, 255, 0.22);
+  --foil-mid: rgba(240, 230, 255, 0.5);
+  --foil-faint: rgba(240, 230, 255, 0.13);
+  --foil-shade: rgba(0, 0, 0, 0.4);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --overlay: rgba(4, 1, 12, 0.78);
+}
+
+body[data-theme="end"] {
+  background: radial-gradient(120% 90% at 50% 42%, #241046 0%, #120829 45%, #05010d 100%) fixed;
+}
+
+/* The galaxy and the black hole.
+
+   `ThemeManager.renderGalaxy()` draws them in the decorative layer (`data-theme-scenery` of
+   index.html): three spiral arms as SVG paths, the stars of the galaxy, and the black hole in the
+   middle. The arms turn very slowly as one group, so they trail around the core instead of
+   standing still; the core is a plain black disc ringed by a violet halo, so the centre of the
+   screen stays dark and the interface above it stays readable. */
+.theme-scenery__galaxy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(190vmin, 1500px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: theme-end-spin 240s linear infinite;
+  will-change: transform;
+}
+
+.theme-scenery__arm {
+  fill: none;
+  stroke: #9b6cff;
+  stroke-opacity: 0.16;
+  stroke-width: 40;
+  stroke-linecap: round;
+  filter: blur(12px);
+}
+
+.theme-scenery__arm--inner {
+  stroke: #d5bcff;
+  stroke-opacity: 0.3;
+  stroke-width: 14;
+  filter: blur(5px);
+}
+
+.theme-scenery__core {
+  fill: #000;
+}
+
+.theme-scenery__core-halo {
+  fill: none;
+  stroke: rgba(168, 120, 255, 0.55);
+  stroke-width: 6;
+  filter: blur(10px);
+}
+
+@keyframes theme-end-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Icon ink, decided by the SCHEME of `settings/themes.json` (`data-scheme` of <html> and <body>).
+
+   The palette blocks above keep their own tokens, so a page that only mirrors the theme id keeps
+   its historical icons; these rules win as soon as the scheme is known, which is what lets a new
+   theme declare 'dark' or 'light' in the JSON alone. The `body` half is needed because a custom
+   property declared on <body> beats the one inherited from <html>. */
+:root[data-scheme="dark"],
+:root[data-scheme="dark"] body {
+  --icon-filter: invert(1);
+  --icon-variant: dark;
+  --icon-ink: #ffffff;
+}
+
+:root[data-scheme="light"],
+:root[data-scheme="light"] body {
+  --icon-filter: none;
+  --icon-variant: light;
+  --icon-ink: #000000;
+}
+
 /* --- Decorative layer of the two sky themes ------------------------------- */
 
 .theme-scenery {
@@ -271,7 +480,9 @@ body[data-theme="night"] {
 /* The application keeps its own stacking context above the sky. The header and the bottom bar
    already sit at their own z-index; only the main column needed one. */
 body[data-theme="day"] .app-main,
-body[data-theme="night"] .app-main {
+body[data-theme="night"] .app-main,
+body[data-theme="nether"] .app-main,
+body[data-theme="end"] .app-main {
   position: relative;
   z-index: 1;
 }
@@ -342,7 +553,9 @@ body[data-theme="night"] .app-main {
    clouds across the sky, so a paused animation reads as a still picture, not as a pile. */
 @media (prefers-reduced-motion: reduce) {
   .theme-scenery__cloud,
-  .theme-scenery__star {
+  .theme-scenery__star,
+  .theme-scenery__galaxy,
+  body[data-theme="nether"]::after {
     animation-play-state: paused;
   }
 }

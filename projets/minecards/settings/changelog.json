@@ -1682,5 +1682,128 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 21,
+        "Date": "12-12-2026",
+        "Version": "1.1.3",
+        "Titles": {
+            "Fr": "Gold and Goods Update",
+            "En": "Gold and Goods Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "BETA - Fast Trade : possibilité de générer des trades optimisés rapides lançables en un clic.",
+                    "En": "BETA - Fast Trade : ability to generate optmized fast trade, one click launchables."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Trade : carte en retour. Lorsque vous lancez un trade avec quelqu'un, vous pouvez lui spécifier la carte souhaitée en retour. La personne peut accépter et l'échange est instantanément validé, ou vous envoyer une contre proposition, que vous pourrez accepter ou non.",
+                    "En": "Trade: Return Card. When initiating a trade with someone, you can specify the card you want in return. The other person can accept—instantly finalizing the exchange—or send a counter-offer, which you can then choose to accept or decline."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Selection multiple : Possibilité de faire une selection de cartes dans la collection, pour faire une vente groupée ou d'autres actions de groupe de cartes.",
+                    "En": "Multiple selection: Ability to select multiple cards within the collection to perform a bulk sale or other batch actions on the cards."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Thème : nouveau système de thème. Les thèmes Ciel (anciens), Nether (nouveau), End (nouveau) sont désormais à débloquer. 50 Booster d'une extension requis pour débloquer un thème.",
+                    "En": "Themes: New theme system. The Sky (legacy), Nether (new), and End (new) themes can now be unlocked. 50 boosters from a specific expansion are required to unlock a theme."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Marchand itinérand : Mise à jour du trade épinglé.",
+                    "En": "Wandering Trader: Pinned trade update."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Pillager : Ils sont de retour, et cette fois ils demandent des gold nuggets pour les échanger avec quelqu'un d'autre, mais qui ?",
+                    "En": "Pilalger : They're back, and this time they requires Gold Nugets, to trade those with someone, but who ?"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Illager Shop : Ils sont de retour, et cette fois ils demandent des gold nuggets pour les échanger avec quelqu'un d'autre, mais qui ?",
+                    "En": "Illager Shop : They're back, and this time they requires Gold Nugets, to trade those with someone, but who ?"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Illager Quests : De nouvelles quêtes, hebdomadaires, pour obtenir des pépites en or !",
+                    "En": "Illager Quests : New weekly quests, to get Gold Nuggets !"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Daily Quests : De nouvelles quêtes, quotidienne, pour obtenir XP et Sparks !",
+                    "En": "Daily Quests : New daily quests, to get XP and Sparks !"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Background immersif pour les cartes mythiques et unique.",
+                    "En": "Immersive background for mythic and unique cards."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "2 nouvelles vitesse d'autoclick : ultra et gamebreaker. Les deux sont plus rapides que les précédentes.",
+                    "En": "2 new autoclick speed : ultra & gamebreaker. Both faster than previous one."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Prix d'échange incorrect en cas de réduction lié au niveau d'amitié. Maintenant ça affiche le prix de base et le prix réduit",
+                    "En": "Incorrect exchange price when a discount based on friendship level applies. It now displays both the base price and the discounted price."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Le booster affiché à l'ouverture de l'app correspond désormais au dernier ouvert",
+                    "En": "Shown booster at app opening will be the last opened booster."
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ]
     }
 ]

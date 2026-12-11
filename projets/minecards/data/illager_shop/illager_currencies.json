@@ -495,6 +495,14 @@
                 "RewardSparks": 5,
                 "RewardXP": 10
             }
-        ]
+        ],
+        "DailyQuests": {
+            "Enabled": true,
+            "rewards" : {
+                "RewardCurrency": {"min": 0, "max": 0},
+                "RewardSparks": {"min": 1, "max": 3},
+                "RewardXP": {"min": 3, "max": 5}
+            }
+        }
     }
 ]

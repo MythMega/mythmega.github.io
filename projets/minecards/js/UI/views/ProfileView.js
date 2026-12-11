@@ -70,7 +70,7 @@ import wishlistManager, { WISHLIST_MAX } from '../../business/WishlistManager.js
 import renamePseudoDialog from '../components/RenamePseudoDialog.js';
 import accountManager from '../../business/AccountManager.js';
 import socialManager, {
-  SOCIAL_ERROR_CODES,
+  getPseudoRefusalReason,
   getSocialErrorMessageKey,
   isPseudoRefusal,
 } from '../../business/SocialManager.js';
@@ -3547,7 +3547,7 @@ export class ProfileView extends View {
         // once the new pseudo is stored.
         this.setCardFeedback(null);
         void renamePseudoDialog.open({
-          reason: error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN ? 'taken' : 'reserved',
+          reason: getPseudoRefusalReason(error),
           onConfirm: async () => {
             await socialManager.publishOwnCard();
             this.setCardFeedback('social.publish.success', 'info');
@@ -3794,7 +3794,7 @@ export class ProfileView extends View {
       if (isPseudoRefusal(error)) {
         this.setOnlineFeedback(null);
         void renamePseudoDialog.open({
-          reason: error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN ? 'taken' : 'reserved',
+          reason: getPseudoRefusalReason(error),
           onConfirm: async () => {
             await socialManager.publishOwnCard();
             this.setOnlineFeedback('social.publish.success', 'info');

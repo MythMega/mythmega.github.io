@@ -1,0 +1,24 @@
+{
+  "_comment": "Theme catalogue, read by `js/utils/ConfigLoader.js` (`getThemeOptions`) and applied by `js/utils/ThemeManager.js`. One entry per theme, in the order the settings picker shows them. 'id' becomes the `data-theme` attribute and must have a matching palette in `css/themes.css`; 'labelKey' is the translation of the picker button. 'scheme' is how the theme is read: 'dark' draws the interface icons in white (black glyph files are inverted, inline glyphs are white), 'light' draws them in black; it is published as `data-scheme` on <html>/<body> and `css/themes.css` turns it into `--icon-filter`/`--icon-variant`/`--icon-ink`. 'unlock' is optional and hides the theme behind a condition: { 'type': 'openBoosters', 'setId': 'A1', 'count': 50 } asks for that many boosters of that extension (`stats.boostersOpenedBySet` of the account). A theme without 'unlock' is available from the start. 'default' is the theme used when the account has no stored choice, and it MUST name an entry of this list. An entry without an id is ignored, a duplicate keeps its first declaration, and a theme declared here without a CSS palette simply paints the dark palette.",
+  "default": "dark",
+  "themes": [
+    { "id": "dark", "labelKey": "settings.theme.dark", "scheme": "dark" },
+    { "id": "light", "labelKey": "settings.theme.light", "scheme": "light" },
+    { "id": "classic", "labelKey": "settings.theme.classic", "scheme": "light" },
+    {
+      "id": "day",
+      "labelKey": "settings.theme.day",
+      "scheme": "light",
+      "unlock": { "type": "openBoosters", "setId": "A1", "count": 50 }
+    },
+    { "id": "night", "labelKey": "settings.theme.night", "scheme": "dark" },
+    {
+      "id": "nether",
+      "labelKey": "settings.theme.nether",
+      "scheme": "dark",
+      "unlock": { "type": "openBoosters", "setId": "A2", "count": 50 }
+    },
+    { "id": "end", "labelKey": "settings.theme.end", "scheme": "dark",
+      "unlock": { "type": "openBoosters", "setId": "A3", "count": 50 } }
+  ]
+}

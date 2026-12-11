@@ -381,6 +381,18 @@ Dix-neuf clés, toutes définies par `USER_STATE_KEYS` (`js/business/AccountMana
 - La boutique de la semaine, les échanges et l'achat en Sparks sont **déterministes** (graine +
   lundi/jour UTC, sans UUID) : tout le monde voit la même chose.
 
+### 3.13 bis `traderBought`
+
+```json
+{ "SERIE-A1 _ W001_classic": 1 }
+```
+
+- Les **cartes achetées au Marchand**, par clé de collection, dans un enregistrement à part : un
+  stock de 1 vaut **pour toujours**. Ni le reroll du lundi ni une offre épinglée réécrite sous un
+  autre `OfferID` ne revend une carte déjà achetée (`TraderManager.buildOffers()` et `buy()`).
+- Écrit dans la même transaction que la carte et les ressources : un achat ne peut jamais être
+  facturé sans laisser cette trace.
+
 ### 3.14 `binders`
 
 ```json

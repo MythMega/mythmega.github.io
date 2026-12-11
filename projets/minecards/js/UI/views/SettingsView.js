@@ -838,27 +838,45 @@ export class SettingsView extends View {
   }
 
   /**
-   * Renders one button per theme declared in `config.json`.
+   * Renders one button per theme declared in `settings/themes.json`.
    *
    * The visible label comes from the `labelKey` of each theme descriptor, so a new theme only
-   * needs a new translation entry.
+   * needs a new translation entry. A theme whose `unlock` condition is not reached yet is drawn
+   * disabled, with its progress as a badge: the player sees the theme and what still opens it,
+   * instead of a theme that silently appears one day.
    *
    * @returns {Promise<void>} Resolves once the buttons exist.
    * @throws {Error} When the theme list cannot be loaded.
    */
   async renderThemeSelector() {
-    const options = await themeManager.getThemeOptions();
+    const options = await themeManager.getThemeChoices();
     this.themeContainer.textContent = '';
     this.themeButtons.clear();
 
-    options.forEach(({ id, labelKey }) => {
+    options.forEach(({ id, labelKey, unlocked, unlock, opened, required }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'lang-switch__option';
       button.dataset.themeId = id;
       button.textContent = i18n.t(labelKey);
       button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => this.handleThemeChange(id));
+      if (!unlocked) {
+        const lock = i18n.t('settings.theme.locked', {
+          set: unlock.setId,
+          count: required,
+          opened,
+        });
+        button.classList.add('is-locked');
+        button.disabled = true;
+        button.title = lock;
+        button.setAttribute('aria-label', `${i18n.t(labelKey)} : ${lock}`);
+        const badge = document.createElement('span');
+        badge.className = 'theme-option__lock';
+        badge.textContent = ` ${opened}/${required}`;
+        button.appendChild(badge);
+      } else {
+        button.addEventListener('click', () => this.handleThemeChange(id));
+      }
       this.themeContainer.appendChild(button);
       this.themeButtons.set(id, button);
     });

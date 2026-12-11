@@ -142,6 +142,15 @@ Cinq modes, déclarés dans `animations.list` de `config.json` et portés par `d
 - **Mode focus** (`body.is-focus`, `js/utils/FocusMode.js`) : pendant l'ouverture d'un booster et la
   pioche de la Mine Pick, la marque, les compteurs, la nav, l'aide de page et le titre de la vue
   disparaissent ; `--nav-height` passe à 0 pour que les toasts suivent.
+- **Fond de révélation rare** (`js/utils/CardBackdrop.js`, `.card-backdrop`) : une carte **mythique**
+  ou **unique** retournée pendant un rituel pose son illustration derrière la page entière — un flou
+  fort, un débord de 12 % contre le bord du flou, et une opacité qui dépend de la rareté : **25 %**
+  pour une mythique, **35 %** pour une unique (`--card-backdrop-opacity-mythic` et
+  `--card-backdrop-opacity-unique`, les deux valeurs à régler pour doser l'effet, choisies par
+  l'attribut `data-rarity` de la couche). Le fond suit la carte **regardée** et disparaît avec
+  le mode focus. Il apparaît par une animation d'une passe de 0,5 s (alpha 0 vers sa valeur) et
+  repart par un fondu de même durée. La **roulette de carte** le déclenche aussi : la couche est alors déplacée dans la
+  modale, au-dessus de son voile et sous le dialogue, puis rendue à la page.
 - **Centrage des rituels** : la scène d'ouverture est centrée horizontalement et verticalement
   (`justify-content: safe center` : sur un écran plus court que la scène, le haut reste atteignable).
   La pioche de la Mine Pick garde son panneau en haut, dans l'ordre de lecture.

@@ -116,6 +116,10 @@ export const USER_STATE_KEYS = Object.freeze({
   // survive anything that rewrites the weekly record (an old save, a hand-edited one, a tab still
   // running a previous build): the two maps are merged, keeping the higher count.
   TRADER_PINNED: 'traderPinned',
+  // Cards already bought from the trader, whatever the offer (see `TraderManager`): a stock of 1
+  // means ONCE FOR GOOD, so the card itself is remembered here, by collection key. A weekly reroll
+  // or a pinned offer rewritten under a new `OfferID` therefore cannot sell the same card twice.
+  TRADER_BOUGHT: 'traderBought',
   ILLAGER_SHOP: 'illagerShop',
   // Monthly allowance of the booster shop: the `YYYY-MM` month it belongs to and how many packs
   // were bought in it (see `BoosterManager`). Kept in `user_state` so a `.save` carries it.

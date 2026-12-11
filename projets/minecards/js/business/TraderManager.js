@@ -41,6 +41,12 @@
  *                  stock (`MaxUse`) is permanent, so a hand-written offer sold once is gone for
  *                  good, even after a reroll.
  *
+ *   `traderBought` (`user_state["traderBought"]`, a record of its own): `{ [cardKey]: count }` —
+ *                  the cards bought from the trader, whatever the offer. A stock of 1 means ONCE
+ *                  FOR GOOD: a card bought from the trader is never sold to that player again,
+ *                  even when the weekly shop rerolls or a pinned offer is rewritten under a new
+ *                  `OfferID`. The card is the identity that lasts, not the offer key.
+ *
  * A purchase is committed in ONE transaction (the mined resources, the collection row and the
  * purchase count, all three in the same read-modify-write): a failure can never charge the price
  * without granting the card. The obtained card is announced through `CARDS_OBTAINED`
@@ -828,15 +834,21 @@ export class TraderManager {
     const state = this.normalizeState(await storageRepository.getUserState(USER_STATE_KEYS.TRADER));
     // A stored week that is not the current one is a reroll: its purchases no longer count.
     const purchases = state.week === week ? state.purchases : {};
+    // The cards already bought from the trader are permanent: they are read from their own record,
+    // which no reroll and no rewrite of the weekly one ever clears.
+    const boughtCards = TraderManager.normalizeCounters(
+      await storageRepository.getUserState(USER_STATE_KEYS.TRADER_BOUGHT)
+    );
     // The pinned offers are the exception: their uses are permanent, so they are read from their
     // own maps (the historical one and the dedicated record), which no reroll ever clears.
     const pinned = await this.buildPinnedOffers(
       TraderManager.mergePinnedUses(
         state,
         await storageRepository.getUserState(USER_STATE_KEYS.TRADER_PINNED)
-      )
+      ),
+      boughtCards
     );
-    const weekly = await this.buildWeeklyOffers(week, purchases, seedSalt);
+    const weekly = await this.buildWeeklyOffers(week, purchases, seedSalt, boughtCards);
     this.log(
       `Shop of the week of ${week ?? 'unknown day'}: ${weekly.length} drawn offer(s), ${pinned.length} pinned.`
     );
@@ -852,10 +864,12 @@ export class TraderManager {
    * is left out with a warning rather than breaking the shop.
    *
    * @param {Record<string, number>} pinnedUsed - PERMANENT uses of the pinned offers, by offer key.
+   * @param {Record<string, number>} [boughtCards={}] - Cards already bought from the trader, by
+   *   collection key: a card sold once is sold out for good, even under a new `OfferID`.
    * @returns {Promise<Array<object>>} The pinned offers.
    * @throws {Error} When the file cannot be read (a missing file leaves the shop without them).
    */
-  async buildPinnedOffers(pinnedUsed) {
+  async buildPinnedOffers(pinnedUsed, boughtCards = {}) {
     // The file is read once per session: the shop is rebuilt on every purchase, and a hand-written
     // offer list does not change under the player's feet.
     if (!this.pinnedEntries) {
@@ -898,6 +912,9 @@ export class TraderManager {
 
       const key = `${PINNED_OFFER_PREFIX}-${id}`;
       const maxUses = TraderManager.normalizeStock(entry.MaxUse);
+      // The card itself is the permanent record: an offer rewritten under another `OfferID` still
+      // sells a card the player already bought, and that card must stay sold out.
+      const owned = maxUses !== null && (boughtCards[card.uniqueKey] ?? 0) > 0;
       offers.push(
         this.describeOffer({
           key,
@@ -905,7 +922,7 @@ export class TraderManager {
           card,
           price,
           maxUses,
-          bought: pinnedUsed[key] ?? 0,
+          bought: owned ? maxUses : pinnedUsed[key] ?? 0,
           period: {
             min: typeof period.Min === 'string' ? period.Min : null,
             max: typeof period.Max === 'string' ? period.Max : null,
@@ -927,11 +944,14 @@ export class TraderManager {
    * @param {string|null} week - Monday of the week, or null when no day is known.
    * @param {Record<string, number>} purchases - Purchases of the current week, by offer key.
    * @param {string} seedSalt - Salt of the configuration.
+   * @param {Record<string, number>} [boughtCards={}] - Cards already bought from the trader, by
+   *   collection key: a stock of 1 is permanent, so a card bought in an earlier week stays sold
+   *   out when the reroll draws it again.
    * @returns {Promise<Array<object>>} The drawn offers, rarity by rarity.
    * @throws {TraderError} With `NO_CARD` when an extension publishes no card of a demanded rarity.
    * @throws {TraderError} With `NO_PRICE` when the prices cannot be built.
    */
-  async buildWeeklyOffers(week, purchases, seedSalt) {
+  async buildWeeklyOffers(week, purchases, seedSalt, boughtCards = {}) {
     await boosterManager.init();
     const random = createSeededRandom(hashSeed(`${seedSalt}|${week ?? 'unknown-week'}`));
     const { rarityValues, allItemsUniques } = this.settings;
@@ -967,6 +987,10 @@ export class TraderManager {
         // A generator of its own per offer: the price of the third offer never depends on the two
         // drawn before it, and two offers of the same rarity do not end up with the same price.
         const priceRandom = createSeededRandom(hashSeed(`${seedSalt}|price|${key}`));
+        // `allItemsUniques` is the switch of the shop: an offer bought once is gone FOR GOOD.
+        // Without it, the shop sells the same card again and again.
+        const maxUses = allItemsUniques ? 1 : null;
+        const owned = maxUses !== null && (boughtCards[card.uniqueKey] ?? 0) > 0;
         offers.push(
           this.describeOffer({
             key,
@@ -974,10 +998,8 @@ export class TraderManager {
             card,
             rarity,
             price: TraderPrice.build({ target, pool: this.items, random: priceRandom }),
-            // `allItemsUniques` is the switch of the shop: an offer bought once is gone until the
-            // next reroll. Without it, the shop sells the same card again and again.
-            maxUses: allItemsUniques ? 1 : null,
-            bought: purchases[key] ?? 0,
+            maxUses,
+            bought: owned ? maxUses : purchases[key] ?? 0,
           })
         );
       }
@@ -1276,7 +1298,14 @@ export class TraderManager {
           await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADER_PINNED)
         );
         const bought = isPinned ? pinnedUses[offer.key] ?? 0 : purchases[offer.key] ?? 0;
-        if (offer.maxUses !== null && bought >= offer.maxUses) {
+        // The card is the permanent record: a stock of 1 means once for good, so a card already
+        // bought from the trader is refused even when the offer key is new (a reroll, or a pinned
+        // offer rewritten under another `OfferID`).
+        const boughtCards = TraderManager.normalizeCounters(
+          await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADER_BOUGHT)
+        );
+        const owned = offer.maxUses !== null && (boughtCards[offer.card.uniqueKey] ?? 0) > 0;
+        if (offer.maxUses !== null && (bought >= offer.maxUses || owned)) {
           throw new TraderError(TRADER_ERRORS.SOLD_OUT, `Offer "${offer.key}" is exhausted.`);
         }
 
@@ -1295,6 +1324,16 @@ export class TraderManager {
 
         const resources = await miningManager.spendResources(cost, context);
         const granted = await boosterManager.addCardToCollection([offer.card], 1, context);
+        // The card is remembered for good, in a record of its own: no reroll, no rewritten weekly
+        // record and no new `OfferID` can ever sell it to this player again.
+        await context.put(
+          STORES.USER_STATE,
+          {
+            ...boughtCards,
+            [offer.card.uniqueKey]: (boughtCards[offer.card.uniqueKey] ?? 0) + 1,
+          },
+          USER_STATE_KEYS.TRADER_BOUGHT
+        );
         // The WHOLE state is written back: this record also carries the trades taken today and the
         // daily Sparks purchase, which a partial write would silently reset.
         const nextState = { ...state, week };

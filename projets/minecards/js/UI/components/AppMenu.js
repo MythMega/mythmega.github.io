@@ -8,6 +8,7 @@
 
 import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
+import { API_ENV_TEST, getApiEnvironment } from '../../utils/ApiEnvironment.js';
 import yearlyRecapManager from '../../business/YearlyRecapManager.js';
 
 export class AppMenu {
@@ -63,9 +64,25 @@ export class AppMenu {
     });
     eventBus.on(EVENTS.CLOCK_TICK, (payload) => this.renderClock(payload));
     eventBus.on(EVENTS.VIEW_CHANGED, () => this.setOpen(false));
+    this.applyTestTitle();
     // The yearly recap is a seasonal destination: the entry is revealed from the window declared
     // in `settings/config.json`, and its label carries the year the window belongs to.
     void this.syncYearlyRecap();
+  }
+
+  /**
+   * Marks the menu title when `settings/config.json` runs on the test database (`"env": "test"`).
+   *
+   * The title is translated through `data-i18n`, so the KEY is swapped instead of the text: a
+   * language switch retranslates it and the marker stays.
+   *
+   * @returns {void}
+   */
+  applyTestTitle() {
+    const title = this.menu?.querySelector('.app-menu__title');
+    if (!title || getApiEnvironment() !== API_ENV_TEST) return;
+    title.setAttribute('data-i18n', 'menu.title.test');
+    title.textContent = i18n.t('menu.title.test');
   }
 
   /**

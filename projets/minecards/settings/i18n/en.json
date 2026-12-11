@@ -961,6 +961,9 @@
   "settings.theme.classic": "Classic",
   "settings.theme.day": "Sky",
   "settings.theme.night": "Night",
+  "settings.theme.nether": "Nether",
+  "settings.theme.end": "End",
+  "settings.theme.locked": "Open {count} {set} boosters to unlock this theme ({opened}/{count}).",
 
   "settings.animation.title": "Animations",
   "settings.animation.normal": "Normal",
@@ -1865,6 +1868,7 @@
 
   "menu.label": "Menu",
   "menu.title": "MineCards - Menu",
+  "menu.title.test": "MineCards - TEST",
   "menu.open": "Open the menu",
   "nav.social": "Social",
   "nav.recap": "Block Recap {year}",
@@ -1970,9 +1974,11 @@
   "social.rename.label": "New pseudo",
   "social.rename.reason.taken": "This pseudo is already taken by another player. Choose another one to send your card.",
   "social.rename.reason.reserved": "This pseudo is reserved. Choose another one to send your card.",
+  "social.rename.reason.short": "Your pseudo is shorter than 3 characters. Choose a longer one to send your card.",
   "social.rename.required": "Choose a pseudo before trying again.",
   "social.rename.reserved": "This pseudo is reserved, please choose another pseudo.",
   "social.rename.taken": "This pseudo is already taken, please choose another pseudo.",
+  "social.rename.tooShort": "The pseudo holds at least 3 characters.",
   "social.rename.failed": "The pseudo could not be saved.",
   "social.rename.retry": "Try again",
 
@@ -2170,6 +2176,7 @@
   "social.error.accountUnavailable": "Your account is unavailable online. Publish your trainer card again to reactivate it.",
   "social.error.usernameTaken": "This pseudo is already taken: choose another one before publishing.",
   "social.error.reservedUsername": "This pseudo is reserved: choose another one before publishing.",
+  "social.error.usernameTooShort": "Your pseudo is shorter than 3 characters: choose a longer one before publishing.",
   "social.error.authMissing": "Your card exists online, but its secret code is missing from this browser.",
   "social.error.authRejected": "The server rejected this account's secret code.",
   "social.error.invalidAuthCode": "The secret code must contain exactly 16 letters or digits.",

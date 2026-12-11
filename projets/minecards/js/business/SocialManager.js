@@ -85,6 +85,14 @@ export const SOCIAL_AUTH_CODE_LENGTH = 16;
 /** Alphabet of the secret code: 32 unambiguous uppercase characters, a power of two. */
 const AUTH_CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
+/**
+ * Shortest pseudo a trainer card may be published under.
+ *
+ * The pseudo is what other players read and search: a one- or two-letter name cannot be found, so
+ * the publication asks for a longer one first (the views open the rename dialog for it).
+ */
+export const SOCIAL_USERNAME_MIN_LENGTH = 3;
+
 /** Error codes thrown by this manager, mapped to `social.error.*` translation keys. */
 export const SOCIAL_ERROR_CODES = Object.freeze({
   NO_ACCOUNT: 'noAccount',
@@ -98,6 +106,7 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   ACCOUNT_UNAVAILABLE: 'accountUnavailable',
   USERNAME_TAKEN: 'usernameTaken',
   RESERVED_USERNAME: 'reservedUsername',
+  USERNAME_TOO_SHORT: 'usernameTooShort',
   AUTH_MISSING: 'authMissing',
   AUTH_REJECTED: 'authRejected',
   INVALID_AUTH_CODE: 'invalidAuthCode',
@@ -131,19 +140,35 @@ export class SocialError extends Error {
 /**
  * Tells whether a publication was refused because of its pseudo.
  *
- * Both codes mean the same thing to the player: the name cannot be published as it is, and
+ * Every code means the same thing to the player: the name cannot be published as it is, and
  * another one has to be chosen. The views open the rename dialog for them, instead of showing
  * a generic HTTP failure nobody can act on.
  *
  * @param {unknown} error - Error thrown by `publishOwnCard()`.
- * @returns {boolean} True for a taken or a reserved pseudo.
+ * @returns {boolean} True for a taken, a reserved or a too short pseudo.
  */
 export function isPseudoRefusal(error) {
   return (
     error instanceof SocialError &&
     (error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN ||
-      error.code === SOCIAL_ERROR_CODES.RESERVED_USERNAME)
+      error.code === SOCIAL_ERROR_CODES.RESERVED_USERNAME ||
+      error.code === SOCIAL_ERROR_CODES.USERNAME_TOO_SHORT)
   );
+}
+
+/**
+ * Names the reason a publication was refused because of its pseudo.
+ *
+ * The rename dialog shows one explanation per reason, so the views never map the codes themselves.
+ *
+ * @param {unknown} error - Error thrown by `publishOwnCard()`.
+ * @returns {'taken'|'reserved'|'short'} The reason, `reserved` for anything else.
+ */
+export function getPseudoRefusalReason(error) {
+  if (!(error instanceof SocialError)) return 'reserved';
+  if (error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN) return 'taken';
+  if (error.code === SOCIAL_ERROR_CODES.USERNAME_TOO_SHORT) return 'short';
+  return 'reserved';
 }
 
 /**
@@ -1131,6 +1156,17 @@ export class SocialManager {
     }
 
     const payload = await this.buildPayload(uuid, state.authCode);
+
+    // A pseudo shorter than `SOCIAL_USERNAME_MIN_LENGTH` never reaches the worker: the card would
+    // be published under a name nobody can read or search. The views turn this code into the
+    // dialog that asks for another name, exactly like the 409 of the worker.
+    if (payload.username.trim().length < SOCIAL_USERNAME_MIN_LENGTH) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.USERNAME_TOO_SHORT,
+        `The pseudo must hold at least ${SOCIAL_USERNAME_MIN_LENGTH} characters ` +
+          `(received: ${JSON.stringify(payload.username)}).`
+      );
+    }
 
     // A reserved pseudo never reaches the worker: the check is a policy of the official client,
     // and the publication is its second door (the profile editor is the first). The views turn

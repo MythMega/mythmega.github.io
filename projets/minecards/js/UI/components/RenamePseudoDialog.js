@@ -38,6 +38,7 @@ import profileManager, {
 } from '../../business/ProfileManager.js';
 import socialManager, {
   SOCIAL_ERROR_CODES,
+  SOCIAL_USERNAME_MIN_LENGTH,
   SocialError,
   getSocialErrorMessageKey,
 } from '../../business/SocialManager.js';
@@ -74,7 +75,7 @@ export class RenamePseudoDialog extends Modal {
     this.onConfirm = null;
     /** @type {(() => void)|null} */
     this.onCancel = null;
-    /** @type {'taken'|'reserved'} */
+    /** @type {'taken'|'reserved'|'short'} */
     this.reason = 'taken';
     /** @type {boolean} True when the dialog was dismissed instead of confirmed. */
     this.cancelled = false;
@@ -141,7 +142,7 @@ export class RenamePseudoDialog extends Modal {
    * Opens the dialog for one refusal.
    *
    * @param {object} [options] - Opening options.
-   * @param {'taken'|'reserved'} [options.reason='taken'] - Why the publication was refused.
+   * @param {'taken'|'reserved'|'short'} [options.reason='taken'] - Why the publication was refused.
    * @param {(() => Promise<unknown>|unknown)|null} [options.onConfirm=null] - Called once the new
    *   pseudo is stored: the caller re-sends the card there.
    * @param {(() => void)|null} [options.onCancel=null] - Called when the dialog is closed without
@@ -151,15 +152,18 @@ export class RenamePseudoDialog extends Modal {
   async open({ reason = 'taken', onConfirm = null, onCancel = null } = {}) {
     if (!this.bind()) return;
 
-    this.reason = reason === 'reserved' ? 'reserved' : 'taken';
+    this.reason = reason === 'reserved' ? 'reserved' : reason === 'short' ? 'short' : 'taken';
     this.onConfirm = typeof onConfirm === 'function' ? onConfirm : null;
     this.onCancel = typeof onCancel === 'function' ? onCancel : null;
     this.setBusy(false);
     this.setError(null);
     if (this.reasonElement) {
-      this.reasonElement.textContent = i18n.t(
-        this.reason === 'reserved' ? 'social.rename.reason.reserved' : 'social.rename.reason.taken'
-      );
+      const reasonKey = {
+        reserved: 'social.rename.reason.reserved',
+        short: 'social.rename.reason.short',
+        taken: 'social.rename.reason.taken',
+      };
+      this.reasonElement.textContent = i18n.t(reasonKey[this.reason]);
     }
 
     // The field starts on the current pseudo: the player usually only needs to change one word,
@@ -186,6 +190,13 @@ export class RenamePseudoDialog extends Modal {
     const name = this.input.value.trim();
     if (name === '') {
       this.setError('social.rename.required');
+      this.input.focus();
+      return;
+    }
+    // The publication refuses a pseudo shorter than `SOCIAL_USERNAME_MIN_LENGTH`: saying it here
+    // saves a round trip, and the player reads the rule under the field they are typing in.
+    if (name.length < SOCIAL_USERNAME_MIN_LENGTH) {
+      this.setError('social.rename.tooShort');
       this.input.focus();
       return;
     }

@@ -39,6 +39,7 @@ import { writeToClipboard } from '../../utils/Clipboard.js';
 import soundManager, { SOUNDS, UI_SOUNDS } from '../../utils/SoundManager.js';
 import animationManager from '../../utils/AnimationManager.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
+import { setCardBackdrop } from '../../utils/CardBackdrop.js';
 import { getRarityLabel } from '../../classes/Card.js';
 import { attachCardTilt } from '../../utils/CardTilt.js';
 import Booster3DRenderer, { DEFAULT_MODEL_PATH } from '../components/Booster3DRenderer.js';
@@ -1923,6 +1924,22 @@ export class OpeningView extends View {
     }
     this.refreshSpotlightButtons();
     this.syncSpotlightImage();
+    this.syncSpotlightBackdrop();
+  }
+
+  /**
+   * Lays the artwork of the card on screen over the whole page, when that card deserves it.
+   *
+   * The backdrop follows the card being LOOKED AT, not the cards seen so far: a rare card lights the
+   * room up, and moving to a common one puts the room back to its own colours. It is read from the
+   * component every time (never remembered here), so a card reached again with the arrows gets its
+   * backdrop back without a second flip.
+   *
+   * @returns {void}
+   */
+  syncSpotlightBackdrop() {
+    const component = this.cardComponents[this.spotlightIndex] ?? null;
+    setCardBackdrop(component?.isFlipped ? component.card : null);
   }
 
   /**
@@ -2173,6 +2190,7 @@ export class OpeningView extends View {
         this.revealHint.textContent = i18n.t('opening.reveal.hintNext');
       }
       this.refreshSpotlightButtons();
+      this.syncSpotlightBackdrop();
       return;
     }
     const isLast = this.spotlightIndex >= this.cardComponents.length - 1;

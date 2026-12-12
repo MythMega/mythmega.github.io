@@ -895,9 +895,9 @@ body.is-focus {
 
 /* --- A rare reveal colours the room -------------------------------------- */
 
-/* `js/utils/CardBackdrop.js` writes the artwork of a MYTHIC or UNIQUE card into this layer while the
-   card is face up: the room takes the colours of the card, so the reveal is felt on the whole
-   screen and not only inside the card.
+/* `js/utils/CardBackdrop.js` writes the artwork of a LEGENDARY, MYTHIC or UNIQUE card into this
+   layer while the card is face up: the room takes the colours of the card, so the reveal is felt
+   on the whole screen and not only inside the card.
 
    Three rules make it read as light rather than as a second picture:
    - the blur is heavy, so nothing of the illustration stays recognisable next to the card itself;

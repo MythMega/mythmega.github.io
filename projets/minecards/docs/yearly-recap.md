@@ -57,7 +57,7 @@ niveau autour de l'avatar, pseudo et titre porté. Le niveau vient de
 comme l'avatar de `ProfileManager`. L'en-tête n'apparaît que lorsque la page est ouverte et qu'un
 compte existe ; un échec de lecture le laisse masqué plutôt que d'afficher un profil vide.
 
-En bas à droite, deux contrôles restent visibles quel que soit l'onglet :
+En bas à droite, trois contrôles restent visibles quel que soit l'onglet :
 
 - la langue, dont la valeur par défaut est celle du compte du jeu (`settings.lang`). La changer ne
   modifie que la visite courante : la préférence du jeu n'est pas réécrite. Les libellés, les dates,
@@ -65,6 +65,40 @@ En bas à droite, deux contrôles restent visibles quel que soit l'onglet :
 - le switch des animations, actif par défaut. Son état est conservé dans `localStorage` sous
   `mc_recap_animations`, et la page respecte aussi `prefers-reduced-motion`. Le script de lecture
   est exécuté dans le HTML avant le premier rendu pour éviter un flash d'animation désactivée.
+- le bouton « Rejouer », qui relance l'animation d'ouverture de l'onglet Perso. Il est masqué
+  quand l'année affichée n'a aucune donnée personnelle.
+
+## Animation d'ouverture
+
+À la première ouverture d'un récapitulatif personnel, une introduction couvre la page et raconte
+l'année une statistique à la fois : l'image de la section, la question (« Combien de blocs minés
+cette année ? »), puis le nombre qui grimpe de zéro à sa valeur, puis son libellé. Onze statistiques
+sont racontées, dans cet ordre : jours connectés, blocs minés, boosters ouverts, godpacks, pioches,
+objets fabriqués, quêtes terminées, échanges, likes envoyés, cartes distinctes et XP du meilleur ami
+(son pseudo remplace le libellé). L'introduction se termine sur le logo MineCards,
+l'année et le mot « Votre Block Recap », puis s'efface pour laisser la page entière.
+
+- Chaque section arrive par un clic : l'image tombe avec un halo et un léger rebond, le chiffre
+  monte, puis le texte « Cliquez pour continuer » apparaît. Un clic pendant la montée termine le
+  nombre au lieu de changer de section.
+- Les images viennent des assets du jeu (`calendar.svg`, `minepick_dark.png`, `booster.png`,
+  `bonus_booster_dark.png`, `binders.png`, `craft/empty_table.webp`, `trophy/default.webp`,
+  `wanderingtrader.png`, `heart.svg`, `card_back.webp`, `social.svg`) et chaque section a sa couleur
+  d'accent, reprise par le halo, le chiffre, le libellé et la barre de progression. Un asset noir
+  dessiné pour les surfaces claires porte `invert: true` et reçoit un filtre inversé.
+- Le dernier écran montre le logo (`assets/icons/icon-192.png`) au-dessus de l'année.
+- Elle ne joue qu'une fois par visite : changer d'année, d'onglet ou recharger la page ne la
+  relance pas. La marque est écrite dans `sessionStorage` sous `mc_recap_intro_seen`, donc un nouvel
+  onglet ou une nouvelle session rejoue l'introduction.
+- Un lien partagé (`?user=…`) est la rétrospective de quelqu'un d'autre : son visiteur voit la page
+  directement, sans introduction, et le bouton « Rejouer » reste masqué.
+- « Passer » (ou Échap) va directement à la fin, et la barre de progression en bas montre l'avancement.
+- Le bouton « Rejouer » du dock la relance à tout moment.
+- Le switch des animations la coupe : la page s'affiche directement. Le bouton « Rejouer » la joue
+  quand même, mais chaque valeur est écrite d'un coup au lieu de grimper, et les sections attendent
+  toujours un clic.
+- Le module `js/yearly-recap-intro.js` ne lit ni n'écrit aucun compteur : la page est déjà dessinée
+  derrière l'overlay, et une introduction qui échoue ne peut que se cacher elle-même.
 
 ## Onglet Perso
 
@@ -101,7 +135,11 @@ Les cinq amis qui ont gagné le plus d'XP d'amitié pendant l'année sont class�
 baseline : `user_state["yearlyRecap"]` garde l'XP par ami au début de l'année, et le récapitulatif
 ne montre que la différence. Les trois premiers forment le podium, avec le score d'amitié obtenu
 cette année sous leur pseudo ; les quatrième et cinquième sont en mentions honorables, leur score
-étant écrit entre parenthèses à côté du pseudo.
+étant écrit entre parenthèses à côté du pseudo. La page et l'image exportée affichent les cinq
+avec leur photo publique ; sans photo connue, l'initiale du pseudo est dessinée à la place.
+
+Les mentions honorables de l'image sont côte à côte avec le podium : les trois marches à gauche,
+les 4e et 5e à droite, pour que cinq amis tiennent dans la hauteur qu'occupaient trois.
 
 Le pseudo et l'avatar publics sont lus dans le cache social quand l'ami est suivi. Sinon, un seul
 appel groupé les récupère, puis ils sont enregistrés dans `yearlyRecap.profiles` et réutilisés
@@ -118,11 +156,13 @@ Les totaux communautaires sont précalculés par le worker, une ligne par année
 
 Le document stocké contient `users`, `trades`, `likes`, `boosters` et `friendPicks`.
 `boosters.godpacks` est le nombre de boosters de la période dont la colonne `godpack` de
-`booster_openings` vaut 1 : c'est une part de `boosters.total`, jamais un ajout. Une année publiée
-avant l'arrivée de ce compteur n'a pas la clé, et la page masque alors la tuile au lieu d'afficher
-zéro ; relancer `tools\yearly_recap.bat <annee>` la republie avec le compte. Comme pour les
-boosters, les godpacks ouverts avant l'existence de `booster_openings` manquent au total, et
-l'offset de `yearlyRecapOffsets.json` ne porte que des boosters.
+`booster_openings` vaut 1 : c'est une part de `boosters.total`, jamais un ajout. La page l'écrit en
+or sous le libellé de la tuile boosters (« dont 6 godpacks ouverts »), comme la ligne de l'image
+exportée, ce qui garde la grille à six tuiles et sur une seule ligne. Une année publiée avant
+l'arrivée de ce compteur n'a pas la clé, et cette ligne est alors absente au lieu d'afficher zéro ;
+relancer `tools\yearly_recap.bat <annee>` la republie avec le compte. Comme pour les boosters, les
+godpacks ouverts avant l'existence de `booster_openings` manquent au total, et l'offset de
+`yearlyRecapOffsets.json` ne porte que des boosters.
 
 Le worker ne somme pas les données de production à chaque visite. Une nouvelle année est calculée à
 partir des dates des tables sources (`trades`, `like_daily_target`, `booster_openings`,
@@ -161,14 +201,15 @@ archive publique : il montre les années partagées même hors de la fenêtre sa
 ## Export d'images
 
 Le bouton « Télécharger l'image » exporte l'onglet actif, en 1200 × 1500 PNG, entièrement dessiné
-côté client avec Canvas (`js/yearly-recap-image.js`). L'image Perso contient le profil avec son
-niveau, les compteurs importants, le podium d'amitié et le lien public ; l'image Globale contient
+côté client avec Canvas (`js/yearly-recap-image.js`). L'image Perso contient le profil avec son niveau, les compteurs importants, le podium d'amitié avec
+les deux mentions honorables (4e et 5e) et la photo publique de chaque ami, puis le lien public ; l'image Globale contient
 les totaux communautaires et les barres de rareté. Les deux terminent par le lien
 `web.jmdev.fr/projets/minecards/`.
 
 Le rendu suit la langue choisie et les données de l'année affichée. Aucune interpolation n'est
 appliquée aux images : `imageSmoothingEnabled = false` sur le Canvas et `image-rendering: pixelated`
-sur les avatars, pour que le pixel art reste net. Le bouton est désactivé quand l'onglet n'a rien à
+sur toutes les images de la page (`.recap-page img`, intro comprise, avec les replis
+`-moz-crisp-edges` et `crisp-edges`), pour que le pixel art reste net. Le bouton est désactivé quand l'onglet n'a rien à
 exporter.
 
 ## Mise en place

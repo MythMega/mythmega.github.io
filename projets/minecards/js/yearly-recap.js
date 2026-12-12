@@ -48,6 +48,7 @@ import {
   recapImageFileName,
   saveRecapImage,
 } from './yearly-recap-image.js';
+import { RecapIntro } from './yearly-recap-intro.js';
 
 /** Page state: the schedule, the available years, the selected year and the active tab. */
 const state = {
@@ -93,8 +94,14 @@ const state = {
 /** `localStorage` key of the animation switch (read before the first paint in the HTML). */
 const ANIMATION_STORAGE_KEY = 'mc_recap_animations';
 
+/** `sessionStorage` key of the visit in which the count-up introduction already played. */
+const INTRO_SEEN_STORAGE_KEY = 'mc_recap_intro_seen';
+
 /** Cached set names, filled once per page. */
 let setNames = new Map();
+
+/** Count-up introduction of the personal tab, created on its first use. */
+let recapIntro = null;
 
 /**
  * Queries one element of the page.
@@ -211,9 +218,10 @@ async function loadSetNames() {
  *
  * @param {string} label - Translated label.
  * @param {string|number} value - Displayed value (already formatted when a string).
+ * @param {string|null} [hint] - Detail written under the label, such as a part of the value.
  * @returns {HTMLElement} The card.
  */
-function buildKpi(label, value) {
+function buildKpi(label, value, hint = null) {
   const card = document.createElement('article');
   card.className = 'recap-kpi';
 
@@ -226,6 +234,12 @@ function buildKpi(label, value) {
   name.textContent = label;
 
   card.append(amount, name);
+  if (hint) {
+    const detail = document.createElement('span');
+    detail.className = 'recap-kpi__hint';
+    detail.textContent = hint;
+    card.appendChild(detail);
+  }
   return card;
 }
 
@@ -394,6 +408,215 @@ function initAnimations() {
       console.warn('[YearlyRecap] The animation preference could not be stored.', error);
     }
   });
+}
+
+/**
+ * Reads whether the count-up introduction already played during this visit.
+ *
+ * The mark lives in `sessionStorage`: a reload keeps it, so refreshing the page does not replay the
+ * introduction, while a new tab or a new browser session starts a new visit and plays it again.
+ *
+ * @returns {boolean} True when the introduction already played.
+ */
+function introSeenThisVisit() {
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Remembers that the introduction played, for the rest of the visit.
+ *
+ * @returns {void}
+ */
+function markIntroSeen() {
+  try {
+    window.sessionStorage.setItem(INTRO_SEEN_STORAGE_KEY, '1');
+  } catch (error) {
+    console.warn('[YearlyRecap] The visit could not be remembered.', error);
+  }
+}
+
+/**
+ * Returns the count-up introduction, created on its first use.
+ *
+ * @returns {RecapIntro|null} The introduction, or null when the page has no overlay.
+ */
+function getRecapIntro() {
+  if (recapIntro) return recapIntro;
+  const root = find('[data-recap-intro]');
+  if (!root) return null;
+  recapIntro = new RecapIntro(root, { format: formatNumber });
+  return recapIntro;
+}
+
+/**
+ * Lists the statistics the introduction tells one by one, in the order the year is told.
+ *
+ * Each step carries a picture from the game assets and its own accent colour, so no two steps look
+ * alike.
+ *
+ * @param {object|null} recap - Personal recap of the displayed year.
+ * @returns {Array<{question: string, label: string, labelText?: string, value: number,
+ *   image: string, invert?: boolean, accent: string}>} The steps, as translation keys, plain
+ *   counts, asset paths and CSS colours.
+ */
+function personalIntroSteps(recap) {
+  const counters = recap?.counters ?? {};
+  const count = (value) => Math.max(0, Math.trunc(Number(value) || 0));
+  // The best friend is the first of the ranking the page drew: its pseudo replaces the generic
+  // label under the number.
+  const best = state.friendEntries[0];
+  const bestName = best ? state.friendProfiles[best.uuid]?.username ?? '' : '';
+  return [
+    {
+      question: 'recap.intro.question.days',
+      label: 'recap.personal.kpi.days',
+      value: count(counters.days),
+      image: 'assets/img/calendar.svg',
+      // This icon is drawn black for the light surfaces: the overlay is always dark.
+      invert: true,
+      accent: '#67e8f9',
+    },
+    {
+      question: 'recap.intro.question.blocks',
+      label: 'recap.personal.kpi.blocks',
+      value: count(counters.blocks),
+      image: 'assets/img/minepick_dark.png',
+      accent: '#ffb03b',
+    },
+    {
+      question: 'recap.intro.question.boosters',
+      label: 'recap.personal.boosters',
+      value: count(counters.boosters),
+      image: 'assets/img/booster.png',
+      accent: '#4cc9f0',
+    },
+    {
+      question: 'recap.intro.question.godpacks',
+      label: 'recap.personal.kpi.godpacks',
+      value: count(counters.godpacks),
+      image: 'assets/img/bonus_booster_dark.png',
+      accent: '#ffd166',
+    },
+    {
+      question: 'recap.intro.question.picks',
+      label: 'recap.personal.kpi.picks',
+      value: count(counters.picks),
+      image: 'assets/img/binders.png',
+      // Black line art, like the calendar: it needs the inverted filter on the dark overlay.
+      invert: true,
+      accent: '#8bd17c',
+    },
+    {
+      question: 'recap.intro.question.crafts',
+      label: 'recap.personal.kpi.crafts',
+      value: count(counters.crafts),
+      image: 'assets/img/craft/empty_table.webp',
+      accent: '#c7a17a',
+    },
+    {
+      question: 'recap.intro.question.quests',
+      label: 'recap.personal.kpi.quests',
+      value: count(counters.quests),
+      image: 'assets/img/trophy/default.webp',
+      accent: '#ffd166',
+    },
+    {
+      question: 'recap.intro.question.trades',
+      label: 'recap.personal.kpi.trades',
+      value: count(counters.trades),
+      image: 'assets/img/wanderingtrader.png',
+      accent: '#b388ff',
+    },
+    {
+      question: 'recap.intro.question.likes',
+      label: 'recap.personal.kpi.likes',
+      value: count(counters.likesSent),
+      image: 'assets/img/heart.svg',
+      accent: '#ff6a9c',
+    },
+    {
+      question: 'recap.intro.question.cards',
+      label: 'recap.personal.kpi.cards',
+      value: count(counters.distinctCards),
+      image: 'assets/img/card_back.webp',
+      accent: '#7ee081',
+    },
+    {
+      question: 'recap.intro.question.friend',
+      label: 'recap.personal.kpi.friend',
+      labelText: bestName,
+      value: count(counters.bestfriendXp),
+      image: 'assets/img/social.svg',
+      invert: true,
+      accent: '#ff9f6b',
+    },
+  ];
+}
+
+/**
+ * Plays the count-up introduction over the personal tab.
+ *
+ * @param {object|null} recap - Recap to tell.
+ * @returns {Promise<void>} Resolves once the page is revealed.
+ */
+async function playPersonalIntro(recap) {
+  const intro = getRecapIntro();
+  if (!intro || !recap) return;
+  // The switch of the dock also mutes the introduction: a player who asked for calm gets the page
+  // directly. The chart is still available from the Replay button, which then prints each value.
+  await intro.play(personalIntroSteps(recap), {
+    year: state.year,
+    animate: animationsEnabled(),
+  });
+}
+
+/**
+ * Starts the opening introduction, once per visit and for the local account only.
+ *
+ * A shared link is someone else's recap, so its visitor gets the page and no introduction. A player
+ * who turned the animations off keeps the page as it is; the Replay button still tells the year,
+ * without motion.
+ *
+ * @param {object|null} recap - Personal recap to tell.
+ * @returns {void}
+ */
+function startIntroOnce(recap) {
+  if (state.sharedUser !== null || !animationsEnabled() || introSeenThisVisit()) return;
+  if (!getRecapIntro()) return;
+  markIntroSeen();
+  void playPersonalIntro(recap);
+}
+
+/**
+ * Shows the Replay button of the dock only for the local account, and only when the personal tab has
+ * something to tell.
+ *
+ * @returns {void}
+ */
+function updateReplayButton() {
+  const button = find('[data-recap-replay]');
+  if (!button) return;
+  // A shared link is someone else's recap: the visitor is never offered its introduction.
+  button.hidden = state.sharedUser !== null || !state.personalData?.recap;
+}
+
+/**
+ * Wires the Replay button of the dock.
+ *
+ * @returns {void}
+ */
+function initReplayButton() {
+  const button = find('[data-recap-replay]');
+  if (!button) return;
+  button.addEventListener('click', () => {
+    if (state.sharedUser !== null || !state.personalData?.recap) return;
+    void playPersonalIntro(state.personalData.recap);
+  });
+  updateReplayButton();
 }
 
 /**
@@ -936,10 +1159,18 @@ function personalShareData() {
     },
     level: state.level,
     counters: recap.counters ?? {},
-    friends: state.friendEntries.slice(0, 3).map((entry) => ({
-      name: state.friendProfiles[entry.uuid]?.username || i18n.t('recap.friends.unknown'),
-      xp: entry.xp,
-    })),
+    // The five friends of the page: the podium takes the first three, the honourable mentions the
+    // two others. The public avatar travels with each one so the picture shows the same photos as
+    // the page; an older shared document without profiles falls back to the initial of the name.
+    friends: state.friendEntries.slice(0, 5).map((entry) => {
+      const identity = state.friendProfiles[entry.uuid] ?? null;
+      const path = safeSocialAssetPath(identity?.avatar);
+      return {
+        name: identity?.username || i18n.t('recap.friends.unknown'),
+        xp: entry.xp,
+        avatar: path === '' ? '' : i18n.resolveImagePath(path),
+      };
+    }),
   };
 }
 
@@ -1247,6 +1478,7 @@ async function renderPersonal(year, provided = null) {
   const friends = find('[data-recap-friends]');
   const empty = find('[data-recap-personal-empty]');
   state.personalData = null;
+  updateReplayButton();
   state.friendEntries = [];
   state.friendProfiles = {};
   updateDownloadButton();
@@ -1376,6 +1608,9 @@ async function renderPersonal(year, provided = null) {
   state.friendProfiles = ranking.profiles;
   state.personalData = { recap, stars };
   updateDownloadButton();
+  updateReplayButton();
+
+  startIntroOnce(recap);
 }
 
 /**
@@ -1442,8 +1677,11 @@ async function renderGlobal(year) {
   const boosters = recap.boosters ?? {};
   const picks = recap.friendPicks ?? {};
 
-  // A row published before the godpack counter existed carries no `godpacks`: the KPI is left out
-  // rather than printed as zero. Republishing the year (`tools/yearly_recap.bat`) adds it.
+  // The godpacks are a part of the booster total, not a seventh count: they are written in the
+  // booster tile, like the line under the grid of the exported picture. A row published before the
+  // counter existed carries no `godpacks`, so the detail is left out instead of printed as zero;
+  // republishing the year (`tools/yearly_recap.bat`) adds it. Six tiles also keep ONE row of the
+  // grid, whatever the count of counters becomes.
   const godpacks = Number.isFinite(Number(boosters.godpacks))
     ? Math.max(0, Math.trunc(Number(boosters.godpacks)))
     : null;
@@ -1454,11 +1692,16 @@ async function renderGlobal(year) {
       ['recap.global.newUsers', Math.trunc(Number(users.new) || 0)],
       ['recap.global.trades', Math.trunc(Number(trades.total) || 0)],
       ['recap.global.likes', Math.trunc(Number(likes.sent) || 0)],
-      ['recap.global.boosters', Math.trunc(Number(boosters.total) || 0)],
-      ...(godpacks === null ? [] : [['recap.global.godpacks', godpacks]]),
+      [
+        'recap.global.boosters',
+        Math.trunc(Number(boosters.total) || 0),
+        godpacks === null
+          ? null
+          : i18n.t('recap.global.godpacksLine', { count: formatNumber(godpacks) }),
+      ],
       ['recap.global.picks', Math.trunc(Number(picks.total) || 0)],
-    ].forEach(([key, value]) => {
-      kpis.appendChild(buildKpi(i18n.t(key), value));
+    ].forEach(([key, value, hint]) => {
+      kpis.appendChild(buildKpi(i18n.t(key), value, hint ?? null));
     });
   }
 
@@ -1578,6 +1821,7 @@ async function boot() {
     await initLanguageSelect();
     initDownloadButton();
     initShareButton();
+    initReplayButton();
 
     state.schedule = await yearlyRecapManager.getSchedule();
     const now = Date.now();

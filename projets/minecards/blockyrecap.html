@@ -18,10 +18,10 @@
        level comes from `TrophyManager.getSummary()`, which persists trophies like a game boot, and
        the page caches the public names and avatars of the five friends. -->
 
-  <link rel="stylesheet" href="css/themes.css?v=38b9ac149a">
-  <link rel="stylesheet" href="css/base.css?v=2a4fa90973">
+  <link rel="stylesheet" href="css/themes.css?v=d0d8f41e69">
+  <link rel="stylesheet" href="css/base.css?v=d8c6a97ccd">
   <link rel="stylesheet" href="css/components/toast.css?v=ecf37624fe">
-  <link rel="stylesheet" href="css/views/yearly-recap.css?v=29cc56f1b3">
+  <link rel="stylesheet" href="css/views/yearly-recap.css?v=e9df917f58">
 
   <!-- The theme preferred on the device, read before the first paint so the recap never flashes
        the wrong palette (same snippet as `collection.html`). -->
@@ -211,8 +211,32 @@
       <span class="recap-toggle__track" aria-hidden="true"></span>
       <span class="recap-toggle__label" data-i18n="recap.animations.label">Animations</span>
     </label>
+    <button type="button" class="recap-dock__replay" data-recap-replay data-i18n-title="recap.intro.replayTitle" hidden>
+      <span class="recap-dock__replay-icon" aria-hidden="true">↻</span>
+      <span data-i18n="recap.intro.replay">Rejouer</span>
+    </button>
   </aside>
 
-  <script type="module" src="js/yearly-recap.js?v=8cb6b115f9"></script>
+  <!-- The introduction: one statistic at a time, each on a click, then the page is revealed. It
+       stays a decoration over the page (the recap is already drawn behind it), and the dock keeps a
+       Replay button for a visit that would like to see it again. -->
+  <div class="recap-intro" data-recap-intro role="dialog" aria-modal="true"
+    aria-labelledby="recap-intro-kicker" tabindex="-1" hidden>
+    <div class="recap-intro__stage" data-recap-intro-stage>
+      <p class="recap-intro__kicker" id="recap-intro-kicker" data-i18n="recap.intro.kicker">Block Recap</p>
+      <div class="recap-intro__figure">
+        <span class="recap-intro__halo" aria-hidden="true"></span>
+        <img class="recap-intro__image" data-recap-intro-image alt="" hidden>
+      </div>
+      <p class="recap-intro__question" data-recap-intro-question></p>
+      <strong class="recap-intro__value" data-recap-intro-value></strong>
+      <p class="recap-intro__label" data-recap-intro-label></p>
+      <p class="recap-intro__next" data-recap-intro-next aria-live="polite"></p>
+    </div>
+    <div class="recap-intro__progress" aria-hidden="true"><span data-recap-intro-progress></span></div>
+    <button type="button" class="recap-intro__skip" data-recap-intro-skip data-i18n="recap.intro.skip">Passer</button>
+  </div>
+
+  <script type="module" src="js/yearly-recap.js?v=a14863f517"></script>
 </body>
 </html>

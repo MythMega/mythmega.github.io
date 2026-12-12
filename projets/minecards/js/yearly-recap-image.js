@@ -382,14 +382,55 @@ function drawStats(ctx, stats, y) {
 }
 
 /**
- * Draws the best friends list.
+ * Draws the public picture of a friend in a circle, or the initial of the name without one.
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
- * @param {Array<{name: string, xp: number}>} friends - Ranked friends.
- * @param {number} y - Top edge.
+ * @param {HTMLImageElement|null} image - Public avatar, or null.
+ * @param {{cx: number, cy: number, radius: number, name: string}} options - Circle and identity.
  * @returns {void}
  */
-function drawFriends(ctx, friends, y) {
+function drawFriendPhoto(ctx, image, { cx, cy, radius, name }) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  if (image) {
+    // `buildRecapShareImage` already turned the smoothing off for the whole canvas.
+    ctx.drawImage(image, cx - radius, cy - radius, radius * 2, radius * 2);
+  } else {
+    const fallback = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    fallback.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+    fallback.addColorStop(1, 'rgba(255, 255, 255, 0.06)');
+    ctx.fillStyle = fallback;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `800 ${Math.round(radius * 0.95)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((name || '?').slice(0, 1).toUpperCase(), cx, cy + 2);
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/**
+ * Draws the best friends: the podium on the left, the two honourable mentions on its right.
+ *
+ * Both columns share the height of the three podium rows, so five friends fit the space the three
+ * used to take. Each row shows the public picture of the friend, or the initial of the name when
+ * the picture is unknown (an older shared document carries no profile).
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<{name: string, xp: number, avatar?: string}>} friends - Ranked friends.
+ * @param {number} y - Top edge.
+ * @returns {Promise<void>} Resolves once the block is drawn.
+ */
+async function drawFriends(ctx, friends, y) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.gold;
@@ -403,33 +444,109 @@ function drawFriends(ctx, friends, y) {
   ctx.lineTo(WIDTH - PADDING, y + 18);
   ctx.stroke();
 
-  if (friends.length === 0) {
+  const ranked = Array.isArray(friends) ? friends.slice(0, 5) : [];
+  if (ranked.length === 0) {
     ctx.fillStyle = COLORS.muted;
     ctx.font = `500 22px ${FONT}`;
     ctx.fillText(i18n.t('recap.share.noFriends'), PADDING, y + 64);
     return;
   }
 
-  friends.slice(0, 3).forEach((friend, index) => {
-    const rowY = y + 68 + index * 56;
+  const photos = await Promise.all(ranked.map((friend) => loadImage(friend.avatar)));
+  const width = WIDTH - PADDING * 2;
+  const gap = 52;
+  const leftWidth = Math.round((width - gap) * 0.62);
+  const rightX = PADDING + leftWidth + gap;
+  const rightWidth = width - leftWidth - gap;
+
+  ranked.slice(0, 3).forEach((friend, index) => {
+    const rowY = y + 64 + index * 56;
+    const cx = PADDING + 24;
+    const cy = rowY - 9;
+    drawFriendPhoto(ctx, photos[index], { cx, cy, radius: 22, name: friend.name });
+
     ctx.beginPath();
-    ctx.arc(PADDING + 16, rowY - 8, 16, 0, Math.PI * 2);
-    ctx.fillStyle = index === 0 ? 'rgba(255, 207, 107, 0.2)' : 'rgba(255, 255, 255, 0.07)';
+    ctx.arc(cx - 17, cy + 15, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#1b1205';
     ctx.fill();
+    ctx.strokeStyle = index === 0 ? COLORS.gold : COLORS.panelBorder;
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = index === 0 ? COLORS.gold : COLORS.muted;
-    ctx.font = `800 18px ${FONT}`;
+    ctx.font = `800 14px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(String(index + 1), PADDING + 16, rowY - 2);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(index + 1), cx - 17, cy + 16);
+
+    // The name is measured against the real width of the score, so a long score of a long year
+    // ("+12 345 friendship XP") can never be written over the pseudo.
+    const score = i18n.t('recap.friends.score', { xp: formatNumber(friend.xp) });
+    ctx.font = `800 23px ${FONT}`;
+    const scoreWidth = ctx.measureText(score).width;
 
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = COLORS.text;
     ctx.font = `700 25px ${FONT}`;
-    ctx.fillText(friend.name, PADDING + 48, rowY, WIDTH - PADDING * 2 - 240);
+    ctx.fillText(
+      friend.name,
+      PADDING + 62,
+      rowY,
+      Math.max(90, leftWidth - 62 - scoreWidth - 24)
+    );
 
     ctx.textAlign = 'right';
     ctx.fillStyle = COLORS.gold;
     ctx.font = `800 23px ${FONT}`;
-    ctx.fillText(i18n.t('recap.friends.score', { xp: formatNumber(friend.xp) }), WIDTH - PADDING, rowY);
+    ctx.fillText(score, PADDING + leftWidth, rowY);
+  });
+
+  const honors = ranked.slice(3);
+  if (honors.length === 0) return;
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `700 15px ${FONT}`;
+  ctx.fillText(i18n.t('recap.friends.honors').toUpperCase(), rightX, y + 56);
+
+  honors.forEach((friend, index) => {
+    const rowY = y + 100 + index * 52;
+    const cx = rightX + 18;
+    const cy = rowY - 8;
+    drawFriendPhoto(ctx, photos[index + 3], { cx, cy, radius: 18, name: friend.name });
+
+    ctx.beginPath();
+    ctx.arc(cx - 13, cy + 12, 10, 0, Math.PI * 2);
+    ctx.fillStyle = '#1b1205';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.panelBorder;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `800 12px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(index + 4), cx - 13, cy + 13);
+
+    const score = i18n.t('recap.friends.honorScore', { xp: formatNumber(friend.xp) });
+    ctx.textAlign = 'left';
+    ctx.font = `700 18px ${FONT}`;
+    const scoreWidth = ctx.measureText(score).width;
+
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 21px ${FONT}`;
+    ctx.fillText(
+      friend.name,
+      rightX + 46,
+      cy,
+      Math.max(60, rightWidth - 46 - scoreWidth - 16)
+    );
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.gold;
+    ctx.font = `700 18px ${FONT}`;
+    ctx.fillText(score, rightX + rightWidth, cy);
   });
 }
 
@@ -574,7 +691,7 @@ async function drawPersonal(ctx, data) {
     { label: i18n.t('recap.personal.kpi.picks'), value: counters.picks },
   ], 866);
 
-  drawFriends(ctx, Array.isArray(data.friends) ? data.friends : [], 1150);
+  await drawFriends(ctx, Array.isArray(data.friends) ? data.friends : [], 1150);
   drawFooter(ctx);
 }
 
@@ -613,8 +730,9 @@ function drawGlobal(ctx, data) {
     { label: i18n.t('recap.global.picks'), value: picks.total },
   ], 392);
 
-  // The grid keeps two rows: the godpack count sits under it, on the free space before the bars.
-  // A year published before the counter existed has no `godpacks`, and the line is left out.
+  // The six tiles fill two rows down to y=658: the godpack count sits under them, on the free
+  // space before the bars (title at 760). A year published before the counter existed has no
+  // `godpacks`, and the line is left out.
   if (Number.isFinite(Number(boosters.godpacks))) {
     ctx.fillStyle = COLORS.gold;
     ctx.font = `700 22px ${FONT}`;
@@ -623,7 +741,7 @@ function drawGlobal(ctx, data) {
         count: formatNumber(Math.max(0, Math.trunc(Number(boosters.godpacks)))),
       }),
       PADDING,
-      566,
+      706,
       WIDTH - PADDING * 2
     );
   }

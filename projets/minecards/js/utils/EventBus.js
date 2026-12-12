@@ -117,6 +117,19 @@ export const EVENTS = Object.freeze({
   /** Payload: `{ action }` (`created` or `updated`). Emitted by `SocialManager` once the worker
    * accepted the publication of the trainer card: the `PublishProfilCard` quest counts it. */
   PROFILE_CARD_PUBLISHED: 'PROFILE_CARD_PUBLISHED',
+  /** Payload: `{ count }`. Emitted by `LikesManager` once the worker accepted the likes of one
+   * request (one friend, or one chunk of a batch): the `LikeFriend` quest counts the likes really
+   * credited, never a refused one. */
+  FRIEND_LIKED: 'FRIEND_LIKED',
+  /** Payload: `null`. Emitted by `FriendBinderDialog` once the shared binder of a followed player
+   * is displayed: the `OpenFriendBinder` quest counts that visit. */
+  FRIEND_BINDER_OPENED: 'FRIEND_BINDER_OPENED',
+  /** Payload: `null`. Emitted by `WishlistManager` once a card was ADDED to the wishlist (a
+   * removal never moves the counter): the `AddWishlistCard` quest counts it. */
+  WISHLIST_CARD_ADDED: 'WISHLIST_CARD_ADDED',
+  /** Payload: `null`. Emitted by `InfoView` every time the information page is displayed: the
+   * `OpenInfoPage` quest counts the visit (the router announces the screen, the view tells it). */
+  INFO_PAGE_OPENED: 'INFO_PAGE_OPENED',
   /** Payload: `{ profile }`. Emitted by ProfileManager after the name, the photo or the pinned
    * trophies changed: the profile page and the identity displays re-render from it. */
   PROFILE_UPDATED: 'PROFILE_UPDATED',

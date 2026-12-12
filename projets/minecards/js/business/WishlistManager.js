@@ -160,6 +160,10 @@ export class WishlistManager {
       throw new WishlistError(WISHLIST_ERRORS.FULL, 'The wishlist is full.');
     }
     await this.write([...state.cards, normalized]);
+    // Only an addition is announced: the `AddWishlistCard` quest counts it, and a removal (or the
+    // automatic cleanup after a gain) never moves the counter. The list itself is carried by
+    // `WISHLIST_CHANGED`, written above.
+    eventBus.emit(EVENTS.WISHLIST_CARD_ADDED, null);
     return true;
   }
 

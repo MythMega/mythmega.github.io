@@ -380,6 +380,7 @@ export class LikesManager {
     await this.rememberLikes([uuid]);
     await friendshipManager.recordLikes([{ uuid, day: this.getUtcDay() }], 'sent');
     await this.recordStats({ sent: 1 });
+    eventBus.emit(EVENTS.FRIEND_LIKED, { count: 1 });
     this.log(`Liked ${uuid} (${result.likes} like(s)).`);
     return result;
   }
@@ -450,6 +451,9 @@ export class LikesManager {
       // The worker is the authority on what was accepted; remembering its answer (not the chunk)
       // keeps a friend already liked by another browser out of the local memory's way.
       await this.rememberLikes([...accepted, ...skipped]);
+      // One event per accepted chunk: a batch that fails halfway still counts the likes the worker
+      // already credited. A friend the worker skipped was already liked today and counts nothing.
+      if (accepted.length > 0) eventBus.emit(EVENTS.FRIEND_LIKED, { count: accepted.length });
 
       done = Math.min(targets.length, start + chunk.length);
       onProgress?.({ done, total: targets.length });

@@ -4,8 +4,10 @@
  * `UploadSave` and `ChangeCardRendering` are declared in `IllagerQuestTypes` and used by the data
  * file, but nothing published their progress, so they could never be triggered. The online upload
  * now emits `SAVE_UPLOADED` and the settings emit `CARD_RENDER_MODE_CHANGED`; the quest manager
- * listens to both. These tests run the real manager against the in-memory storage and check the
- * counter actually moves.
+ * listens to both. `LikeFriend`, `OpenFriendBinder`, `AddWishlistCard` and `OpenInfoPage` follow the
+ * same rule (`FRIEND_LIKED`, `FRIEND_BINDER_OPENED`, `WISHLIST_CARD_ADDED`, `INFO_PAGE_OPENED`).
+ * These tests run the real manager against the in-memory storage and check the counter actually
+ * moves.
  */
 
 import assert from 'node:assert/strict';
@@ -60,6 +62,42 @@ function buildManager() {
       expiration: '2026-11-30',
       rewards: { currency: 1, sparks: 0, xp: 0 },
     },
+    {
+      id: 'like-friend',
+      type: ILLAGER_QUEST_TYPES.LIKE_FRIEND,
+      currencyId: 'TestCurrency',
+      requirement: 2,
+      start: '2026-11-01',
+      expiration: '2026-11-30',
+      rewards: { currency: 1, sparks: 0, xp: 0 },
+    },
+    {
+      id: 'open-friend-binder',
+      type: ILLAGER_QUEST_TYPES.OPEN_FRIEND_BINDER,
+      currencyId: 'TestCurrency',
+      requirement: 2,
+      start: '2026-11-01',
+      expiration: '2026-11-30',
+      rewards: { currency: 1, sparks: 0, xp: 0 },
+    },
+    {
+      id: 'add-wishlist-card',
+      type: ILLAGER_QUEST_TYPES.ADD_WISHLIST_CARD,
+      currencyId: 'TestCurrency',
+      requirement: 2,
+      start: '2026-11-01',
+      expiration: '2026-11-30',
+      rewards: { currency: 1, sparks: 0, xp: 0 },
+    },
+    {
+      id: 'open-info-page',
+      type: ILLAGER_QUEST_TYPES.OPEN_INFO_PAGE,
+      currencyId: 'TestCurrency',
+      requirement: 2,
+      start: '2026-11-01',
+      expiration: '2026-11-30',
+      rewards: { currency: 1, sparks: 0, xp: 0 },
+    },
   ];
   manager.log = () => {};
   manager.start();
@@ -102,6 +140,50 @@ test('a card render change moves the ChangeCardRendering quest', async () => {
     eventBus.emit(EVENTS.CARD_RENDER_MODE_CHANGED, { modeId: 'images' });
     await flush();
     assert.equal(progressOf('change-rendering'), 1);
+  } finally {
+    manager.unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+});
+
+test('a like accepted by the worker moves the LikeFriend quest', async () => {
+  const manager = buildManager();
+  try {
+    eventBus.emit(EVENTS.FRIEND_LIKED, { count: 1 });
+    await flush();
+    assert.equal(progressOf('like-friend'), 1);
+  } finally {
+    manager.unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+});
+
+test("a friend's binder opening moves the OpenFriendBinder quest", async () => {
+  const manager = buildManager();
+  try {
+    eventBus.emit(EVENTS.FRIEND_BINDER_OPENED, null);
+    await flush();
+    assert.equal(progressOf('open-friend-binder'), 1);
+  } finally {
+    manager.unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+});
+
+test('a card added to the wishlist moves the AddWishlistCard quest', async () => {
+  const manager = buildManager();
+  try {
+    eventBus.emit(EVENTS.WISHLIST_CARD_ADDED, null);
+    await flush();
+    assert.equal(progressOf('add-wishlist-card'), 1);
+  } finally {
+    manager.unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+});
+
+test('a visit of the information page moves the OpenInfoPage quest', async () => {
+  const manager = buildManager();
+  try {
+    eventBus.emit(EVENTS.INFO_PAGE_OPENED, null);
+    await flush();
+    assert.equal(progressOf('open-info-page'), 1);
   } finally {
     manager.unsubscribers.forEach((unsubscribe) => unsubscribe());
   }

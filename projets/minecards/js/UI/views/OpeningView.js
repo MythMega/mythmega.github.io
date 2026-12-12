@@ -35,7 +35,9 @@ import CardComponent from '../components/CardComponent.js';
 import Toast from '../components/Toast.js';
 import dailyRewardPopup from '../components/DailyRewardPopup.js';
 import { buildBoosterCode } from '../../utils/BoosterCode.js';
+import { buildBoosterShareUrl } from '../../utils/BoosterShare.js';
 import { writeToClipboard } from '../../utils/Clipboard.js';
+import { createBoosterActionsMenu } from '../components/BoosterActionsMenu.js';
 import soundManager, { SOUNDS, UI_SOUNDS } from '../../utils/SoundManager.js';
 import animationManager from '../../utils/AnimationManager.js';
 import { setFocusMode } from '../../utils/FocusMode.js';
@@ -2501,6 +2503,16 @@ export class OpeningView extends View {
         set: this.resolveSetName(pack.result.setId),
       });
 
+      const header = document.createElement('div');
+      header.className = 'opening__recap-head';
+      header.append(
+        title,
+        createBoosterActionsMenu({
+          align: 'end',
+          onSelect: (action) => this.handleRecapAction(action, packIndex),
+        })
+      );
+
       const cards = document.createElement('div');
       cards.className = 'opening__recap-cards';
       pack.components.forEach((component, index) => {
@@ -2527,10 +2539,89 @@ export class OpeningView extends View {
         cards.appendChild(tile);
       });
 
-      section.append(title, cards);
+      section.append(header, cards);
       this.summaryGrid.appendChild(section);
     });
     this.log(`Batch recap displayed: ${total} pack(s).`);
+  }
+
+  /**
+   * Handles one action of a pack of the bulk recap.
+   *
+   * @param {'save'|'share'|'copy'} action - Action picked in the menu.
+   * @param {number} packIndex - Index of the pack in `batchPacks`.
+   * @returns {void}
+   */
+  handleRecapAction(action, packIndex) {
+    const pack = this.batchPacks[packIndex];
+    if (!pack) return;
+    if (action === 'save') void this.saveBatchPack(pack);
+    else if (action === 'share') void this.handleShareOpening(pack.result);
+    else if (action === 'copy') void this.copyBatchCode(pack);
+  }
+
+  /**
+   * Builds the shareable code of one pack, from its persisted result.
+   *
+   * @param {{setId: string, cards: Array}} result - Result of `openBooster()`.
+   * @returns {Promise<string>} The `minecards:` code.
+   * @throws {Error} When the extension cannot be loaded or a card left its file.
+   */
+  async resolveBoosterCode(result) {
+    let set = null;
+    try {
+      set = await boosterManager.getBoosterSet(result.setId);
+    } catch (error) {
+      console.warn('[OpeningView] The extension could not be reloaded for the code.', error);
+    }
+    return buildBoosterCode(result, set);
+  }
+
+  /**
+   * Copies the code of one pack of the bulk recap.
+   *
+   * @param {{result: object}} pack - Pack of `batchPacks`.
+   * @returns {Promise<void>} Resolves once the copy attempt finished.
+   */
+  async copyBatchCode(pack) {
+    try {
+      const code = await this.resolveBoosterCode(pack.result);
+      await this.writeToClipboard(code);
+      this.log(`Batch booster code copied (${code.length} characters).`);
+      Toast.success('opening.copyCode.done');
+    } catch (error) {
+      console.error('[OpeningView] The batch booster code could not be copied.', error);
+      Toast.error('opening.copyCode.error');
+    }
+  }
+
+  /**
+   * Pins one pack of the bulk recap in the saved slots.
+   *
+   * A pack is saved once: clicking again does nothing instead of consuming a second slot.
+   *
+   * @param {{result: object, saved?: boolean}} pack - Pack of `batchPacks`.
+   * @returns {Promise<void>} Resolves once the slot is written (or the error shown).
+   */
+  async saveBatchPack(pack) {
+    if (pack.saved) return;
+    try {
+      await boosterManager.saveOpening({
+        setId: pack.result.setId,
+        cards: pack.result.cards,
+        godpack: Boolean(pack.result.godpack),
+      });
+      pack.saved = true;
+      Toast.success('opening.save.toast');
+      this.log(`Batch pack "${pack.result.setId}" pinned in the saved slots.`);
+    } catch (error) {
+      if (error?.code === 'SAVED_OPENINGS_FULL') {
+        Toast.error('opening.save.full');
+      } else {
+        console.error('[OpeningView] The batch pack could not be saved.', error);
+        Toast.error('opening.save.error');
+      }
+    }
   }
 
   /**
@@ -2849,21 +2940,14 @@ export class OpeningView extends View {
    *
    * @returns {Promise<void>} Resolves once the copy attempt finished.
    */
-  async handleCopyBoosterCode() {
-    if (!this.pendingResult) {
+  async handleCopyBoosterCode(result = this.pendingResult) {
+    if (!result) {
       console.warn('[OpeningView] Copy ignored: no booster is open.');
       return;
     }
 
-    let set = null;
     try {
-      set = await boosterManager.getBoosterSet(this.pendingResult.setId);
-    } catch (error) {
-      console.warn('[OpeningView] The extension could not be reloaded for the code.', error);
-    }
-
-    try {
-      const code = buildBoosterCode(this.pendingResult, set);
+      const code = await this.resolveBoosterCode(result);
       await this.writeToClipboard(code);
       this.log(`Booster code copied (${code.length} characters).`);
       Toast.success('opening.copyCode.done');
@@ -2895,8 +2979,8 @@ export class OpeningView extends View {
    *
    * @returns {Promise<void>} Resolves once the tab points at the share page (or the failure shown).
    */
-  async handleShareOpening() {
-    if (!this.pendingResult) {
+  async handleShareOpening(result = this.pendingResult) {
+    if (!result) {
       console.warn('[OpeningView] Share ignored: no booster is open.');
       return;
     }
@@ -2909,17 +2993,8 @@ export class OpeningView extends View {
     // The page is same-origin and only ever read: it has no reason to keep a handle on the game.
     tab.opener = null;
 
-    let set = null;
     try {
-      set = await boosterManager.getBoosterSet(this.pendingResult.setId);
-    } catch (error) {
-      console.warn('[OpeningView] The extension could not be reloaded for the share page.', error);
-    }
-
-    try {
-      const url = new URL('booster.html', window.location.href);
-      url.searchParams.set('code', buildBoosterCode(this.pendingResult, set));
-      url.searchParams.set('lang', cardLanguage.getLang());
+      const code = await this.resolveBoosterCode(result);
 
       // The identity is optional: a player who never named themselves still shares the pack, and
       // the share page shows its anonymous wording instead of an empty pill.
@@ -2929,15 +3004,8 @@ export class OpeningView extends View {
       } catch (error) {
         console.warn('[OpeningView] The profile could not be read for the share page.', error);
       }
-      const name = typeof profile?.name === 'string' ? profile.name.trim() : '';
-      if (name !== '') url.searchParams.set('username', name);
-      const picture = typeof profile?.icon === 'string' && profile.icon !== ''
-        ? profile.icon
-        : (typeof profile?.photo === 'string' ? profile.photo : '');
-      if (picture !== '') {
-        url.searchParams.set('profileiconurl', new URL(picture, window.location.href).href);
-      }
 
+      const url = buildBoosterShareUrl(code, { lang: cardLanguage.getLang(), profile });
       tab.location.replace(url.href);
       this.log('Share page opened for the displayed pack.');
     } catch (error) {

@@ -24,7 +24,7 @@
  * The view is read-only: it never writes anything and never consumes a booster.
  */
 
-import { EVENTS } from '../../utils/EventBus.js';
+import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import cardLanguage from '../../utils/CardLanguage.js';
 import boosterManager from '../../business/BoosterManager.js';
@@ -167,11 +167,14 @@ export class InfoView extends View {
    */
   subscribeToEvents() {
     this.subscribe(EVENTS.VIEW_CHANGED, (payload) => {
-      if (payload?.view === INFO_VIEW_NAME && this.isInitialized) {
-        void this.renderSelected();
-        void this.renderSetsPanel();
-        void this.renderTradeCosts();
-      }
+      if (payload?.view !== INFO_VIEW_NAME) return;
+      // The visit is told before the panels are checked: an arrival on a page that is not ready
+      // yet is still a visit, and the `OpenInfoPage` quest counts it.
+      eventBus.emit(EVENTS.INFO_PAGE_OPENED, null);
+      if (!this.isInitialized) return;
+      void this.renderSelected();
+      void this.renderSetsPanel();
+      void this.renderTradeCosts();
     });
     this.subscribe(EVENTS.LANG_CHANGED, () => {
       if (!this.isInitialized) return;

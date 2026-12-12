@@ -2122,7 +2122,7 @@ export default [
   {
     id: 'data/daily-quests',
     summary:
-      'The daily quest pool lists known, unique objectives, and every range is an integer Min ≤ Max.',
+      'The daily quest pool lists known, unique objectives, every range is an integer Min ≤ Max, and at least three entries are usable.',
     severity: 'error',
     files: (relativePath) => relativePath === DAILY_QUESTS_FILE,
     /**
@@ -2150,6 +2150,15 @@ export default [
         return;
       }
 
+      // The manager ignores a blacklisted type without a word: it cannot be one of the three daily
+      // quests, so it must not count as usable either.
+      const blockedTypes = new Set(
+        (Array.isArray(root.BlacklistedQuest) ? root.BlacklistedQuest : [])
+          .filter((type) => typeof type === 'string')
+          .map((type) => type.trim())
+          .filter((type) => type !== '')
+      );
+
       const list = root.ListPossibleQuest;
       if (!Array.isArray(list)) {
         fail(lineAt(text, '"ListPossibleQuest"'), 'ListPossibleQuest must be an array');
@@ -2157,6 +2166,7 @@ export default [
         // The line of a `Quest` value: the second occurrence of a duplicated type is searched after
         // the first one, so the finding points at the duplicate and not at its model.
         const seen = new Map();
+        let usableCount = 0;
         list.forEach((entry, position) => {
           if (!isRecord(entry)) {
             fail(lineAt(text, '"ListPossibleQuest"'), `quest #${position + 1} is not an object`);
@@ -2171,23 +2181,28 @@ export default [
           const entryLine =
             found >= 0 ? text.slice(0, found).split('\n').length : lineAt(text, '"ListPossibleQuest"');
 
+          // A finding means the manager drops the entry, so the entry stops counting as usable.
+          let usable = true;
+          const problem = (message) => {
+            usable = false;
+            fail(entryLine, message);
+          };
+
           if (type === '') {
-            fail(entryLine, `quest #${position + 1} has no Quest type`);
+            problem(`quest #${position + 1} has no Quest type`);
             return;
           }
           if (!ILLAGER_QUEST_TYPES.has(type)) {
-            fail(entryLine, `quest "${type}" is not a known quest type`);
+            problem(`quest "${type}" is not a known quest type`);
           } else if (previous) {
-            fail(
-              entryLine,
-              `quest "${type}" is listed twice (same type as line ${previous.line})`
-            );
+            problem(`quest "${type}" is listed twice (same type as line ${previous.line})`);
           }
+          if (blockedTypes.has(type)) usable = false;
           if (!previous) seen.set(type, { line: entryLine, from: found + needle.length });
 
           const values = isRecord(entry.Values) ? entry.Values : null;
           if (values === null) {
-            fail(entryLine, `quest "${type}" has no Values object`);
+            problem(`quest "${type}" has no Values object`);
             return;
           }
 
@@ -2197,26 +2212,25 @@ export default [
             ['Requirements', values.Requirements],
           ].forEach(([name, range]) => {
             if (!isRecord(range)) {
-              fail(entryLine, `quest "${type}" has no ${name} range`);
+              problem(`quest "${type}" has no ${name} range`);
               return;
             }
             const { Min, Max } = range;
             if (!Number.isInteger(Min) || !Number.isInteger(Max)) {
-              fail(
-                entryLine,
+              problem(
                 `quest "${type}" ${name} must be integer Min and Max (got ${JSON.stringify(Min)} and ${JSON.stringify(Max)})`
               );
               return;
             }
             if (Min < 0) {
-              fail(entryLine, `quest "${type}" ${name} has a negative Min (${Min})`);
+              problem(`quest "${type}" ${name} has a negative Min (${Min})`);
             }
             if (Min > Max) {
-              fail(entryLine, `quest "${type}" ${name} has Min ${Min} greater than Max ${Max}`);
+              problem(`quest "${type}" ${name} has Min ${Min} greater than Max ${Max}`);
             }
             // The manager drops an entry whose requirement never reaches 1.
             if (name === 'Requirements' && Max < 1) {
-              fail(entryLine, `quest "${type}" Requirements must reach at least 1`);
+              problem(`quest "${type}" Requirements must reach at least 1`);
             }
           });
 
@@ -2228,20 +2242,28 @@ export default [
             Number.isInteger(xp.Max) &&
             sparks.Max + xp.Max === 0
           ) {
-            fail(entryLine, `quest "${type}" grants no Sparks and no XP; it would be ignored`);
+            problem(`quest "${type}" grants no Sparks and no XP; it would be ignored`);
           }
 
           // A generated CustomWebsiteOpen has nothing to open without its page.
           if (type === QUEST_TYPE_BY_KEY.CUSTOM_WEBSITE_OPEN) {
             const url = typeof entry.UrlButtonGo === 'string' ? entry.UrlButtonGo.trim() : '';
             if (!/^https?:\/\//i.test(url)) {
-              fail(
-                entryLine,
-                `quest "${type}" has no http(s) UrlButtonGo; it would be ignored`
-              );
+              problem(`quest "${type}" has no http(s) UrlButtonGo; it would be ignored`);
             }
           }
+
+          if (usable) usableCount += 1;
         });
+
+        // The manager draws up to three different types from the pool. With fewer usable entries it
+        // silently offers fewer quests, which is what this threshold prevents.
+        if (usableCount < 3) {
+          fail(
+            lineAt(text, '"ListPossibleQuest"'),
+            `the pool has ${usableCount} usable quest(s); at least 3 are required so every day offers three different quests`
+          );
+        }
       }
 
       const blacklist = root.BlacklistedQuest;

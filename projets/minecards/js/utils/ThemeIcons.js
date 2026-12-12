@@ -10,8 +10,8 @@
  * here: `--icon-variant` is declared in the very CSS block that declares the background, beside
  * `--icon-filter`, so a dark palette added later is one more block and nothing else.
  *
- * The inline glyphs of the header (the sparkle of the Mine Pick, the gift of the daily rewards) have
- * no file to swap: they take `--icon-ink` as their colour, which the same block provides.
+ * The inline glyphs of the header (the meter of the mine, the sparkle of the Mine Pick) have no
+ * file to swap: they take `--icon-ink` as their colour, which the same block provides.
  *
  * TWO WAYS IN
  *   - static markup: `<img data-icon="bonus_booster">`, then `applyThemeIcons()`, which rewrites

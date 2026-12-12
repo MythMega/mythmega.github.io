@@ -31,8 +31,8 @@ body[data-theme="dark"],
      `dark` asks `js/utils/ThemeIcons.js` for the `_dark` file, `light` for the black one. The
      value lives HERE, beside the background it has to be read on, so a dark palette added later is
      one more block and no JavaScript. `--icon-ink` is the same decision for the glyphs that are
-     drawn inline (the sparkle of the Mine Pick, the gift of the daily rewards) and therefore
-     cannot be swapped for a file: they take this colour as their stroke. */
+     drawn inline (the meter of the mine, the sparkle of the Mine Pick) and therefore cannot be
+     swapped for a file: they take this colour as their stroke. */
   --icon-variant: dark;
   --icon-ink: #ffffff;
 

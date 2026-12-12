@@ -25,7 +25,10 @@
  *   `CARDS_OBTAINED` (`source: 'purchase'`) feed the craft and card-purchase quests. The social
  *   objectives follow the same rule: `FOLLOW_ADDED`,
  *   `TRADE_COMPLETED` and `PROFILE_CARD_PUBLISHED` are published by `SocialManager`/`TradeManager`
- *   once the server accepted the action, so a refused call never moves a counter.
+ *   once the server accepted the action, so a refused call never moves a counter. `FRIEND_LIKED`
+ *   (`LikesManager`, one event per accepted request), `FRIEND_BINDER_OPENED` (`FriendBinderDialog`),
+ *   `WISHLIST_CARD_ADDED` (`WishlistManager`, an addition only) and `INFO_PAGE_OPENED` (`InfoView`)
+ *   feed the like, friend-binder, wishlist and information-page objectives.
  *   The mine counter is absolute (`totalMined`): the manager keeps the last value it saw and adds
  *   only the difference, so a reload never counts a block twice.
  *
@@ -41,6 +44,15 @@
  *   its number, and tomorrow simply asks for other ids. A `CustomWebsiteOpen` entry is offered only
  *   when it declares a valid http(s) `UrlButtonGo`, and its `Label` becomes the quest name. A daily
  *   claim raises its own trophy counter (`stats.dailyQuestsCompleted`), never the classic one.
+ *
+ *   AN IMPOSSIBLE DAY IS NOT A QUEST: `ONLINE_DAILY_QUESTS` lists the objectives that only answer
+ *   on the worker (a like, a follow, a trade, the binder of a followed player). They need the
+ *   secret code a first publication creates, so a player who never published anything is left with
+ *   them without a way to finish. Those entries are dropped from the pool when it is READ, so the
+ *   draw of the day never asks for one. The decision is taken once per session, on the save only
+ *   (no network call at boot): publishing a card later in the day changes nothing until the next
+ *   load. The DATED quests of the currencies are never trimmed: they are also the tour of the
+ *   online side, so a weekly objective stays even when the account cannot do it yet.
  *
  * A CLAIM IS ONE TRANSACTION: the currency, the Sparks, the XP and the claim mark are written
  * together, so a failure can never pay a reward without recording it (or the other way around).
@@ -63,6 +75,7 @@ import {
 } from './IllagerQuestState.js';
 import { ILLAGER_QUEST_TYPES } from './IllagerQuestTypes.js';
 import { BoosterManager } from './BoosterManager.js';
+import socialManager from './SocialManager.js';
 import { createSeededRandom } from '../utils/SeededRandom.js';
 
 /**
@@ -82,6 +95,21 @@ export const DAILY_QUEST_CONFIG_PATH = 'settings/dailyquest.json';
 
 /** Number of daily quests offered each day. */
 export const DAILY_QUEST_COUNT = 3;
+
+/**
+ * Daily objectives that cannot be completed without an ONLINE account.
+ *
+ * Every one of them answers on the worker: a like, a follow, a trade and the binder of a followed
+ * player all need the secret code a first publication creates (`SocialManager.getAuthCode()`). The
+ * dated quests keep them whatever the account is, so this list only trims the daily pool. Never add
+ * a type here that a player can do offline.
+ */
+export const ONLINE_DAILY_QUESTS = Object.freeze([
+  ILLAGER_QUEST_TYPES.LIKE_FRIEND,
+  ILLAGER_QUEST_TYPES.ADD_FRIEND,
+  ILLAGER_QUEST_TYPES.TRADE_COMPLETE,
+  ILLAGER_QUEST_TYPES.OPEN_FRIEND_BINDER,
+]);
 
 /**
  * Boosters a player opens before the "new quest" notification is allowed.
@@ -231,7 +259,9 @@ export class IllagerQuestManager {
     this.dailyPoolPromise = (async () => {
       try {
         const raw = await BoosterManager.fetchJson(DAILY_QUEST_CONFIG_PATH);
-        this.dailyPool = IllagerQuestManager.normalizeDailyPool(raw);
+        this.dailyPool = await this.removeOnlineOnlyQuests(
+          IllagerQuestManager.normalizeDailyPool(raw)
+        );
       } catch (error) {
         console.warn('[IllagerQuestManager] The daily quest list could not be read.', error);
         this.dailyPool = [];
@@ -246,6 +276,43 @@ export class IllagerQuestManager {
     } finally {
       this.dailyPoolPromise = null;
     }
+  }
+
+  /**
+   * Tells whether the account can reach the worker at all.
+   *
+   * Read on the SAVE: the secret code exists once a trainer card was published, and a player who
+   * never published one has no follow, no like, no trade and no friend binder. No network call is
+   * made, so the boot pays nothing for the answer.
+   *
+   * @returns {Promise<boolean>} True when the account has the code the worker expects.
+   */
+  async hasOnlineAccount() {
+    try {
+      return (await socialManager.getAuthCode()) !== '';
+    } catch (error) {
+      // An unreadable code is treated as absent: hiding a quest costs one objective, while showing
+      // an impossible one costs the player the whole day.
+      console.warn('[IllagerQuestManager] The online account could not be read.', error);
+      return false;
+    }
+  }
+
+  /**
+   * Drops the daily quests the player could never finish without an online account.
+   *
+   * Called once, when the pool is read: the draw of the day only ever sees what is left, so a
+   * player without an account never receives an objective that needs the worker. Returns the pool
+   * untouched as soon as an account exists, which keeps the common case free of a copy.
+   *
+   * @param {Array<object>} pool - Output of `normalizeDailyPool`.
+   * @returns {Promise<Array<object>>} The pool the day draws from.
+   */
+  async removeOnlineOnlyQuests(pool) {
+    if (pool.length === 0 || (await this.hasOnlineAccount())) return pool;
+    const kept = pool.filter((entry) => !ONLINE_DAILY_QUESTS.includes(entry.type));
+    this.log(`No online account: ${pool.length - kept.length} daily quest(s) hidden.`);
+    return kept;
   }
 
   /**
@@ -1049,6 +1116,18 @@ export class IllagerQuestManager {
       ),
       eventBus.on(EVENTS.PROFILE_CARD_PUBLISHED, () =>
         safely(this.record(ILLAGER_QUEST_TYPES.PUBLISH_PROFILE_CARD, 1))
+      ),
+      eventBus.on(EVENTS.FRIEND_LIKED, (payload) =>
+        safely(this.record(ILLAGER_QUEST_TYPES.LIKE_FRIEND, Math.max(1, Number(payload?.count) || 1)))
+      ),
+      eventBus.on(EVENTS.FRIEND_BINDER_OPENED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.OPEN_FRIEND_BINDER, 1))
+      ),
+      eventBus.on(EVENTS.WISHLIST_CARD_ADDED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.ADD_WISHLIST_CARD, 1))
+      ),
+      eventBus.on(EVENTS.INFO_PAGE_OPENED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.OPEN_INFO_PAGE, 1))
       ),
       eventBus.on(EVENTS.MINING_UPDATED, (payload) => {
         if (!Number.isInteger(payload?.totalMined)) return;

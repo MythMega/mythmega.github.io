@@ -41,6 +41,10 @@ export const ILLAGER_QUEST_TYPES = Object.freeze({
   USE_GOLD_PICKAXE: 'UserGoldPickaxe',
   DO_ONE_CRAFT: 'DoOneCraft',
   BUY_ONE_CARD: 'BuyOneCard',
+  LIKE_FRIEND: 'LikeFriend',
+  OPEN_FRIEND_BINDER: 'OpenFriendBinder',
+  ADD_WISHLIST_CARD: 'AddWishlistCard',
+  OPEN_INFO_PAGE: 'OpenInfoPage',
 });
 
 export default ILLAGER_QUEST_TYPES;

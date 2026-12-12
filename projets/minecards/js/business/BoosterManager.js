@@ -1060,11 +1060,12 @@ export class BoosterManager {
    * @param {string} payload.setId - Extension of the pack.
    * @param {Card[]} payload.cards - Cards of the pack, in draw order.
    * @param {boolean} [payload.godpack=false] - True when the pack was a full art god pack.
+   * @param {string|null} [payload.openedAt=null] - Original opening date to keep ('now' when absent).
    * @returns {Promise<object>} The saved entry.
    * @throws {TypeError} When the payload is incomplete.
    * @throws {Error} When the list is full (`code: 'SAVED_OPENINGS_FULL'`) or cannot be written.
    */
-  async saveOpening({ setId, cards, godpack = false } = {}) {
+  async saveOpening({ setId, cards, godpack = false, openedAt = null } = {}) {
     await this.init();
     if (typeof setId !== 'string' || setId === '' || !Array.isArray(cards) || cards.length === 0) {
       throw new TypeError('saveOpening() requires an extension id and at least one card.');
@@ -1075,7 +1076,7 @@ export class BoosterManager {
         setId,
         cards,
         set: this.boosterSets[setId] ?? null,
-        openedAt: buildCollectionTimestamp(),
+        openedAt: typeof openedAt === 'string' && openedAt !== '' ? openedAt : buildCollectionTimestamp(),
         godpack,
       }),
     };

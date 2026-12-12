@@ -251,16 +251,16 @@
   <!-- Fonts first: the two `@font-face` of the pixel face a player title is written in are
        declared before anything that uses them (see `css/fonts.css`). -->
   <link rel="stylesheet" href="css/fonts.css?v=e3f7422bcb">
-  <link rel="stylesheet" href="css/themes.css?v=617569e554">
-  <link rel="stylesheet" href="css/base.css?v=a73cfd291b">
+  <link rel="stylesheet" href="css/themes.css?v=d0d8f41e69">
+  <link rel="stylesheet" href="css/base.css?v=d8c6a97ccd">
   <link rel="stylesheet" href="css/views/onboarding.css?v=cc0aee0d68">
-  <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
+  <link rel="stylesheet" href="css/views/opening.css?v=6088f35d10">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
   <link rel="stylesheet" href="css/views/collection.css?v=97c75b2f17">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
-  <link rel="stylesheet" href="css/views/stats.css?v=1030facd62">
+  <link rel="stylesheet" href="css/views/stats.css?v=4e5e0ab22b">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
-  <link rel="stylesheet" href="css/views/mineblock.css?v=d628a23d24">
+  <link rel="stylesheet" href="css/views/mineblock.css?v=e68f7b50e5">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
@@ -274,6 +274,7 @@
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
   <link rel="stylesheet" href="css/components/app-menu.css?v=db6cbdefac">
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
+  <link rel="stylesheet" href="css/components/booster-actions.css?v=864fdf88d6">
   <link rel="stylesheet" href="css/components/card-reveal.css?v=50cc25b85a">
   <link rel="stylesheet" href="css/components/card-shine.css?v=8a3ac2a48e">
   <link rel="stylesheet" href="css/components/generated-card.css?v=e18d7ce898">
@@ -486,7 +487,9 @@
       <!-- Daily connection rewards: an ACTION, not a counter. The dot says there is something to
            claim today; the dialog itself is built by `DailyRewardPopup`, appended to `<body>`. -->
       <button type="button" class="app-header__stat app-header__stat--action app-header__stat--icon" data-header-daily-rewards data-header-compact-hide aria-haspopup="dialog" data-i18n-title="header.dailyRewards.title" data-i18n-aria-label="header.dailyRewards.title" title="Récompenses de connexion">
-        <svg class="app-header__stat-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11h16v9H4z"/><path d="M3.5 8h17v3h-17z"/><path d="M12 8v12"/><path d="M12 8S10.5 4.2 8.5 4.2a2 2 0 0 0 0 3.8M12 8s1.5-3.8 3.5-3.8a2 2 0 0 1 0 3.8"/></svg>
+        <!-- A calendar, painted as a mask with `--icon-ink`: the file carries one ink, the palette
+             of the active theme decides which (`css/base.css`). -->
+        <span class="app-header__stat-icon app-header__stat-icon--mask app-header__stat-icon--daily-rewards" aria-hidden="true"></span>
         <span class="sr-only" data-i18n="header.dailyRewards.title">Récompenses de connexion</span>
         <span class="app-header__stat-dot" data-header-daily-rewards-dot hidden></span>
       </button>
@@ -4033,7 +4036,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=1406992270"></script>
+  <script type="module" src="js/app.js?v=0ec711f22d"></script>
 
 </body>
 </html>

@@ -201,6 +201,12 @@
   opacity: 0.6;
 }
 
+/* The "+" sits under the cards, at the trailing edge: the entry keeps its reading order. */
+.stats__history-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .stats__history-cards {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

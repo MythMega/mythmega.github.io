@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v304';
+const VERSION = 'v307';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -135,6 +135,7 @@ const PRECACHE_URLS = [
   './css/views/wishlist.css',
   './css/views/yearly-recap.css',
   './css/components/booster-3d.css',
+  './css/components/booster-actions.css',
   './css/components/profile-card.css',
   './css/components/generated-card.css',
   './css/components/card-reveal.css',
@@ -174,6 +175,7 @@ const PRECACHE_URLS = [
   './js/UI/components/AppMenu.js',
   './js/UI/components/PriceIcons.js',
   './js/UI/components/Booster3DRenderer.js',
+  './js/UI/components/BoosterActionsMenu.js',
   './js/UI/components/CardComponent.js',
   './js/UI/components/CardEffectsToggle.js',
   './js/UI/components/CardDetailPopup.js',
@@ -291,6 +293,7 @@ const PRECACHE_URLS = [
   './js/utils/FriendLabel.js',
   './js/utils/BootErrors.js',
   './js/utils/BoosterCode.js',
+  './js/utils/BoosterShare.js',
   './js/utils/BoosterRenderManager.js',
   './js/utils/CardGenerateManager.js',
   './js/utils/CardRenderManager.js',
@@ -376,6 +379,12 @@ const PRECACHE_URLS = [
   './assets/img/sparks.png',
   /* The heart of the like counter: a mask filled with its own ink, shipped once for every theme. */
   './assets/img/heart.svg',
+  /* The calendar of the daily connection rewards (a mask, so one file for every theme). */
+  './assets/img/calendar.svg',
+  /* The two illustrations of the daily quests button, one per scheme: the button sits on the mine
+     screen, which is where a player lands, so both files are stored up front. */
+  './assets/img/daily_quest_clear.webp',
+  './assets/img/daily_quest_dark.webp',
   /* The 41 frames of the mine chest, packed into one 1050 × 900 sheet (7 columns): one request of
      65 KB instead of an animated webp whose frames the view could not address one by one. */
   './assets/img/chest-sprite.webp',

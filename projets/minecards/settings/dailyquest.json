@@ -18,7 +18,11 @@
         { "Quest": "UseEnderPearl", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 3, "Max": 5 } } },
         { "Quest": "UserGoldPickaxe", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
         { "Quest": "DoOneCraft", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
-        { "Quest": "BuyOneCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 5, "Max": 10 }, "Requirements": { "Min": 1, "Max": 1 } } }
+        { "Quest": "BuyOneCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 5, "Max": 10 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "LikeFriend", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 2 } } },
+        { "Quest": "OpenFriendBinder", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "AddWishlistCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 2 } } },
+        { "Quest": "OpenInfoPage", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } }
     ],
     "BlacklistedQuest": [
         "ChangeCardRendering",

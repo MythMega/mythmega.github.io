@@ -1069,19 +1069,29 @@
   opacity: 0.55;
 }
 
-/* The daily quests have their own button: a calendar and a dot, nothing else. The dot is the whole
-   state: green to claim, orange under way, absent when the day is done. */
+/* The daily quests have their own button: their illustration and a dot, nothing else. The dot is
+   the whole state: green to claim, orange under way, absent when the day is done. */
 .mineblock__daily-button {
   position: relative;
   padding: 0.35rem 0.55rem;
 }
 
-/* The calendar is an SVG mask painted with the text colour, so it stays readable in every theme. */
+/* The illustration ships in two files, one per scheme, because it is drawn with its own colours:
+   it is an image and not a mask, and it needs no filter. The light file is the default; the dark
+   palettes swap it below. */
 .mineblock__daily-icon {
   width: 1.35rem;
   height: 1.35rem;
-  background-color: currentColor;
-  mask: url("../../assets/img/calendar.svg") center / contain no-repeat;
+  background-image: url("../../assets/img/daily_quest_clear.webp");
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* `data-scheme` is the one thing the theme catalogue says about its ink (`settings/themes.json`),
+   so a palette added later gets the dark file without a line of CSS here. */
+:root[data-scheme="dark"] .mineblock__daily-icon {
+  background-image: url("../../assets/img/daily_quest_dark.webp");
 }
 
 .mineblock__daily-dot {

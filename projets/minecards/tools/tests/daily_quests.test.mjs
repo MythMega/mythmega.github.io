@@ -13,7 +13,9 @@
  *     URL keeps its `Label` and its `UrlButtonGo`;
  *   - the badge is green when a quest waits, orange while one is under way, and absent otherwise;
  *   - a daily claim raises `stats.dailyQuestsCompleted` ONLY, never the classic
- *     `stats.questsCompleted` (the two trophies are separate).
+ *     `stats.questsCompleted` (the two trophies are separate);
+ *   - a pool read without an online account loses the objectives that need the worker, and the day
+ *     still draws its three quests from what is left.
  *
  * The tests run the real manager against the in-memory storage, like the other quest tests.
  */
@@ -27,6 +29,7 @@ import dateSyncManager from '../../js/business/DateSyncManager.js';
 import {
   DAILY_QUEST_COUNT,
   IllagerQuestManager,
+  ONLINE_DAILY_QUESTS,
 } from '../../js/business/IllagerQuestManager.js';
 import {
   ILLAGER_QUESTS_STATE_KEY,
@@ -213,4 +216,56 @@ test('the badge is green when ready, orange in progress, and absent otherwise', 
   assert.equal(await seed(1), 'progress');
   assert.equal(await seed(2), 'ready');
   assert.equal(await seed(2, '2026-12-12T00:00:00.000Z'), 'none');
+});
+
+/** A pool mixing the online objectives and three objectives anybody can do. */
+const MIXED_POOL = {
+  ListPossibleQuest: [
+    { Quest: 'LikeFriend', Values: VALUES },
+    { Quest: 'OpenFriendBinder', Values: VALUES },
+    { Quest: 'AddFriend', Values: VALUES },
+    { Quest: 'TradeComplete', Values: VALUES },
+    { Quest: 'MineBlock', Values: VALUES },
+    { Quest: 'SellCard', Values: VALUES },
+    { Quest: 'ShareBinder', Values: VALUES },
+  ],
+};
+
+test('the online objectives are the four that answer only on the worker', () => {
+  assert.deepEqual([...ONLINE_DAILY_QUESTS].sort(), [
+    'AddFriend',
+    'LikeFriend',
+    'OpenFriendBinder',
+    'TradeComplete',
+  ]);
+});
+
+test('a player without an online account never draws an online objective', async () => {
+  const manager = buildManager(MIXED_POOL);
+  manager.hasOnlineAccount = async () => false;
+
+  const pool = await manager.removeOnlineOnlyQuests(manager.dailyPool);
+  assert.deepEqual(
+    pool.map((entry) => entry.type),
+    ['MineBlock', 'SellCard', 'ShareBinder'],
+    'the four impossible objectives are removed, the rest is untouched'
+  );
+
+  // The draw still has to fill the day: three different quests, none of them online.
+  manager.dailyPool = pool;
+  const quests = manager.buildDailyQuests(DAY);
+  assert.equal(quests.length, DAILY_QUEST_COUNT);
+  assert.equal(new Set(quests.map((quest) => quest.type)).size, DAILY_QUEST_COUNT);
+  quests.forEach((quest) => {
+    assert.ok(!ONLINE_DAILY_QUESTS.includes(quest.type), `${quest.type} needs the worker`);
+  });
+});
+
+test('an account that can reach the worker keeps the whole pool', async () => {
+  const manager = buildManager(MIXED_POOL);
+  manager.hasOnlineAccount = async () => true;
+
+  const pool = await manager.removeOnlineOnlyQuests(manager.dailyPool);
+  assert.equal(pool, manager.dailyPool, 'nothing is copied nor removed');
+  assert.equal(pool.length, MIXED_POOL.ListPossibleQuest.length);
 });

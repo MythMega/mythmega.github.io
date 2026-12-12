@@ -4,8 +4,8 @@
  * The manager drops an unusable entry with a console warning, so the file looks fine while the
  * player receives fewer than three daily quests. These tests run the REAL rule on a fixture and pin
  * every refusal: unknown or duplicated type, invalid `BlacklistedQuest`, reversed or non-integer
- * range, requirement below 1, reward that pays nothing, and a `CustomWebsiteOpen` without an
- * http(s) URL. A valid pool must stay silent.
+ * range, requirement below 1, reward that pays nothing, a `CustomWebsiteOpen` without an http(s)
+ * URL, and a pool with fewer than three usable entries. A valid pool must stay silent.
  *
  * The fixture is serialized the way the shipped file is written, so the line numbers the rule
  * reports can be checked too.
@@ -37,14 +37,25 @@ function entry(quest, values = VALUES) {
 }
 
 /**
+ * Valid entries appended to a fixture, so the three-quest minimum stays satisfied unless a test
+ * asks for a short pool.
+ */
+const FILLERS = [entry('OpenChangelog'), entry('DownloadProfilCard'), entry('MinePickCards')];
+
+/**
  * Builds a whole file.
  *
  * @param {object[]} quests - `ListPossibleQuest` entries.
  * @param {unknown} [blacklist=[]] - `BlacklistedQuest` value.
+ * @param {object} [options] - Fixture options.
+ * @param {boolean} [options.fillers=true] - Append the three valid fillers.
  * @returns {object} The file.
  */
-function pool(quests, blacklist = []) {
-  return { ListPossibleQuest: quests, BlacklistedQuest: blacklist };
+function pool(quests, blacklist = [], { fillers = true } = {}) {
+  return {
+    ListPossibleQuest: fillers ? [...quests, ...FILLERS] : quests,
+    BlacklistedQuest: blacklist,
+  };
 }
 
 /**
@@ -139,6 +150,22 @@ test('a reward that pays nothing is reported', () => {
   only(
     pool([entry('MineBlock', { ...VALUES, Sparks: { Min: 0, Max: 0 }, XP: { Min: 0, Max: 0 } })]),
     /grants no Sparks and no XP/
+  );
+});
+
+test('a pool with fewer than three usable quests is reported', () => {
+  only(
+    pool([entry('MineBlock'), entry('SellCard')], [], { fillers: false }),
+    /at least 3 are required/
+  );
+  // A blacklisted type cannot be drawn, so it does not count as usable.
+  only(
+    pool(
+      [entry('MineBlock'), entry('SellCard'), entry('OpenChangelog')],
+      ['SellCard'],
+      { fillers: false }
+    ),
+    /at least 3 are required/
   );
 });
 

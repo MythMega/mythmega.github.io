@@ -551,11 +551,11 @@ body[data-connection="offline"] .app-header__clock {
   }
 }
 
-/* The daily reward draws its icon INLINE (the gift), so it follows the text colour like
-   `.app-nav__item svg` instead of carrying the baked colours of a PNG. */
+/* The meter of the mine is a drawn glyph, so it follows the text colour like `.app-nav__item svg`
+   instead of carrying the baked colours of a PNG. */
 svg.app-header__stat-icon {
   fill: none;
-  /* The gift and the meter of the mine are drawn glyphs: `--icon-ink` is what the palette says that
+  /* The meter of the mine is a drawn glyph: `--icon-ink` is what the palette says that
      ink is - black on the three light themes, white on the two dark ones, where a black stroke
      would simply disappear (`css/themes.css`). */
   color: var(--icon-ink);
@@ -600,6 +600,13 @@ svg.app-header__stat-icon {
 .app-header__stat-icon--shop {
   -webkit-mask-image: url("../assets/img/shop.svg");
   mask-image: url("../assets/img/shop.svg");
+}
+
+/* The daily connection rewards: a calendar, so the counter reads as "what the day brings" instead
+   of a gift that could also be a one-off bonus. */
+.app-header__stat-icon--daily-rewards {
+  -webkit-mask-image: url("../assets/img/calendar.svg");
+  mask-image: url("../assets/img/calendar.svg");
 }
 
 /* A wide screen lays the counters out as one grid, so a long player name in front of them costs

@@ -1325,8 +1325,20 @@ export class App {
         highlight('[data-craft-result]');
         return;
       case ILLAGER_QUEST_TYPES.BUY_ONE_CARD:
+      case ILLAGER_QUEST_TYPES.ADD_WISHLIST_CARD:
         show(COLLECTION_VIEW_NAME);
         highlight('[data-collection-grid]');
+        return;
+      case ILLAGER_QUEST_TYPES.OPEN_INFO_PAGE:
+        show(INFO_VIEW_NAME);
+        highlight('[data-info-toc]');
+        return;
+      case ILLAGER_QUEST_TYPES.LIKE_FRIEND:
+      case ILLAGER_QUEST_TYPES.OPEN_FRIEND_BINDER:
+        show(SOCIAL_VIEW_NAME);
+        if (tutorial) await pause();
+        this.socialView?.showTab('follows');
+        highlight('[data-social-list]');
         return;
       default:
         return;

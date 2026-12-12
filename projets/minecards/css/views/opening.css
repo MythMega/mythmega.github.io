@@ -538,8 +538,16 @@
   border-top: 1px solid var(--color-border);
 }
 
+.opening__recap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
 .opening__recap-title {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text-muted);

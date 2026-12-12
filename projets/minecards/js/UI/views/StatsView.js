@@ -37,9 +37,12 @@ import {
 import miningManager from '../../business/MiningManager.js';
 import tradeManager from '../../business/TradeManager.js';
 import trophyManager from '../../business/TrophyManager.js';
+import profileManager from '../../business/ProfileManager.js';
 import { CARD_RARITY, getRarityLabel } from '../../classes/Card.js';
 import { writeToClipboard } from '../../utils/Clipboard.js';
+import { buildBoosterShareUrl } from '../../utils/BoosterShare.js';
 import Toast from '../components/Toast.js';
+import { createBoosterActionsMenu } from '../components/BoosterActionsMenu.js';
 import { applyCardGlow } from '../../utils/Shine.js';
 import cardDetailPopup from '../components/CardDetailPopup.js';
 import { createCardVisual } from '../../utils/CardSourceManager.js';
@@ -913,6 +916,23 @@ export class StatsView extends View {
     }
     item.appendChild(cards);
 
+    const actions = document.createElement('div');
+    actions.className = 'stats__history-actions';
+    actions.appendChild(
+      createBoosterActionsMenu({
+        align: 'end',
+        canSave: (entry.cards ?? []).some(Boolean),
+        canShare: Boolean(entry.code),
+        canCopy: Boolean(entry.code),
+        onSelect: (action) => {
+          if (action === 'save') void this.saveHistoryOpening(index);
+          else if (action === 'share') void this.shareHistoryOpening(index);
+          else if (action === 'copy') void this.copyHistoryCode(index);
+        },
+      })
+    );
+    item.appendChild(actions);
+
     return item;
   }
 
@@ -1176,6 +1196,80 @@ export class StatsView extends View {
     } catch (error) {
       console.error('[StatsView] The history code could not be copied.', error);
       Toast.error('stats.history.copyError');
+    }
+  }
+
+  /**
+   * Pins one past opening in the saved slots.
+   *
+   * The original opening date is kept, so the saved row still says when the pack was drawn. The
+   * cards that left their extension file are dropped, exactly like the rest of the history.
+   *
+   * @param {number} index - Index of the entry in `historyEntries`.
+   * @returns {Promise<void>} Resolves once the list is written (or the error shown).
+   */
+  async saveHistoryOpening(index) {
+    const entry = this.historyEntries[index];
+    const cards = (entry?.cards ?? []).filter(Boolean);
+    if (!entry || cards.length === 0) return;
+    try {
+      await boosterManager.saveOpening({
+        setId: entry.setId,
+        cards,
+        godpack: entry.godpack,
+        openedAt: entry.openedAt,
+      });
+      Toast.success('opening.save.toast');
+      this.log(`History opening "${entry.setId}" saved.`);
+      await this.reload();
+    } catch (error) {
+      if (error?.code === 'SAVED_OPENINGS_FULL') {
+        Toast.error('opening.save.full');
+      } else {
+        console.error('[StatsView] The history opening could not be saved.', error);
+        Toast.error('opening.save.error');
+      }
+    }
+  }
+
+  /**
+   * Opens the read-only share page of one past opening in a new tab.
+   *
+   * The tab is opened before the profile is awaited: a `window.open()` that only runs after an
+   * `await` no longer belongs to the click and every browser blocks it.
+   *
+   * @param {number} index - Index of the entry in `historyEntries`.
+   * @returns {Promise<void>} Resolves once the tab points at the share page (or the failure shown).
+   */
+  async shareHistoryOpening(index) {
+    const entry = this.historyEntries[index];
+    if (!entry?.code) return;
+
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+      Toast.error('opening.share.error');
+      return;
+    }
+    tab.opener = null;
+
+    let profile = null;
+    try {
+      profile = await profileManager.getProfile();
+    } catch (error) {
+      console.warn('[StatsView] The profile could not be read for the share page.', error);
+    }
+
+    try {
+      const url = buildBoosterShareUrl(entry.code, {
+        lang: cardLanguage.getLang(),
+        profile,
+      });
+      tab.location.replace(url.href);
+      this.log('Share page opened for a past opening.');
+    } catch (error) {
+      console.error('[StatsView] The share page could not be opened.', error);
+      tab.close();
+      Toast.error('opening.share.error');
     }
   }
 

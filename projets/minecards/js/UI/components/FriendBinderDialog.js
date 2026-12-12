@@ -7,6 +7,7 @@
  */
 
 import i18n from '../../utils/I18n.js';
+import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import Modal from './Modal.js';
 
 export class FriendBinderDialog extends Modal {
@@ -73,6 +74,9 @@ export class FriendBinderDialog extends Modal {
     });
 
     super.open({ initialFocus: this.closeButtons[0] ?? null });
+    // The visit is the objective: the `OpenFriendBinder` quest counts it, and only once the page
+    // is really displayed (a code that was only read is not an opening).
+    eventBus.emit(EVENTS.FRIEND_BINDER_OPENED, null);
     this.log('Binder of the opened player displayed.');
   }
 

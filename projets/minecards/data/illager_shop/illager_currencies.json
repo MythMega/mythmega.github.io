@@ -366,6 +366,16 @@
                 "RewardXP": 10
             },
             {
+                "ID": "gold_A1_W2_09",
+                "StartDate": "2026-12-19",
+                "ExpirationDate": "2026-12-26",
+                "Type": "LikeFriend",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
                 "ID": "gold_A1_W3_01",
                 "StartDate": "2026-12-26",
                 "ExpirationDate": "2027-01-02",
@@ -423,6 +433,16 @@
                 "RequirementsToUnlock": 1,
                 "RewardCurrency": 1,
                 "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W3_07",
+                "StartDate": "2026-12-26",
+                "ExpirationDate": "2027-01-02",
+                "Type": "OpenFriendBinder",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
                 "RewardXP": 10
             },
             {
@@ -486,6 +506,16 @@
                 "RewardXP": 10
             },
             {
+                "ID": "gold_A1_W4_07",
+                "StartDate": "2027-01-02",
+                "ExpirationDate": "2027-01-09",
+                "Type": "AddWishlistCard",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
+                "RewardXP": 10
+            },
+            {
                 "ID": "gold_A1_W5_01",
                 "StartDate": "2027-01-09",
                 "ExpirationDate": "2027-01-16",
@@ -543,6 +573,16 @@
                 "RequirementsToUnlock": 1,
                 "RewardCurrency": 1,
                 "RewardSparks": 5,
+                "RewardXP": 10
+            },
+            {
+                "ID": "gold_A1_W5_09",
+                "StartDate": "2027-01-09",
+                "ExpirationDate": "2027-01-16",
+                "Type": "OpenInfoPage",
+                "RequirementsToUnlock": 1,
+                "RewardCurrency": 1,
+                "RewardSparks": 3,
                 "RewardXP": 10
             }
         ]

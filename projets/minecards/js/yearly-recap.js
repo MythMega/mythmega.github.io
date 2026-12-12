@@ -1321,6 +1321,7 @@ async function renderPersonal(year, provided = null) {
     [
       [i18n.t('recap.personal.kpi.blocks'), counters.blocks],
       [i18n.t('recap.personal.kpi.trades'), counters.trades],
+      [i18n.t('recap.personal.kpi.godpacks'), counters.godpacks],
     ].forEach(([label, value]) => {
       const row = document.createElement('p');
       row.className = 'recap-highlight__row';
@@ -1351,7 +1352,9 @@ async function renderPersonal(year, provided = null) {
       ['recap.personal.kpi.likes', counters.likesSent],
       ['recap.personal.kpi.godpacks', counters.godpacks],
       ['recap.personal.kpi.cards', counters.distinctCards],
+      ['recap.personal.kpi.draws', counters.draws],
       ['recap.personal.kpi.crafts', counters.crafts],
+      ['recap.personal.kpi.quests', counters.quests],
       ['recap.personal.kpi.sparks', counters.sparksEarned],
       ['recap.personal.kpi.picks', counters.picks],
       ['recap.personal.kpi.days', counters.days],
@@ -1439,6 +1442,12 @@ async function renderGlobal(year) {
   const boosters = recap.boosters ?? {};
   const picks = recap.friendPicks ?? {};
 
+  // A row published before the godpack counter existed carries no `godpacks`: the KPI is left out
+  // rather than printed as zero. Republishing the year (`tools/yearly_recap.bat`) adds it.
+  const godpacks = Number.isFinite(Number(boosters.godpacks))
+    ? Math.max(0, Math.trunc(Number(boosters.godpacks)))
+    : null;
+
   if (kpis) {
     [
       ['recap.global.users', Math.trunc(Number(users.total) || 0)],
@@ -1446,6 +1455,7 @@ async function renderGlobal(year) {
       ['recap.global.trades', Math.trunc(Number(trades.total) || 0)],
       ['recap.global.likes', Math.trunc(Number(likes.sent) || 0)],
       ['recap.global.boosters', Math.trunc(Number(boosters.total) || 0)],
+      ...(godpacks === null ? [] : [['recap.global.godpacks', godpacks]]),
       ['recap.global.picks', Math.trunc(Number(picks.total) || 0)],
     ].forEach(([key, value]) => {
       kpis.appendChild(buildKpi(i18n.t(key), value));

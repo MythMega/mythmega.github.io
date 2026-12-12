@@ -613,6 +613,21 @@ function drawGlobal(ctx, data) {
     { label: i18n.t('recap.global.picks'), value: picks.total },
   ], 392);
 
+  // The grid keeps two rows: the godpack count sits under it, on the free space before the bars.
+  // A year published before the counter existed has no `godpacks`, and the line is left out.
+  if (Number.isFinite(Number(boosters.godpacks))) {
+    ctx.fillStyle = COLORS.gold;
+    ctx.font = `700 22px ${FONT}`;
+    ctx.fillText(
+      i18n.t('recap.global.godpacksLine', {
+        count: formatNumber(Math.max(0, Math.trunc(Number(boosters.godpacks)))),
+      }),
+      PADDING,
+      566,
+      WIDTH - PADDING * 2
+    );
+  }
+
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';

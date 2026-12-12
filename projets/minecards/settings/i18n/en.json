@@ -2326,6 +2326,8 @@
   "recap.global.trades": "Trades",
   "recap.global.likes": "Likes sent",
   "recap.global.boosters": "Boosters opened",
+  "recap.global.godpacks": "Godpacks opened",
+  "recap.global.godpacksLine": "including {count} godpacks opened",
   "recap.global.picks": "Friend picks",
   "recap.global.byRarity": "Trades by rarity",
   "recap.global.bySet": "Boosters by set",

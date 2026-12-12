@@ -21,6 +21,11 @@ rem    npx wrangler secret put adminkey
 rem
 rem  The third argument (until) must match `yearlyRecap.startMonth`/`startDay`
 rem  of `settings/config.json`; the recap window then opens on that day.
+rem
+rem  The publication computes the community totals of the year, godpacks included
+rem  (`boosters.godpacks`, a part of `boosters.total`). A year published before a
+rem  counter was added keeps its old document: run the script again for that year to
+rem  publish the new fields. The answer printed by curl is the stored document.
 rem ============================================================================
 
 set "SCRIPT_DIR=%~dp0"

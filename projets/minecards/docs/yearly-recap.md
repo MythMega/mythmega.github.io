@@ -84,6 +84,12 @@ est prise à son premier lancement, et les premiers jours de l'année sont donc 
 récapitulatif. La période affichée commence à cette baseline, pour ne pas annoncer des données qui
 n'ont pas été comptées. Sans journal quotidien, c'est la lecture la plus honnête possible.
 
+Le bandeau « votre année en packs » affiche le nombre de boosters ouverts, avec les blocs minés,
+les échanges conclus et les godpacks à côté. La grille de compteurs ajoute les cartes tirées, les
+objets fabriqués et les quêtes terminées aux likes, aux cartes distinctes, aux sparks, aux pioches
+et aux jours connectés. Les mêmes valeurs partent dans l'image exportée et dans le document
+partagé.
+
 Un compte créé après une année n'a aucune donnée pour cette année : la page l'indique avec la date
 de création, au lieu de montrer les totaux des années suivantes sous le mauvais millésime. Une
 baseline n'est utilisée que pour l'année dont la fenêtre est ouverte ; une année plus ancienne doit
@@ -109,6 +115,14 @@ Les totaux communautaires sont précalculés par le worker, une ligne par année
 
 - `GET /yearlyrecap?year=2026` : lecture publique de la ligne ;
 - `POST /admin/yearlyrecap?year=2026` : recalcul et écriture, protégés par le secret `adminkey`.
+
+Le document stocké contient `users`, `trades`, `likes`, `boosters` et `friendPicks`.
+`boosters.godpacks` est le nombre de boosters de la période dont la colonne `godpack` de
+`booster_openings` vaut 1 : c'est une part de `boosters.total`, jamais un ajout. Une année publiée
+avant l'arrivée de ce compteur n'a pas la clé, et la page masque alors la tuile au lieu d'afficher
+zéro ; relancer `tools\yearly_recap.bat <annee>` la republie avec le compte. Comme pour les
+boosters, les godpacks ouverts avant l'existence de `booster_openings` manquent au total, et
+l'offset de `yearlyRecapOffsets.json` ne porte que des boosters.
 
 Le worker ne somme pas les données de production à chaque visite. Une nouvelle année est calculée à
 partir des dates des tables sources (`trades`, `like_daily_target`, `booster_openings`,

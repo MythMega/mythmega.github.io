@@ -36,6 +36,11 @@ export const ILLAGER_QUEST_TYPES = Object.freeze({
   UPLOAD_SAVE: 'UploadSave',
   CHANGE_CARD_RENDERING: 'ChangeCardRendering',
   PUBLISH_PROFILE_CARD: 'PublishProfilCard',
+  USE_BUNDLE: 'UseBundle',
+  USE_ENDER_PEARL: 'UseEnderPearl',
+  USE_GOLD_PICKAXE: 'UserGoldPickaxe',
+  DO_ONE_CRAFT: 'DoOneCraft',
+  BUY_ONE_CARD: 'BuyOneCard',
 });
 
 export default ILLAGER_QUEST_TYPES;

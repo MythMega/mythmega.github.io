@@ -21,6 +21,7 @@ const CARDSETS_FILE = 'settings/cardsets.json';
 const CODES_FILE = 'settings/codes.json';
 const MINING_FILE = 'settings/mining.json';
 const DAILY_REWARDS_FILE = 'settings/daily_connect_rewards.json';
+const DAILY_QUESTS_FILE = 'settings/dailyquest.json';
 const CHANGELOG_FILE = 'settings/changelog.json';
 const RARITY_FILE = 'settings/defaultRarity.json';
 const PINNED_OFFERS_FILE = 'data/shop/pinned_offers.json';
@@ -2115,6 +2116,161 @@ export default [
             }
           });
         });
+      });
+    },
+  },
+  {
+    id: 'data/daily-quests',
+    summary:
+      'The daily quest pool lists known, unique objectives, and every range is an integer Min ≤ Max.',
+    severity: 'error',
+    files: (relativePath) => relativePath === DAILY_QUESTS_FILE,
+    /**
+     * The manager drops an unusable entry with a console warning: the player then sees fewer than
+     * three quests, or a type the game never counts. The file is therefore checked as a whole, and
+     * every finding points at the entry it talks about.
+     */
+    run(context) {
+      const root = readOrNull(context, DAILY_QUESTS_FILE);
+      if (root === null) return;
+      const text = context.readText(DAILY_QUESTS_FILE);
+
+      /**
+       * Reports one finding, with the 1-based line of its entry.
+       *
+       * @param {number} line - Line of the entry.
+       * @param {string} message - What is wrong.
+       * @returns {void}
+       */
+      const fail = (line, message) =>
+        context.report({ file: DAILY_QUESTS_FILE, line, column: 1, message });
+
+      if (!isRecord(root)) {
+        fail(1, 'the file must hold an object with ListPossibleQuest and BlacklistedQuest');
+        return;
+      }
+
+      const list = root.ListPossibleQuest;
+      if (!Array.isArray(list)) {
+        fail(lineAt(text, '"ListPossibleQuest"'), 'ListPossibleQuest must be an array');
+      } else {
+        // The line of a `Quest` value: the second occurrence of a duplicated type is searched after
+        // the first one, so the finding points at the duplicate and not at its model.
+        const seen = new Map();
+        list.forEach((entry, position) => {
+          if (!isRecord(entry)) {
+            fail(lineAt(text, '"ListPossibleQuest"'), `quest #${position + 1} is not an object`);
+            return;
+          }
+
+          const rawType = entry.Quest;
+          const type = isFilled(rawType) ? rawType.trim() : '';
+          const needle = isFilled(rawType) ? `"Quest": ${JSON.stringify(rawType)}` : '';
+          const previous = type === '' ? null : seen.get(type);
+          const found = needle === '' ? -1 : text.indexOf(needle, previous ? previous.from : 0);
+          const entryLine =
+            found >= 0 ? text.slice(0, found).split('\n').length : lineAt(text, '"ListPossibleQuest"');
+
+          if (type === '') {
+            fail(entryLine, `quest #${position + 1} has no Quest type`);
+            return;
+          }
+          if (!ILLAGER_QUEST_TYPES.has(type)) {
+            fail(entryLine, `quest "${type}" is not a known quest type`);
+          } else if (previous) {
+            fail(
+              entryLine,
+              `quest "${type}" is listed twice (same type as line ${previous.line})`
+            );
+          }
+          if (!previous) seen.set(type, { line: entryLine, from: found + needle.length });
+
+          const values = isRecord(entry.Values) ? entry.Values : null;
+          if (values === null) {
+            fail(entryLine, `quest "${type}" has no Values object`);
+            return;
+          }
+
+          [
+            ['XP', values.XP],
+            ['Sparks', values.Sparks],
+            ['Requirements', values.Requirements],
+          ].forEach(([name, range]) => {
+            if (!isRecord(range)) {
+              fail(entryLine, `quest "${type}" has no ${name} range`);
+              return;
+            }
+            const { Min, Max } = range;
+            if (!Number.isInteger(Min) || !Number.isInteger(Max)) {
+              fail(
+                entryLine,
+                `quest "${type}" ${name} must be integer Min and Max (got ${JSON.stringify(Min)} and ${JSON.stringify(Max)})`
+              );
+              return;
+            }
+            if (Min < 0) {
+              fail(entryLine, `quest "${type}" ${name} has a negative Min (${Min})`);
+            }
+            if (Min > Max) {
+              fail(entryLine, `quest "${type}" ${name} has Min ${Min} greater than Max ${Max}`);
+            }
+            // The manager drops an entry whose requirement never reaches 1.
+            if (name === 'Requirements' && Max < 1) {
+              fail(entryLine, `quest "${type}" Requirements must reach at least 1`);
+            }
+          });
+
+          // The manager also drops an entry that pays neither Sparks nor XP.
+          const sparks = isRecord(values.Sparks) ? values.Sparks : {};
+          const xp = isRecord(values.XP) ? values.XP : {};
+          if (
+            Number.isInteger(sparks.Max) &&
+            Number.isInteger(xp.Max) &&
+            sparks.Max + xp.Max === 0
+          ) {
+            fail(entryLine, `quest "${type}" grants no Sparks and no XP; it would be ignored`);
+          }
+
+          // A generated CustomWebsiteOpen has nothing to open without its page.
+          if (type === QUEST_TYPE_BY_KEY.CUSTOM_WEBSITE_OPEN) {
+            const url = typeof entry.UrlButtonGo === 'string' ? entry.UrlButtonGo.trim() : '';
+            if (!/^https?:\/\//i.test(url)) {
+              fail(
+                entryLine,
+                `quest "${type}" has no http(s) UrlButtonGo; it would be ignored`
+              );
+            }
+          }
+        });
+      }
+
+      const blacklist = root.BlacklistedQuest;
+      if (!Array.isArray(blacklist)) {
+        fail(lineAt(text, '"BlacklistedQuest"'), 'BlacklistedQuest must be an array of types');
+        return;
+      }
+      const blacklistStart = Math.max(0, text.indexOf('"BlacklistedQuest"'));
+      const blocked = new Map();
+      let cursor = blacklistStart;
+      blacklist.forEach((rawType) => {
+        const type = isFilled(rawType) ? rawType.trim() : '';
+        const needle = typeof rawType === 'string' ? `"${rawType}"` : '';
+        const found = needle === '' ? -1 : text.indexOf(needle, cursor);
+        const line = found >= 0 ? text.slice(0, found).split('\n').length : lineAt(text, '"BlacklistedQuest"');
+        if (found >= 0) cursor = found + needle.length;
+
+        if (type === '') {
+          fail(line, 'BlacklistedQuest holds an entry that is not a non-empty type');
+          return;
+        }
+        if (!ILLAGER_QUEST_TYPES.has(type)) {
+          fail(line, `BlacklistedQuest names "${type}", which is not a known quest type`);
+        }
+        if (blocked.has(type)) {
+          fail(line, `"${type}" is blacklisted twice (same type as line ${blocked.get(type)})`);
+        } else {
+          blocked.set(type, line);
+        }
       });
     },
   },

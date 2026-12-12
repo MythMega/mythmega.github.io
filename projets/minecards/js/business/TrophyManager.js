@@ -50,6 +50,7 @@ import profileManager from './ProfileManager.js';
 import { AccountManager, USER_STATE_KEYS } from './AccountManager.js';
 import {
   ILLAGER_QUESTS_STATE_KEY,
+  countClaimedDailyQuests,
   countClaimedQuests,
   readQuestExperience,
 } from './IllagerQuestState.js';
@@ -180,8 +181,10 @@ export const GLOBAL_TROPHY_STATS = Object.freeze({
   MINEPICK_TOTAL_PICKS: 'minepicktotalpicks',
   /** One tier table applied to the picks of EVERY card rarity (see `buildMinePickRarityTrophies`). */
   MINEPICK_SPECIFIC_PICKS: 'minepickspecificpicks',
-  /** Illager quests claimed by the player. */
+  /** Illager quests claimed by the player (the dated ones, not the daily quests). */
   QUESTS_COMPLETED: 'quest',
+  /** Daily quests claimed by the player, counted apart from the Illager ones. */
+  DAILY_QUESTS_COMPLETED: 'dailyquest',
   /** Daily reward claims, i.e. days the player came back. */
   DAYS_CONNECTED: 'dailyconnect',
   /** Copies sold back to the shop. */
@@ -534,6 +537,12 @@ export class TrophyManager {
       Number.isInteger(stats?.questsCompleted) && stats.questsCompleted >= 0
         ? stats.questsCompleted
         : countClaimedQuests(questState);
+    // Daily quests have their own counter, seeded from the same `claimedAt` marks (see
+    // `IllagerQuestState`): the two families can never drift into one another.
+    const dailyQuestsCompleted =
+      Number.isInteger(stats?.dailyQuestsCompleted) && stats.dailyQuestsCompleted >= 0
+        ? stats.dailyQuestsCompleted
+        : countClaimedDailyQuests(questState);
     // A save whose `stats` were never written falls back on the daily chapters: the counter is the
     // number of rewards they already claimed, every run counted (`AccountManager.countDailyClaims`).
     const daysConnected =
@@ -597,6 +606,7 @@ export class TrophyManager {
       boostersOpened,
       boostersOpenedBySet,
       questsCompleted,
+      dailyQuestsCompleted,
       daysConnected,
       cardsSold,
       completedTrades,
@@ -1230,6 +1240,8 @@ export class TrophyManager {
         return context.minePickTotalPicks ?? 0;
       case GLOBAL_TROPHY_STATS.QUESTS_COMPLETED:
         return context.questsCompleted ?? 0;
+      case GLOBAL_TROPHY_STATS.DAILY_QUESTS_COMPLETED:
+        return context.dailyQuestsCompleted ?? 0;
       case GLOBAL_TROPHY_STATS.DAYS_CONNECTED:
         return context.daysConnected ?? 0;
       case GLOBAL_TROPHY_STATS.CARDS_SOLD:

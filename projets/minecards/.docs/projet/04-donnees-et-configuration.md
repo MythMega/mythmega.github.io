@@ -351,6 +351,24 @@ facultative et retombe sur celle de la monnaie, qui reste le plafond. La règle 
 `StartDate` avant l'expiration de la quête ET de la monnaie, type connu, objectif positif et
 récompenses entières non négatives.
 
+`settings/dailyquest.json` — la liste des quêtes journalières :
+
+| Champ | Rôle |
+| --- | --- |
+| `ListPossibleQuest` | un objectif par entrée : `Quest` (un `Type` de quête connu), `Values`, et pour `CustomWebsiteOpen` un `Label` (`Fr`/`En`) et un `UrlButtonGo` http(s) |
+| `BlacklistedQuest` | les objectifs retirés du tirage sans être supprimés de la liste |
+
+`Values` porte trois fourchettes `{ "Min", "Max" }` : `XP`, `Sparks` et `Requirements`. Chaque
+jour UTC, le jeu tire trois quêtes différentes dans `ListPossibleQuest` moins `BlacklistedQuest`,
+avec un objectif et des récompenses entiers dans les fourchettes (bornes incluses). Le tirage est
+semé sur `"<jour>-<numéro>"` (1, 2, 3), donc tous les joueurs voient les mêmes quêtes le même jour.
+Une quête ne dure qu'un jour ; son identifiant porte le jour et le numéro. `CustomWebsiteOpen`
+n'est gardé qu'avec un `UrlButtonGo` http(s), et son `Label` devient le nom de la quête. La règle
+de lint `data/daily-quests` refuse un type inconnu ou en double, une `BlacklistedQuest` qui n'est
+pas une liste de types connus, une fourchette dont `Min`/`Max` ne sont pas des entiers, sont
+négatifs ou vérifient `Min > Max`, un objectif sous 1, une récompense qui ne paie ni Sparks ni XP,
+et un `CustomWebsiteOpen` sans `UrlButtonGo` http(s).
+
 `illager_shop.json` — un set d'offres par entrée : `ID`, `SetName`, `Availabilities { Start, End }`
 (les deux bornes incluses, horloge UTC), `CurrencyUsed` (un `ID` du fichier ci-dessus) et `TradeSet`.
 Un trade est `{ Price, Rewards, Repeatable }` : `Price` se paie dans la monnaie du set, `Rewards`

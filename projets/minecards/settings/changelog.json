@@ -1705,7 +1705,7 @@
                 "IsImportant": true,
                 "Text": {
                     "Fr": "Trade : carte en retour. Lorsque vous lancez un trade avec quelqu'un, vous pouvez lui spécifier la carte souhaitée en retour. La personne peut accépter et l'échange est instantanément validé, ou vous envoyer une contre proposition, que vous pourrez accepter ou non.",
-                    "En": "Trade: Return Card. When initiating a trade with someone, you can specify the card you want in return. The other person can accept—instantly finalizing the exchange—or send a counter-offer, which you can then choose to accept or decline."
+                    "En": "Trade: Return Card. When initiating a trade with someone, you can specify the card you want in return. The other person can accept and finalize the exchange instantly, or send a counter-offer, which you can then choose to accept or decline."
                 }
             },
             {
@@ -1744,8 +1744,8 @@
                 "Type": "Feature",
                 "IsImportant": true,
                 "Text": {
-                    "Fr": "Illager Shop : Ils sont de retour, et cette fois ils demandent des gold nuggets pour les échanger avec quelqu'un d'autre, mais qui ?",
-                    "En": "Illager Shop : They're back, and this time they requires Gold Nugets, to trade those with someone, but who ?"
+                    "Fr": "Illager Shop : Dépensez vos Gold nuggets",
+                    "En": "Illager Shop : Send your gold nuggets"
                 }
             },
             {
@@ -1786,6 +1786,22 @@
                 "Text": {
                     "Fr": "Prix d'échange incorrect en cas de réduction lié au niveau d'amitié. Maintenant ça affiche le prix de base et le prix réduit",
                     "En": "Incorrect exchange price when a discount based on friendship level applies. It now displays both the base price and the discounted price."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Nouvelle couleur pour la carte de profil : Nether",
+                    "En": "New Profile Card color : Nether."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "5 Nouveaux types de quetes : utiliser un bundle / perle / pioche en or, faire un craft et acheter une cartes.",
+                    "En": "5 New quest types : use a bundle / enderpearl / gold pickaxe, do craft et buy cards."
                 }
             },
             {

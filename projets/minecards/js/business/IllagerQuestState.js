@@ -19,12 +19,26 @@
  *   `announced`      : the ids of the quests whose AVAILABILITY was already announced. A quest that
  *                      just opened is told once, and a reload never repeats it.
  *
+ * DAILY QUESTS
+ *   A daily quest is generated for one day and names its own day in its id, so it needs no reset:
+ *   tomorrow has three other ids, and today's entry is simply never read again. The prefix below is
+ *   what tells the two families apart in `progress`, which is what keeps a daily claim out of the
+ *   classic `stats.questsCompleted` counter (see `countClaimedQuests`).
+ *
  * This module is dependency-free on purpose: the trophy manager imports it, and it must never drag
  * the quest manager (and its Sparks, shop and mine imports) into the trophy graph.
  */
 
 /** Key of the `user_state` entry holding the quest progress. */
 export const ILLAGER_QUESTS_STATE_KEY = 'illagerQuests';
+
+/**
+ * Prefix of the id of a daily quest.
+ *
+ * `daily:<day>:<number>` (the number is 1, 2 or 3). The day is part of the id, so a daily quest is
+ * bound to its day without a reset pass, and the prefix is what `countClaimedQuests` leaves out.
+ */
+export const DAILY_QUEST_ID_PREFIX = 'daily:';
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -89,15 +103,44 @@ export function readQuestExperience(raw) {
 }
 
 /**
- * Counts the quests the player already claimed.
+ * Counts the claimed quests of one family.
  *
  * A quest is counted once its `claimedAt` is written: this is the only completion mark a save
- * keeps, and it lets an old save seed `stats.questsCompleted` retroactively.
+ * keeps, and it lets an old save seed the counters retroactively. Daily quests live in the same
+ * `progress` record; the caller says which family it wants.
  *
  * @param {unknown} raw - Value read from `user_state["illagerQuests"]`.
- * @returns {number} The number of completed quests.
+ * @param {boolean} daily - True to count the daily quests, false for the classic ones.
+ * @returns {number} The number of claimed quests of that family.
+ */
+function countClaimedByFamily(raw, daily) {
+  return Object.entries(normalizeQuestState(raw).progress).filter(
+    ([id, entry]) =>
+      id.startsWith(DAILY_QUEST_ID_PREFIX) === daily &&
+      typeof entry.claimedAt === 'string' &&
+      entry.claimedAt !== ''
+  ).length;
+}
+
+/**
+ * Counts the ILLAGER quests (the dated ones of the currency) the player claimed.
+ *
+ * Daily quests are deliberately left out: they have their own trophy, and a daily claim must not
+ * raise the classic counter.
+ *
+ * @param {unknown} raw - Value read from `user_state["illagerQuests"]`.
+ * @returns {number} The number of completed Illager quests.
  */
 export function countClaimedQuests(raw) {
-  return Object.values(normalizeQuestState(raw).progress)
-    .filter((entry) => typeof entry.claimedAt === 'string' && entry.claimedAt !== '').length;
+  return countClaimedByFamily(raw, false);
+}
+
+/**
+ * Counts the daily quests the player claimed.
+ *
+ * @param {unknown} raw - Value read from `user_state["illagerQuests"]`.
+ * @returns {number} The number of completed daily quests.
+ */
+export function countClaimedDailyQuests(raw) {
+  return countClaimedByFamily(raw, true);
 }

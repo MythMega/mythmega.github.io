@@ -1,0 +1,216 @@
+/**
+ * Daily quests - the three errands drawn each UTC day from `settings/dailyquest.json`.
+ *
+ * Reference: `js/business/IllagerQuestManager.js` (`normalizeDailyPool`, `buildDailyQuests`,
+ * `getDailyState`, `claim`) and `js/business/IllagerQuestState.js` (the two completion counters).
+ *
+ * The contract these tests protect:
+ *   - the same day draws the SAME three quests for every player, because the seed is
+ *     `"<day>-<questNumber>"` (1, 2, 3) and nothing else;
+ *   - the three quests have three DIFFERENT types, with a requirement inside its range;
+ *   - each reward stays inside the `Values` ranges of the entry;
+ *   - a blacklisted type and a `CustomWebsiteOpen` without a URL are never drawn, while one with a
+ *     URL keeps its `Label` and its `UrlButtonGo`;
+ *   - the badge is green when a quest waits, orange while one is under way, and absent otherwise;
+ *   - a daily claim raises `stats.dailyQuestsCompleted` ONLY, never the classic
+ *     `stats.questsCompleted` (the two trophies are separate).
+ *
+ * The tests run the real manager against the in-memory storage, like the other quest tests.
+ */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
+import { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
+import dateSyncManager from '../../js/business/DateSyncManager.js';
+import {
+  DAILY_QUEST_COUNT,
+  IllagerQuestManager,
+} from '../../js/business/IllagerQuestManager.js';
+import {
+  ILLAGER_QUESTS_STATE_KEY,
+  countClaimedDailyQuests,
+  countClaimedQuests,
+} from '../../js/business/IllagerQuestState.js';
+import trophyManager from '../../js/business/TrophyManager.js';
+
+installFakeStorage();
+
+const DAY = '2026-12-12';
+
+/** One `Values` block, written like the shipped file: the ShareBinder ranges. */
+const VALUES = {
+  XP: { Min: 3, Max: 5 },
+  Sparks: { Min: 1, Max: 3 },
+  Requirements: { Min: 1, Max: 1 },
+};
+
+/** A pool with exactly three usable types, a blacklisted one and the unplayable one. */
+const POOL = {
+  ListPossibleQuest: [
+    { Quest: 'ShareBinder', Values: VALUES },
+    { Quest: 'MineBlock', Values: VALUES },
+    { Quest: 'SellCard', Values: VALUES },
+    { Quest: 'ChangeCardRendering', Values: VALUES },
+    { Quest: 'CustomWebsiteOpen', Values: VALUES },
+  ],
+  BlacklistedQuest: ['ChangeCardRendering'],
+};
+
+const originalGetCurrentUtcDay = dateSyncManager.getCurrentUtcDay;
+const originalEvaluate = trophyManager.evaluate;
+
+test.afterEach(() => {
+  dateSyncManager.getCurrentUtcDay = originalGetCurrentUtcDay;
+  trophyManager.evaluate = originalEvaluate;
+});
+
+/**
+ * Builds a manager that reads a test pool instead of the shipped file.
+ *
+ * @param {object} [pool=POOL] - Raw content of `settings/dailyquest.json`.
+ * @returns {IllagerQuestManager} The manager.
+ */
+function buildManager(pool = POOL) {
+  dateSyncManager.getCurrentUtcDay = () => DAY;
+  const manager = new IllagerQuestManager();
+  manager.init = async () => {};
+  manager.log = () => {};
+  manager.quests = [];
+  manager.dailyPool = IllagerQuestManager.normalizeDailyPool(pool);
+  return manager;
+}
+
+test('the same day draws three different quests with a requirement of one', () => {
+  const first = buildManager().buildDailyQuests(DAY);
+  const second = buildManager().buildDailyQuests(DAY);
+
+  assert.equal(first.length, DAILY_QUEST_COUNT);
+  assert.deepEqual(first, second, 'the same day must draw the same quests');
+  assert.deepEqual(
+    first.map((quest) => quest.id.slice(-1)),
+    ['1', '2', '3'],
+    'the quests are numbered from 1, the number the seed uses'
+  );
+  assert.equal(
+    new Set(first.map((quest) => quest.type)).size,
+    DAILY_QUEST_COUNT,
+    'the three quests must ask for three different objectives'
+  );
+  first.forEach((quest) => assert.equal(quest.requirement, 1));
+});
+
+test('every daily reward stays inside the declared ranges', () => {
+  buildManager()
+    .buildDailyQuests(DAY)
+    .forEach((quest) => {
+      assert.equal(quest.rewards.currency, 0);
+      assert.ok(quest.rewards.sparks >= 1 && quest.rewards.sparks <= 3, `sparks ${quest.rewards.sparks}`);
+      assert.ok(quest.rewards.xp >= 3 && quest.rewards.xp <= 5, `xp ${quest.rewards.xp}`);
+    });
+});
+
+test('a blacklisted type and a CustomWebsiteOpen without a URL are never drawn', () => {
+  const types = new Set(
+    buildManager()
+      .buildDailyQuests(DAY)
+      .map((quest) => quest.type)
+  );
+  assert.ok(!types.has('ChangeCardRendering'));
+  assert.ok(!types.has('CustomWebsiteOpen'));
+});
+
+test('a CustomWebsiteOpen entry keeps its label and its URL', () => {
+  const manager = buildManager({
+    ListPossibleQuest: [
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Soutenir', En: 'Support' },
+        UrlButtonGo: 'https://example.org/help',
+      },
+      { Quest: 'ShareBinder', Values: VALUES },
+      { Quest: 'MineBlock', Values: VALUES },
+    ],
+  });
+
+  const quest = manager.buildDailyQuests(DAY).find((entry) => entry.type === 'CustomWebsiteOpen');
+  assert.ok(quest, 'a CustomWebsiteOpen with a URL must be drawable');
+  assert.equal(quest.labels.fr, 'Soutenir');
+  assert.equal(quest.labels.en, 'Support');
+  assert.equal(quest.url, 'https://example.org/help');
+
+  const dropped = IllagerQuestManager.normalizeDailyPool({
+    ListPossibleQuest: [{ Quest: 'CustomWebsiteOpen', Values: VALUES }],
+  });
+  assert.equal(dropped.length, 0, 'a CustomWebsiteOpen without a URL has nothing to open');
+});
+
+test('a daily claim raises only the daily quest counter', async () => {
+  trophyManager.evaluate = async () => {};
+  const manager = buildManager();
+  const quest = manager.buildDailyQuests(DAY)[0];
+  resetStorage({
+    user_state: {
+      [USER_STATE_KEYS.SPARKS]: 0,
+      // A classic counter already earned: the daily claim must leave it untouched.
+      [USER_STATE_KEYS.STATS]: { questsCompleted: 7 },
+      [ILLAGER_QUESTS_STATE_KEY]: {
+        progress: { [quest.id]: { count: 1, claimedAt: null } },
+        experience: 0,
+        lastTotalMined: 0,
+        announced: [],
+      },
+    },
+  });
+
+  const result = await manager.claim(quest.id);
+
+  const stats = readState(USER_STATE_KEYS.STATS);
+  assert.equal(stats.dailyQuestsCompleted, 1);
+  assert.equal(stats.questsCompleted, 7);
+
+  const state = readState(ILLAGER_QUESTS_STATE_KEY);
+  assert.ok(state.progress[quest.id].claimedAt, 'the quest must be marked as claimed');
+  assert.equal(state.experience, result.rewards.xp);
+  assert.equal(countClaimedDailyQuests(state), 1);
+  assert.equal(countClaimedQuests(state), 0, 'a daily quest is not a classic one');
+});
+
+test('the badge is green when ready, orange in progress, and absent otherwise', async () => {
+  const manager = buildManager({
+    ListPossibleQuest: [
+      { Quest: 'ShareBinder', Values: { ...VALUES, Requirements: { Min: 2, Max: 2 } } },
+      { Quest: 'MineBlock', Values: { ...VALUES, Requirements: { Min: 2, Max: 2 } } },
+      { Quest: 'SellCard', Values: { ...VALUES, Requirements: { Min: 2, Max: 2 } } },
+    ],
+  });
+  const quest = manager.buildDailyQuests(DAY)[0];
+
+  /**
+   * Seeds one counter for the first daily quest.
+   *
+   * @param {number} count - Progress to store.
+   * @param {string|null} [claimedAt=null] - Claim instant, null while unclaimed.
+   * @returns {Promise<void>} Resolves once the state is written.
+   */
+  const seed = async (count, claimedAt = null) => {
+    resetStorage({
+      user_state: {
+        [ILLAGER_QUESTS_STATE_KEY]: {
+          progress: { [quest.id]: { count, claimedAt } },
+          experience: 0,
+          lastTotalMined: 0,
+          announced: [],
+        },
+      },
+    });
+    return (await manager.getDailyState()).badge;
+  };
+
+  assert.equal(await seed(0), 'none');
+  assert.equal(await seed(1), 'progress');
+  assert.equal(await seed(2), 'ready');
+  assert.equal(await seed(2, '2026-12-12T00:00:00.000Z'), 'none');
+});

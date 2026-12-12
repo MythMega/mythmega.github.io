@@ -48,7 +48,11 @@ import glowManager from '../utils/GlowManager.js';
 import foilManager from '../utils/FoilManager.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 import { DEFAULT_SOUND_CATEGORIES, SoundManager } from '../utils/SoundManager.js';
-import { ILLAGER_QUESTS_STATE_KEY, countClaimedQuests } from './IllagerQuestState.js';
+import {
+  ILLAGER_QUESTS_STATE_KEY,
+  countClaimedDailyQuests,
+  countClaimedQuests,
+} from './IllagerQuestState.js';
 import {
   CARD_SOURCE,
   CARD_SOURCE_VALUES,
@@ -222,7 +226,7 @@ export function buildDefaultQuota(dailyFreeBoosters = 3) {
  *
  * @returns {{boostersOpened: number, godpacksOpened: number, drawsByRarity: Record<string, number>,
  *   drawsByCard: Record<string, number>, soldByRarity: Record<string, number>, questsCompleted: number,
- *   daysConnected: number, cardsSold: number, sparksEarned: number,
+ *   dailyQuestsCompleted: number, daysConnected: number, cardsSold: number, sparksEarned: number,
  *   sparksSpent: number, sparksEarnedBySource: Record<string, number>,
  *   sparksSpentBySource: Record<string, number>}}
  *   A fresh statistics state with every rarity initialized to zero.
@@ -235,8 +239,10 @@ export function buildDefaultStats() {
     drawsByCard: {},
     soldByRarity: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
     // Account-wide counters added after the first saves: `ensureStatistics()` fills them once
-    // from the quests, the daily rewards and the sales already recorded.
+    // from the quests, the daily rewards and the sales already recorded. `dailyQuestsCompleted`
+    // counts the daily quests only, so the classic `questsCompleted` trophy is never raised by one.
     questsCompleted: 0,
+    dailyQuestsCompleted: 0,
     daysConnected: 0,
     cardsSold: 0,
     friendsPeak: 0,
@@ -847,7 +853,8 @@ export class AccountManager {
    *
    * The counters are derived from data that already exists, so importing an old save adopts its
    * history instead of starting the medals at zero:
-   *   - `questsCompleted` counts the Illager quests whose `claimedAt` is set;
+   *   - `questsCompleted` counts the Illager quests whose `claimedAt` is set, and
+ *     `dailyQuestsCompleted` the daily ones, told apart by the `daily:` prefix of their id;
    *   - `daysConnected` reads the run position of the daily rewards (the only connection history
    *     the save keeps);
    *   - `cardsSold` sums `soldByRarity`;
@@ -868,9 +875,15 @@ export class AccountManager {
       const stats = { ...rawStats };
       let changed = false;
 
-      if (!Number.isInteger(stats.questsCompleted) || stats.questsCompleted < 0) {
+      // Both quest counters come from the same save entry: read it once, seed whichever counter is
+      // missing, and keep an existing zero (a real value) untouched.
+      const needsQuests = !Number.isInteger(stats.questsCompleted) || stats.questsCompleted < 0;
+      const needsDaily =
+        !Number.isInteger(stats.dailyQuestsCompleted) || stats.dailyQuestsCompleted < 0;
+      if (needsQuests || needsDaily) {
         const questState = await context.get(STORES.USER_STATE, ILLAGER_QUESTS_STATE_KEY);
-        stats.questsCompleted = countClaimedQuests(questState);
+        if (needsQuests) stats.questsCompleted = countClaimedQuests(questState);
+        if (needsDaily) stats.dailyQuestsCompleted = countClaimedDailyQuests(questState);
         changed = true;
       }
       if (!Number.isInteger(stats.daysConnected) || stats.daysConnected < 0) {

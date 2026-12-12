@@ -252,7 +252,7 @@
        declared before anything that uses them (see `css/fonts.css`). -->
   <link rel="stylesheet" href="css/fonts.css?v=e3f7422bcb">
   <link rel="stylesheet" href="css/themes.css?v=617569e554">
-  <link rel="stylesheet" href="css/base.css?v=15324854e4">
+  <link rel="stylesheet" href="css/base.css?v=e39494b45a">
   <link rel="stylesheet" href="css/views/onboarding.css?v=cc0aee0d68">
   <link rel="stylesheet" href="css/views/opening.css?v=93b0ae53e4">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
@@ -260,7 +260,7 @@
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
   <link rel="stylesheet" href="css/views/stats.css?v=1030facd62">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
-  <link rel="stylesheet" href="css/views/mineblock.css?v=a6a86514ec">
+  <link rel="stylesheet" href="css/views/mineblock.css?v=d628a23d24">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
   <link rel="stylesheet" href="css/views/profile.css?v=f7443d44bd">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
@@ -1779,23 +1779,29 @@
              opened here and closed with its close button (the trade itself comes later): the markup
              is the modal below. -->
         <div class="view__header-actions mineblock__header-actions">
-          <button type="button" class="btn btn--ghost btn--small" data-mineblock-trader aria-haspopup="dialog" aria-expanded="false">
+          <button type="button" class="btn btn--ghost btn--small" data-mineblock-trader aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.trader" aria-label="Marchand itinérant">
             <img class="mineblock__trader-icon" src="assets/img/wanderingtrader.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.trader">Marchand itinérant</span>
           </button>
           <!-- The Illager Shop: the second merchant of the mine, paid in a custom currency. It is
                greyed while no set of offers is open, but it stays clickable: the dialog then tells
                when the patrol comes back. -->
-          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button" data-mineblock-illager aria-haspopup="dialog" aria-expanded="false">
+          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button" data-mineblock-illager aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.illager" aria-label="Illager Shop">
             <img class="mineblock__trader-icon" src="assets/img/illager_shop.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.illager">Illager Shop</span>
           </button>
           <!-- The Illager quests: dated objectives paid in the currency of the shop. Greyed while
                none is available, but still clickable: the dialog then counts down to the next ones. -->
-          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button mineblock__quests-button" data-mineblock-quests aria-haspopup="dialog" aria-expanded="false">
+          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button mineblock__quests-button" data-mineblock-quests aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.quests" aria-label="Illager Quests">
             <img class="mineblock__trader-icon" src="assets/img/illager_quest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <span data-i18n="mineblock.quests">Illager Quests</span>
             <span class="mineblock__quests-badge" data-quests-badge hidden aria-hidden="true"></span>
+          </button>
+          <!-- The daily quests: the calendar says it all. The dot is green when a quest waits to
+               be claimed, orange while one is under way, and absent when the day is finished. -->
+          <button type="button" class="btn btn--ghost btn--small mineblock__daily-button" data-mineblock-daily aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.daily.title" aria-label="Quêtes journalières">
+            <span class="mineblock__daily-icon" aria-hidden="true"></span>
+            <span class="mineblock__daily-dot" data-daily-badge hidden aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -1998,6 +2004,27 @@
           </div>
           <div class="modal__actions">
             <button type="button" class="btn btn--primary" data-quest-dismiss data-i18n="mineblock.quests.close">Fermer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- The daily quests: the same cards as the Illager quests, without a currency. Three quests
+           are drawn each UTC day from `settings/dailyquest.json`. -->
+      <div class="modal" data-daily-modal hidden>
+        <div class="modal__dialog modal__dialog--wide illager-shop illager-quests" role="dialog" aria-modal="true" aria-labelledby="daily-quests-title">
+          <button type="button" class="modal__close" data-daily-close aria-label="×">×</button>
+          <h2 class="modal__title illager-shop__title" id="daily-quests-title" data-i18n="mineblock.daily.title">Quêtes journalières</h2>
+          <div class="modal__body">
+            <p class="illager-shop__intro" data-i18n="mineblock.daily.intro">Trois quêtes chaque jour, choisies pour toi. Réclame-les avant qu'elles ne changent.</p>
+            <ul class="illager-quests__list" data-daily-list></ul>
+            <div class="illager-quests__empty" data-daily-empty hidden>
+              <img class="illager-quests__empty-image" src="assets/img/no_quest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <p class="illager-shop__empty" data-i18n="mineblock.daily.empty">Aucune quête journalière pour le moment.</p>
+            </div>
+            <p class="feedback illager-shop__feedback" data-daily-feedback role="status" hidden></p>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--primary" data-daily-dismiss data-i18n="mineblock.daily.close">Fermer</button>
           </div>
         </div>
       </div>
@@ -4006,7 +4033,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=d7395250d0"></script>
+  <script type="module" src="js/app.js?v=1406992270"></script>
 
 </body>
 </html>

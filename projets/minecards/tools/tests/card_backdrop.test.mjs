@@ -2,9 +2,9 @@
  * CardBackdrop tests - which card may light the room up, and when it stops.
  *
  * The module only writes three things on the decorative layer of `index.html`: the picture of a
- * MYTHIC or UNIQUE card, the rarity that picks its alpha, and the class that fades it in. All are
- * checked here on a stub layer, so the threshold, the escaping of the path and the clearing can not
- * drift without a failing run.
+ * LEGENDARY, MYTHIC or UNIQUE card, the rarity that picks its alpha, and the class that fades it in.
+ * All are checked here on a stub layer, so the threshold, the escaping of the path and the clearing
+ * can not drift without a failing run.
  */
 
 import assert from 'node:assert/strict';
@@ -92,13 +92,17 @@ function installDocument() {
   };
 }
 
-test('the backdrop lights up from the fifth rarity on', () => {
+test('the backdrop lights up from the fourth rarity on', () => {
   const document = installDocument();
   try {
-    assert.equal(CARD_BACKDROP_MIN_RARITY, 5);
+    assert.equal(CARD_BACKDROP_MIN_RARITY, 4);
 
-    assert.equal(setCardBackdrop({ rarity: 4, illustration: 'assets/img/card.png' }), false);
-    assert.equal(document.layer.classList.contains('is-visible'), false, 'a legendary stays quiet');
+    assert.equal(setCardBackdrop({ rarity: 3, illustration: 'assets/img/card.png' }), false);
+    assert.equal(document.layer.classList.contains('is-visible'), false, 'a super rare stays quiet');
+
+    assert.equal(setCardBackdrop({ rarity: 4, illustration: 'assets/img/card.png' }), true);
+    assert.equal(document.layer.classList.contains('is-visible'), true, 'a legendary lights the room faintly');
+    assert.equal(document.layer.dataset.rarity, '4', 'a legendary picks the legendary alpha');
 
     assert.equal(setCardBackdrop({ rarity: 5, illustration: 'assets/img/card.png' }), true);
     assert.equal(document.layer.classList.contains('is-visible'), true, 'a mythic lights the room');

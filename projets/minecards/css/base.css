@@ -160,9 +160,10 @@ button {
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* Weight of the artwork a rare reveal lays over the whole window (see `.card-backdrop`), one alpha
-     per rarity: a MYTHIC (5) tints the room gently, a UNIQUE (6) a little more. These are the values
-     to touch to make that picture louder or quieter; an alpha keeps a tint over the palette of the
-     theme whatever it is set to. */
+     per rarity: a LEGENDARY (4) tints the room faintly, a MYTHIC (5) a little more, a UNIQUE (6) the
+     most. These are the values to touch to make that picture louder or quieter; an alpha keeps a
+     tint over the palette of the theme whatever it is set to. */
+  --card-backdrop-opacity-legendary: 0.2;
   --card-backdrop-opacity-mythic: 0.25;
   --card-backdrop-opacity-unique: 0.35;
 
@@ -902,8 +903,9 @@ body.is-focus {
    - the blur is heavy, so nothing of the illustration stays recognisable next to the card itself;
    - the layer is overscanned by 12 %, because a blur fades the edges of its own box and a border of
      the unblurred page would show around it. The overscan only has to cover the blur radius;
-   - the picture is kept faint by an alpha on the whole layer: `--card-backdrop-opacity-mythic` for a
-     MYTHIC card, `--card-backdrop-opacity-unique` for a UNIQUE one, chosen by the `data-rarity` that
+   - the picture is kept faint by an alpha on the whole layer: `--card-backdrop-opacity-legendary`
+     for a LEGENDARY card, `--card-backdrop-opacity-mythic` for a MYTHIC one and
+     `--card-backdrop-opacity-unique` for a UNIQUE one, chosen by the `data-rarity` that
      `js/utils/CardBackdrop.js` writes on the layer.
 
    It sits at `z-index: 0`, above the decorative layer of the sky themes and under the application
@@ -932,11 +934,15 @@ body.is-focus {
    is not written in the keyframes on purpose - a keyframe without a `to` uses the value of the
    element, which is the one the rule below (or its `data-rarity` variant) declares. */
 .card-backdrop.is-visible {
-  opacity: var(--card-backdrop-opacity-mythic);
+  opacity: var(--card-backdrop-opacity-legendary);
   animation: card-backdrop-in 500ms var(--easing-standard) 1;
 }
 
 /* `data-rarity` is written by `js/utils/CardBackdrop.js` on every card it shows. */
+.card-backdrop.is-visible[data-rarity='5'] {
+  opacity: var(--card-backdrop-opacity-mythic);
+}
+
 .card-backdrop.is-visible[data-rarity='6'] {
   opacity: var(--card-backdrop-opacity-unique);
 }

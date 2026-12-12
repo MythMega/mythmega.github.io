@@ -90,6 +90,15 @@ export const EVENTS = Object.freeze({
   /** Payload: `{ count }`. Emitted by `GoldenPickaxeManager` when the stock of Golden Pickaxes
    * changed (a code, a gift, a daily reward, or one used): the inventory repaints its row. */
   GOLDEN_PICKAXES_UPDATED: 'GOLDEN_PICKAXES_UPDATED',
+  /** Payload: `{ blocksAdded }`. Emitted by `MiningManager.useBundle()` once a bundle was spent:
+   * the `UseBundle` quest counts it. The new allowance is carried by `MINING_UPDATED`. */
+  BUNDLE_USED: 'BUNDLE_USED',
+  /** Payload: `{ count, enderEyes }`. Emitted by `EnderPearlManager.usePearl()` once the pearl was
+   * spent: the `UseEnderPearl` quest counts it (a granted pearl does not). */
+  ENDER_PEARL_USED: 'ENDER_PEARL_USED',
+  /** Payload: `{ count, remaining }`. Emitted by `GoldenPickaxeManager.use()` once the pickaxe was
+   * spent: the `UserGoldPickaxe` quest counts it (a granted pickaxe does not). */
+  GOLDEN_PICKAXE_USED: 'GOLDEN_PICKAXE_USED',
   /** Payload: `{ active, ready }`. Emitted by `TradeManager` after every refresh: `active` is true
    * when at least one trade is still running, `ready` when one of them waits for THIS player to
    * claim the card it received. The dots of the shell (`TradeIndicators`) are painted from it:

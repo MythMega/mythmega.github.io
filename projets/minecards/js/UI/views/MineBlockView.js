@@ -220,6 +220,14 @@ export class MineBlockView extends View {
     this.questsNextTimer = this.root.querySelector('[data-quest-next]');
     this.questsFeedback = this.root.querySelector('[data-quest-feedback]');
     this.questsBadge = this.root.querySelector('[data-quests-badge]');
+    this.dailyButton = this.root.querySelector('[data-mineblock-daily]');
+    this.dailyModal = this.root.querySelector('[data-daily-modal]');
+    this.dailyClose = this.root.querySelector('[data-daily-close]');
+    this.dailyDismiss = this.root.querySelector('[data-daily-dismiss]');
+    this.dailyList = this.root.querySelector('[data-daily-list]');
+    this.dailyEmpty = this.root.querySelector('[data-daily-empty]');
+    this.dailyFeedback = this.root.querySelector('[data-daily-feedback]');
+    this.dailyBadge = this.root.querySelector('[data-daily-badge]');
     this.traderWallet = this.root.querySelector('[data-trader-wallet]');
     /** @type {{element: HTMLElement, endMs: number}|null} Countdown of the next quests. */
     this.questsCountdown = null;
@@ -362,6 +370,10 @@ export class MineBlockView extends View {
       ['[data-quest-modal]', this.questsModal],
       ['[data-quest-list]', this.questsList],
       ['[data-quest-feedback]', this.questsFeedback],
+      ['[data-mineblock-daily]', this.dailyButton],
+      ['[data-daily-modal]', this.dailyModal],
+      ['[data-daily-list]', this.dailyList],
+      ['[data-daily-feedback]', this.dailyFeedback],
       ['[data-trader-wallet]', this.traderWallet],
       ['[data-mineblock-trade-list]', this.tradeList],
       ['[data-mineblock-trade-empty]', this.tradeEmpty],
@@ -504,6 +516,18 @@ export class MineBlockView extends View {
     this.listen(this.questsDismiss, 'click', () => this.closeModal(this.questsModal));
     this.listen(this.questsModal, 'click', (event) => {
       if (event.target === this.questsModal) this.closeModal(this.questsModal);
+    });
+
+    this.listen(this.dailyButton, 'click', () => this.openModal(this.dailyModal, this.dailyButton));
+    // The daily list pays its quests with the same handler, told which dialog to repaint.
+    this.listen(this.dailyList, 'click', (event) => {
+      const claim = event.target.closest('[data-quest-claim]');
+      if (claim instanceof HTMLElement) void this.claimQuest(claim.dataset.questClaim, true);
+    });
+    this.listen(this.dailyClose, 'click', () => this.closeModal(this.dailyModal));
+    this.listen(this.dailyDismiss, 'click', () => this.closeModal(this.dailyModal));
+    this.listen(this.dailyModal, 'click', (event) => {
+      if (event.target === this.dailyModal) this.closeModal(this.dailyModal);
     });
 
     // The offer detail is opened from the shop and stays on top of it.
@@ -727,6 +751,7 @@ export class MineBlockView extends View {
     this.subscribe(EVENTS.ILLAGER_QUESTS_UPDATED, () => {
       void this.refreshQuestAvailability();
       if (this.openDialog?.modal === this.questsModal) void this.renderQuests();
+      if (this.openDialog?.modal === this.dailyModal) void this.renderDaily();
     });
     this.subscribe(EVENTS.MINING_UPDATED, () => {
       // The tap that is being committed already rendered its own result (`handleMine`), and
@@ -1282,6 +1307,15 @@ export class MineBlockView extends View {
         this.setQuestsFeedback(getIllagerQuestErrorMessageKey(error?.code), 'error');
       });
     }
+    if (modal === this.dailyModal) {
+      // The daily quests change at midnight UTC: reading them on every opening shows the ones of
+      // the moment, even when the dialog stayed open across the reset.
+      this.setDailyFeedback(null);
+      void this.renderDaily().catch((error) => {
+        console.error('[MineBlockView] The daily quests could not be loaded.', error);
+        this.setDailyFeedback(getIllagerQuestErrorMessageKey(error?.code), 'error');
+      });
+    }
     modal.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     this.openDialog = { modal, trigger };
@@ -1293,7 +1327,9 @@ export class MineBlockView extends View {
           ? 'illager shop'
           : modal === this.questsModal
             ? 'illager quests'
-            : 'wandering trader';
+            : modal === this.dailyModal
+              ? 'daily quests'
+              : 'wandering trader';
     this.log(`Dialog displayed: ${label}.`);
   }
 
@@ -2415,12 +2451,12 @@ export class MineBlockView extends View {
   }
 
   /**
-   * Reads the Illager quests and greys their button when none is available today.
+   * Reads the Illager quests and the daily quests, then updates both buttons.
    *
-   * The button is never disabled: a player who taps it while no quest is open must still learn WHEN
-   * the next ones start, which is exactly what the dialog shows.
+   * The Illager button is greyed when none is available today; the calendar only shows a dot. Both
+   * stay clickable: the dialogs explain the day even when there is nothing to claim.
    *
-   * @returns {Promise<void>} Resolves once the button reflects the day.
+   * @returns {Promise<void>} Resolves once both buttons reflect the day.
    */
   async refreshQuestAvailability() {
     try {
@@ -2430,6 +2466,11 @@ export class MineBlockView extends View {
       this.paintQuestBadge(state);
     } catch (error) {
       console.warn('[MineBlockView] The Illager quests could not be read.', error);
+    }
+    try {
+      this.paintDailyBadge(await illagerQuestManager.getDailyState());
+    } catch (error) {
+      console.warn('[MineBlockView] The daily quests could not be read.', error);
     }
   }
 
@@ -2490,6 +2531,59 @@ export class MineBlockView extends View {
   }
 
   /**
+   * Opens the daily quests: reads the three of the day and draws them.
+   *
+   * @returns {Promise<void>} Resolves once the dialog is filled.
+   * @throws {Error} When the quests cannot be read.
+   */
+  async renderDaily() {
+    const state = await illagerQuestManager.getDailyState();
+    this.paintDaily(state);
+    this.log(`Daily quests rendered: ${state.quests.length} quest(s), badge: ${state.badge}.`);
+  }
+
+  /**
+   * Draws the daily quests: the same cards as the Illager quests, without a wallet or a countdown.
+   *
+   * @param {object} state - State returned by `IllagerQuestManager.getDailyState()`.
+   * @returns {void}
+   */
+  paintDaily(state) {
+    this.paintDailyBadge(state);
+    this.dailyList.textContent = '';
+    state.quests.forEach((quest) =>
+      this.dailyList.appendChild(this.buildQuest(quest, this.dailyModal))
+    );
+    this.dailyEmpty.hidden = state.quests.length > 0;
+  }
+
+  /**
+   * Shows the daily state on the calendar button: a green dot when a quest waits to be claimed, an
+   * orange one while a quest is under way, and no dot when the day is finished or untouched.
+   *
+   * @param {object|null} state - State returned by `IllagerQuestManager.getDailyState()`.
+   * @returns {void}
+   */
+  paintDailyBadge(state) {
+    const badge = state?.badge === 'ready' || state?.badge === 'progress' ? state.badge : 'none';
+    if (this.dailyBadge) {
+      this.dailyBadge.hidden = badge === 'none';
+      this.dailyBadge.dataset.state = badge;
+    }
+    if (!this.dailyButton) return;
+    const label = i18n.t('mineblock.daily.title');
+    const detail =
+      badge === 'ready'
+        ? i18n.t('mineblock.daily.badgeReady')
+        : badge === 'progress'
+          ? i18n.t('mineblock.daily.badgeProgress')
+          : '';
+    const text = detail === '' ? label : `${label} · ${detail}`;
+    this.dailyButton.setAttribute('aria-label', text);
+    this.dailyButton.title = text;
+  }
+
+  /**
    * Shows how many quests are complete and still unclaimed on the button of the mine.
    *
    * @param {object|null} state - State returned by `IllagerQuestManager.getState()`.
@@ -2505,10 +2599,12 @@ export class MineBlockView extends View {
   /**
    * Builds one quest: what it asks, how far the player is, and what claiming it pays.
    *
-   * @param {object} quest - Quest returned by `IllagerQuestManager.getState()`.
+   * @param {object} quest - Quest returned by `IllagerQuestManager.getState()` or
+   *   `getDailyState()`. Both families share this card.
+   * @param {HTMLElement} [modal=this.questsModal] - Dialog the "Go there" button closes.
    * @returns {HTMLElement} The `<li>` of the quest.
    */
-  buildQuest(quest) {
+  buildQuest(quest, modal = this.questsModal) {
     const item = document.createElement('li');
     item.className = 'illager-quest';
     item.dataset.questId = quest.id;
@@ -2575,7 +2671,7 @@ export class MineBlockView extends View {
       go.dataset.questGo = quest.id;
       go.textContent = i18n.t('mineblock.quests.goThere');
       go.addEventListener('click', () => {
-        this.closeModal(this.questsModal);
+        this.closeModal(modal);
         eventBus.emit(EVENTS.QUEST_GUIDE_REQUESTED, { questId: quest.id, type: quest.type });
       });
       footer.appendChild(go);
@@ -2609,7 +2705,8 @@ export class MineBlockView extends View {
   /**
    * Builds the reward lines of a quest: the currency it pays in, its Sparks and its XP.
    *
-   * @param {object} quest - Quest returned by `IllagerQuestManager.getState()`.
+   * @param {object} quest - Quest returned by `IllagerQuestManager.getState()` or
+   *   `getDailyState()`.
    * @returns {HTMLElement[]} The `<li>` of each non-zero reward.
    */
   buildQuestRewards(quest) {
@@ -2652,24 +2749,30 @@ export class MineBlockView extends View {
    * Pays one completed quest and repaints the dialog.
    *
    * @param {string} questId - Id of the quest to claim.
+   * @param {boolean} [daily=false] - True when the quest belongs to the daily dialog.
    * @returns {Promise<void>} Resolves once the claim was handled.
    */
-  async claimQuest(questId) {
+  async claimQuest(questId, daily = false) {
     if (this.isClaimingQuest || typeof questId !== 'string' || questId === '') return;
     this.isClaimingQuest = true;
-    this.questsList.classList.add('is-busy');
+    const list = daily ? this.dailyList : this.questsList;
+    if (daily) this.setDailyFeedback(null);
+    else this.setQuestsFeedback(null);
+    list.classList.add('is-busy');
     try {
       const result = await illagerQuestManager.claim(questId);
       Toast.success('mineblock.quests.claimedToast', {
         params: { rewards: this.describeQuestRewards(result) },
       });
-      await this.renderQuests();
+      // The claim announces `ILLAGER_QUESTS_UPDATED`: the view repaints the open dialog and both
+      // badges from it, so claiming does not read the save a second time here.
     } catch (error) {
-      console.error('[MineBlockView] The Illager quest could not be claimed.', error);
-      this.setQuestsFeedback(getIllagerQuestErrorMessageKey(error?.code), 'error');
+      console.error('[MineBlockView] A quest could not be claimed.', error);
+      if (daily) this.setDailyFeedback(getIllagerQuestErrorMessageKey(error?.code), 'error');
+      else this.setQuestsFeedback(getIllagerQuestErrorMessageKey(error?.code), 'error');
     } finally {
       this.isClaimingQuest = false;
-      this.questsList.classList.remove('is-busy');
+      list.classList.remove('is-busy');
     }
   }
 
@@ -2716,6 +2819,26 @@ export class MineBlockView extends View {
     this.questsFeedback.textContent = i18n.t(key, params);
     this.questsFeedback.dataset.tone = tone;
     this.questsFeedback.hidden = false;
+  }
+
+  /**
+   * Writes the feedback line of the daily quests.
+   *
+   * @param {string|null} key - Translation key, or null to clear the line.
+   * @param {string} [tone='info'] - Tone worn by the line (`info` or `error`).
+   * @param {object} [params=undefined] - Placeholders of the sentence.
+   * @returns {void}
+   */
+  setDailyFeedback(key, tone = 'info', params = undefined) {
+    if (!this.dailyFeedback) return;
+    if (!key) {
+      this.dailyFeedback.hidden = true;
+      this.dailyFeedback.textContent = '';
+      return;
+    }
+    this.dailyFeedback.textContent = i18n.t(key, params);
+    this.dailyFeedback.dataset.tone = tone;
+    this.dailyFeedback.hidden = false;
   }
 
   /**
@@ -3198,6 +3321,12 @@ export class MineBlockView extends View {
         console.warn('[MineBlockView] The shop could not be re-rendered.', error);
       });
     }
+    if (this.openDialog?.modal === this.dailyModal) {
+      void this.renderDaily().catch((error) => {
+        console.warn('[MineBlockView] The daily quests could not be re-rendered.', error);
+      });
+    }
+    void this.refreshQuestAvailability();
   }
 
   /**

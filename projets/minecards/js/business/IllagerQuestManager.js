@@ -20,11 +20,27 @@
  *   that had no event of their own (`CARD_SOLD`, `BINDER_SHARED`, `PROFILE_CARD_EXPORTED`,
  *   `CHANGELOG_OPENED`, `TITLE_SELECTED`, `SAVE_EXPORTED`, `SAVE_UPLOADED`,
  *   `CARD_RENDER_MODE_CHANGED`) and the button of a `CustomWebsiteOpen`
- *   quest, which records its own visit. The social objectives follow the same rule: `FOLLOW_ADDED`,
+ *   quest, which records its own visit. The actions that had no event of their own now publish one
+ *   (`BUNDLE_USED`, `ENDER_PEARL_USED`, `GOLDEN_PICKAXE_USED`), and `CRAFT_UPDATED` and
+ *   `CARDS_OBTAINED` (`source: 'purchase'`) feed the craft and card-purchase quests. The social
+ *   objectives follow the same rule: `FOLLOW_ADDED`,
  *   `TRADE_COMPLETED` and `PROFILE_CARD_PUBLISHED` are published by `SocialManager`/`TradeManager`
  *   once the server accepted the action, so a refused call never moves a counter.
  *   The mine counter is absolute (`totalMined`): the manager keeps the last value it saw and adds
  *   only the difference, so a reload never counts a block twice.
+ *
+ * DAILY QUESTS
+ *   Daily quests are separate from the currencies and from the dated quests: they come from
+ *   `settings/dailyquest.json`, whose `ListPossibleQuest` lists every eligible objective with a
+ *   `Values` block (XP, Sparks and requirement ranges), and whose `BlacklistedQuest` removes the
+ *   ones the game must not offer. Every UTC day offers THREE different quests drawn from that pool,
+ *   with a requirement and rewards inside the declared ranges. Each draw is seeded with
+ *   `"<day>-<questNumber>"` (the 1-based number of the quest in the day) and nothing else, so every
+ *   player gets the same three quests on the same day. The types are drawn WITHOUT replacement, so
+ *   the three quests are always different. A daily quest lives one day: its id carries the day and
+ *   its number, and tomorrow simply asks for other ids. A `CustomWebsiteOpen` entry is offered only
+ *   when it declares a valid http(s) `UrlButtonGo`, and its `Label` becomes the quest name. A daily
+ *   claim raises its own trophy counter (`stats.dailyQuestsCompleted`), never the classic one.
  *
  * A CLAIM IS ONE TRANSACTION: the currency, the Sparks, the XP and the claim mark are written
  * together, so a failure can never pay a reward without recording it (or the other way around).
@@ -40,8 +56,14 @@ import illagerShopManager, { ILLAGER_SHOP_EVENT } from './IllagerShopManager.js'
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
 import { USER_STATE_KEYS } from './AccountManager.js';
 import trophyManager from './TrophyManager.js';
-import { ILLAGER_QUESTS_STATE_KEY, normalizeQuestState } from './IllagerQuestState.js';
+import {
+  DAILY_QUEST_ID_PREFIX,
+  ILLAGER_QUESTS_STATE_KEY,
+  normalizeQuestState,
+} from './IllagerQuestState.js';
 import { ILLAGER_QUEST_TYPES } from './IllagerQuestTypes.js';
+import { BoosterManager } from './BoosterManager.js';
+import { createSeededRandom } from '../utils/SeededRandom.js';
 
 /**
  * Objective a quest asks the player to reach.
@@ -54,6 +76,12 @@ export { ILLAGER_QUEST_TYPES };
 
 /** Name of the event published when a quest progresses or is claimed. */
 export const ILLAGER_QUESTS_EVENT = 'ILLAGER_QUESTS_UPDATED';
+
+/** Path of the daily quest pool. */
+export const DAILY_QUEST_CONFIG_PATH = 'settings/dailyquest.json';
+
+/** Number of daily quests offered each day. */
+export const DAILY_QUEST_COUNT = 3;
 
 /**
  * Boosters a player opens before the "new quest" notification is allowed.
@@ -132,6 +160,10 @@ export class IllagerQuestManager {
     this.unsubscribers = [];
     /** @type {string|null} Last UTC day the availability check ran on. */
     this.lastCheckedDay = null;
+    /** @type {Array<object>|null} Daily quest pool read from `settings/dailyquest.json`. */
+    this.dailyPool = null;
+    /** @type {Promise<void>|null} In-flight read of the daily pool. */
+    this.dailyPoolPromise = null;
   }
 
   /**
@@ -152,11 +184,11 @@ export class IllagerQuestManager {
    * @returns {Promise<void>} Resolves once the manager is usable.
    */
   async init({ force = false } = {}) {
-    if (this.quests && !force) return;
+    if (this.quests && this.dailyPool && !force) return;
     if (this.initPromise && !force) return this.initPromise;
 
     this.initPromise = (async () => {
-      await illagerShopManager.init({ force });
+      await Promise.all([illagerShopManager.init({ force }), this.loadDailyPool(force)]);
       const quests = [];
       const seen = new Set();
       (illagerShopManager.currencies ?? []).forEach((currency) => {
@@ -183,6 +215,40 @@ export class IllagerQuestManager {
   }
 
   /**
+   * Reads the daily quest pool once per session.
+   *
+   * A missing or broken file leaves the pool empty: the daily dialog then says there is nothing
+   * today, instead of breaking the mine. The pool is independent of the currencies and of the
+   * dated quests, so a currency can expire without taking the daily quests with it.
+   *
+   * @param {boolean} [force=false] - Re-read the file even when a pool is cached.
+   * @returns {Promise<void>} Resolves once the pool is known.
+   */
+  async loadDailyPool(force = false) {
+    if (this.dailyPool && !force) return;
+    if (this.dailyPoolPromise && !force) return this.dailyPoolPromise;
+
+    this.dailyPoolPromise = (async () => {
+      try {
+        const raw = await BoosterManager.fetchJson(DAILY_QUEST_CONFIG_PATH);
+        this.dailyPool = IllagerQuestManager.normalizeDailyPool(raw);
+      } catch (error) {
+        console.warn('[IllagerQuestManager] The daily quest list could not be read.', error);
+        this.dailyPool = [];
+      }
+      this.dailyPool?.length > 0
+        ? this.log(`Daily quest pool ready (${this.dailyPool.length} quest(s)).`)
+        : this.log('Daily quest pool is empty.');
+    })();
+
+    try {
+      await this.dailyPoolPromise;
+    } finally {
+      this.dailyPoolPromise = null;
+    }
+  }
+
+  /**
    * Tells whether a value is a real UTC day.
    *
    * @param {unknown} value - Candidate.
@@ -192,6 +258,35 @@ export class IllagerQuestManager {
     if (typeof value !== 'string' || !DAY_PATTERN.test(value)) return false;
     const ms = Date.parse(`${value}T00:00:00.000Z`);
     return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+  }
+
+  /**
+   * Reads the `Label` of a quest: one name per language, with a lower-case code.
+   *
+   * @param {unknown} raw - `Label` of a data file.
+   * @returns {Record<string, string>} The names, empty when the field is absent or malformed.
+   */
+  static normalizeLabels(raw) {
+    const labels = {};
+    if (!isRecord(raw)) return labels;
+    Object.entries(raw).forEach(([language, value]) => {
+      const code = typeof language === 'string' ? language.trim().toLowerCase() : '';
+      const text = typeof value === 'string' ? value.trim() : '';
+      if (code !== '' && text !== '') labels[code] = text;
+    });
+    return labels;
+  }
+
+  /**
+   * Reads the `UrlButtonGo` of a quest. Only a web page is accepted: a `javascript:` or `data:` URL
+   * written in a data file would turn the quest button into an arbitrary code runner.
+   *
+   * @param {unknown} raw - `UrlButtonGo` of a data file.
+   * @returns {string} The URL, or an empty string when it is not an http(s) page.
+   */
+  static normalizeQuestUrl(raw) {
+    const url = typeof raw === 'string' ? raw.trim() : '';
+    return /^https?:\/\//i.test(url) ? url : '';
   }
 
   /**
@@ -280,19 +375,9 @@ export class IllagerQuestManager {
     }
 
     // The default name of a quest is its type; `Label` overrides it per language, so a data file
-    // can write its own sentence without a translation key. Only the declared languages are kept.
-    const labels = {};
-    if (isRecord(raw.Label)) {
-      Object.entries(raw.Label).forEach(([language, value]) => {
-        const code = typeof language === 'string' ? language.trim().toLowerCase() : '';
-        const text = typeof value === 'string' ? value.trim() : '';
-        if (code !== '' && text !== '') labels[code] = text;
-      });
-    }
-    // Only a web page is accepted: a `javascript:` or `data:` URL written in a data file would
-    // turn the quest button into an arbitrary code runner.
-    const rawUrl = typeof raw.UrlButtonGo === 'string' ? raw.UrlButtonGo.trim() : '';
-    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+    // can write its own sentence without a translation key.
+    const labels = IllagerQuestManager.normalizeLabels(raw.Label);
+    const url = IllagerQuestManager.normalizeQuestUrl(raw.UrlButtonGo);
 
     return {
       id,
@@ -324,13 +409,234 @@ export class IllagerQuestManager {
   }
 
   /**
-   * Returns the quests available on the current day, with the progress of the player.
+   * Draws one integer inside a declared `{min, max}` range.
+   *
+   * @param {() => number} random - Seeded generator returning a float in [0, 1).
+   * @param {{min: number, max: number}} range - Bounds of the reward.
+   * @returns {number} An integer between the bounds, both included.
+   */
+  static seededBetween(random, range) {
+    const min = Math.max(0, Math.trunc(Number(range?.min) || 0));
+    const max = Math.max(min, Math.trunc(Number(range?.max) || 0));
+    return min + Math.floor(random() * (max - min + 1));
+  }
+
+  /**
+   * Adds the saved progress to one normalized quest.
+   *
+   * The dated and the daily dialogs show the same card, so the shape of a row is built once here:
+   * a field added to a quest can never make one dialog drift from the other.
+   *
+   * @param {object} quest - Normalized quest.
+   * @param {{count?: number, claimedAt?: string|null}} [entry] - Saved progress of the quest.
+   * @param {object} [overrides={}] - Fields that replace the defaults of the row.
+   * @returns {object} The row shown by the view.
+   */
+  static presentQuest(quest, entry = {}, overrides = {}) {
+    const count = Math.min(quest.requirement, Math.max(0, Number(entry?.count) || 0));
+    return {
+      id: quest.id,
+      type: quest.type,
+      typeKey: quest.typeKey,
+      labels: quest.labels,
+      url: quest.url,
+      requirement: quest.requirement,
+      count,
+      percent: truncatePercent(count / quest.requirement),
+      complete: count >= quest.requirement,
+      claimed: Boolean(entry?.claimedAt),
+      startsOn: quest.start,
+      expiresOn: quest.expiration,
+      rewards: quest.rewards,
+      currencyId: quest.currencyId,
+      ...overrides,
+    };
+  }
+
+  /**
+   * Orders quest rows: the claimed ones last, then the ones waiting for their claim.
+   *
+   * @param {object} left - First row.
+   * @param {object} right - Second row.
+   * @returns {number} The sort order.
+   */
+  static compareRows(left, right) {
+    if (left.claimed !== right.claimed) return left.claimed ? 1 : -1;
+    if (left.complete !== right.complete) return left.complete ? -1 : 1;
+    return 0;
+  }
+
+  /**
+   * Normalizes the pool of `settings/dailyquest.json`.
+   *
+   * An entry the game cannot run is dropped with a warning: an unknown type, a type listed twice,
+   * a blacklisted type, a requirement range that never reaches 1, or a reward range that pays
+   * nothing. `CustomWebsiteOpen` is kept only with a valid http(s) `UrlButtonGo`; its `Label` and its
+   * URL are carried into the generated quest.
+   *
+   * @param {unknown} raw - Parsed content of the file.
+   * @returns {Array<{type: string, labels: object, url: string, requirement: {min: number,
+   *   max: number}, rewards: {sparks: {min: number, max: number}, xp: {min: number,
+   *   max: number}}}>} The usable entries, in declaration order.
+   */
+  static normalizeDailyPool(raw) {
+    const source = isRecord(raw) ? raw : {};
+    const blacklist = new Set(
+      (Array.isArray(source.BlacklistedQuest) ? source.BlacklistedQuest : [])
+        .filter((type) => typeof type === 'string')
+        .map((type) => type.trim())
+        .filter((type) => type !== '')
+    );
+    /**
+     * Reads one `{Min, Max}` range.
+     *
+     * @param {unknown} value - Raw range.
+     * @returns {{min: number, max: number}} Non-negative integers, in order.
+     */
+    const range = (value) => {
+      const bounds = isRecord(value) ? value : {};
+      const min = Math.trunc(Number(bounds.Min));
+      const max = Math.trunc(Number(bounds.Max));
+      const lower = Number.isFinite(min) && min > 0 ? min : 0;
+      const upper = Number.isFinite(max) && max > 0 ? max : 0;
+      return { min: Math.min(lower, upper), max: Math.max(lower, upper) };
+    };
+
+    const pool = [];
+    const seen = new Set();
+    (Array.isArray(source.ListPossibleQuest) ? source.ListPossibleQuest : []).forEach((entry) => {
+      if (!isRecord(entry)) return;
+      const type = typeof entry.Quest === 'string' ? entry.Quest.trim() : '';
+      if (!QUEST_TYPE_VALUES.has(type)) {
+        console.warn(`[IllagerQuestManager] Daily quest type "${type}" is unknown; it is ignored.`);
+        return;
+      }
+      if (blacklist.has(type)) return;
+
+      // A generated `CustomWebsiteOpen` is only usable with the page it opens: the entry declares
+      // both the label it shows and the URL its button visits.
+      const labels = IllagerQuestManager.normalizeLabels(entry.Label);
+      const url = IllagerQuestManager.normalizeQuestUrl(entry.UrlButtonGo);
+      if (type === ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN && url === '') {
+        console.warn(
+          '[IllagerQuestManager] Daily quest "CustomWebsiteOpen" has no valid UrlButtonGo; it is ignored.'
+        );
+        return;
+      }
+      if (seen.has(type)) {
+        console.warn(`[IllagerQuestManager] Daily quest type "${type}" is listed twice; the second one is ignored.`);
+        return;
+      }
+      const values = isRecord(entry.Values) ? entry.Values : {};
+      const requirement = range(values.Requirements);
+      if (requirement.max < 1) {
+        console.warn(`[IllagerQuestManager] Daily quest "${type}" has no positive requirement; it is ignored.`);
+        return;
+      }
+      const rewards = {
+        sparks: range(values.Sparks),
+        xp: range(values.XP),
+      };
+      if (rewards.sparks.max + rewards.xp.max === 0) {
+        console.warn(`[IllagerQuestManager] Daily quest "${type}" grants nothing; it is ignored.`);
+        return;
+      }
+      seen.add(type);
+      pool.push({
+        type,
+        labels,
+        url,
+        requirement: {
+          min: Math.max(1, requirement.min),
+          max: Math.max(1, requirement.max),
+        },
+        rewards,
+      });
+    });
+    return pool;
+  }
+
+  /**
+   * Builds the daily quests of one day from the pool of `settings/dailyquest.json`.
+   *
+   * The seed of each quest is `"<day>-<questNumber>"`, with the 1-based quest number (1, 2, 3):
+   * no player and no random device takes part in it, so two players see the same three quests. The
+   * types are drawn WITHOUT replacement, which is what makes the three quests different. The
+   * requirement and the rewards are then drawn from the ranges of their entry.
+   *
+   * @param {string|null} day - UTC day (`YYYY-MM-DD`).
+   * @returns {object[]} The quests of the day, in index order.
+   */
+  buildDailyQuests(day) {
+    const pool = this.dailyPool ?? [];
+    if (!day || pool.length === 0) return [];
+
+    const count = Math.min(DAILY_QUEST_COUNT, pool.length);
+    const quests = [];
+    for (let index = 0; index < count; index += 1) {
+      const random = createSeededRandom(`${day}-${index + 1}`);
+      const choices = pool.filter((entry) => !quests.some((quest) => quest.type === entry.type));
+      if (choices.length === 0) break;
+      const entry = choices[Math.floor(random() * choices.length)];
+      quests.push({
+        id: `${DAILY_QUEST_ID_PREFIX}${day}:${index + 1}`,
+        type: entry.type,
+        typeKey: `mineblock.quests.type.${entry.type}`,
+        labels: { ...entry.labels },
+        url: entry.url,
+        daily: true,
+        currencyId: null,
+        currencyName: '',
+        currencyTexture: '',
+        requirement: IllagerQuestManager.seededBetween(random, entry.requirement),
+        start: day,
+        expiration: day,
+        rewards: {
+          currency: 0,
+          sparks: IllagerQuestManager.seededBetween(random, entry.rewards.sparks),
+          xp: IllagerQuestManager.seededBetween(random, entry.rewards.xp),
+        },
+      });
+    }
+    return quests;
+  }
+
+  /**
+   * Lists the quests a player can work on today: the daily ones, then the dated ones.
+   *
+   * @param {string|null} day - UTC day.
+   * @param {string|null} [type=null] - Keep only that type when it is given.
+   * @returns {object[]} The available quests.
+   */
+  availableQuests(day, type = null) {
+    if (!day) return [];
+    return [...this.buildDailyQuests(day), ...(this.quests ?? [])].filter(
+      (quest) => this.isActive(quest, day) && (type === null || quest.type === type)
+    );
+  }
+
+  /**
+   * Finds a quest by id among the quests of the day.
+   *
+   * @param {string} questId - Id of the quest.
+   * @param {string|null} day - UTC day.
+   * @returns {object|null} The quest, or null when it is not offered today.
+   */
+  findQuest(questId, day) {
+    return this.availableQuests(day).find((quest) => quest.id === questId) ?? null;
+  }
+
+  /**
+   * Returns the DATED quests of the current day, with the progress of the player.
+   *
+   * The daily quests are read by `getDailyState()`: the two dialogs are separate, and a dated quest
+   * pays in its currency while a daily one pays only Sparks and XP.
    *
    * @param {object} [options] - Read options.
    * @param {boolean} [options.force=false] - Re-read the data files.
    * @returns {Promise<{day: string|null, currency: object|null, balance: number, open: boolean,
-   *   quests: Array<object>, nextStart: string|null}>} The quests of the moment. `open` is false
-   *   when every available quest is claimed, which is the grey state of the button.
+   *   quests: Array<object>, nextStart: string|null}>} The dated quests of the moment. `open` is
+   *   false when every available quest is claimed, which is the grey state of the button.
    * @throws {Error} When the save cannot be read.
    */
   async getState({ force = false } = {}) {
@@ -348,31 +654,12 @@ export class IllagerQuestManager {
     const balance = currency ? shop.balances[currency.id] ?? 0 : 0;
 
     const quests = available
-      .map((quest) => {
-        const entry = state.progress[quest.id] ?? { count: 0, claimedAt: null };
-        const count = Math.min(quest.requirement, Math.max(0, entry.count));
-        return {
-          id: quest.id,
-          type: quest.type,
-          typeKey: quest.typeKey,
-          labels: quest.labels,
-          url: quest.url,
-          requirement: quest.requirement,
-          count,
-          percent: truncatePercent(count / quest.requirement),
-          complete: count >= quest.requirement,
-          claimed: Boolean(entry.claimedAt),
-          startsOn: quest.start,
-          expiresOn: quest.expiration,
-          rewards: quest.rewards,
-          currencyId: quest.currencyId,
-        };
-      })
-      .sort((left, right) => {
-        if (left.claimed !== right.claimed) return left.claimed ? 1 : -1;
-        if (left.complete !== right.complete) return left.complete ? -1 : 1;
-        return left.startsOn < right.startsOn ? -1 : 1;
-      });
+      .map((quest) => IllagerQuestManager.presentQuest(quest, state.progress[quest.id]))
+      .sort(
+        (left, right) =>
+          IllagerQuestManager.compareRows(left, right) ||
+          (left.startsOn < right.startsOn ? -1 : 1)
+      );
 
     return {
       day,
@@ -382,6 +669,47 @@ export class IllagerQuestManager {
       readyCount: quests.filter((quest) => quest.complete && !quest.claimed).length,
       quests,
       nextStart: upcoming.length > 0 ? upcoming[0].start : null,
+    };
+  }
+
+  /**
+   * Returns today's daily quests, with the progress of the player and the state of the badge.
+   *
+   * The badge has three states, in this order of priority:
+   *   - `ready`    : at least one quest is complete and waits for its claim (green dot);
+   *   - `progress` : at least one quest moved but none is complete (orange dot);
+   *   - `none`     : every quest is claimed, or none started (no dot).
+   *
+   * @returns {Promise<{day: string|null, quests: Array<object>,
+   *   badge: 'ready'|'progress'|'none'}>} The daily quests of the moment.
+   * @throws {Error} When the save cannot be read.
+   */
+  async getDailyState() {
+    await this.init();
+    const day = dateSyncManager.getCurrentUtcDay();
+    const state = normalizeQuestState(await storageRepository.getUserState(ILLAGER_QUESTS_STATE_KEY));
+
+    const quests = this.buildDailyQuests(day)
+      .map((quest) =>
+        IllagerQuestManager.presentQuest(quest, state.progress[quest.id], {
+          startsOn: null,
+          expiresOn: null,
+          daily: true,
+        })
+      )
+      .sort(
+        (left, right) =>
+          IllagerQuestManager.compareRows(left, right) || left.id.localeCompare(right.id)
+      );
+
+    const readyCount = quests.filter((quest) => quest.complete && !quest.claimed).length;
+    const inProgress = quests.some(
+      (quest) => !quest.complete && !quest.claimed && quest.count > 0
+    );
+    return {
+      day,
+      quests,
+      badge: readyCount > 0 ? 'ready' : inProgress ? 'progress' : 'none',
     };
   }
 
@@ -400,9 +728,7 @@ export class IllagerQuestManager {
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return false;
 
-    const relevant = (this.quests ?? []).filter(
-      (quest) => quest.type === type && this.isActive(quest, day)
-    );
+    const relevant = this.availableQuests(day, type);
     if (relevant.length === 0) return false;
 
     const outcome = await storageRepository.transaction(
@@ -455,9 +781,7 @@ export class IllagerQuestManager {
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return;
 
-    const relevant = (this.quests ?? []).filter(
-      (quest) => quest.type === ILLAGER_QUEST_TYPES.MINE_BLOCK && this.isActive(quest, day)
-    );
+    const relevant = this.availableQuests(day, ILLAGER_QUEST_TYPES.MINE_BLOCK);
 
     const outcome = await storageRepository.transaction(
       STORES.USER_STATE,
@@ -537,7 +861,7 @@ export class IllagerQuestManager {
     if (!day) {
       throw new IllagerQuestError(ILLAGER_QUEST_ERRORS.NO_DAY, 'The trusted clock never gave a day.');
     }
-    const quest = (this.quests ?? []).find((candidate) => candidate.id === questId);
+    const quest = this.findQuest(questId, day);
     if (!quest) {
       throw new IllagerQuestError(
         ILLAGER_QUEST_ERRORS.UNKNOWN_QUEST,
@@ -572,20 +896,22 @@ export class IllagerQuestManager {
           );
         }
 
-        if (quest.rewards.currency > 0) {
+        if (quest.currencyId && quest.rewards.currency > 0) {
           await illagerShopManager.grantCurrency(quest.currencyId, quest.rewards.currency, context);
         }
         if (quest.rewards.sparks > 0) {
           await sparksManager.addSparks(quest.rewards.sparks, context, SPARKS_SOURCES.QUEST);
         }
 
-        // One account-wide counter for the global trophy, written with the claim itself: a claimed
-        // quest can never pay out without being counted.
+        // One account-wide counter per family for the global trophies, written with the claim
+        // itself: a claimed quest can never pay out without being counted. A daily claim raises
+        // its own counter, so it never moves the classic Illager trophy.
+        const counterKey = quest.daily ? 'dailyQuestsCompleted' : 'questsCompleted';
         const storedStats = await context.get(STORES.USER_STATE, USER_STATE_KEYS.STATS);
         const stats = storedStats && typeof storedStats === 'object' ? { ...storedStats } : {};
-        stats.questsCompleted =
-          (Number.isInteger(stats.questsCompleted) && stats.questsCompleted >= 0
-            ? stats.questsCompleted
+        stats[counterKey] =
+          (Number.isInteger(stats[counterKey]) && stats[counterKey] >= 0
+            ? stats[counterKey]
             : 0) + 1;
         await context.put(STORES.USER_STATE, stats, USER_STATE_KEYS.STATS);
 
@@ -606,15 +932,19 @@ export class IllagerQuestManager {
       }
     );
 
-    const balance = await illagerShopManager.getBalance(quest.currencyId);
+    let balance = 0;
+    if (quest.currencyId) {
+      balance = await illagerShopManager.getBalance(quest.currencyId);
+      eventBus.emit(ILLAGER_SHOP_EVENT, { currencyId: quest.currencyId, balance });
+    }
     this.log(
-      `Quest "${quest.id}" claimed: ${quest.rewards.currency} ${quest.currencyId}, ` +
+      `Quest "${quest.id}" claimed: ${quest.rewards.currency} ${quest.currencyId ?? 'daily'}, ` +
         `${quest.rewards.sparks} Sparks, ${quest.rewards.xp} XP.`
     );
-    eventBus.emit(ILLAGER_SHOP_EVENT, { currencyId: quest.currencyId, balance });
     eventBus.emit(ILLAGER_QUESTS_EVENT, { questId: quest.id, claimed: true });
     if (quest.rewards.sparks > 0) await sparksManager.publishBalance();
-    if (quest.rewards.xp > 0) {
+    // A daily quest always re-evaluates the trophies, even without XP: its own counter moved.
+    if (quest.rewards.xp > 0 || quest.daily) {
       try {
         // The experience of the profile is derived: the new quest XP only shows once the trophies
         // re-evaluate it. The notification is left to the trophy popups of the same evaluation.
@@ -670,13 +1000,28 @@ export class IllagerQuestManager {
       eventBus.on(EVENTS.CARD_SOLD, (payload) =>
         safely(this.record(ILLAGER_QUEST_TYPES.SELL_CARD, payload?.copies ?? 1))
       ),
+      eventBus.on(EVENTS.BUNDLE_USED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.USE_BUNDLE, 1))
+      ),
+      eventBus.on(EVENTS.ENDER_PEARL_USED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.USE_ENDER_PEARL, 1))
+      ),
+      eventBus.on(EVENTS.GOLDEN_PICKAXE_USED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.USE_GOLD_PICKAXE, 1))
+      ),
+      eventBus.on(EVENTS.CRAFT_UPDATED, () =>
+        safely(this.record(ILLAGER_QUEST_TYPES.DO_ONE_CRAFT, 1))
+      ),
       eventBus.on(EVENTS.BINDER_SHARED, () =>
         safely(this.record(ILLAGER_QUEST_TYPES.SHARE_BINDER, 1))
       ),
       eventBus.on(EVENTS.CARDS_OBTAINED, (payload) => {
-        if (payload?.source !== 'minepick') return;
-        const amount = Array.isArray(payload.cards) ? payload.cards.length : 1;
-        safely(this.record(ILLAGER_QUEST_TYPES.MINE_PICK_CARDS, amount));
+        const amount = Array.isArray(payload?.cards) ? payload.cards.length : 1;
+        if (payload?.source === 'minepick') {
+          safely(this.record(ILLAGER_QUEST_TYPES.MINE_PICK_CARDS, amount));
+        } else if (payload?.source === 'purchase') {
+          safely(this.record(ILLAGER_QUEST_TYPES.BUY_ONE_CARD, amount));
+        }
       }),
       eventBus.on(EVENTS.PROFILE_CARD_EXPORTED, () =>
         safely(this.record(ILLAGER_QUEST_TYPES.DOWNLOAD_PROFILE_CARD, 1))
@@ -874,6 +1219,8 @@ export class IllagerQuestManager {
   reset() {
     this.quests = null;
     this.initPromise = null;
+    this.dailyPool = null;
+    this.dailyPoolPromise = null;
   }
 }
 

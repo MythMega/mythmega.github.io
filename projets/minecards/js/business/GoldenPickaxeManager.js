@@ -232,6 +232,7 @@ export class GoldenPickaxeManager {
     );
 
     eventBus.emit(EVENTS.GOLDEN_PICKAXES_UPDATED, { count: result.count });
+    eventBus.emit(EVENTS.GOLDEN_PICKAXE_USED, { count: result.count, remaining: result.bonusPicks });
     await minePickManager.emitStateUpdated();
     this.log(`1 Golden Pickaxe used: ${result.count} left, ${result.bonusPicks} extra pick(s).`);
     return { count: result.count, remaining: result.bonusPicks };

@@ -1474,6 +1474,10 @@ export class BoosterManager {
         Number.isInteger(source.questsCompleted) && source.questsCompleted >= 0
           ? source.questsCompleted
           : 0,
+      dailyQuestsCompleted:
+        Number.isInteger(source.dailyQuestsCompleted) && source.dailyQuestsCompleted >= 0
+          ? source.dailyQuestsCompleted
+          : 0,
       daysConnected:
         Number.isInteger(source.daysConnected) && source.daysConnected >= 0
           ? source.daysConnected

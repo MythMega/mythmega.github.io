@@ -1,0 +1,27 @@
+{
+    "ListPossibleQuest": [
+        { "Quest": "OpenBooster_Daily", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "DailyRewardClaim", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "SellCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "MineBlock", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 3, "Max": 5 } } },
+        { "Quest": "ShareBinder", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "MinePickCards", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 2 } } },
+        { "Quest": "DownloadProfilCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "OpenChangelog", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "DownloadCurrentSaveBackup", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "CustomWebsiteOpen", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } }, "Label": { "Fr": "1 clic pour soutenir la palestine", "En": "1 click to support palestine" }, "UrlButtonGo": "https://arab.org/click-to-help/palestine/" },
+        { "Quest": "AddFriend", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "TradeComplete", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "UploadSave", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "PublishProfilCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "UseBundle", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "UseEnderPearl", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 3, "Max": 5 } } },
+        { "Quest": "UserGoldPickaxe", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "DoOneCraft", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 1, "Max": 3 }, "Requirements": { "Min": 1, "Max": 1 } } },
+        { "Quest": "BuyOneCard", "Values": { "XP": { "Min": 3, "Max": 5 }, "Sparks": { "Min": 5, "Max": 10 }, "Requirements": { "Min": 1, "Max": 1 } } }
+    ],
+    "BlacklistedQuest": [
+        "ChangeCardRendering",
+        "ChangeSelectedTitle"
+    ]
+}

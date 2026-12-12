@@ -47,6 +47,25 @@
    exactly like the statistics button of the profile. */
 .mineblock__header-actions {
   justify-content: flex-end;
+  /* The four buttons stay on ONE line, phone included. Under 720px their text is hidden and the
+     translated name moves to `aria-label`, so each one keeps its accessible name. */
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .mineblock__header-actions {
+    gap: var(--space-1);
+  }
+
+  .mineblock__header-actions .btn {
+    padding-inline: var(--space-2);
+  }
+
+  .mineblock__header-actions .btn > span[data-i18n] {
+    display: none;
+  }
 }
 
 /* The mob is coloured pixel art, so it is NOT run through `--icon-filter` (which flips the black
@@ -1048,6 +1067,39 @@
 .mineblock__illager-button.is-quiet {
   filter: grayscale(1);
   opacity: 0.55;
+}
+
+/* The daily quests have their own button: a calendar and a dot, nothing else. The dot is the whole
+   state: green to claim, orange under way, absent when the day is done. */
+.mineblock__daily-button {
+  position: relative;
+  padding: 0.35rem 0.55rem;
+}
+
+/* The calendar is an SVG mask painted with the text colour, so it stays readable in every theme. */
+.mineblock__daily-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  background-color: currentColor;
+  mask: url("../../assets/img/calendar.svg") center / contain no-repeat;
+}
+
+.mineblock__daily-dot {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+}
+
+.mineblock__daily-dot[data-state="progress"] {
+  background-color: var(--color-warning);
+}
+
+.mineblock__daily-dot[data-state="ready"] {
+  background-color: var(--color-success);
 }
 
 /* At least one quest is complete and waits to be claimed: a count, never a silent button. */

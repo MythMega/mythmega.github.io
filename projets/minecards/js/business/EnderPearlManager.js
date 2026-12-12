@@ -215,6 +215,7 @@ export class EnderPearlManager {
 
     eventBus.emit(EVENTS.PEARLS_UPDATED, { count: result.count });
     eventBus.emit(EVENTS.TRADES_UPDATED, { balance: result.enderEyes });
+    eventBus.emit(EVENTS.ENDER_PEARL_USED, { count: result.count, enderEyes: result.enderEyes });
     this.log(`1 Ender Pearl used: ${result.count} left, ${result.enderEyes} Ender Eye(s).`);
     return result;
   }

@@ -1305,6 +1305,29 @@ export class App {
         this.settingsView?.showTab('appearance');
         highlight('[data-settings-card-render]');
         return;
+      case ILLAGER_QUEST_TYPES.USE_BUNDLE:
+        show(MINE_BLOCK_VIEW_NAME);
+        if (tutorial) await pause();
+        reveal('[data-mineblock-bundle-use]');
+        highlight('[data-mineblock-bundle-use]');
+        return;
+      case ILLAGER_QUEST_TYPES.USE_ENDER_PEARL:
+        await this.openInventory();
+        highlight('[data-inventory-use="pearl"]');
+        return;
+      case ILLAGER_QUEST_TYPES.USE_GOLD_PICKAXE:
+        await this.openInventory();
+        highlight('[data-inventory-use="goldenpickaxe"]');
+        return;
+      case ILLAGER_QUEST_TYPES.DO_ONE_CRAFT:
+        show(CRAFT_VIEW_NAME);
+        if (tutorial) await pause();
+        highlight('[data-craft-result]');
+        return;
+      case ILLAGER_QUEST_TYPES.BUY_ONE_CARD:
+        show(COLLECTION_VIEW_NAME);
+        highlight('[data-collection-grid]');
+        return;
       default:
         return;
     }
@@ -2176,6 +2199,7 @@ export class App {
     pearlButton.type = 'button';
     pearlButton.className = 'btn btn--ghost btn--small inventory__use';
     pearlButton.textContent = i18n.t('inventory.use');
+    pearlButton.dataset.inventoryUse = 'pearl';
     // The button is only actionable when it would DO something: a pearl gives one Eye, and the
     // stock of Eyes is capped, so a full stock (or an empty bag) greys it out and says why.
     const eyesFull = enderEyes >= TRADE_MAX_ENDER_EYES;
@@ -2201,6 +2225,7 @@ export class App {
     pickaxeButton.type = 'button';
     pickaxeButton.className = 'btn btn--ghost btn--small inventory__use';
     pickaxeButton.textContent = i18n.t('inventory.use');
+    pickaxeButton.dataset.inventoryUse = 'goldenpickaxe';
     pickaxeButton.disabled = !pickaxes.canUse;
     if (!pickaxes.canUse) {
       pickaxeButton.title = i18n.t(GOLDEN_PICKAXE_REFUSAL_KEYS[pickaxes.reason] ?? 'inventory.goldenPickaxe.noBoard');

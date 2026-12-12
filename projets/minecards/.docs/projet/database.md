@@ -209,6 +209,7 @@ Dix-neuf clés, toutes définies par `USER_STATE_KEYS` (`js/business/AccountMana
   "drawsByCard": { "SERIE-A1 _ W001_classic": 4 },
   "soldByRarity": { "1": 12, "2": 3, "3": 0, "4": 0, "5": 0 },
   "questsCompleted": 7,
+  "dailyQuestsCompleted": 12,
   "daysConnected": 18,
   "cardsSold": 15,
   "sparksEarned": 320,
@@ -225,12 +226,14 @@ Dix-neuf clés, toutes définies par `USER_STATE_KEYS` (`js/business/AccountMana
 - `soldByRarity` (rareté → nombre d'exemplaires **vendus**) est écrit par `SparksManager` dans la
   transaction de la vente. Un compteur absent (sauvegarde antérieure) est lu comme zéro, jamais
   réparé de force.
-- `questsCompleted`, `daysConnected` et `cardsSold` alimentent les trophées globaux. Une
-  sauvegarde antérieure les reçoit une seule fois au démarrage : `AccountManager.ensureStatistics()`
-  compte les quêtes déjà réclamées (`claimedAt`), la progression des récompenses de connexion et la
-  somme de `soldByRarity`. Seul un compteur **absent** est créé : un zéro existant reste un zéro.
-  Les deux premiers sont ensuite incrémentés dans la transaction de la récompense quotidienne et de
-  la réclamation de quête ; `cardsSold` suit la transaction de vente.
+- `questsCompleted`, `dailyQuestsCompleted`, `daysConnected` et `cardsSold` alimentent les trophées
+  globaux. Une sauvegarde antérieure les reçoit une seule fois au démarrage :
+  `AccountManager.ensureStatistics()` compte les quêtes déjà réclamées (`claimedAt`), la progression
+  des récompenses de connexion et la somme de `soldByRarity`. Seul un compteur **absent** est créé :
+  un zéro existant reste un zéro. Les deux compteurs de quêtes sont ensuite incrémentés dans la
+  transaction de réclamation : `questsCompleted` pour une quête datée, `dailyQuestsCompleted` pour
+  une quête journalière (préfixe d'identifiant `daily:`), afin que la seconde ne gonfle jamais la
+  première. `daysConnected` suit la récompense quotidienne et `cardsSold` la transaction de vente.
 - `sparksEarned` / `sparksSpent` et leurs cartes par origine forment le **grand livre** de la
   monnaie. Il est tenu par `SparksManager.applyDelta()`, le point de passage unique de tout
   mouvement de solde : un flux qui oublie de nommer son origine est quand même compté (`other`),

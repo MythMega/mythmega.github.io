@@ -1202,6 +1202,7 @@ export class MiningManager {
       totalMined: state.totalMined,
       bundles: state.bundles,
     });
+    eventBus.emit(EVENTS.BUNDLE_USED, { blocksAdded: blocksPerBundle });
     this.log(`Bundle used: +${blocksPerBundle} block(s), ${result.bundles} bundle(s) left.`);
 
     return { blocksAdded: blocksPerBundle, bundles: result.bundles, state };

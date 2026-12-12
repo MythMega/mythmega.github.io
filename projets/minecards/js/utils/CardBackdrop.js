@@ -3,14 +3,14 @@
  *
  * Reference: `.docs/main.md` (ouverture des boosters, Mine Pick).
  *
- * A MYTHIC (5) or UNIQUE (6) card is the moment of a pack. While one is face up in focus mode
- * (`js/utils/FocusMode.js`), the page fades to the artwork of that card: the very picture the card
- * shows is laid over the whole window, blurred hard and kept very faint, so the player sees the
- * colours of the card around it without a second card appearing behind the first one.
+ * A LEGENDARY (4), MYTHIC (5) or UNIQUE (6) card is the moment of a pack. While one is face up in
+ * focus mode (`js/utils/FocusMode.js`), the page fades to the artwork of that card: the very picture
+ * the card shows is laid over the whole window, blurred hard and kept very faint, so the player sees
+ * the colours of the card around it without a second card appearing behind the first one.
  *
  * The layer itself is `[data-card-backdrop]` in `index.html`; `css/base.css` owns how it looks
- * (the blur, the overscan that hides the edge of the blur, and the two `--card-backdrop-opacity-*`
- * tokens that rule its weight). This module only decides WHICH picture is on it, which rarity it is
+ * (the blur, the overscan that hides the edge of the blur, and the three
+ * `--card-backdrop-opacity-*` tokens that rule its weight). This module only decides WHICH picture is on it, which rarity it is
  * (the `data-rarity` attribute), where the layer sits, and whether it shows.
  *
  * INSIDE A DIALOG
@@ -35,8 +35,8 @@
 
 import i18n from './I18n.js';
 
-/** First rarity that lights the backdrop up (5 = mythic, 6 = unique). */
-export const CARD_BACKDROP_MIN_RARITY = 5;
+/** First rarity that lights the backdrop up (4 = legendary, 5 = mythic, 6 = unique). */
+export const CARD_BACKDROP_MIN_RARITY = 4;
 
 /** Class that fades the layer in; `css/base.css` reads it. */
 const VISIBLE_CLASS = 'is-visible';

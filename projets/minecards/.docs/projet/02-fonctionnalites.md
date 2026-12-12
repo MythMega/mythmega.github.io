@@ -722,6 +722,17 @@ Vue : `js/UI/views/SettingsView.js`. Panneaux :
   seule transaction. Sans quête disponible, le bouton est grisé mais cliquable : le dialogue affiche
   `assets/img/no_quest.webp` et le compte à rebours du prochain `StartDate`. Les Sparks des quêtes
   ont leur propre source dans les statistiques (`SPARKS_SOURCES.QUEST`).
+- **Les quêtes journalières** : elles sont séparées des Illagers. `settings/dailyquest.json` liste
+les objectifs possibles (`ListPossibleQuest`) avec un bloc `Values` (fourchettes XP, Sparks et
+objectif) ; `BlacklistedQuest` retire un objectif sans le supprimer. Chaque jour UTC tire **trois
+quêtes différentes** dans cette liste, avec un objectif et des récompenses tirés dans les
+fourchettes. Le tirage est semé sur `"<jour>-<numéro>"` (numéro 1, 2, 3) : tout le monde reçoit
+les mêmes quêtes le même jour, et le lendemain en reçoit trois autres (l'identifiant porte le jour
+et le numéro). `CustomWebsiteOpen` est proposé quand l'entrée déclare un `UrlButtonGo` http(s) :
+son `Label` devient le nom de la quête et son bouton ouvre la page. Le bouton calendrier de la Mine ouvre le dialogue, qui garde la présentation des quêtes
+Illager. Sa pastille est verte quand une quête est à réclamer, orange quand une quête est en cours,
+absente quand tout est terminé. Leur réclamation incrémente `stats.dailyQuestsCompleted` (trophée
+« Quêtes journalières »), pas `stats.questsCompleted` (trophée « Illager Quests »).
 ## 26. Amis, likes et niveau d'amitié
 
 - **Publier sa carte** : le pseudo doit faire **au moins 3 caractères** (`SOCIAL_USERNAME_MIN_LENGTH`) :

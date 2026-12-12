@@ -63,7 +63,8 @@ export function createSprite(pokemon, className = '', alt = '', spriteUrl = null
     src: source,
     alt,
     decoding: 'async',
-    draggable: 'false'
+    draggable: 'false',
+    crossorigin: 'anonymous'
   });
   image.addEventListener('error', () => {
     if (pokemon.sprite && image.getAttribute('src') !== pokemon.sprite) {

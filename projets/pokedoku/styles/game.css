@@ -47,6 +47,28 @@
   width: 100%;
 }
 
+.board-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.board-abandon {
+  min-width: 160px;
+  color: #ffd9df;
+  background: #2a1420;
+  border-color: #ff3b5c;
+  box-shadow: 0 4px 0 #7a2033;
+}
+
+.board-abandon:hover {
+  background: #3a1a29;
+}
+
+.board-abandon:active {
+  box-shadow: 0 0 0 #7a2033;
+}
+
 /* ---------- Board ---------- */
 
 .board {
@@ -149,6 +171,11 @@
 
 .cell--filled:hover {
   background: color-mix(in srgb, var(--type-color) 26%, var(--panel));
+}
+
+.cell--revealed,
+.cell--revealed:hover {
+  background: color-mix(in srgb, #ff3b5c 32%, var(--panel));
 }
 
 .cell-plus {

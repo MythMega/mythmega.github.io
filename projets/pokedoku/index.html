@@ -176,6 +176,18 @@
         <div class="size-picker" id="size-picker" hidden>
           <p class="size-title" data-i18n="free.size">TAILLE</p>
           <div class="size-list" id="size-list"></div>
+          <div class="custom-config">
+            <p class="size-title" data-i18n="custom.criteria">CRITÈRES</p>
+            <div class="family-list" id="family-list"></div>
+            <label class="switch-row" for="nuzlock-toggle">
+              <input class="switch-input" id="nuzlock-toggle" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text">
+                <span class="switch-title" data-i18n="custom.nuzlock">NUZLOCK</span>
+                <span class="switch-hint" data-i18n="custom.nuzlockHint">POKÉMON VERROUILLÉ UNE FOIS POSÉ</span>
+              </span>
+            </label>
+          </div>
         </div>
 
         <p class="menu-rule" data-i18n="menu.rule">1 POKÉMON PAR CASE · 1 SEUL USAGE</p>
@@ -195,6 +207,9 @@
           </button>
         </div>
         <div class="board-wrap" id="board-container"></div>
+        <div class="board-actions">
+          <button class="btn board-abandon" id="game-abandon" type="button" hidden></button>
+        </div>
       </section>
     </main>
 

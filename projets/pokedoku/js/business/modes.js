@@ -96,3 +96,72 @@ export function todayKey(date = new Date()) {
 export function dailySeed(date = new Date()) {
   return `pokedoku-daily-${todayKey(date)}`;
 }
+
+const CUSTOM_STORAGE_KEY = 'pokedoku.custom';
+
+// Free-play setup: a first visit gets every family and the nuzlock on.
+export function readCustomConfig(families) {
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) ?? 'null');
+  } catch (error) {
+    saved = null;
+  }
+
+  const kept = Array.isArray(saved?.families)
+    ? families.filter((family) => saved.families.includes(family))
+    : families;
+
+  return {
+    families: kept.length > 0 ? kept : families,
+    nuzlock: typeof saved?.nuzlock === 'boolean' ? saved.nuzlock : true
+  };
+}
+
+export function writeCustomConfig(activeFamilies, nuzlock) {
+  try {
+    localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify({
+      families: [...activeFamilies],
+      nuzlock
+    }));
+  } catch (error) {
+    /* storage can be blocked */
+  }
+}
+
+const DAILY_STORAGE_KEY = 'pokedoku.daily';
+
+// The daily of the day keeps its Pokémon, so closing the tab does not throw the run away.
+// A given-up daily also keeps its filled cells, so the day stays closed.
+export function readDaily(date = new Date()) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) ?? 'null');
+    if (saved?.key !== todayKey(date) || !Array.isArray(saved.placements)) return null;
+    return {
+      placements: saved.placements,
+      revealed: Array.isArray(saved.revealed) ? saved.revealed : []
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+export function writeDaily(placements, revealed = [], date = new Date()) {
+  try {
+    localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify({
+      key: todayKey(date),
+      placements,
+      revealed
+    }));
+  } catch (error) {
+    /* storage can be blocked */
+  }
+}
+
+export function clearDaily() {
+  try {
+    localStorage.removeItem(DAILY_STORAGE_KEY);
+  } catch (error) {
+    /* storage can be blocked */
+  }
+}

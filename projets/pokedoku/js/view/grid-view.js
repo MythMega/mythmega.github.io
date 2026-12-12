@@ -6,6 +6,7 @@ export function renderBoard({
   dataset,
   i18n,
   placements = new Map(),
+  revealed = null,
   onCell = null,
   popIndex = null,
   interactive = true,
@@ -73,7 +74,7 @@ export function renderBoard({
       ].filter(Boolean).join(' · ');
 
       const cell = el(interactive ? 'button' : 'div', {
-        class: `cell${pokemon ? ' cell--filled' : ''}${popIndex === index ? ' is-pop' : ''}`,
+        class: `cell${pokemon ? ' cell--filled' : ''}${revealed?.has(index) ? ' cell--revealed' : ''}${popIndex === index ? ' is-pop' : ''}`,
         ...(interactive ? { type: 'button', 'aria-label': label } : { 'aria-hidden': 'true' })
       });
       cell.style.setProperty('--type-color', type.color);

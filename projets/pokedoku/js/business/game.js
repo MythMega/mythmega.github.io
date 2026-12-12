@@ -1,11 +1,14 @@
 import { matchesCriterion } from '../data/criteria.js';
 import { findMatching, generateGrid } from './grid.js';
 
-export function createGame({ dataset, size, rng = Math.random, mode = 'free', level = null, criteria }) {
-  const grid = generateGrid(dataset, size, rng, criteria);
+// Nuzlock: a placed Pokémon is locked in place, so levels and the daily never take one back.
+export function createGame({ dataset, size, rng = Math.random, mode = 'free', level = null, variants, nuzlock = mode !== 'free' }) {
+  const grid = generateGrid(dataset, size, rng, variants);
   if (!grid) throw new Error('Unable to generate a solvable grid');
 
   const placements = new Map();
+  // Cells the game filled in when the player gave up.
+  const revealed = new Set();
   let status = 'playing';
   let solution = grid.solution ? [...grid.solution] : null;
 
@@ -57,7 +60,49 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
   }
 
   function remove(index) {
+    if (nuzlock) return false;
     return placements.delete(index);
+  }
+
+  // Saved pairs go back into the grid, then the status follows from them.
+  // Cells the game gave after a give-up come back red, and the run stays over.
+  function restore(saved, given = []) {
+    for (const pair of saved) {
+      if (!Array.isArray(pair)) continue;
+      const [index, pokemonId] = pair;
+      if (!Number.isInteger(index) || index < 0 || index >= grid.cells.length) continue;
+      if (!dataset.byId.has(pokemonId)) continue;
+      placements.set(index, pokemonId);
+    }
+
+    for (const index of given) {
+      if (placements.has(index)) revealed.add(index);
+    }
+
+    if (revealed.size > 0) status = 'lost';
+    else if (placements.size === grid.cells.length) status = 'won';
+    else if (placements.size > 0 && !isStillSolvable()) status = 'lost';
+  }
+
+  // Giving up fills every empty cell with a fitting Pokémon, and the run is over.
+  function abandon() {
+    if (status !== 'playing') return false;
+
+    const empty = [];
+    for (let index = 0; index < grid.cells.length; index += 1) {
+      if (!placements.has(index)) empty.push(index);
+    }
+    if (empty.length === 0) return false;
+
+    const match = findMatching(empty.map((index) => grid.cells[index]), usedIds(), rng);
+    if (!match) return false;
+
+    empty.forEach((index, slot) => {
+      placements.set(index, match[slot]);
+      revealed.add(index);
+    });
+    status = 'lost';
+    return true;
   }
 
   function rollSolution() {
@@ -80,13 +125,17 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
   return {
     grid,
     placements,
+    revealed,
     mode,
     level,
+    nuzlock,
     get status() {
       return status;
     },
     place,
     remove,
+    restore,
+    abandon,
     getSolution() {
       return solution ? [...solution] : null;
     },

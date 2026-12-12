@@ -154,7 +154,7 @@ export function createPicker({ dataset, i18n, onChoose, onRemove }) {
     if (dialog.open) dialog.close();
   }
 
-  function open({ index, type, criterion, currentId = null, usedIds = new Set() }) {
+  function open({ index, type, criterion, currentId = null, usedIds = new Set(), canRemove = true }) {
     current = { index, type, criterion, currentId, usedIds };
 
     typeBox.replaceChildren();
@@ -174,7 +174,7 @@ export function createPicker({ dataset, i18n, onChoose, onRemove }) {
     input.setAttribute('aria-label', i18n.t('picker.search'));
     closeButton.setAttribute('aria-label', i18n.t('common.close'));
     removeButton.textContent = i18n.t('common.remove');
-    removeButton.hidden = !currentId;
+    removeButton.hidden = !currentId || !canRemove;
 
     if (dialog.open) dialog.close();
     renderResults();

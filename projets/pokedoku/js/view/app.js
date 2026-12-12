@@ -1,5 +1,9 @@
 import { createGame } from '../business/game.js';
-import { dailySeed, readLastLevel, sizeForLevel, writeLastLevel } from '../business/modes.js';
+import {
+  clearDaily, dailySeed, readCustomConfig, readDaily, readLastLevel, sizeForLevel, writeCustomConfig,
+  writeDaily, writeLastLevel
+} from '../business/modes.js';
+import { FAMILIES } from '../data/criteria.js';
 import { createRng } from '../business/rng.js';
 import { el } from './dom.js';
 import { createEndScreen } from './end-screen.js';
@@ -22,19 +26,26 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
   const dailySub = document.getElementById('mode-daily-sub');
   const sizePicker = document.getElementById('size-picker');
   const sizeList = document.getElementById('size-list');
+  const familyList = document.getElementById('family-list');
+  const nuzlockToggle = document.getElementById('nuzlock-toggle');
   const languageToggle = document.getElementById('lang-toggle');
   const themeToggle = document.getElementById('theme-toggle');
   const helpToggle = document.getElementById('help-toggle');
   const helpDialog = document.getElementById('help-dialog');
   const backButton = document.getElementById('game-back');
   const restartButton = document.getElementById('game-restart');
+  const abandonButton = document.getElementById('game-abandon');
 
   let game = null;
   let lastPlaced = null;
   let moreButton = null;
   let moreLabel = null;
+  let allButton = null;
   let extraSizesOpen = false;
   const extraButtons = [];
+  const familyButtons = [];
+  const setup = readCustomConfig(FAMILIES);
+  const activeFamilies = new Set(setup.families);
 
   const picker = createPicker({
     dataset,
@@ -85,6 +96,14 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
 
     refreshMenu();
     if (moreButton) moreButton.setAttribute('aria-label', i18n.t(extraSizesOpen ? 'free.less' : 'free.more'));
+    familyButtons.forEach(({ family, button }) => {
+      button.textContent = i18n.t(`family.${family}`);
+    });
+    if (allButton) {
+      allButton.textContent = i18n.t('custom.all');
+      allButton.setAttribute('title', i18n.t('custom.allHint'));
+      allButton.setAttribute('aria-label', i18n.t('custom.allHint'));
+    }
     if (game) renderGame();
   }
 
@@ -108,11 +127,15 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
     restartButton.setAttribute('aria-label', i18n.t(restartKey));
     restartButton.setAttribute('title', i18n.t(restartKey));
 
+    refreshAbandonButton();
+
     boardContainer.replaceChildren(renderBoard({
       grid: game.grid,
       dataset,
       i18n,
       placements: game.placements,
+      revealed: game.revealed,
+      interactive: game.status === 'playing',
       onCell: openCell,
       popIndex: lastPlaced
     }));
@@ -122,6 +145,7 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
   function showMenu() {
     picker.close();
     endScreen.close();
+    abandonButton.hidden = true;
     game = null;
     setScreen('menu');
     hideSizePicker();
@@ -140,7 +164,8 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
         size: options.size,
         mode: options.mode,
         level: options.level ?? null,
-        criteria,
+        variants: options.variants ?? criteria,
+        nuzlock: options.nuzlock,
         rng: createRng(options.seed)
       });
     } catch (error) {
@@ -158,11 +183,21 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
       return;
     }
 
+    // The daily of the day comes back where it was left.
+    if (options.mode === 'daily') {
+      const saved = readDaily();
+      if (saved) next.restore(saved.placements, saved.revealed);
+    }
+
     game = next;
     lastPlaced = null;
     setScreen('game');
     renderGame();
     window.scrollTo({ top: 0, behavior: 'auto' });
+
+    // A daily given up stays on the board, with its TERMINER button.
+    if (game.status === 'won') endScreen.showWin(game);
+    else if (game.status === 'lost' && game.revealed.size === 0) endScreen.showLose(game);
   }
 
   function startLevel(level) {
@@ -175,8 +210,51 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
     launch({ mode: 'daily', size: 4, seed: dailySeed() });
   }
 
+  // Only the families the player kept on can fall.
+  function customCriteria() {
+    return Object.fromEntries(FAMILIES.map((family) => [
+      family,
+      activeFamilies.has(family) ? criteria[family] : []
+    ]));
+  }
+
   function startFree(size) {
-    launch({ mode: 'free', size, seed: `pokedoku-free-${Date.now()}-${Math.random()}` });
+    launch({
+      mode: 'free',
+      size,
+      seed: `pokedoku-free-${Date.now()}-${Math.random()}`,
+      variants: customCriteria(),
+      nuzlock: nuzlockToggle.checked
+    });
+  }
+
+  function saveCustom() {
+    writeCustomConfig(activeFamilies, nuzlockToggle.checked);
+  }
+
+  // No way out of a level; a free or daily run can end with the grid filled in.
+  function refreshAbandonButton() {
+    const given = Boolean(game) && game.revealed.size > 0;
+    const show = Boolean(game) && game.mode !== 'level' && (game.status === 'playing' || given);
+    abandonButton.hidden = !show;
+    if (show) abandonButton.textContent = i18n.t(given ? 'game.finish' : 'game.abandon');
+
+    // A daily given up is over for the day, so no new grid until tomorrow.
+    restartButton.hidden = Boolean(game) && given && game.mode === 'daily';
+  }
+
+  function useAbandonButton() {
+    if (!game) return;
+
+    if (game.revealed.size > 0) {
+      endScreen.showLose(game);
+      return;
+    }
+
+    if (!game.abandon()) return;
+    if (game.mode === 'daily') writeDaily([...game.placements], [...game.revealed]);
+    picker.close();
+    renderGame();
   }
 
   function restartCurrent() {
@@ -185,12 +263,16 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
       return;
     }
     if (game.mode === 'level') startLevel(game.level);
-    else if (game.mode === 'daily') startDaily();
-    else startFree(game.grid.size);
+    else if (game.mode === 'daily') {
+      clearDaily();
+      startDaily();
+    } else startFree(game.grid.size);
   }
 
   function openCell(index) {
     if (!game || game.status !== 'playing') return;
+    // A locked Pokémon never goes back, so a filled cell has nothing left to offer.
+    if (game.placements.has(index) && game.nuzlock) return;
 
     const column = index % game.grid.size;
     const row = Math.floor(index / game.grid.size);
@@ -200,7 +282,8 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
       type: game.grid.types[column],
       criterion: game.grid.criteria[row],
       currentId: game.placements.get(index) ?? null,
-      usedIds: new Set(game.placements.values())
+      usedIds: new Set(game.placements.values()),
+      canRemove: !game.nuzlock
     });
   }
 
@@ -219,6 +302,7 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
     lastPlaced = index;
     picker.close();
     renderGame();
+    if (game.mode === 'daily') writeDaily([...game.placements]);
 
     if (result.status === 'won') {
       if (game.mode === 'level') {
@@ -308,8 +392,60 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
     sizeList.append(moreButton);
   }
 
+  function syncFamilyButtons() {
+    familyButtons.forEach(({ family, button }) => {
+      const active = activeFamilies.has(family);
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function buildFamilies() {
+    // One click brings every family back.
+    allButton = el('button', {
+      class: 'family-btn family-btn--all',
+      type: 'button',
+      text: i18n.t('custom.all'),
+      title: i18n.t('custom.allHint'),
+      'aria-label': i18n.t('custom.allHint')
+    });
+    allButton.addEventListener('click', () => {
+      FAMILIES.forEach((family) => activeFamilies.add(family));
+      syncFamilyButtons();
+      saveCustom();
+    });
+    familyList.append(allButton);
+
+    FAMILIES.forEach((family) => {
+      const active = activeFamilies.has(family);
+      const button = el('button', {
+        class: `family-btn${active ? ' is-active' : ''}`,
+        type: 'button',
+        'aria-pressed': String(active),
+        text: i18n.t(`family.${family}`)
+      });
+
+      button.addEventListener('click', () => {
+        const turnOff = activeFamilies.has(family);
+        // One family has to stay on, or no criterion could fall.
+        if (turnOff && activeFamilies.size === 1) return;
+
+        if (turnOff) activeFamilies.delete(family);
+        else activeFamilies.add(family);
+        syncFamilyButtons();
+        saveCustom();
+      });
+
+      familyList.append(button);
+      familyButtons.push({ family, button });
+    });
+  }
+
   function init() {
     buildSizeButtons();
+    buildFamilies();
+    nuzlockToggle.checked = setup.nuzlock;
+    nuzlockToggle.addEventListener('change', saveCustom);
     refreshControls();
 
     levelModeButton.addEventListener('click', () => startLevel(currentLevel()));
@@ -318,6 +454,7 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
 
     backButton.addEventListener('click', showMenu);
     restartButton.addEventListener('click', restartCurrent);
+    abandonButton.addEventListener('click', useAbandonButton);
 
     languageToggle.addEventListener('click', () => {
       i18n.set(i18n.lang === 'fr' ? 'en' : 'fr');

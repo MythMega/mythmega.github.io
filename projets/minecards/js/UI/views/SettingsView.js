@@ -2311,8 +2311,11 @@ export class SettingsView extends View {
     this.uuidElement.textContent = this.uuid ?? i18n.t('common.unknown');
     this.uuidElement.setAttribute('title', this.uuid ?? '');
     this.authCode = await socialManager.getAuthCode();
-    // Masked input (`type="password"`): the copy button still copies `this.authCode`.
-    this.authCodeElement.value = this.authCode;
+    // Bullets, never a `type="password"` field: the browser offered to save the secret as a
+    // password every time the player left the page. The copy button still copies `this.authCode`,
+    // which is why the code itself never enters the DOM.
+    this.authCodeElement.textContent =
+      this.authCode === '' ? '-' : '•'.repeat(this.authCode.length);
     this.authCodeCopyButton.disabled = this.authCode === '';
     this.authCodeEmptyElement.hidden = this.authCode !== '';
     this.authCodeInput.value = this.authCode;

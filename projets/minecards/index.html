@@ -2653,7 +2653,11 @@
               <h4 class="settings__subtitle" data-i18n="settings.account.authCode.title">Code secret de publication</h4>
               <p class="settings__help" data-i18n="settings.account.authCode.help">Ce code autorise la mise à jour de votre carte de dresseur en ligne. Il reste sur cet appareil et n'est jamais renvoyé par le serveur.</p>
               <p class="settings__uuid">
-                <input class="settings__uuid-value" type="password" readonly autocomplete="off" spellcheck="false" placeholder="-" aria-label="Code secret de publication" data-settings-auth-code data-i18n-aria-label="settings.account.authCode.title">
+                <!-- Not an `<input type="password">`: a masked field holding the secret made the
+                     browser offer to save the auth code as a password as soon as the player left the
+                     page (the Block Recap link, for instance). The bullets are plain text, and the
+                     copy button is what puts the real code on the clipboard. -->
+                <code class="settings__uuid-value" data-settings-auth-code aria-label="Code secret de publication" data-i18n-aria-label="settings.account.authCode.title" data-i18n-title="settings.account.authCode.title">-</code>
                 <button type="button" class="btn btn--ghost" data-settings-auth-code-copy data-i18n="settings.account.authCode.copy">Copier</button>
               </p>
               <p class="settings__help" data-settings-auth-code-empty data-i18n="settings.account.authCode.empty">Aucun code pour le moment : il sera créé à la première publication de votre carte.</p>

@@ -1778,10 +1778,13 @@ export class MineBlockView extends View {
 
     const head = document.createElement('div');
     head.className = 'mineblock__trade-head';
+    // The chips are drawn in the order the two buttons below name them, which is the order of
+    // `trade.moves`: the side the first button RECEIVES comes first, so the row and the buttons are
+    // read the same way round (the dearest side is `trade.left`, whatever its place here).
     head.append(
-      this.buildTradeSide(trade, trade.left),
+      this.buildTradeSide(trade, trade.right),
       this.buildTradeSign(),
-      this.buildTradeSide(trade, trade.right)
+      this.buildTradeSide(trade, trade.left)
     );
 
     const actions = document.createElement('div');

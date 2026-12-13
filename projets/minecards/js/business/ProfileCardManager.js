@@ -97,41 +97,63 @@ export const PROFILE_CARD_ICON_SIZES = Object.freeze({
 });
 
 /**
- * The horizontal anchors of the avatar and the feature that unlocks each one.
+ * The anchors of the avatar and the feature that unlocks each one.
  *
- * `positionX` is a CSS `background-position` percentage: 12 % and 88 % keep a visible margin on
- * each side, which is what "aligned left" means on a card that must not push the avatar against
- * the frame.
+ * `positionX` and `positionY` are CSS `background-position` percentages: 12 % and 88 % keep a
+ * visible margin on each side, so "aligned left" never pushes the avatar against the frame. The
+ * centring is free; the eight other anchors are bought.
  */
 export const PROFILE_CARD_ICON_ALIGNS = Object.freeze({
   // `positionY` is absent from the three horizontal anchors: the stylesheet owns the vertical
-  // centring of each layout (the Full Art card anchors a little higher). Only the two vertical
-  // anchors name it, and they leave the avatar centred horizontally.
+  // centring of each layout (the Full Art card anchors a little higher), so the property stays
+  // absent instead of naming a percentage that both layouts would then share.
+  topLeft: Object.freeze({
+    featureId: FEATURES.PROFILE_ICON_ALIGN_TOP_LEFT,
+    positionX: '12%',
+    positionY: '15%',
+  }),
   top: Object.freeze({
     featureId: FEATURES.PROFILE_ICON_ALIGN_TOP,
     positionX: '50%',
     positionY: '15%',
   }),
+  topRight: Object.freeze({
+    featureId: FEATURES.PROFILE_ICON_ALIGN_TOP_RIGHT,
+    positionX: '88%',
+    positionY: '15%',
+  }),
   left: Object.freeze({ featureId: FEATURES.PROFILE_ICON_ALIGN_LEFT, positionX: '12%' }),
   center: Object.freeze({ featureId: null, positionX: '50%' }),
   right: Object.freeze({ featureId: FEATURES.PROFILE_ICON_ALIGN_RIGHT, positionX: '88%' }),
+  bottomLeft: Object.freeze({
+    featureId: FEATURES.PROFILE_ICON_ALIGN_BOTTOM_LEFT,
+    positionX: '12%',
+    positionY: '85%',
+  }),
   bottom: Object.freeze({
     featureId: FEATURES.PROFILE_ICON_ALIGN_BOTTOM,
     positionX: '50%',
     positionY: '85%',
   }),
+  bottomRight: Object.freeze({
+    featureId: FEATURES.PROFILE_ICON_ALIGN_BOTTOM_RIGHT,
+    positionX: '88%',
+    positionY: '85%',
+  }),
 });
 
 /**
- * The silhouette of the avatar, all free.
+ * The silhouettes of the avatar, all free.
  *
- * The sprite is a square drawn by `background-size`, so the stylesheet cuts it into a circle with
- * a mask of the very same box: nothing moves, only the outline changes. It is a matter of taste,
- * not of progression, hence no `featureId`.
+ * The sprite is a square drawn by `background-size`, so the stylesheet cuts it with a mask of the
+ * very same box: nothing moves, only the outline changes. It is a matter of taste, not of
+ * progression, hence no `featureId`.
  */
 export const PROFILE_CARD_ICON_SHAPES = Object.freeze({
-  normal: Object.freeze({ featureId: null, round: false }),
-  round: Object.freeze({ featureId: null, round: true }),
+  normal: Object.freeze({ featureId: null }),
+  round: Object.freeze({ featureId: null }),
+  hexagon: Object.freeze({ featureId: null }),
+  heart: Object.freeze({ featureId: null }),
 });
 
 export class ProfileCardManager {

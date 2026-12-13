@@ -154,18 +154,20 @@
 }
 
 /* The player TITLE: the line under the pseudo, in the pixel face of the card Styles ("Press Start
-   2P") and in the yellow of `--color-title`. It is the reward the player chose to wear, so it
-   keeps the reward's tone in every palette. `hidden` is enough to take it away: no space is left
-   behind when no title is selected. */
+   2P"). It wears the pseudo colour when one was bought (`ProfileView` sets the same pair of
+   properties on both lines), and the yellow of `--color-title` otherwise. `hidden` is enough to
+   take it away: no space is left behind when no title is selected. */
 .profile__title {
   font-family: var(--font-family-title);
   /* One step below the smallest text size: the pixel face is wide and tall for its point size, so
      the title has to be a notch smaller than the pseudo to read as a subtitle under it. */
   font-size: 0.625rem;
   line-height: 1.7;
-  color: var(--color-title);
+  color: var(--profile-name-color, var(--color-title));
   overflow-wrap: anywhere;
-  text-shadow: 0 0 10px rgba(255, 213, 74, 0.25);
+  /* The glow follows the colour actually worn; a gradient glyph is `transparent`, so it glows
+     with nothing rather than with a yellow that is not on screen. */
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .profile__title[hidden] {
@@ -1584,7 +1586,21 @@
   height: 1.6rem;
 }
 
-/* The avatar size and anchor: two rows of chips, the worn one ringed like a picker option. */
+/* The avatar of the card: one chooser per section (size, position, shape), each one naming the
+   setting it wears. The whole ladder lives in the dialog they open, not under the card. */
+.profile-card-panel__icon-choosers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.profile-card-panel__chooser-value {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+/* The chips of a dialog: the options of one section, the worn one ringed like a picker option. */
 .profile-card-panel__chips {
   display: flex;
   flex-wrap: wrap;
@@ -1639,10 +1655,11 @@
   text-align: center;
 }
 
-/* The pseudo of the profile and the title of the card may be painted with a gradient: the paint
-   becomes a background clipped to the glyphs (the component sets the same pair of properties on
-   the card element itself, which is why both sides read a custom property). */
-[data-profile-display-name] {
+/* The pseudo of the profile, the title under it and the title of the card may be painted with a
+   gradient: the paint becomes a background clipped to the glyphs (the component sets the same pair
+   of properties on the card element itself, which is why both sides read a custom property). */
+[data-profile-display-name],
+.profile__title {
   background-image: var(--profile-name-gradient, none);
   -webkit-background-clip: text;
   background-clip: text;

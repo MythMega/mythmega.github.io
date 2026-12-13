@@ -123,7 +123,7 @@
   color: var(--color-error);
 }
 
-/* Identity step: the two avatars unlocked from the first launch and the pseudo. */
+/* Identity step: the avatars unlocked from the first launch and the pseudo. */
 .view.onboarding .onboarding__actions[hidden],
 .onboarding__identity[hidden] {
   display: none;
@@ -162,8 +162,11 @@
   text-align: center;
 }
 
+/* The avatars every account owns wrap on as many centred rows as the width allows: the whole
+   catalogue on one row would overflow a phone, and an icon added later must not break it. */
 .onboarding__avatars {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
 }
@@ -173,7 +176,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  min-width: 7rem;
+  min-width: 6.5rem;
   padding: var(--space-3);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-lg);

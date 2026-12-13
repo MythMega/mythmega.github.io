@@ -192,6 +192,7 @@ export class SocialView extends View {
       feedback: this.crewFeedback,
       friends: () => this.orderedFriendCards(),
       self: () => this.buildSelfCardModel(),
+      featured: (uuid) => this.resolveFriendTrophies(uuid),
     });
     /**
      * Collection of the opened friend, in its own overlay (`components/FriendCollectionDialog.js`):
@@ -1189,17 +1190,7 @@ export class SocialView extends View {
         this.profileCard = new ProfileCard(this.detailCardHost);
       }
       const model = await socialManager.buildRemoteCardModel(card);
-      // The pinned trophies of the friend close the description exactly like the owner's own card:
-      // the worker only relays their ids, so they are resolved through the local trophy catalogue.
-      // A pinned trophy is unlocked by definition, which is what draws its halo.
-      const featuredIds = this.favorites.get(uuid)?.trophies ?? [];
-      if (featuredIds.length > 0) {
-        await this.loadTrophyIndex();
-        model.featuredTrophies = featuredIds
-          .map((id) => this.trophyIndex.get(id))
-          .filter(Boolean)
-          .map((trophy) => ({ ...trophy, unlocked: true }));
-      }
+      model.featuredTrophies = await this.resolveFriendTrophies(uuid);
       this.profileCard.setLayout(model.layout);
       await this.profileCard.render(model);
       this.profileCard.applyStage();
@@ -1544,6 +1535,26 @@ export class SocialView extends View {
     this.trophyPopup.open(trophy, {
       owner: this.cards.get(this.openFriendUuid)?.username ?? '',
     });
+  }
+
+  /**
+   * Resolves the trophies a followed player pinned, ready for `ProfileCard`.
+   *
+   * The worker only relays their ids: the local catalogue is what turns each one into a medal, and
+   * a pinned trophy is unlocked by definition, which is what draws its halo. Both the card of the
+   * dialog and the cards of the Crew Gallery read them here, so the two cannot disagree.
+   *
+   * @param {string} uuid - Player whose published save carries the ids.
+   * @returns {Promise<object[]>} Trophy entries, in display order (empty when none is pinned).
+   */
+  async resolveFriendTrophies(uuid) {
+    const ids = this.favorites.get(uuid)?.trophies ?? [];
+    if (ids.length === 0) return [];
+    await this.loadTrophyIndex();
+    return ids
+      .map((id) => this.trophyIndex.get(id))
+      .filter(Boolean)
+      .map((trophy) => ({ ...trophy, unlocked: true }));
   }
 
   /**

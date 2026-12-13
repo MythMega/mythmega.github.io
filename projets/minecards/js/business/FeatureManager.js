@@ -56,6 +56,14 @@ export const FEATURES = Object.freeze({
   PROFILE_ICON_ALIGN_TOP: 'profileIconAlignTop',
   /** The avatar centred horizontally but pushed towards the bottom of its band. */
   PROFILE_ICON_ALIGN_BOTTOM: 'profileIconAlignBottom',
+  /** The avatar in the top left corner of its band. */
+  PROFILE_ICON_ALIGN_TOP_LEFT: 'profileIconAlignTopLeft',
+  /** The avatar in the top right corner of its band. */
+  PROFILE_ICON_ALIGN_TOP_RIGHT: 'profileIconAlignTopRight',
+  /** The avatar in the bottom left corner of its band. */
+  PROFILE_ICON_ALIGN_BOTTOM_LEFT: 'profileIconAlignBottomLeft',
+  /** The avatar in the bottom right corner of its band. */
+  PROFILE_ICON_ALIGN_BOTTOM_RIGHT: 'profileIconAlignBottomRight',
 });
 
 /**

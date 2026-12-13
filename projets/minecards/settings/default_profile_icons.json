@@ -13,6 +13,34 @@
         "name": "Alex"
     },
     {
+        "file": "./assets/img/profile/default/ari.webp",
+        "name": "Ari"
+    },
+    {
+        "file": "./assets/img/profile/default/efe.webp",
+        "name": "Efe"
+    },
+    {
+        "file": "./assets/img/profile/default/kai.webp",
+        "name": "Kai"
+    },
+    {
+        "file": "./assets/img/profile/default/makeba.webp",
+        "name": "Makeba"
+    },
+    {
+        "file": "./assets/img/profile/default/noor.webp",
+        "name": "Noor"
+    },
+    {
+        "file": "./assets/img/profile/default/sunny.webp",
+        "name": "Sunny"
+    },
+    {
+        "file": "./assets/img/profile/default/zuri.webp",
+        "name": "Zuri"
+    },
+    {
         "file": "./assets/img/profile/default/pig.png",
         "name": "Pig",
         "requiredLevel": 2

@@ -56,7 +56,8 @@ export function normalizeIconPath(value) {
  * Turns a raw icon list into validated descriptors.
  *
  * @param {unknown} raw - Parsed JSON payload of an icon list.
- * @returns {Array<{name: string, file: string}>} The valid entries, in declaration order.
+ * @returns {Array<{name: string, file: string, requiredLevel: number, price: number,
+ *   defaultProfile: boolean}>} The valid entries, in declaration order.
  */
 function readIconList(raw) {
   if (!Array.isArray(raw)) return [];
@@ -74,7 +75,10 @@ function readIconList(raw) {
       ? entry.requiredLevel
       : 0;
     const price = Number.isInteger(entry.price) && entry.price > 0 ? entry.price : 0;
-    icons.push({ name, file, requiredLevel, price });
+    // `defaultProfile` marks the game logo, which is not an avatar to wear: the identity step of
+    // the onboarding leaves it out of its choice. The profile picker still lists it.
+    const defaultProfile = entry.defaultProfile === true;
+    icons.push({ name, file, requiredLevel, price, defaultProfile });
   });
   return icons;
 }
@@ -127,7 +131,7 @@ export class ProfileIconManager {
    *
    * @param {object} [options] - Load options.
    * @param {boolean} [options.force=false] - Re-read the files even when they are cached.
-   * @returns {Promise<{default: Array<{name: string, file: string}>, unlockable: Array<{name: string, file: string}>, trophies: Map<string, string[]>}>}
+   * @returns {Promise<{default: Array<{name: string, file: string, requiredLevel: number, price: number, defaultProfile: boolean}>, unlockable: Array<{name: string, file: string, requiredLevel: number, price: number, defaultProfile: boolean}>, trophies: Map<string, string[]>}>}
    *   The catalogue: the two icon lists and the per-trophy mapping (`<setId>|<trophy name>` ->
    *   icon names).
    * @throws {Error} When a shared list cannot be read.
@@ -230,10 +234,10 @@ export class ProfileIconManager {
    * @param {Record<string, {boughtAt: string}>} [options.purchases={}] - Purchases of the account
    *   (`FeatureManager.getPurchases()`), used to tell a paid icon the player owns from one they
    *   still have to buy.
-   * @returns {Promise<{default: object[], unlockable: object[]}>} The two icon lists, each entry
-   *   `{ name, file, price, requiredLevel, source, unlocked, purchasable, owned, lockedReason,
-   *   grantingTrophy }` — `grantingTrophy` being `{ setId, name }`, or null for an icon no trophy
-   *   grants.
+      * @returns {Promise<{default: object[], unlockable: object[]}>} The two icon lists, each entry
+   *   `{ name, file, price, requiredLevel, defaultProfile, source, unlocked, purchasable, owned,
+   *   lockedReason, grantingTrophy}` — `grantingTrophy` being `{ setId, name }`, or null for an
+   *   icon no trophy grants.
    * @throws {Error} When the catalogue cannot be read.
    */
   async listIcons({ trophyState = null, level = 1, purchases = {} } = {}) {

@@ -94,7 +94,70 @@ const FEATURE_LABEL_KEYS = Object.freeze({
   [FEATURES.PROFILE_ICON_HUGE]: 'profile.card.feature.profileIconHuge',
   [FEATURES.PROFILE_ICON_ALIGN_TOP]: 'profile.card.feature.profileIconAlignTop',
   [FEATURES.PROFILE_ICON_ALIGN_BOTTOM]: 'profile.card.feature.profileIconAlignBottom',
+  [FEATURES.PROFILE_ICON_ALIGN_TOP_LEFT]: 'profile.card.feature.profileIconAlignTopLeft',
+  [FEATURES.PROFILE_ICON_ALIGN_TOP_RIGHT]: 'profile.card.feature.profileIconAlignTopRight',
+  [FEATURES.PROFILE_ICON_ALIGN_BOTTOM_LEFT]: 'profile.card.feature.profileIconAlignBottomLeft',
+  [FEATURES.PROFILE_ICON_ALIGN_BOTTOM_RIGHT]: 'profile.card.feature.profileIconAlignBottomRight',
 });
+
+/**
+ * The three avatar settings of the card, in the order the panel lists them.
+ *
+ * `table` is the manager's own catalogue, listed in display order: it owns the geometry, the feature
+ * that unlocks each option, and the order of the dialog. This table only adds what a dialog needs to
+ * draw it: the field it writes, the labels, and the data attribute its click is read from. The
+ * labels are literals so the linter checks that each key exists.
+ */
+const ICON_SECTIONS = Object.freeze({
+  size: Object.freeze({
+    titleKey: 'profile.card.icon.size',
+    sectionKey: 'profile.card.icon.section.size',
+    datasetKey: 'profileCardIconSize',
+    field: 'iconSize',
+    table: PROFILE_CARD_ICON_SIZES,
+    labelKeys: Object.freeze({
+      tiny: 'profile.card.icon.size.tiny',
+      verySmall: 'profile.card.icon.size.verySmall',
+      small: 'profile.card.icon.size.small',
+      normal: 'profile.card.icon.size.normal',
+      large: 'profile.card.icon.size.large',
+      veryLarge: 'profile.card.icon.size.veryLarge',
+      huge: 'profile.card.icon.size.huge',
+    }),
+  }),
+  align: Object.freeze({
+    titleKey: 'profile.card.icon.align',
+    sectionKey: 'profile.card.icon.section.align',
+    datasetKey: 'profileCardIconAlign',
+    field: 'iconAlign',
+    table: PROFILE_CARD_ICON_ALIGNS,
+    labelKeys: Object.freeze({
+      topLeft: 'profile.card.icon.align.topLeft',
+      top: 'profile.card.icon.align.top',
+      topRight: 'profile.card.icon.align.topRight',
+      left: 'profile.card.icon.align.left',
+      center: 'profile.card.icon.align.center',
+      right: 'profile.card.icon.align.right',
+      bottomLeft: 'profile.card.icon.align.bottomLeft',
+      bottom: 'profile.card.icon.align.bottom',
+      bottomRight: 'profile.card.icon.align.bottomRight',
+    }),
+  }),
+  shape: Object.freeze({
+    titleKey: 'profile.card.icon.shape',
+    sectionKey: 'profile.card.icon.section.shape',
+    datasetKey: 'profileCardIconShape',
+    field: 'iconShape',
+    table: PROFILE_CARD_ICON_SHAPES,
+    labelKeys: Object.freeze({
+      normal: 'profile.card.icon.shape.normal',
+      round: 'profile.card.icon.shape.round',
+      hexagon: 'profile.card.icon.shape.hexagon',
+      heart: 'profile.card.icon.shape.heart',
+    }),
+  }),
+});
+
 
 /** The three colour pickers of the card, and the palette usage each one buys. */
 export const PROFILE_COLOR_KINDS = Object.freeze(['title', 'username', 'border']);
@@ -241,12 +304,22 @@ export class ProfileView extends View {
     this.borderColorButton = this.root.querySelector('[data-profile-border-color-open]');
     this.borderColorSwatch = this.root.querySelector('[data-profile-border-color-swatch]');
     this.borderColorValue = this.root.querySelector('[data-profile-border-color-value]');
-    // Avatar size and anchor of the card. Both are bought, the middle option of each is free; the
-    // shape (Normal or Round) is free.
-    this.iconSizesElement = this.root.querySelector('[data-profile-icon-sizes]');
-    this.iconAlignsElement = this.root.querySelector('[data-profile-icon-aligns]');
-    this.iconShapesElement = this.root.querySelector('[data-profile-icon-shapes]');
+    // Avatar of the card: one chooser per section (size, position, shape) under the card, each one
+    // naming the setting it wears, and ONE dialog of options behind all three. The modal is NOT the
+    // avatar picker above: that one chooses the picture, this one the way the card wears it.
+    this.iconSettingsButtons = new Map(
+      [...this.root.querySelectorAll('[data-profile-card-icon-open]')].map((button) => [
+        button.dataset.profileCardIconOpen,
+        button,
+      ])
+    );
     this.iconHelpElement = this.root.querySelector('[data-profile-icon-help]');
+    this.iconSettingsModal = this.root.querySelector('[data-profile-card-icon-settings]');
+    this.iconSettingsTitle = this.root.querySelector('[data-profile-card-icon-settings-title]');
+    this.iconSettingsOwned = this.root.querySelector('[data-profile-card-icon-owned]');
+    this.iconSettingsShop = this.root.querySelector('[data-profile-card-icon-shop]');
+    this.iconSettingsShopHeading = this.root.querySelector('[data-profile-card-icon-shop-heading]');
+    this.iconSettingsEmpty = this.root.querySelector('[data-profile-card-icon-empty]');
     // Colour picker dialog, shared by the three choosers.
     this.colorModal = this.root.querySelector('[data-profile-color-modal]');
     this.colorModalTitle = this.root.querySelector('[data-profile-color-title]');
@@ -308,6 +381,8 @@ export class ProfileView extends View {
      * change) does not reset the switch the player chose.
      */
     this.cardLayout = PROFILE_CARD_DEFAULT_LAYOUT;
+    /** @type {'size'|'align'|'shape'} Avatar section the settings dialog currently shows. */
+    this.pendingIconSection = 'size';
     /** @type {{layout: string, rarity: number|null, titleColor: string}} Display preferences stored
      *   by the account. */
     this.cardPreferences = {
@@ -423,9 +498,9 @@ export class ProfileView extends View {
       ['[data-profile-title-color-open]', this.titleColorButton],
       ['[data-profile-username-color-open]', this.usernameColorButton],
       ['[data-profile-border-color-open]', this.borderColorButton],
-      ['[data-profile-icon-sizes]', this.iconSizesElement],
-      ['[data-profile-icon-aligns]', this.iconAlignsElement],
-      ['[data-profile-icon-shapes]', this.iconShapesElement],
+      ['[data-profile-card-icon-settings]', this.iconSettingsModal],
+      ['[data-profile-card-icon-owned]', this.iconSettingsOwned],
+      ['[data-profile-card-icon-shop]', this.iconSettingsShop],
       ['[data-profile-color-modal]', this.colorModal],
       ['[data-profile-color-owned]', this.colorModalOwned],
       ['[data-profile-color-shop]', this.colorModalShop],
@@ -642,6 +717,10 @@ export class ProfileView extends View {
         this.closeNameEditor();
         return;
       }
+      if (this.iconSettingsModal && !this.iconSettingsModal.hidden) {
+        this.closeIconSettings();
+        return;
+      }
       if (this.colorModal && !this.colorModal.hidden) {
         this.closeColorPicker();
         return;
@@ -682,23 +761,25 @@ export class ProfileView extends View {
     this.colorModalCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeColorPicker());
     });
-    this.listen(this.iconSizesElement, 'click', (event) => {
-      const button = event.target instanceof Element
-        ? event.target.closest('[data-profile-card-icon-size]')
-        : null;
-      if (button) this.handleIconOptionClick('iconSize', button.dataset.profileCardIconSize);
+    this.iconSettingsButtons.forEach((button, kind) => {
+      this.listen(button, 'click', () => this.openIconSettings(kind));
     });
-    this.listen(this.iconAlignsElement, 'click', (event) => {
-      const button = event.target instanceof Element
-        ? event.target.closest('[data-profile-card-icon-align]')
-        : null;
-      if (button) this.handleIconOptionClick('iconAlign', button.dataset.profileCardIconAlign);
-    });
-    this.listen(this.iconShapesElement, 'click', (event) => {
-      const button = event.target instanceof Element
-        ? event.target.closest('[data-profile-card-icon-shape]')
-        : null;
-      if (button) this.handleIconOptionClick('iconShape', button.dataset.profileCardIconShape);
+    // One listener for the whole dialog: its chips are rebuilt on every open, so binding them one by
+    // one would leak a listener per render.
+    this.listen(this.iconSettingsModal, 'click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target === this.iconSettingsModal
+        || event.target.closest('[data-profile-card-icon-settings-close]')) {
+        this.closeIconSettings();
+        return;
+      }
+      const button = event.target.closest(
+        '[data-profile-card-icon-size], [data-profile-card-icon-align], [data-profile-card-icon-shape]'
+      );
+      if (!button) return;
+      const section = ICON_SECTIONS[this.pendingIconSection];
+      const value = button.dataset[section.datasetKey];
+      if (value) this.handleIconOptionClick(this.pendingIconSection, value);
     });
     this.listen(this.cardBackgroundsElement, 'click', (event) => {
       const button = event.target instanceof Element
@@ -1086,15 +1167,13 @@ export class ProfileView extends View {
     );
     if (this.displayNameElement) {
       this.displayNameElement.textContent = display;
-      const colorId = ProfileView.resolveOwnedColor(
-        profile.usernameColor,
-        this.ownedUsernameColors,
-        this.colorCatalog
-      );
-      const entry = colorId === AUTO_COLOR_ID
+      const entry = this.selectedUsernameColor === AUTO_COLOR_ID
         ? null
-        : this.colorCatalog.find((candidate) => candidate.id === colorId) ?? null;
+        : this.colorCatalog.find((candidate) => candidate.id === this.selectedUsernameColor) ?? null;
       ProfileView.applyTextColour(this.displayNameElement, entry);
+      // The title under the pseudo wears the same colour: the page offers ONE colour choice, and
+      // the title is the second line of the same identity.
+      ProfileView.applyTextColour(this.titleLineElement, entry);
     }
   }
 
@@ -2855,104 +2934,131 @@ export class ProfileView extends View {
   }
 
   /**
-   * Builds the title-colour picker of the card.
+   * Fills the three avatar sections of the panel: each chooser names the setting it wears.
    *
-   * `auto` comes first and is always available: it is the rarity colour, so it costs nothing and
-   * follows the rarity the player picked just above. The palette follows; a colour that was not
-   * bought is dimmed, carries its price and opens the purchase confirmation instead of selecting
-   * itself. The swatch itself is the colour, which is the only label a player needs.
-   *
-   * @param {object} model - Card model built by `ProfileCardManager`.
-   * @returns {void}
-   */
-  /**
-   * Renders the avatar size and anchor of the card.
-   *
-   * Both rows are ladders of their own: the middle option is free, the two others are bought with
-   * Sparks. A locked chip keeps its name and shows its price, and clicking it opens the purchase
-   * confirmation instead of selecting itself, exactly like the Full Art switch.
+   * The panel shows what is worn and the dialog behind each button carries the options.
    *
    * @param {object} model - Card model built by `ProfileCardManager`.
    * @returns {void}
    */
   renderIconOptions(model) {
-    const size = typeof model?.iconSize === 'string' ? model.iconSize : this.cardPreferences.iconSize;
-    const align = typeof model?.iconAlign === 'string' ? model.iconAlign : this.cardPreferences.iconAlign;
-    const shape = typeof model?.iconShape === 'string' ? model.iconShape : this.cardPreferences.iconShape;
-
-    this.renderIconRow(
-      this.iconSizesElement,
-      [
-        { id: 'tiny', labelKey: 'profile.card.icon.size.tiny', featureId: FEATURES.PROFILE_ICON_TINY },
-        { id: 'verySmall', labelKey: 'profile.card.icon.size.verySmall', featureId: FEATURES.PROFILE_ICON_VERY_SMALL },
-        { id: 'small', labelKey: 'profile.card.icon.size.small', featureId: FEATURES.PROFILE_ICON_SMALL },
-        { id: 'normal', labelKey: 'profile.card.icon.size.normal', featureId: null },
-        { id: 'large', labelKey: 'profile.card.icon.size.large', featureId: FEATURES.PROFILE_ICON_LARGE },
-        { id: 'veryLarge', labelKey: 'profile.card.icon.size.veryLarge', featureId: FEATURES.PROFILE_ICON_VERY_LARGE },
-        { id: 'huge', labelKey: 'profile.card.icon.size.huge', featureId: FEATURES.PROFILE_ICON_HUGE },
-      ],
-      size,
-      'profileCardIconSize'
-    );
-
-    this.renderIconRow(
-      this.iconAlignsElement,
-      [
-        { id: 'top', labelKey: 'profile.card.icon.align.top', featureId: FEATURES.PROFILE_ICON_ALIGN_TOP },
-        { id: 'left', labelKey: 'profile.card.icon.align.left', featureId: FEATURES.PROFILE_ICON_ALIGN_LEFT },
-        { id: 'center', labelKey: 'profile.card.icon.align.center', featureId: null },
-        { id: 'right', labelKey: 'profile.card.icon.align.right', featureId: FEATURES.PROFILE_ICON_ALIGN_RIGHT },
-        { id: 'bottom', labelKey: 'profile.card.icon.align.bottom', featureId: FEATURES.PROFILE_ICON_ALIGN_BOTTOM },
-      ],
-      align,
-      'profileCardIconAlign'
-    );
-
-    this.renderIconRow(
-      this.iconShapesElement,
-      [
-        { id: 'normal', labelKey: 'profile.card.icon.shape.normal', featureId: null },
-        { id: 'round', labelKey: 'profile.card.icon.shape.round', featureId: null },
-      ],
-      shape,
-      'profileCardIconShape'
-    );
-
+    Object.entries(ICON_SECTIONS).forEach(([kind, section]) => {
+      const button = this.iconSettingsButtons.get(kind);
+      const value = button?.querySelector('[data-profile-card-icon-value]');
+      if (!button || !value) return;
+      const label = i18n.t(section.labelKeys[this.iconWornValue(section, model)]);
+      value.textContent = label;
+      button.setAttribute('aria-label', i18n.t('profile.card.icon.open', {
+        section: i18n.t(section.sectionKey),
+        value: label,
+      }));
+    });
     if (this.iconHelpElement) this.iconHelpElement.textContent = i18n.t('profile.card.icon.help');
+    // A purchase happens behind the open dialog: the setting it unlocked has to move to the first
+    // strip without the player closing and reopening it.
+    if (!this.iconSettingsModal?.hidden) this.renderIconSettings();
   }
 
   /**
-   * Builds one row of avatar options.
+   * Opens the settings of one avatar section.
    *
-   * @param {HTMLElement|null} target - Container of the chips.
-   * @param {Array<{id: string, labelKey: string, featureId: string|null}>} options - The options.
-   * @param {string} selected - Option currently worn.
-   * @param {string} datasetKey - Name of the data attribute carrying the option id.
+   * @param {'size'|'align'|'shape'} kind - Section the panel button asked for.
    * @returns {void}
    */
-  renderIconRow(target, options, selected, datasetKey) {
-    if (!target) return;
-    target.textContent = '';
-    options.forEach((option) => {
-      const owned = option.featureId === null
-        || Object.prototype.hasOwnProperty.call(this.purchases, option.featureId);
-      const price = option.featureId === null ? 0 : this.featurePrice(option.featureId);
-      const label = i18n.t(option.labelKey);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'profile-card-panel__chip';
-      button.dataset[datasetKey] = option.id;
-      button.dataset.owned = String(owned);
-      button.dataset.selected = String(option.id === selected);
-      button.setAttribute('aria-pressed', String(option.id === selected));
-      button.title = owned ? label : i18n.t('profile.card.icon.locked', { option: label, price });
-      button.setAttribute('aria-label', button.title);
-      const text = document.createElement('span');
-      text.textContent = label;
-      button.appendChild(text);
-      if (!owned) button.appendChild(ProfileView.buildPriceTag(price));
-      target.appendChild(button);
+  openIconSettings(kind) {
+    if (!this.iconSettingsModal) return;
+    this.pendingIconSection = Object.prototype.hasOwnProperty.call(ICON_SECTIONS, kind)
+      ? kind
+      : 'size';
+    this.renderIconSettings();
+    this.iconSettingsModal.hidden = false;
+    this.iconSettingsModal.classList.remove('is-opening');
+    void this.iconSettingsModal.offsetWidth;
+    this.iconSettingsModal.classList.add('is-opening');
+    this.log(`Avatar settings opened (${this.pendingIconSection}).`);
+  }
+
+  /**
+   * Closes the avatar settings.
+   *
+   * @returns {void}
+   */
+  closeIconSettings() {
+    if (!this.iconSettingsModal || this.iconSettingsModal.hidden) return;
+    this.iconSettingsModal.hidden = true;
+    this.iconSettingsModal.classList.remove('is-opening');
+  }
+
+  /**
+   * Fills the two strips of the open dialog: the owned settings, then the ones still to buy.
+   *
+   * The same two strips as the colour picker, so a choice is offered the same way everywhere: an
+   * owned option wears the selection, a locked one carries its price and opens the confirmation.
+   *
+   * @returns {void}
+   */
+  renderIconSettings() {
+    const kind = this.pendingIconSection;
+    const section = ICON_SECTIONS[kind];
+    if (!section || !this.iconSettingsOwned || !this.iconSettingsShop) return;
+    if (this.iconSettingsTitle) this.iconSettingsTitle.textContent = i18n.t(section.titleKey);
+    this.iconSettingsOwned.textContent = '';
+    this.iconSettingsShop.textContent = '';
+    Object.keys(section.table).forEach((id) => {
+      const featureId = section.table[id].featureId;
+      const owned = featureId === null
+        || Object.prototype.hasOwnProperty.call(this.purchases, featureId);
+      (owned ? this.iconSettingsOwned : this.iconSettingsShop)
+        .appendChild(this.buildIconChip(section, id, owned));
     });
+    const shopping = this.iconSettingsShop.childElementCount > 0;
+    if (this.iconSettingsShopHeading) this.iconSettingsShopHeading.hidden = !shopping;
+    if (this.iconSettingsEmpty) this.iconSettingsEmpty.hidden = shopping;
+  }
+
+  /**
+   * Builds one chip of the avatar dialog.
+   *
+   * @param {object} section - Entry of `ICON_SECTIONS`.
+   * @param {string} id - Option id (`small`, `topRight`, `heart`...).
+   * @param {boolean} owned - True when the option can be worn right now.
+   * @returns {HTMLButtonElement} The chip, not yet bound (the dialog reads every click).
+   */
+  buildIconChip(section, id, owned) {
+    const featureId = section.table[id].featureId;
+    const selected = this.iconWornValue(section);
+    const label = i18n.t(section.labelKeys[id]);
+    const price = featureId === null ? 0 : this.featurePrice(featureId);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'profile-card-panel__chip';
+    button.dataset[section.datasetKey] = id;
+    button.dataset.owned = String(owned);
+    button.dataset.selected = String(id === selected);
+    button.setAttribute('aria-pressed', String(id === selected));
+    button.title = owned ? label : i18n.t('profile.card.icon.locked', { option: label, price });
+    button.setAttribute('aria-label', button.title);
+    const text = document.createElement('span');
+    text.textContent = label;
+    button.appendChild(text);
+    if (!owned) button.appendChild(ProfileView.buildPriceTag(price));
+    return button;
+  }
+
+  /**
+   * Reads the option one avatar section wears.
+   *
+   * The card on screen wins: it already resolved the purchases, so a saved setting the player no
+   * longer owns reads as the one the card fell back to. The saved preference is the answer before
+   * the first card is drawn.
+   *
+   * @param {object} section - Entry of `ICON_SECTIONS`.
+   * @param {object|null} [model] - Card model to read (the last one by default).
+   * @returns {string} Option id (`small`, `topRight`, `heart`...).
+   */
+  iconWornValue(section, model = this.lastCardModel) {
+    const worn = model?.[section.field];
+    return typeof worn === 'string' && worn !== '' ? worn : this.cardPreferences[section.field];
   }
 
   /**
@@ -2967,19 +3073,15 @@ export class ProfileView extends View {
   }
 
   /**
-   * Wears one avatar size or anchor, or offers to buy it.
+   * Wears one avatar setting, or offers to buy it.
    *
-   * @param {'iconSize'|'iconAlign'|'iconShape'} field - Preference to write.
+   * @param {'size'|'align'|'shape'} kind - Section the dialog shows.
    * @param {string} value - Option id (`small`, `left`, `round`...).
    * @returns {void}
    */
-  handleIconOptionClick(field, value) {
-    const table = field === 'iconSize'
-      ? PROFILE_CARD_ICON_SIZES
-      : field === 'iconShape'
-        ? PROFILE_CARD_ICON_SHAPES
-        : PROFILE_CARD_ICON_ALIGNS;
-    const option = table[value];
+  handleIconOptionClick(kind, value) {
+    const section = ICON_SECTIONS[kind];
+    const option = section?.table[value];
     if (!option) return;
     const owned = option.featureId === null
       || Object.prototype.hasOwnProperty.call(this.purchases, option.featureId);
@@ -2992,12 +3094,15 @@ export class ProfileView extends View {
       });
       return;
     }
+    const field = section.field;
     this.cardPreferences = { ...this.cardPreferences, [field]: value };
     void profileCardManager.savePreferences({ [field]: value }).catch((error) => {
       console.error('[ProfileView] The card option could not be saved.', error);
       this.setCardFeedback('profile.card.error.load', 'error');
     });
     void this.renderProfileCard();
+    // A worn setting settles the choice, exactly like an owned colour: the dialog closes.
+    this.closeIconSettings();
   }
 
   /**
@@ -3322,6 +3427,10 @@ export class ProfileView extends View {
         : i18n.t('profile.card.layout.normal');
       if (colorEntry) previewLabel = colorName(colorEntry, cardLanguage.getLang());
       else if (iconEntry) previewLabel = iconEntry.name;
+      // The avatar settings name themselves too: a preview of "the bottom left corner" must not be
+      // captioned with the layout it was borrowed from.
+      else if (sizeEntry) previewLabel = i18n.t(ICON_SECTIONS.size.labelKeys[sizeEntry[0]]);
+      else if (alignEntry) previewLabel = i18n.t(ICON_SECTIONS.align.labelKeys[alignEntry[0]]);
       this.buyPreviewLabel.textContent = previewLabel;
     }
     if (!this.buyPreviewCard) this.buyPreviewCard = new ProfileCard(host);
@@ -3420,6 +3529,7 @@ export class ProfileView extends View {
       this.renderColorChoosers(this.lastCardModel);
       this.renderIconOptions(this.lastCardModel);
       if (!this.colorModal?.hidden) this.renderColorPicker();
+      if (!this.iconSettingsModal?.hidden) this.renderIconSettings();
       if (isIcon) {
         await this.refreshIcons();
         // The bought icon is now in the picker: both dialogs of the avatar close on success, so

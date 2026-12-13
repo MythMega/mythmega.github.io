@@ -250,15 +250,27 @@ async function playSave(executable, port, save) {
     );
     const profileScreen = await evaluate(game.send, `(() => {
       const tiles = [...document.querySelectorAll('[data-profile-favorites] > li')];
+      // The avatar sizes live in the dialog behind the "Taille" chooser: open it, read the chip,
+      // close it again. The data-owned attribute tells whether the save buys that size.
+      const iconSizeOwned = (id) => {
+        document.querySelector('[data-profile-card-icon-open="size"]')?.click();
+        const chip = document.querySelector(
+          '[data-profile-card-icon-owned] [data-profile-card-icon-size="' + id + '"], '
+          + '[data-profile-card-icon-shop] [data-profile-card-icon-size="' + id + '"]'
+        );
+        const owned = chip?.dataset.owned === 'true';
+        document.querySelector('[data-profile-card-icon-settings-close]')?.click();
+        return owned;
+      };
       const result = {
         fullArtUnlocked: document.querySelector('[data-profile-card-layout="fullart"]')?.dataset.locked === 'false',
         fullArtPriceHidden: document.querySelector('[data-profile-card-layout-price]')?.hidden === true,
         favouriteSlots: tiles.filter((tile) => !tile.classList.contains('profile__tile--slot-locked')).length,
         lockedFavouriteSlots: tiles.filter((tile) => tile.classList.contains('profile__tile--slot-locked')).length,
-        hugeIconOwned: document.querySelector('[data-profile-icon-sizes] [data-profile-card-icon-size="huge"]')?.dataset.owned === 'true',
+        hugeIconOwned: iconSizeOwned('huge'),
         // Control: an icon size the save does not buy stays locked, so the read above is not a
         // constant that would pass whatever the purchases are.
-        unpurchasedIconOwned: document.querySelector('[data-profile-icon-sizes] [data-profile-card-icon-size="veryLarge"]')?.dataset.owned === 'true',
+        unpurchasedIconOwned: iconSizeOwned('veryLarge'),
         goldTitleOwned: document.querySelector('[data-profile-color-owned] [data-profile-color-pick="gold"]')?.dataset.owned === 'true',
       };
       document.querySelector('[data-profile-color-close]')?.click();

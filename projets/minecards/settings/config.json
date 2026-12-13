@@ -408,7 +408,11 @@
       "profileIconAlignTop": { "priceSparks": 75 },
       "profileIconAlignLeft": { "priceSparks": 75 },
       "profileIconAlignRight": { "priceSparks": 75 },
-      "profileIconAlignBottom": { "priceSparks": 75 }
+      "profileIconAlignBottom": { "priceSparks": 75 },
+      "profileIconAlignTopLeft": { "priceSparks": 75 },
+      "profileIconAlignTopRight": { "priceSparks": 75 },
+      "profileIconAlignBottomLeft": { "priceSparks": 75 },
+      "profileIconAlignBottomRight": { "priceSparks": 75 }
     }
   },
 

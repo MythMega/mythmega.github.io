@@ -27,15 +27,23 @@ export class CrewGallery {
    * @param {HTMLElement} elements.feedback - Line reporting the cards that failed.
    * @param {() => object[]} elements.friends - Published cards of the followed players, in order.
    * @param {() => Promise<object|null>} elements.self - Model of the card of the player.
+   * @param {(uuid: string) => Promise<object[]>} elements.featured - Trophies a friend pinned,
+   *   resolved through the local catalogue (the ones the published card only carries as ids).
    */
-  constructor({ gallery, empty, feedback, friends, self }) {
+  constructor({ gallery, empty, feedback, friends, self, featured }) {
     this.gallery = gallery;
     this.empty = empty;
     this.feedback = feedback;
     this.friends = friends;
     this.self = self;
+    this.featured = featured;
     /** True once the gallery was built for the current list. */
     this.rendered = false;
+    /**
+     * Build counter: a build that a `clear()` (a reload, a friendship that moved the order)
+     * overtook stops before appending anything, instead of drawing a SECOND copy of the tiles.
+     */
+    this.build = 0;
     /** @type {ProfileCard[]} Cards on screen, destroyed by `clear()`. */
     this.cards = [];
   }
@@ -50,6 +58,7 @@ export class CrewGallery {
     // One reset path: the cards, the empty line and the error line of the previous build.
     this.clear();
     this.rendered = true;
+    const build = this.build;
     const cards = this.friends();
     this.empty.hidden = cards.length > 0;
 
@@ -58,8 +67,9 @@ export class CrewGallery {
     // It scrolls with the other tiles.
     try {
       const model = await this.self();
-      if (!this.rendered) return;
-      if (model) await this.appendTile({ model, label: i18n.t('social.crew.self'), self: true });
+      if (build !== this.build) return;
+      if (model)
+        await this.appendTile({ model, label: i18n.t('social.crew.self'), self: true, build });
     } catch (error) {
       failures += 1;
       console.warn('[CrewGallery] The card of the player could not be drawn.', error);
@@ -68,11 +78,15 @@ export class CrewGallery {
     for (const card of cards) {
       // The gallery can be dropped while a card is drawn (a reload, a torn down view): the rest of
       // the list belongs to a state nobody looks at any more.
-      if (!this.rendered) return;
+      if (build !== this.build) return;
       try {
         const model = await socialManager.buildRemoteCardModel(card);
+        // The pinned trophies are ids on the published card: without this line the tile closes on
+        // an empty description, which is what the gallery kept showing for a friend who has some.
+        model.featuredTrophies = await this.featured(card.uuid);
         await this.appendTile({
           model,
+          build,
           uuid: card.uuid,
           label: i18n.t(
             'social.friend.aria',
@@ -102,9 +116,10 @@ export class CrewGallery {
    * @param {string} [tile.uuid] - UUID of the friend (absent for the card of the player).
    * @param {string} tile.label - Accessible name, and the caption of the own card.
    * @param {boolean} [tile.self] - True for the card of the player.
+   * @param {number} tile.build - Build that asked for the tile (see `this.build`).
    * @returns {Promise<void>} Resolves once the card is drawn.
    */
-  async appendTile({ model, uuid = '', label, self = false }) {
+  async appendTile({ model, uuid = '', label, self = false, build }) {
     const item = document.createElement('li');
     item.className = 'social__gallery-item';
 
@@ -133,7 +148,7 @@ export class CrewGallery {
     await profileCard.render(model);
     // The gallery can be dropped while this card is drawn (a reload, a trade that moved the order):
     // the tile and its shadow tree then belong to a build nobody looks at any more.
-    if (!this.rendered) {
+    if (build !== this.build) {
       profileCard.destroy();
       item.remove();
       return;
@@ -149,6 +164,7 @@ export class CrewGallery {
    */
   clear() {
     this.rendered = false;
+    this.build += 1;
     this.cards.forEach((card) => card.destroy());
     this.cards = [];
     this.gallery.textContent = '';

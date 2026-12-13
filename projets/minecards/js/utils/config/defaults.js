@@ -98,6 +98,10 @@ export const DEFAULT_FEATURE_SETTINGS = Object.freeze({
     profileIconAlignLeft: Object.freeze({ priceSparks: 75 }),
     profileIconAlignRight: Object.freeze({ priceSparks: 75 }),
     profileIconAlignBottom: Object.freeze({ priceSparks: 75 }),
+    profileIconAlignTopLeft: Object.freeze({ priceSparks: 75 }),
+    profileIconAlignTopRight: Object.freeze({ priceSparks: 75 }),
+    profileIconAlignBottomLeft: Object.freeze({ priceSparks: 75 }),
+    profileIconAlignBottomRight: Object.freeze({ priceSparks: 75 }),
   }),
 });
 

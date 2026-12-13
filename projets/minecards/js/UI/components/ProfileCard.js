@@ -506,8 +506,11 @@ export class ProfileCard {
       this.cardElement.style.removeProperty('--card-icon-position-y');
     }
     // The silhouette is an attribute, not a custom property: the stylesheet matches it with a
-    // square mask over the avatar, and the export copies the attribute like any other.
-    this.cardElement.dataset.iconShape = model.iconShape === 'round' ? 'round' : 'normal';
+    // mask over the avatar, and the export copies the attribute like any other. `ProfileCardManager`
+    // already validated the id against its catalogue, so a new shape needs no change here.
+    this.cardElement.dataset.iconShape = typeof model.iconShape === 'string' && model.iconShape !== ''
+      ? model.iconShape
+      : 'normal';
   }
 
   /**

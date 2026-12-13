@@ -9,10 +9,10 @@
  *
  * IDENTITY STEP
  *   "Créer une nouvelle sauvegarde" first opens an identity step instead of writing the save at
- *   once: the two avatars unlocked from the first launch (Steve and Alex) and the pseudo, refused
- *   when it contains a word of `settings/blockednames.json` or when the worker's `/lookup` already
- *   answers it. "Créer mon compte" stores both with the account; "Choisir plus tard" creates the
- *   save with an empty profile, exactly like the old one-tap flow.
+ *   once: the avatars the default catalogue unlocks from the first launch (`getOnboardingAvatars()`)
+ *   and the pseudo, refused when it contains a word of `settings/blockednames.json` or when the
+ *   worker's `/lookup` already answers it. "Créer mon compte" stores both with the account;
+ *   "Choisir plus tard" creates the save with an empty profile, exactly like the old one-tap flow.
  *
  * Import (step 6): `SaveFile.importFromFile()` decodes, validates and writes the whole save
  * (UUID included), then reloads the page. No confirmation is asked here: without an account
@@ -22,6 +22,7 @@
 import { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import accountManager from '../../business/AccountManager.js';
+import profileIconManager from '../../business/ProfileIconManager.js';
 import profileManager, { PROFILE_NAME_MAX_LENGTH } from '../../business/ProfileManager.js';
 import socialManager from '../../business/SocialManager.js';
 import { findReservedName } from '../../business/ReservedNamesManager.js';
@@ -43,14 +44,22 @@ export const BODY_ONBOARDING_CLASS = 'is-onboarding';
 /**
  * Avatars every account owns from the first launch.
  *
- * The two entries of `settings/default_profile_icons.json` without a `requiredLevel`: Steve and
- * Alex. The identity step deliberately offers only these two; the rest of the catalogue belongs
- * to the profile page, where the levels and the prices are known.
+ * They are the default catalogue entries without a `requiredLevel` nor a `price`, except the
+ * `defaultProfile` one (the game logo, not an avatar): nothing is copied here, so an icon added
+ * to `settings/default_profile_icons.json` reaches the identity step without a code change. The
+ * catalogue order is kept.
+ *
+ * The rest of the catalogue stays on the profile page, where the levels and the prices are known.
+ *
+ * @returns {Promise<Array<{name: string, icon: string}>>} The unlocked avatars.
+ * @throws {Error} When the catalogue cannot be read.
  */
-export const ONBOARDING_AVATARS = Object.freeze([
-  Object.freeze({ id: 'steve', icon: 'assets/img/profile/default/steve.png' }),
-  Object.freeze({ id: 'alex', icon: 'assets/img/profile/default/alex.png' }),
-]);
+export async function getOnboardingAvatars() {
+  const { default: icons } = await profileIconManager.loadCatalog();
+  return icons
+    .filter((icon) => icon.requiredLevel === 0 && icon.price === 0 && !icon.defaultProfile)
+    .map((icon) => ({ name: icon.name, icon: icon.file }));
+}
 
 export class OnboardingView extends View {
   /**
@@ -93,7 +102,9 @@ export class OnboardingView extends View {
     this.identityFeedback = this.root.querySelector('[data-onboarding-identity-feedback]');
     this.identitySubmit = this.root.querySelector('[data-onboarding-action="confirm"]');
     this.identityLater = this.root.querySelector('[data-onboarding-action="later"]');
-    this.avatarButtons = [...this.root.querySelectorAll('[data-onboarding-avatar]')];
+    this.avatarContainer = this.root.querySelector('[data-onboarding-avatars]');
+    /** @type {HTMLElement[]} Buttons of the identity step, built from the catalogue. */
+    this.avatarButtons = [];
 
     this.assertMarkup();
 
@@ -117,8 +128,8 @@ export class OnboardingView extends View {
       main: { element: this.feedbackElement, key: null, tone: 'info' },
       identity: { element: this.identityFeedback, key: null, tone: 'info' },
     };
-    /** @type {{id: string, icon: string}} Avatar chosen on the identity step. */
-    this.selectedAvatar = ONBOARDING_AVATARS[0];
+    /** @type {string} Path of the avatar chosen on the identity step ('' when none is offered). */
+    this.selectedIcon = '';
   }
 
   /**
@@ -154,10 +165,8 @@ export class OnboardingView extends View {
       ['data-onboarding-identity-feedback', this.identityFeedback],
       ['data-onboarding-action="confirm"', this.identitySubmit],
       ['data-onboarding-action="later"', this.identityLater],
+      ['data-onboarding-avatars', this.avatarContainer],
     ]);
-    if (this.avatarButtons.length === 0) {
-      throw new Error('OnboardingView requires at least one [data-onboarding-avatar] button.');
-    }
   }
 
   /**
@@ -230,7 +239,7 @@ export class OnboardingView extends View {
    * @returns {void}
    */
   bindEvents() {
-    this.listen(this.createButton, 'click', () => this.openIdentityStep());
+    this.listen(this.createButton, 'click', () => void this.openIdentityStep());
     this.listen(this.identitySubmit, 'click', () => this.handleIdentitySubmit());
     this.listen(this.identityLater, 'click', () => this.handleCreateLater());
     // Enter in the pseudo field is the keyboard equivalent of "Créer mon compte"; an IME
@@ -239,9 +248,6 @@ export class OnboardingView extends View {
       if (event.key !== 'Enter' || event.isComposing) return;
       event.preventDefault();
       this.handleIdentitySubmit();
-    });
-    this.avatarButtons.forEach((button) => {
-      this.listen(button, 'click', () => this.selectAvatar(button.dataset.onboardingAvatar));
     });
     this.listen(this.importButton, 'click', () => this.handleImportClick());
     this.listen(this.fileInput, 'change', (event) => this.handleFileSelected(event));
@@ -306,30 +312,97 @@ export class OnboardingView extends View {
   /**
    * Replaces the main onboarding actions with the identity step (avatar + pseudo).
    *
-   * @returns {void}
+   * @returns {Promise<void>} Resolves once the avatars are on screen.
    */
-  openIdentityStep() {
+  async openIdentityStep() {
     if (this.isBusy) return;
     this.setFeedback(null);
     this.setIdentityFeedback(null);
     this.mainActions.hidden = true;
     this.identityPanel.hidden = false;
-    this.selectAvatar(this.selectedAvatar.id);
+    // The field takes the focus before the catalogue is read: a slow (or failed) read must never
+    // leave the player in a step they cannot type in.
     this.identityNameInput.focus();
+    await this.renderAvatars();
   }
 
   /**
-   * Wears one of the two avatars offered by the identity step.
+   * Builds one button per avatar the catalogue unlocks from the first launch, once.
    *
-   * @param {string} id - `data-onboarding-avatar` id.
+   * A catalogue that cannot be read leaves the step usable: the pseudo is still stored, with no
+   * avatar, exactly like "Choisir plus tard".
+   *
+   * @returns {Promise<void>} Resolves once the buttons exist (or the failure is reported).
+   */
+  async renderAvatars() {
+    if (this.avatarButtons.length > 0) return;
+
+    let avatars = [];
+    try {
+      avatars = await getOnboardingAvatars();
+    } catch (error) {
+      console.warn('[OnboardingView] The avatar catalogue could not be read.', error);
+    }
+
+    const buttons = avatars.map((avatar) => this.buildAvatarButton(avatar));
+    this.avatarContainer.replaceChildren(...buttons);
+    this.avatarButtons = buttons;
+    buttons.forEach((button) => {
+      this.listen(button, 'click', () => this.selectAvatar(button.dataset.onboardingAvatar));
+    });
+    this.selectedIcon = avatars[0]?.icon ?? '';
+    this.syncAvatarButtons();
+  }
+
+  /**
+   * Builds the button of one avatar: the catalogue image, its name, and its pressed state.
+   *
+   * @param {{name: string, icon: string}} avatar - Catalogue entry.
+   * @returns {HTMLButtonElement} The button, not yet bound.
+   */
+  buildAvatarButton(avatar) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'onboarding__avatar';
+    // The path is the value the profile stores, so the button carries no derived id.
+    button.dataset.onboardingAvatar = avatar.icon;
+    button.setAttribute('aria-pressed', 'false');
+
+    const image = document.createElement('img');
+    image.src = avatar.icon;
+    image.alt = avatar.name;
+    image.width = 72;
+    image.height = 72;
+
+    const label = document.createElement('span');
+    label.textContent = avatar.name;
+
+    button.append(image, label);
+    return button;
+  }
+
+  /**
+   * Wears one of the avatars offered by the identity step.
+   *
+   * @param {string} icon - Catalogue path of the avatar.
    * @returns {void}
    */
-  selectAvatar(id) {
-    const avatar = ONBOARDING_AVATARS.find((entry) => entry.id === id);
-    if (!avatar || this.isBusy) return;
-    this.selectedAvatar = avatar;
+  selectAvatar(icon) {
+    const known = this.avatarButtons.some((button) => button.dataset.onboardingAvatar === icon);
+    if (this.isBusy || !known) return;
+    this.selectedIcon = icon;
+    this.syncAvatarButtons();
+  }
+
+  /**
+   * Reflects the chosen avatar on the buttons (active style and pressed state).
+   *
+   * @returns {void}
+   */
+  syncAvatarButtons() {
     this.avatarButtons.forEach((button) => {
-      const active = button.dataset.onboardingAvatar === avatar.id;
+      const active = this.selectedIcon !== ''
+        && button.dataset.onboardingAvatar === this.selectedIcon;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -360,7 +433,7 @@ export class OnboardingView extends View {
       return;
     }
 
-    await this.runCreation({ name, icon: this.selectedAvatar.icon });
+    await this.runCreation({ name, icon: this.selectedIcon });
   }
 
   /**

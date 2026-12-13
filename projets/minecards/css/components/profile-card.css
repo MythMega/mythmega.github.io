@@ -289,11 +289,15 @@
   inset: 0;
   background-size: contain;
   background-repeat: no-repeat;
-  /* `--card-icon-position-x` / `--card-icon-position-y` are the anchors bought for the avatar
-     (50 % and the layout's own vertical centring by default); the size of each layout multiplies
-     its own band height by `--card-icon-scale`. The layer clips itself, so a gigantic avatar is
-     cropped by the card instead of covering the name band and the description. */
-  background-position: var(--card-icon-position-x, 50%) var(--card-icon-position-y, center);
+  /* `--card-icon-position-x` / `--card-icon-position-y` are the anchors bought for the avatar (50 %
+     and the layout's own vertical centring by default); the size of each layout multiplies its own
+     band height by `--card-icon-scale`. The layer clips itself, so a gigantic avatar is cropped by
+     the card instead of covering the name band and the description. `--card-icon-box` and
+     `--card-icon-anchor-y` name the box and the vertical anchor, so the silhouette below cuts the
+     very sprite they place; the values here are the ones of the classic band. */
+  --card-icon-box: calc(80% * var(--card-icon-scale, 1));
+  --card-icon-anchor-y: var(--card-icon-position-y, center);
+  background-position: var(--card-icon-position-x, 50%) var(--card-icon-anchor-y);
   overflow: hidden;
   z-index: 3;
   pointer-events: none;
@@ -311,27 +315,38 @@
 .profile-card-root .card-preview.card-layout-fullart .card-underlay {
   /* No ceiling: the two biggest sizes must READ as bigger, and the layer clips what goes past it
      (`overflow: hidden`). 42 % is the eye-level the Full Art card centres on. */
-  background-size: auto calc(32% * var(--card-icon-scale, 1));
-  background-position: var(--card-icon-position-x, 50%) var(--card-icon-position-y, 42%);
+  --card-icon-box: calc(32% * var(--card-icon-scale, 1));
+  --card-icon-anchor-y: var(--card-icon-position-y, 42%);
+  background-size: auto var(--card-icon-box);
 }
 
-/* Round avatar. The sprite is a square painted by `background-size`, so a mask of the SAME box - the
-   same sizing formula, the same anchor - turns it into a circle without moving or resizing it. The
-   layer itself stays square: only the avatar is cut. `closest-side` fits the circle inside that
-   box, whatever the scale. */
-/* The mask must cover the very box `background-size` paints, and a gradient has no intrinsic
-   ratio (`auto` would fall back to the whole layer): the two sides are therefore both the band
-   height, which is exactly the box of a square avatar. */
-.profile-card-root .card-preview[data-icon-shape="round"] .card-underlay {
-  mask-image: radial-gradient(circle closest-side, #000 98%, transparent 100%);
+/* The silhouette of the avatar. The sprite is a square painted at `--card-icon-box` high, so the
+   mask is painted at the same height: an SVG mask keeps its own 1:1 ratio, hence a box of exactly
+   the sprite, anchored on the very same position. Nothing moves or is resized, only the outline
+   changes, at every size and in both layouts. The prefixed properties keep the cut on WebKit. */
+.profile-card-root .card-preview:not([data-icon-shape="normal"]) .card-underlay {
+  -webkit-mask-image: var(--card-icon-mask-image);
+  mask-image: var(--card-icon-mask-image);
+  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  mask-position: var(--card-icon-position-x, 50%) var(--card-icon-position-y, center);
-  mask-size: calc(80% * var(--card-icon-scale, 1)) calc(80% * var(--card-icon-scale, 1));
+  -webkit-mask-position: var(--card-icon-position-x, 50%) var(--card-icon-anchor-y);
+  mask-position: var(--card-icon-position-x, 50%) var(--card-icon-anchor-y);
+  -webkit-mask-size: auto var(--card-icon-box);
+  mask-size: auto var(--card-icon-box);
 }
 
-.profile-card-root .card-preview.card-layout-fullart[data-icon-shape="round"] .card-underlay {
-  mask-position: var(--card-icon-position-x, 50%) var(--card-icon-position-y, 42%);
-  mask-size: calc(32% * var(--card-icon-scale, 1)) calc(32% * var(--card-icon-scale, 1));
+/* The silhouettes travel as data-URL images, all drawn on a 100 x 100 canvas: one sizing rule cuts
+   the three of them, so a shape is only ever a path here. */
+.profile-card-root .card-preview[data-icon-shape="round"] .card-underlay {
+  --card-icon-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='49' fill='%23000'/%3E%3C/svg%3E");
+}
+
+.profile-card-root .card-preview[data-icon-shape="hexagon"] .card-underlay {
+  --card-icon-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpolygon points='50,1 94,25 94,75 50,99 6,75 6,25' fill='%23000'/%3E%3C/svg%3E");
+}
+
+.profile-card-root .card-preview[data-icon-shape="heart"] .card-underlay {
+  --card-icon-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 95C50 95 7 66 7 37C7 21 18 8 32 8C40 8 47 12 50 20C53 12 60 8 68 8C82 8 93 21 93 37C93 66 50 95 50 95Z' fill='%23000'/%3E%3C/svg%3E");
 }
 
 .profile-card-root .card-foil-underlay {
@@ -597,7 +612,7 @@
 .profile-card-root .card-preview.card-layout-classic .card-underlay {
   /* No ceiling here either: at 1.52x the avatar is wider than the card and is cropped by it,
      which is what the biggest sizes are for. */
-  background-size: auto calc(80% * var(--card-icon-scale, 1));
+  background-size: auto var(--card-icon-box);
 }
 
 /* A blurred wash of the illustration keeps the description readable without hiding it. */

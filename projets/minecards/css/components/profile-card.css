@@ -317,7 +317,9 @@
      (`overflow: hidden`). 42 % is the eye-level the Full Art card centres on. */
   --card-icon-box: calc(32% * var(--card-icon-scale, 1));
   --card-icon-anchor-y: var(--card-icon-position-y, 42%);
-  background-size: auto var(--card-icon-box);
+  /* The picture, not the outline: `--card-icon-shape-scale` grows the sprite inside a silhouette
+     that keeps its own size (`mask-size` below reads `--card-icon-box` alone). */
+  background-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
 }
 
 /* The silhouette of the avatar. The sprite is a square painted at `--card-icon-box` high, so the
@@ -325,6 +327,10 @@
    the sprite, anchored on the very same position. Nothing moves or is resized, only the outline
    changes, at every size and in both layouts. The prefixed properties keep the cut on WebKit. */
 .profile-card-root .card-preview:not([data-icon-shape="normal"]) .card-underlay {
+  /* A silhouette that is not the square leaves its corners empty, so the picture inside it looks
+     smaller than the square one: it is zoomed by 10 %. The outline itself does not move and does
+     not grow: only `background-size` reads this factor, never `mask-size`. */
+  --card-icon-shape-scale: 1.1;
   -webkit-mask-image: var(--card-icon-mask-image);
   mask-image: var(--card-icon-mask-image);
   -webkit-mask-repeat: no-repeat;
@@ -611,8 +617,9 @@
    instead of hiding it (the card maker would draw a full-band sprite here). */
 .profile-card-root .card-preview.card-layout-classic .card-underlay {
   /* No ceiling here either: at 1.52x the avatar is wider than the card and is cropped by it,
-     which is what the biggest sizes are for. */
-  background-size: auto var(--card-icon-box);
+     which is what the biggest sizes are for. The picture carries the zoom of the silhouette, the
+     outline keeps `--card-icon-box`. */
+  background-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
 }
 
 /* A blurred wash of the illustration keeps the description readable without hiding it. */

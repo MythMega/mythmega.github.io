@@ -154,9 +154,9 @@
 }
 
 /* The player TITLE: the line under the pseudo, in the pixel face of the card Styles ("Press Start
-   2P"). It wears the pseudo colour when one was bought (`ProfileView` sets the same pair of
-   properties on both lines), and the yellow of `--color-title` otherwise. `hidden` is enough to
-   take it away: no space is left behind when no title is selected. */
+   2P"). It wears the colour bought for the TITLE of the card, and the yellow of `--color-title`
+   otherwise (`ProfileView.applyTitleLineColour`). `hidden` is enough to take it away: no space is
+   left behind when no title is selected. */
 .profile__title {
   font-family: var(--font-family-title);
   /* One step below the smallest text size: the pixel face is wide and tall for its point size, so
@@ -1655,9 +1655,9 @@
   text-align: center;
 }
 
-/* The pseudo of the profile, the title under it and the title of the card may be painted with a
-   gradient: the paint becomes a background clipped to the glyphs (the component sets the same pair
-   of properties on the card element itself, which is why both sides read a custom property). */
+/* The pseudo of the profile and the title under it may be painted with a gradient: the paint
+   becomes a background clipped to the glyphs. Each line carries its own pair of properties, set
+   inline by `ProfileView`, so the two lines never share a colour. */
 [data-profile-display-name],
 .profile__title {
   background-image: var(--profile-name-gradient, none);

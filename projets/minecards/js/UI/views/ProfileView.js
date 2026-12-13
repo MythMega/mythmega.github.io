@@ -1171,9 +1171,6 @@ export class ProfileView extends View {
         ? null
         : this.colorCatalog.find((candidate) => candidate.id === this.selectedUsernameColor) ?? null;
       ProfileView.applyTextColour(this.displayNameElement, entry);
-      // The title under the pseudo wears the same colour: the page offers ONE colour choice, and
-      // the title is the second line of the same identity.
-      ProfileView.applyTextColour(this.titleLineElement, entry);
     }
   }
 
@@ -1293,6 +1290,25 @@ export class ProfileView extends View {
         autoKey: 'profile.card.borderColor.auto',
       }
     );
+    this.applyTitleLineColour(model);
+  }
+
+  /**
+   * Paints the player title with the colour bought for the title of the card.
+   *
+   * The page sells two colours: one for the pseudo, one for the title. The line under the pseudo
+   * shows the very title the card shows, so it wears the title colour, not the pseudo one.
+   *
+   * @param {object} [model] - Card model, which carries the freshest preference.
+   * @returns {void}
+   */
+  applyTitleLineColour(model) {
+    if (!this.titleLineElement) return;
+    const id = model?.titleColor ?? this.lastCardModel?.titleColor ?? this.cardPreferences.titleColor;
+    const entry = id === AUTO_COLOR_ID
+      ? null
+      : this.colorCatalog.find((color) => color.id === id) ?? null;
+    ProfileView.applyTextColour(this.titleLineElement, entry);
   }
 
   /**
@@ -1610,6 +1626,7 @@ export class ProfileView extends View {
     this.titleLineElement.textContent = text;
     this.titleLineElement.hidden = text === '';
     this.titleLineElement.dataset.titleId = text === '' ? '' : id;
+    this.applyTitleLineColour();
   }
 
   /**

@@ -94,7 +94,7 @@
                 "Repeatable" : false
             },
             {
-                "Price": 1,
+                "Price": 2,
                 "Rewards": [
                     {
                         "Type": "Ultima",

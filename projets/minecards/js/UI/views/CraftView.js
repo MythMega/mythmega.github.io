@@ -48,8 +48,8 @@ import View from './View.js';
 /** View name, matching `data-view="craft"` in `index.html`. */
 export const CRAFT_VIEW_NAME = 'craft';
 
-/** Slots of the hotbar left to the resources: the last three belong to the crafted items. */
-const CRAFT_HOTBAR_RESOURCE_SLOTS = CRAFT_GRID_SLOTS - 3;
+/** Slots of the hotbar left to the resources: the last two belong to the crafted items. */
+const CRAFT_HOTBAR_RESOURCE_SLOTS = CRAFT_GRID_SLOTS - 2;
 
 export class CraftView extends View {
   /**
@@ -84,9 +84,9 @@ export class CraftView extends View {
     this.ingredientIds = new Set();
     /** @type {Array<{id: string, grid: Array<string|null>, result: object}>} Recipes of the book. */
     this.recipes = [];
-    /** @type {{resources: Record<string, number>, pearls: number, goldenPickaxes: number,
-     *   bundles: number}} Stock read from the save. */
-    this.stock = { resources: {}, pearls: 0, goldenPickaxes: 0, bundles: 0 };
+    /** @type {{resources: Record<string, number>, pearls: number, goldenPickaxes: number}}
+     *   Stock read from the save. */
+    this.stock = { resources: {}, pearls: 0, goldenPickaxes: 0 };
     /** @type {object|null} Recipe the current grid satisfies. */
     this.matched = null;
 
@@ -221,8 +221,6 @@ export class CraftView extends View {
         resources: state?.resources ?? {},
         pearls: inventory?.[PEARL_ITEM_ID] ?? 0,
         goldenPickaxes: inventory?.[GOLDEN_PICKAXE_ITEM_ID] ?? 0,
-        // The block bundles live in the mine state, not in the item inventory.
-        bundles: state?.bundles ?? 0,
       };
       this.renderAll();
     } catch (error) {
@@ -253,13 +251,12 @@ export class CraftView extends View {
   /**
    * Returns the stock of one item, ignoring what the table already holds.
    *
-   * @param {string} id - Resource slug, `pearl`, `golden_pickaxe` or `bundle`.
+   * @param {string} id - Resource slug, `pearl` or `golden_pickaxe`.
    * @returns {number} How many units are owned.
    */
   stockOf(id) {
     if (id === PEARL_ITEM_ID) return this.stock.pearls;
     if (id === GOLDEN_PICKAXE_ITEM_ID) return this.stock.goldenPickaxes;
-    if (id === 'bundle') return this.stock.bundles;
     const base = this.stock.resources?.[id] ?? 0;
     return Number.isInteger(base) ? base : 0;
   }
@@ -285,7 +282,6 @@ export class CraftView extends View {
     if (id === PEARL_ITEM_ID) return i18n.t('craft.item.pearl');
     if (id === GOLDEN_PICKAXE_ITEM_ID) return i18n.t('craft.item.golden_pickaxe');
     if (id === 'sparks') return i18n.t('craft.item.sparks');
-    if (id === 'bundle') return i18n.t('craft.item.bundle');
     return i18n.t(`mineblock.resource.${id}`);
   }
 
@@ -348,20 +344,18 @@ export class CraftView extends View {
   }
 
   /**
-   * The three items with a fixed slot at the end of the hotbar, or null when the player owns none.
+   * The two items with a fixed slot at the end of the hotbar, or null when the player owns none.
    *
-   * @returns {Array<string|null>} The Block Bundle, then the Golden Pickaxe, then the Ender Pearl.
+   * @returns {Array<string|null>} The Ender Pearl, then the Golden Pickaxe.
    */
   itemSlotIds() {
-    return ['bundle', GOLDEN_PICKAXE_ITEM_ID, PEARL_ITEM_ID].map((id) =>
-      this.available(id) > 0 ? id : null
-    );
+    return [PEARL_ITEM_ID, GOLDEN_PICKAXE_ITEM_ID].map((id) => (this.available(id) > 0 ? id : null));
   }
 
   /**
    * Builds the slot of a crafted item: the icon and the count, in a slot that cannot be picked.
    *
-   * @param {string} id - `pearl`, `golden_pickaxe` or `bundle`.
+   * @param {string} id - `pearl` or `golden_pickaxe`.
    * @param {number} count - Units owned.
    * @returns {HTMLSpanElement} The slot.
    */
@@ -387,9 +381,9 @@ export class CraftView extends View {
     // A resource no recipe asks for has nothing to do in a crafting inventory: it would only take a
     // slot of the row (the mine shows its full stock on its own screen).
     const resources = this.resources.filter((slug) => this.ingredientIds.has(slug));
-    // The three crafted items keep the END of the row (the Block Bundle 7th, the Golden Pickaxe 8th,
-    // the Ender Pearl 9th): the resources fill the slots before them, and an item the player owns
-    // none of leaves its slot EMPTY instead of moving the others around.
+    // The two crafted items keep the END of the row (the Ender Pearl 8th, the Golden Pickaxe 9th):
+    // the resources fill the slots before them, and an item the player owns none of leaves its slot
+    // EMPTY instead of moving the others around.
     const ids = resources.slice(0, CRAFT_HOTBAR_RESOURCE_SLOTS);
     while (ids.length < CRAFT_HOTBAR_RESOURCE_SLOTS) ids.push(null);
     ids.push(...this.itemSlotIds());

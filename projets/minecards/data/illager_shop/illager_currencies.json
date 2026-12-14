@@ -203,7 +203,7 @@
         "Name": "Golden Nugget",
         "ExpirationDate": "2027-01-16",
         "Texture": "./assets/img/currencies/goldnugget.webp",
-        "ConversionRate": 10,
+        "ConversionRate": 20,
         "Quests": [
             {
                 "ID": "gold_A1_W1_01",

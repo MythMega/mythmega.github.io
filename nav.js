@@ -189,6 +189,7 @@
           <a class="nav-link dropdown-toggle" href="#" role="button"
              data-bs-toggle="dropdown" aria-expanded="false">Outils</a>
           <ul class="dropdown-menu">
+            <li><a class="dropdown-item${active('./projets/mclabs')}" href="./projets/mclabs/">Minecraft Labs</a></li>
             <li><a class="dropdown-item${active('./projets/nuzloverlay/index.html')}" href="./projets/nuzloverlay/index.html">Overlay Pokémon Soul-link Nuzlock</a></li>
             <li><a class="dropdown-item${active('./projets/StreamDex/index.html')}" href="./projets/StreamDex/index.html">StreamDex [BETA]</a></li>
             <li><a class="dropdown-item${active('./projets/badge_overlay/index.html')}" href="./projets/badge_overlay/index.html">Overlay Pokémon Badges/Objectifs</a></li>

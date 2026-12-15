@@ -1,0 +1,52 @@
+/* Home view. */
+.home-hero { padding: 4px 0 20px; }
+.home-hero h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+.home-hero p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.section-head { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 12px; }
+.section-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+
+.tool-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .12s, box-shadow .12s, transform .12s;
+}
+.tool-card:hover {
+  border-color: #b9ccf7;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+.tool-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tool-card-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tool-card-path { font-size: 11px; color: var(--muted); }
+.tool-card-body strong { font-size: 14px; }
+.tool-card-arrow { margin-left: auto; color: var(--muted); font-size: 16px; }
+
+.empty {
+  padding: 28px 16px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+  background: #fafbfd;
+}

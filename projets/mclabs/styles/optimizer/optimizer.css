@@ -1,0 +1,17 @@
+/* Optimizer view. */
+.size-compare { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+.size-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 130px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fafbfd;
+}
+.size-box.is-after { border-color: #a7f3d0; background: var(--green-soft); }
+.size-label { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.size-box strong { font-size: 18px; letter-spacing: -0.01em; }
+.size-arrow { font-size: 20px; color: var(--muted); }

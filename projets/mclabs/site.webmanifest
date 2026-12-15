@@ -1,0 +1,19 @@
+{
+  "name": "MCStruct Manager",
+  "short_name": "MCStruct",
+  "description": "Outils de structures Minecraft : convertisseur .schem, .nbt et .litematic, optimiseur, découpage Jigsaw et datapack vide.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

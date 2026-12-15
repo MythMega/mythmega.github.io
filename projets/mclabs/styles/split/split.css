@@ -1,0 +1,13 @@
+/* Split view. */
+#split-file:empty { display: none; }
+#split-file .badge { white-space: normal; }
+
+.summary { display: flex; flex-direction: column; gap: 10px; }
+.summary-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.command-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.command-line code {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-size: 12.5px;
+}

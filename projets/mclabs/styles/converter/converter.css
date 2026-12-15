@@ -1,0 +1,15 @@
+/* Converter view. */
+.row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+.row .field { min-width: 180px; }
+.row .btn { min-width: 140px; }
+
+.note {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #fde68a;
+  border-radius: 9px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12.5px;
+}
+.note[hidden] { display: none; }

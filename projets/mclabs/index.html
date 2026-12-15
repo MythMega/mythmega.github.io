@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCStruct Manager — Outils de structures Minecraft (.schem, .nbt, .litematic)</title>
+  <meta name="description" content="Outils gratuits en ligne pour tes structures Minecraft : convertis .schem, .nbt et .litematic, retire les couches d'air, découpe en datapack Jigsaw et génère un datapack vide. Compatible 1.21 + et 1.20.6.">
+  <meta name="keywords" content="Minecraft, structure, .schem, .nbt, .litematic, Sponge schematic, datapack, Jigsaw, convertisseur, optimiseur, découpage, datapack vide, 1.21">
+  <meta name="author" content="JMDev">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="canonical" href="https://web.jmdev.fr/projets/MCStructManager/">
+  <link rel="alternate" hreflang="fr" href="https://web.jmdev.fr/projets/MCStructManager/?lang=fr">
+  <link rel="alternate" hreflang="en" href="https://web.jmdev.fr/projets/MCStructManager/?lang=en">
+  <link rel="alternate" hreflang="es" href="https://web.jmdev.fr/projets/MCStructManager/?lang=es">
+  <link rel="alternate" hreflang="x-default" href="https://web.jmdev.fr/projets/MCStructManager/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MCStruct Manager">
+  <meta property="og:title" content="MCStruct Manager — Outils de structures Minecraft (.schem, .nbt, .litematic)">
+  <meta property="og:description" content="Convertis, optimise et découpe tes structures Minecraft. Génère aussi un datapack vide, directement dans ton navigateur.">
+  <meta property="og:url" content="https://web.jmdev.fr/projets/MCStructManager/">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content="https://web.jmdev.fr/projets/MCStructManager/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blocs Minecraft en volume pour MCStruct Manager">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MCStruct Manager — Outils de structures Minecraft (.schem, .nbt, .litematic)">
+  <meta name="twitter:description" content="Convertis, optimise et découpe tes structures Minecraft. Génère aussi un datapack vide, directement dans ton navigateur.">
+  <meta name="twitter:image" content="https://web.jmdev.fr/projets/MCStructManager/assets/og-image.png">
+  <link rel="stylesheet" href="styles/core/layout.css?v=4">
+  <link rel="stylesheet" href="styles/core/components.css?v=4">
+  <link rel="stylesheet" href="styles/home/home.css?v=4">
+  <link rel="stylesheet" href="styles/converter/converter.css?v=4">
+  <link rel="stylesheet" href="styles/optimizer/optimizer.css?v=4">
+  <link rel="stylesheet" href="styles/split/split.css?v=4">
+  <link rel="stylesheet" href="styles/blank/blank.css?v=4">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://web.jmdev.fr/projets/MCStructManager/#website",
+        "url": "https://web.jmdev.fr/projets/MCStructManager/",
+        "name": "MCStruct Manager",
+        "description": "Outils gratuits pour les structures Minecraft : conversion, optimisation, découpage Jigsaw et datapack vide.",
+        "inLanguage": ["fr", "en", "es"],
+        "publisher": { "@id": "https://web.jmdev.fr/projets/MCStructManager/#publisher" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://web.jmdev.fr/projets/MCStructManager/#publisher",
+        "name": "JMDev",
+        "url": "https://web.jmdev.fr/"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://web.jmdev.fr/projets/MCStructManager/#app",
+        "name": "MCStruct Manager",
+        "url": "https://web.jmdev.fr/projets/MCStructManager/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and a web browser.",
+        "description": "Convertisseur .schem, .nbt et .litematic, optimiseur de couches d'air, découpage de structure en datapack Jigsaw et générateur de datapack vide pour Minecraft.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "inLanguage": ["fr", "en", "es"],
+        "featureList": [
+          "Convertir des structures Minecraft .schem, .nbt et .litematic",
+          "Retirer les couches d'air inutiles d'une structure",
+          "Découper une structure en morceaux 48×48×48 et générer un datapack Jigsaw",
+          "Générer un datapack Minecraft vide compatible 1.21 + et 1.20.6"
+        ],
+        "publisher": { "@id": "https://web.jmdev.fr/projets/MCStructManager/#publisher" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="shell">
+      <header id="topbar" class="topbar"></header>
+      <main id="view" class="view">
+        <section class="home">
+          <div class="home-hero">
+            <h1>MCStruct Manager</h1>
+            <p>Outils gratuits en ligne pour tes structures Minecraft. Convertis .schem, .nbt et .litematic, retire les couches d'air inutiles, découpe une structure en datapack Jigsaw ou génère un datapack vide. Compatible 1.21 + et 1.20.6.</p>
+          </div>
+          <div class="section-head"><h2>Outils</h2></div>
+          <div class="tool-grid">
+            <a class="tool-card" href="#/converter">
+              <span class="tool-card-body">
+                <span class="tool-card-path">Fichiers</span>
+                <strong>Convertisseur .schem, .nbt, .litematic</strong>
+                <span class="tool-card-path">Convertit des structures .schem, .nbt et .litematic.</span>
+              </span>
+              <span class="tool-card-arrow">→</span>
+            </a>
+            <a class="tool-card" href="#/optimizer">
+              <span class="tool-card-body">
+                <span class="tool-card-path">Fichiers</span>
+                <strong>Optimiseur de structure</strong>
+                <span class="tool-card-path">Retire les couches d'air inutiles.</span>
+              </span>
+              <span class="tool-card-arrow">→</span>
+            </a>
+            <a class="tool-card" href="#/split">
+              <span class="tool-card-body">
+                <span class="tool-card-path">Datapack / Structure</span>
+                <strong>Découpage en datapack Jigsaw</strong>
+                <span class="tool-card-path">Découpe une structure en morceaux Jigsaw ≤ 48×48×48.</span>
+              </span>
+              <span class="tool-card-arrow">→</span>
+            </a>
+            <a class="tool-card" href="#/blank">
+              <span class="tool-card-body">
+                <span class="tool-card-path">Datapack</span>
+                <strong>Datapack vide</strong>
+                <span class="tool-card-path">Génère un datapack Minecraft vide.</span>
+              </span>
+              <span class="tool-card-arrow">→</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <noscript>
+    <p>MCStruct Manager a besoin de JavaScript pour fonctionner : convertisseur .schem, .nbt et .litematic, optimiseur de couches d'air, découpage en datapack Jigsaw et générateur de datapack vide.</p>
+  </noscript>
+
+  <script src="scripts/data/core/nbt.js?v=4"></script>
+  <script src="scripts/data/core/zip.js?v=4"></script>
+  <script src="scripts/data/core/cookie.js?v=4"></script>
+  <script src="scripts/data/core/storage.js?v=4"></script>
+  <script src="scripts/data/core/format.js?v=4"></script>
+  <script src="scripts/data/core/html.js?v=4"></script>
+  <script src="scripts/data/core/i18n.js?v=4"></script>
+  <script src="scripts/data/structures/state.js?v=4"></script>
+  <script src="scripts/data/structures/structure.js?v=4"></script>
+  <script src="scripts/data/structures/bitarray.js?v=4"></script>
+  <script src="scripts/data/structures/reader.js?v=4"></script>
+  <script src="scripts/data/structures/writer.js?v=4"></script>
+  <script src="scripts/data/structures/format.js?v=4"></script>
+  <script src="scripts/data/datapack/pack.js?v=4"></script>
+  <script src="scripts/data/core/tools.js?v=4"></script>
+
+  <script src="scripts/business/converter/convert.js?v=4"></script>
+  <script src="scripts/business/optimizer/trim.js?v=4"></script>
+  <script src="scripts/business/split/cut.js?v=4"></script>
+  <script src="scripts/business/split/jigsaw.js?v=4"></script>
+  <script src="scripts/business/split/datapack.js?v=4"></script>
+  <script src="scripts/business/blank/generate.js?v=4"></script>
+
+  <script src="scripts/view/core/icons.js?v=4"></script>
+  <script src="scripts/view/core/dropzone.js?v=4"></script>
+  <script src="scripts/view/core/sidebar.js?v=4"></script>
+  <script src="scripts/view/core/header.js?v=4"></script>
+  <script src="scripts/view/core/seo.js?v=4"></script>
+  <script src="scripts/view/core/router.js?v=4"></script>
+  <script src="scripts/view/home/home.js?v=4"></script>
+  <script src="scripts/view/converter/converter.js?v=4"></script>
+  <script src="scripts/view/optimizer/optimizer.js?v=4"></script>
+  <script src="scripts/view/split/split.js?v=4"></script>
+  <script src="scripts/view/blank/blank.js?v=4"></script>
+  <script src="scripts/view/core/app.js?v=4"></script>
+</body>
+</html>

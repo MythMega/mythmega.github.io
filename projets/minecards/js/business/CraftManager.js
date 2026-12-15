@@ -8,7 +8,8 @@
  * A recipe is an id, a 3 x 3 grid of mining-resource slugs (null for an empty slot) and a result.
  * The grid is matched on its BOUNDING BOX: the empty rows and columns around the placed items are
  * ignored, so the same recipe works anywhere in the table, exactly like a Minecraft shaped recipe.
- * The result is either an inventory item (`pearl`, `golden_pickaxe`), Sparks, or a mining resource.
+ * The result is either an inventory item (`pearl`, `golden_pickaxe`), Sparks, a block bundle or a
+ * mining resource.
  *
  * A CRAFT IS ONE TRANSACTION
  * The ingredients are spent (`MiningManager.spendResources`), the result is granted
@@ -25,7 +26,7 @@
 
 import { storageRepository, STORES } from '../models/StorageRepository.js';
 import { AccountManager, USER_STATE_KEYS } from './AccountManager.js';
-import miningManager, { RESOURCE_TEXTURE_DIRECTORY } from './MiningManager.js';
+import miningManager, { BUNDLE_TEXTURE, RESOURCE_TEXTURE_DIRECTORY } from './MiningManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
 import enderPearlManager, { PEARL_ITEM_ID, PEARL_TEXTURE } from './EnderPearlManager.js';
 import goldenPickaxeManager, {
@@ -52,6 +53,8 @@ export const CRAFT_RESULT_TYPES = Object.freeze({
   ITEM: 'item',
   /** Sparks credited to the balance. */
   SPARKS: 'sparks',
+  /** A block bundle added to `mining.bundles` (see `MiningManager.grantBundles`). */
+  BUNDLE: 'bundle',
   /** A mining resource added back to the mine's stock. */
   RESOURCE: 'resource',
 });
@@ -280,9 +283,9 @@ export class CraftManager {
         grid,
         result: {
           type,
-          // The Sparks have no id in the file: they are named `sparks` everywhere else (the icon,
-          // the label and the `stats.craftedByResult` key), so the reading fills it in once.
-          id: type === CRAFT_RESULT_TYPES.SPARKS ? 'sparks' : resultId,
+          // Sparks and block bundles name no id in the file: theirs is the type itself (`sparks`,
+          // `bundle`), which is also the icon, the label and the `stats.craftedByResult` key.
+          id: resultId === '' ? type : resultId,
           quantity: readQuantity(entry?.Result?.Quantity),
         },
       });
@@ -400,6 +403,8 @@ export class CraftManager {
             { [recipe.result.id]: recipe.result.quantity },
             context
           );
+        } else if (recipe.result.type === CRAFT_RESULT_TYPES.BUNDLE) {
+          await miningManager.grantBundles(recipe.result.quantity, context);
         } else if (recipe.result.id === PEARL_ITEM_ID) {
           pearls = await enderPearlManager.grantPearls(recipe.result.quantity, context);
         } else if (recipe.result.id === GOLDEN_PICKAXE_ITEM_ID) {
@@ -424,7 +429,7 @@ export class CraftManager {
           stats.craftedByResult && typeof stats.craftedByResult === 'object' && !Array.isArray(stats.craftedByResult)
             ? { ...stats.craftedByResult }
             : {};
-        const resultKey = CraftManager.resultKey(recipe.result);
+        const resultKey = recipe.result.id;
         const previousResult =
           Number.isInteger(byResult[resultKey]) && byResult[resultKey] > 0 ? byResult[resultKey] : 0;
         byResult[resultKey] = previousResult + craftedCount;
@@ -484,16 +489,6 @@ export class CraftManager {
   }
 
   /**
-   * Key a result is counted under in `stats.craftedByResult`.
-   *
-   * @param {{type: string, id: string}} result - Result of a recipe.
-   * @returns {string} `pearl`, `sparks` or the resource slug.
-   */
-  static resultKey(result) {
-    return result.type === CRAFT_RESULT_TYPES.SPARKS ? 'sparks' : result.id;
-  }
-
-  /**
    * Icon of an item that can be placed in the grid or received from it.
    *
    * @param {string} id - Resource slug, `pearl`, `golden_pickaxe` or `sparks`.
@@ -503,6 +498,7 @@ export class CraftManager {
     if (id === 'sparks') return 'assets/img/sparks.png';
     if (id === PEARL_ITEM_ID) return PEARL_TEXTURE;
     if (id === GOLDEN_PICKAXE_ITEM_ID) return GOLDEN_PICKAXE_TEXTURE;
+    if (id === CRAFT_RESULT_TYPES.BUNDLE) return BUNDLE_TEXTURE;
     return `${RESOURCE_TEXTURE_DIRECTORY}/${id}.png`;
   }
 }

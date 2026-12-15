@@ -142,8 +142,8 @@ function findAll(root, selectors) {
 
 /**
  * Selectors of the inventory dialog: the one button of the header that still carries numbers, and
- * the dialog it opens (boosters left, blocks and picks of the day, bonus boosters, block bundles,
- * Sparks).
+ * the dialog it opens (boosters left, blocks and picks of the day, bonus boosters, the items that
+ * were bought or granted, Sparks).
  */
 export const INVENTORY_SELECTORS = Object.freeze({
   BUTTON: '[data-header-inventory]',
@@ -2171,7 +2171,7 @@ export class App {
 
     body.textContent = '';
     // Three sections: what the day still grants (boosters, blocks, picks), what the player owns
-    // outside the daily allowance (bonus boosters, block bundles), then the wallet. Sparks are a
+    // outside the daily allowance (bonus boosters, then the items), then the wallet. Sparks are a
     // balance, not a stock, so they never share a list with the counters and the owned items.
     body.appendChild(App.buildInventoryHeading('inventory.today'));
     const dailyList = document.createElement('ul');
@@ -2184,18 +2184,6 @@ export class App {
     body.appendChild(dailyList);
 
     await this.appendBonusBoosters(body, quota, bonusTotal);
-
-    body.appendChild(App.buildInventoryHeading('inventory.bundles'));
-    const bundlesList = document.createElement('ul');
-    bundlesList.className = 'inventory__list';
-    bundlesList.append(
-      App.buildInventoryRow({
-        icon: 'bundle',
-        labelKey: 'inventory.bundleStock',
-        value: bundles,
-      })
-    );
-    body.appendChild(bundlesList);
 
     // Items: what a code, a gift or a daily reward put in the bag and that the player decides when
     // to spend. An Ender Pearl is used from here and nowhere else.
@@ -2245,6 +2233,11 @@ export class App {
     pickaxeButton.addEventListener('click', () => this.confirmGoldenPickaxe());
     pickaxeRow.appendChild(pickaxeButton);
     items.appendChild(pickaxeRow);
+
+    // The Block Bundle joins the items, like the Ender Pearl and the Golden Pickaxe above it.
+    items.appendChild(
+      App.buildInventoryRow({ icon: 'bundle', labelKey: 'inventory.bundles', value: bundles })
+    );
     body.appendChild(items);
 
     body.appendChild(App.buildInventoryHeading('inventory.wallet'));

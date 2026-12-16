@@ -26,6 +26,7 @@ import profileIconManager from '../../business/ProfileIconManager.js';
 import profileManager, { PROFILE_NAME_MAX_LENGTH } from '../../business/ProfileManager.js';
 import socialManager from '../../business/SocialManager.js';
 import { findReservedName } from '../../business/ReservedNamesManager.js';
+import { isPseudoFormatValid } from '../../business/PseudoRules.js';
 import { saveFile, getSaveErrorMessageKey, SAVE_EXTENSION } from '../../classes/SaveFile.js';
 import saveSyncManager, {
   formatSyncTimestamp,
@@ -429,6 +430,11 @@ export class OnboardingView extends View {
     }
     if (name.length > PROFILE_NAME_MAX_LENGTH) {
       this.setIdentityFeedback('onboarding.identity.tooLong', 'error');
+      this.identityNameInput.focus();
+      return;
+    }
+    if (!isPseudoFormatValid(name)) {
+      this.setIdentityFeedback('onboarding.identity.invalid', 'error');
       this.identityNameInput.focus();
       return;
     }

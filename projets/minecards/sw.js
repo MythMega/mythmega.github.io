@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v325';
+const VERSION = 'v327';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -270,6 +270,7 @@ const PRECACHE_URLS = [
   './js/business/ProfileIconManager.js',
   './js/business/ProfileCardManager.js',
   './js/business/ProfileManager.js',
+  './js/business/PseudoRules.js',
   './js/business/PromoManager.js',
   './js/business/PromoSet.js',
   './js/business/RandomCardReward.js',

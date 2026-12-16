@@ -89,7 +89,8 @@ import dailyRewardManager from './business/DailyRewardManager.js';
 import levelRewardManager from './business/LevelRewardManager.js';
 import autosaveManager from './business/AutosaveManager.js';
 import friendPickManager from './business/FriendPickManager.js';
-import socialManager, { isPseudoRefusal } from './business/SocialManager.js';
+import socialManager, { getPseudoRefusalReason, isPseudoRefusal } from './business/SocialManager.js';
+import renamePseudoDialog from './UI/components/RenamePseudoDialog.js';
 import yearlyRecapManager from './business/YearlyRecapManager.js';
 import tradeManager, { TRADE_MAX_ENDER_EYES } from './business/TradeManager.js';
 import ViewHelp from './UI/components/ViewHelp.js';
@@ -502,10 +503,15 @@ export class App {
     } catch (error) {
       console.warn('[App] The new account card could not be published.', error);
       if (isPseudoRefusal(error)) {
-        // The name was taken or reserved between the onboarding check and this publication:
-        // sending it again can only fail, so no retry button here. The profile page renames and
-        // publishes in one go.
-        Toast.error('onboarding.publish.nameUnavailable', { duration: 12000 });
+        // The name was taken or refused (banned word, malformed pseudo) at publication: the same
+        // dialog as the profile and social pages asks for another one and publishes again, with
+        // the report button when the block is a banned pseudo the player thinks is a mistake.
+        void renamePseudoDialog.open({
+          reason: getPseudoRefusalReason(error),
+          onConfirm: async () => {
+            await socialManager.publishOwnCard();
+          },
+        });
         return;
       }
       this.offerCardPublicationRetry();

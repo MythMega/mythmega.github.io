@@ -20,6 +20,7 @@ import storageRepository, { STORES } from '../models/StorageRepository.js';
 import accountManager, { USER_STATE_KEYS, isUuid } from './AccountManager.js';
 import profileManager from './ProfileManager.js';
 import { isReservedName } from './ReservedNamesManager.js';
+import { isPseudoFormatValid } from './PseudoRules.js';
 import binderManager from './BinderManager.js';
 import trophyManager from './TrophyManager.js';
 import collectionManager from './CollectionManager.js';
@@ -107,6 +108,7 @@ export const SOCIAL_ERROR_CODES = Object.freeze({
   USERNAME_TAKEN: 'usernameTaken',
   RESERVED_USERNAME: 'reservedUsername',
   USERNAME_TOO_SHORT: 'usernameTooShort',
+  INVALID_USERNAME: 'invalidUsername',
   AUTH_MISSING: 'authMissing',
   AUTH_REJECTED: 'authRejected',
   INVALID_AUTH_CODE: 'invalidAuthCode',
@@ -152,6 +154,7 @@ export function isPseudoRefusal(error) {
     error instanceof SocialError &&
     (error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN ||
       error.code === SOCIAL_ERROR_CODES.RESERVED_USERNAME ||
+      error.code === SOCIAL_ERROR_CODES.INVALID_USERNAME ||
       error.code === SOCIAL_ERROR_CODES.USERNAME_TOO_SHORT)
   );
 }
@@ -162,12 +165,13 @@ export function isPseudoRefusal(error) {
  * The rename dialog shows one explanation per reason, so the views never map the codes themselves.
  *
  * @param {unknown} error - Error thrown by `publishOwnCard()`.
- * @returns {'taken'|'reserved'|'short'} The reason, `reserved` for anything else.
+ * @returns {'taken'|'reserved'|'invalid'|'short'} The reason, `reserved` for anything else.
  */
 export function getPseudoRefusalReason(error) {
   if (!(error instanceof SocialError)) return 'reserved';
   if (error.code === SOCIAL_ERROR_CODES.USERNAME_TAKEN) return 'taken';
   if (error.code === SOCIAL_ERROR_CODES.USERNAME_TOO_SHORT) return 'short';
+  if (error.code === SOCIAL_ERROR_CODES.INVALID_USERNAME) return 'invalid';
   return 'reserved';
 }
 
@@ -1168,6 +1172,16 @@ export class SocialManager {
       );
     }
 
+    // A pseudo that breaks the pseudo rules (bad characters, too few or too few different
+    // letters) never reaches the worker: the card cannot be published under it, even when it was
+    // already online. The views open the rename dialog, like for a 409 of the worker.
+    if (!isPseudoFormatValid(payload.username)) {
+      throw new SocialError(
+        SOCIAL_ERROR_CODES.INVALID_USERNAME,
+        `The pseudo ${JSON.stringify(payload.username)} does not follow the pseudo rules.`
+      );
+    }
+
     // A reserved pseudo never reaches the worker: the check is a policy of the official client,
     // and the publication is its second door (the profile editor is the first). The views turn
     // this code into the dialog that asks for another name, exactly like the 409 of the worker.
@@ -1188,9 +1202,16 @@ export class SocialManager {
       eventBus.emit(EVENTS.PROFILE_CARD_PUBLISHED, { action });
       return { action, card: response?.card ?? null };
     } catch (error) {
-      // The unique index of the pseudo refused the publication: the player reads it as a pseudo
-      // already taken, not as a mysterious HTTP failure, and their previous card stays online.
+      // The pseudo rules and the unique index of the pseudo both answer 409. The worker names the
+      // policy refusal (`reservedUsername`, `invalidUsername`): keep it so the dialog explains
+      // the real reason; any other 409 means another account already uses this pseudo.
       if (error instanceof SocialError && error.status === 409) {
+        if (
+          error.code === SOCIAL_ERROR_CODES.RESERVED_USERNAME ||
+          error.code === SOCIAL_ERROR_CODES.INVALID_USERNAME
+        ) {
+          throw error;
+        }
         throw new SocialError(
           SOCIAL_ERROR_CODES.USERNAME_TAKEN,
           'Another account already uses this pseudo.',

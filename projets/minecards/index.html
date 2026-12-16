@@ -3921,6 +3921,13 @@
             <button type="button" class="btn btn--ghost" data-rename-pseudo-cancel data-i18n="social.cancel">Annuler</button>
             <button type="submit" class="btn btn--primary" data-rename-pseudo-submit data-i18n="social.rename.retry">Réessayer</button>
           </div>
+          <!-- Shown only when the pseudo is refused as reserved (banned word): the player who thinks
+               the block is a mistake sends a state report with the attempted pseudo in the note. -->
+          <div class="social__rename-report" data-rename-pseudo-report-block hidden>
+            <p class="feedback" data-i18n="social.rename.reportHelp">Ce pseudo est refusé. Si vous pensez que ce blocage est une erreur, envoyez un rapport.</p>
+            <button type="button" class="btn btn--ghost btn--block" data-rename-pseudo-report data-i18n="social.rename.report">Signaler ce refus</button>
+            <p class="feedback" data-rename-pseudo-report-feedback role="status" hidden></p>
+          </div>
         </form>
       </div>
     </div>
@@ -4064,7 +4071,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=1ba73ae909"></script>
+  <script type="module" src="js/app.js?v=f6d5546327"></script>
 
 </body>
 </html>

@@ -43,6 +43,7 @@ import titleManager from './TitleManager.js';
 import featureManager, { FeatureManager, PROFILE_SLOT_KINDS } from './FeatureManager.js';
 import { USERNAME_DEFAULT_COLOR, isColorId } from './ColorManager.js';
 import { isReservedName } from './ReservedNamesManager.js';
+import { isPseudoFormatValid } from './PseudoRules.js';
 
 /**
  * `user_state` key holding the profile.
@@ -74,6 +75,7 @@ export const PROFILE_ERROR_CODES = Object.freeze({
   FAVORITES_FULL: 'favoritesFull',
   FEATURED_FULL: 'featuredFull',
   INVALID_KEY: 'invalidKey',
+  INVALID_NAME: 'invalid',
   RESERVED_NAME: 'reserved',
 });
 
@@ -249,14 +251,23 @@ export class ProfileManager {
 
     if (Object.prototype.hasOwnProperty.call(payload, 'name')) {
       const name = ProfileManager.normalizeName(payload.name);
-      // A reserved pseudo is refused only when the player CHOOSES it: a profile restored from a
-      // save that already carries one (written by an older version or by another client) stays
-      // editable for its avatar and its title instead of locking the whole identity screen.
-      if (name !== current.name && (await isReservedName(name, await accountManager.getUuid()))) {
-        throw new ProfileError(
-          PROFILE_ERROR_CODES.RESERVED_NAME,
-          `The pseudo ${JSON.stringify(name)} contains a reserved name.`
-        );
+      // A malformed or reserved pseudo is refused only when the player CHOOSES it: a profile
+      // restored from a save that already carries one (written by an older version or by another
+      // client) stays editable for its avatar and its title instead of locking the identity
+      // screen. Publishing the card still checks the name and asks for a rename.
+      if (name !== current.name) {
+        if (name !== '' && !isPseudoFormatValid(name)) {
+          throw new ProfileError(
+            PROFILE_ERROR_CODES.INVALID_NAME,
+            `The pseudo ${JSON.stringify(name)} does not follow the pseudo rules.`
+          );
+        }
+        if (await isReservedName(name, await accountManager.getUuid())) {
+          throw new ProfileError(
+            PROFILE_ERROR_CODES.RESERVED_NAME,
+            `The pseudo ${JSON.stringify(name)} contains a reserved name.`
+          );
+        }
       }
       next.name = name;
     }

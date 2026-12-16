@@ -1,5 +1,5 @@
 {
-  "env": "test",
+  "env": "prod",
   "languages": [
     { "code": "fr", "label": "Français" },
     { "code": "en", "label": "English" }

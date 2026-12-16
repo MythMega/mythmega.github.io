@@ -345,12 +345,14 @@ function drawStat(ctx, stat, x, y, width, height) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.text;
-  ctx.font = `800 38px ${FONT}`;
+  const valueSize = width < 220 ? 32 : 38;
+  ctx.font = `800 ${valueSize}px ${FONT}`;
   const value = typeof stat.value === 'string' ? stat.value : formatNumber(stat.value);
-  ctx.fillText(value, x + 22, y + 58, width - 44);
+  const compact = width < 220;
+  ctx.fillText(value, x + (compact ? 16 : 22), y + (compact ? 54 : 58), width - (compact ? 32 : 44));
   ctx.fillStyle = COLORS.muted;
-  ctx.font = `500 17px ${FONT}`;
-  ctx.fillText(stat.label, x + 22, y + 91, width - 44);
+  ctx.font = `500 ${compact ? 15 : 17}px ${FONT}`;
+  ctx.fillText(stat.label, x + (compact ? 16 : 22), y + (compact ? 86 : 91), width - (compact ? 32 : 44));
 }
 
 /**
@@ -361,12 +363,10 @@ function drawStat(ctx, stat, x, y, width, height) {
  * @param {number} y - Top edge.
  * @returns {void}
  */
-function drawStats(ctx, stats, y) {
+function drawStats(ctx, stats, y, { columns = 3, cardHeight = 124 } = {}) {
   const gap = 18;
   const width = WIDTH - PADDING * 2;
-  const columns = 3;
   const cardWidth = (width - gap * (columns - 1)) / columns;
-  const cardHeight = 124;
   stats.forEach((stat, index) => {
     const column = index % columns;
     const row = Math.floor(index / columns);
@@ -555,10 +555,10 @@ async function drawFriends(ctx, friends, y) {
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {{x: number, y: number, width: number, title: string,
- *   entries: Array<{label: string, value: number}>}} group - Group content.
+ *   entries: Array<{label: string, value: number}>, rowSpacing?: number}} group - Group content.
  * @returns {void}
  */
-function drawBarGroup(ctx, { x, y, width, title, entries }) {
+function drawBarGroup(ctx, { x, y, width, title, entries, rowSpacing = 44 }) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.gold;
@@ -574,7 +574,7 @@ function drawBarGroup(ctx, { x, y, width, title, entries }) {
 
   const max = Math.max(...entries.map((entry) => entry.value), 1);
   entries.slice(0, 6).forEach((entry, index) => {
-    const rowY = y + 42 + index * 44;
+    const rowY = y + 42 + index * rowSpacing;
     ctx.textAlign = 'left';
     ctx.fillStyle = COLORS.muted;
     ctx.font = `500 19px ${FONT}`;
@@ -609,6 +609,25 @@ function rarityBars(map) {
       label: getRarityLabel(Number(rarity), (key) => i18n.t(key)),
       value: Math.max(0, Math.trunc(Number(value) || 0)),
     }))
+    .filter((entry) => entry.value > 0)
+    .sort((left, right) => right.value - left.value);
+}
+
+/**
+ * Turns a `{ blockId: count }` map into sorted bar entries.
+ *
+ * @param {Record<string, number>} map - Counts per block kind.
+ * @param {Map<string, string>|Record<string, string>|null|undefined} names - Localized names.
+ * @returns {Array<{label: string, value: number}>} The bars, highest first.
+ */
+function blockBars(map, names) {
+  const lookup = names instanceof Map ? names : new Map(Object.entries(names ?? {}));
+  return Object.entries(map ?? {})
+    .map(([id, value]) => {
+      const fallback = id.split('.').pop() || id;
+      const label = lookup.get(id) ?? fallback.charAt(0).toUpperCase() + fallback.slice(1);
+      return { label, value: Math.max(0, Math.trunc(Number(value) || 0)) };
+    })
     .filter((entry) => entry.value > 0)
     .sort((left, right) => right.value - left.value);
 }
@@ -708,6 +727,30 @@ function drawGlobal(ctx, data) {
   const likes = data.recap?.likes ?? {};
   const boosters = data.recap?.boosters ?? {};
   const picks = data.recap?.friendPicks ?? {};
+  const minePicks = data.recap?.minePicks && typeof data.recap.minePicks === 'object'
+    ? data.recap.minePicks
+    : null;
+  const blocks = data.recap?.blocks && typeof data.recap.blocks === 'object'
+    ? data.recap.blocks
+    : null;
+  const points = data.recap?.points && typeof data.recap.points === 'object'
+    ? data.recap.points
+    : null;
+  const trophies = data.recap?.trophies && typeof data.recap.trophies === 'object'
+    ? data.recap.trophies
+    : null;
+  const tiles = [
+    { label: i18n.t('recap.global.users'), value: users.total },
+    { label: i18n.t('recap.global.newUsers'), value: users.new },
+    { label: i18n.t('recap.global.trades'), value: trades.total },
+    { label: i18n.t('recap.global.likes'), value: likes.sent },
+    { label: i18n.t('recap.global.boosters'), value: boosters.total },
+    { label: i18n.t('recap.global.picks'), value: picks.total },
+  ];
+  if (minePicks) tiles.push({ label: i18n.t('recap.global.minePicks'), value: minePicks.total });
+  if (blocks) tiles.push({ label: i18n.t('recap.global.blocks'), value: blocks.total });
+  if (points) tiles.push({ label: i18n.t('recap.global.points'), value: points.total });
+  if (trophies) tiles.push({ label: i18n.t('recap.global.trophies'), value: trophies.total });
 
   drawHeader(ctx, {
     year: data.year,
@@ -721,18 +764,11 @@ function drawGlobal(ctx, data) {
   ctx.font = `700 18px ${FONT}`;
   ctx.fillText(i18n.t('recap.share.stats').toUpperCase(), PADDING, 350);
 
-  drawStats(ctx, [
-    { label: i18n.t('recap.global.users'), value: users.total },
-    { label: i18n.t('recap.global.newUsers'), value: users.new },
-    { label: i18n.t('recap.global.trades'), value: trades.total },
-    { label: i18n.t('recap.global.likes'), value: likes.sent },
-    { label: i18n.t('recap.global.boosters'), value: boosters.total },
-    { label: i18n.t('recap.global.picks'), value: picks.total },
-  ], 392);
+  // Up to ten tiles fit in two rows of five down to y=634 (112px per card, 18px gap).
+  drawStats(ctx, tiles, 392, { columns: 5, cardHeight: 112 });
 
-  // The six tiles fill two rows down to y=658: the godpack count sits under them, on the free
-  // space before the bars (title at 760). A year published before the counter existed has no
-  // `godpacks`, and the line is left out.
+  // The godpack count is a part of the booster total, on the free line under the tiles. A year
+  // published before the counter existed has no `godpacks`, and the line is left out.
   if (Number.isFinite(Number(boosters.godpacks))) {
     ctx.fillStyle = COLORS.gold;
     ctx.font = `700 22px ${FONT}`;
@@ -741,7 +777,7 @@ function drawGlobal(ctx, data) {
         count: formatNumber(Math.max(0, Math.trunc(Number(boosters.godpacks)))),
       }),
       PADDING,
-      706,
+      682,
       WIDTH - PADDING * 2
     );
   }
@@ -755,19 +791,40 @@ function drawGlobal(ctx, data) {
 
   const gap = 48;
   const columnWidth = (WIDTH - PADDING * 2 - gap) / 2;
-  drawBarGroup(ctx, {
-    x: PADDING,
-    y: 760,
-    width: columnWidth,
-    title: i18n.t('recap.global.byRarity'),
-    entries: rarityBars(trades.byRarity),
-  });
-  drawBarGroup(ctx, {
-    x: PADDING + columnWidth + gap,
-    y: 760,
-    width: columnWidth,
-    title: i18n.t('recap.global.picksByRarity'),
-    entries: rarityBars(picks.byRarity),
+  const leftX = PADDING;
+  const rightX = PADDING + columnWidth + gap;
+  const barGroups = [
+    {
+      x: leftX,
+      y: 724,
+      width: columnWidth,
+      title: i18n.t('recap.global.byRarity'),
+      entries: rarityBars(trades.byRarity),
+    },
+    {
+      x: rightX,
+      y: 724,
+      width: columnWidth,
+      title: i18n.t('recap.global.picksByRarity'),
+      entries: rarityBars(picks.byRarity),
+    },
+    {
+      x: leftX,
+      y: 1004,
+      width: columnWidth,
+      title: i18n.t('recap.global.minePicksByRarity'),
+      entries: rarityBars(minePicks?.byRarity),
+    },
+    {
+      x: rightX,
+      y: 1004,
+      width: columnWidth,
+      title: i18n.t('recap.global.blocksByKind'),
+      entries: blockBars(blocks?.byKind, data.blockNames),
+    },
+  ];
+  barGroups.forEach((group) => {
+    drawBarGroup(ctx, { ...group, rowSpacing: 38 });
   });
 
   drawFooter(ctx);

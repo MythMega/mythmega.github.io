@@ -154,7 +154,20 @@ Les totaux communautaires sont précalculés par le worker, une ligne par année
 - `GET /yearlyrecap?year=2026` : lecture publique de la ligne ;
 - `POST /admin/yearlyrecap?year=2026` : recalcul et écriture, protégés par le secret `adminkey`.
 
-Le document stocké contient `users`, `trades`, `likes`, `boosters` et `friendPicks`.
+Le document stocké contient `users`, `trades`, `likes`, `boosters`, `friendPicks`,
+`minePicks`, `blocks`, `points`, `trophies` et l'instantané `lifetime` des compteurs cumulés.
+`tools\yearly_recap.bat` lit aussi `GET /admin/saves/latest` et analyse la dernière sauvegarde
+de chaque compte avec `tools\yearly_recap_saves.mjs` (même décodeur que `tools\save_stats.mjs`,
+partagé dans `tools\save-analysis.mjs`). Le corps du `POST /admin/yearlyrecap` porte les cumuls
+lifetime : `minePicks.byRarity`, `blocks.byKind` (ids `material.stone`, …) et `trophies.total`.
+Le worker recalcule les totaux depuis les maps, et `points.total` vient de `SUM(cards.points)`
+(la valeur publiée sur les cartes de profil, absente des sauvegardes). Chaque publication stocke
+l'instantané `lifetime` courant : l'année suivante soustrait l'instantané de l'année précédente
+(clé par clé, jamais sous zéro), et 2026, première année, garde le cumul entier. Un récapitulatif
+antérieur sans `lifetime` (publié avant cette fonctionnalité) ne sert pas de baseline : relancer
+le script pour 2026 avant de publier 2027. Côté page, la partie globale ajoute les tuiles picks,
+blocs minés, points et trophées, puis les barres « Picks par rareté » et « Blocs minés par bloc »
+(noms localisés de `settings/mining.json`, repli sur l'id du bloc).
 `boosters.godpacks` est le nombre de boosters de la période dont la colonne `godpack` de
 `booster_openings` vaut 1 : c'est une part de `boosters.total`, jamais un ajout. La page l'écrit en
 or sous le libellé de la tuile boosters (« dont 6 godpacks ouverts »), comme la ligne de l'image
@@ -188,8 +201,10 @@ La règle est la même pour les deux onglets : une année ne lit que ses propres
   la différence avec cette baseline, et les amis sont comparés à leur XP au début de 2027. Les
   données de 2026 restent dans l'archive 2026, jamais dans le calcul de 2027. Une année plus
   ancienne sans archive est déclarée non conservée, au lieu d'emprunter les totaux courants.
-- Global : chaque ligne de `yearlyrecap` est un calcul borné par les dates de l'année demandée.
-  Le recalcul de 2027 ne relit pas la ligne 2026 et ne peut donc pas l'inclure.
+- Global : les compteurs datés (utilisateurs, échanges, likes, boosters, picks d'amis) sont
+  bornés par les dates de l'année demandée. Les compteurs lifetime des sauvegardes (picks, blocs,
+  trophées) et les points des cartes utilisent la différence avec l'instantané `lifetime` de la
+  ligne de l'année précédente ; 2026 n'a pas de baseline et garde tout le cumul.
 
 ## Absence de compte
 
@@ -203,7 +218,7 @@ archive publique : il montre les années partagées même hors de la fenêtre sa
 Le bouton « Télécharger l'image » exporte l'onglet actif, en 1200 × 1500 PNG, entièrement dessiné
 côté client avec Canvas (`js/yearly-recap-image.js`). L'image Perso contient le profil avec son niveau, les compteurs importants, le podium d'amitié avec
 les deux mentions honorables (4e et 5e) et la photo publique de chaque ami, puis le lien public ; l'image Globale contient
-les totaux communautaires et les barres de rareté. Les deux terminent par le lien
+les totaux communautaires (picks, blocs minés, points et trophées compris) et les barres de rareté, de picks et de blocs minés. Les deux terminent par le lien
 `web.jmdev.fr/projets/minecards/`.
 
 Le rendu suit la langue choisie et les données de l'année affichée. Aucune interpolation n'est

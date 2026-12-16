@@ -13,19 +13,25 @@ rem
 rem  Usage:
 rem    tools\yearly_recap.bat              (asks for the year)
 rem    tools\yearly_recap.bat 2026
-rem    tools\yearly_recap.bat 2026 2026-01-01 2026-12-06
+rem    tools\yearly_recap.bat 2026 2026-01-01 2027-01-01
 rem
 rem  The administration key is read from `tools\yearly_recap.key`, which is
 rem  git-ignored. It must be the `adminkey` secret of the worker:
 rem    npx wrangler secret put adminkey
 rem
-rem  The third argument (until) must match `yearlyRecap.startMonth`/`startDay`
-rem  of `settings/config.json`; the recap window then opens on that day.
+rem  The period covers the whole year by default: January 1st up to January 1st
+rem  of the next year (end exclusive), so December 31st is included.
 rem
 rem  The publication computes the community totals of the year, godpacks included
-rem  (`boosters.godpacks`, a part of `boosters.total`). A year published before a
-rem  counter was added keeps its old document: run the script again for that year to
-rem  publish the new fields. The answer printed by curl is the stored document.
+rem  (`boosters.godpacks`, a part of `boosters.total`). It also reads the latest
+rem  save of every account (`GET /admin/saves/latest`) with
+rem  `tools\yearly_recap_saves.mjs`: picks by rarity, blocks mined per block and
+rem  trophies travel in the POST body, and the worker subtracts the lifetime
+rem  snapshot stored in the previous year's recap (2026 keeps the whole total).
+rem  The points total comes from the published profile cards (`cards.points`).
+rem  A year published before a counter was added keeps its old document: run the
+rem  script again for that year to publish the new fields. The answer printed by
+rem  curl is the stored document.
 rem ============================================================================
 
 set "SCRIPT_DIR=%~dp0"
@@ -43,7 +49,10 @@ set "YEAR=%VALID_YEAR%"
 set "FROM=%~2"
 if "%FROM%"=="" set "FROM=%YEAR%-01-01"
 set "UNTIL=%~3"
-if "%UNTIL%"=="" set "UNTIL=%YEAR%-12-06"
+if not "%UNTIL%"=="" goto :until_ready
+set /a "NEXT_YEAR=%YEAR%+1"
+set "UNTIL=%NEXT_YEAR%-01-01"
+:until_ready
 
 rem The game configuration is the single source of truth, so the test package
 rem can never write its recap into the production database by accident.
@@ -102,15 +111,46 @@ set /p "CONFIRM=Confirmer l'ecriture dans la base de PRODUCTION ? (o/N) "
 if /I not "%CONFIRM%"=="o" goto :cancel
 
 :send
+set "SAVES_FILE=%TEMP%\minecard_recap_saves_%RANDOM%.json"
+set "STATS_FILE=%TEMP%\minecard_recap_stats_%RANDOM%.json"
 echo.
+echo   Lecture des sauvegardes...
+curl -sS "https://minecard-backend.jordanmorindev.workers.dev/admin/saves/latest" ^
+  -H "x-admin-key: %ADMIN_KEY%" ^
+  %TEST_HEADER% ^
+  -o "%SAVES_FILE%"
+if errorlevel 1 goto :saves_failed
+node "%SCRIPT_DIR%yearly_recap_saves.mjs" < "%SAVES_FILE%" > "%STATS_FILE%"
+if errorlevel 1 goto :saves_failed
+del "%SAVES_FILE%" >nul 2>&1
+echo   Envoi du recapitulatif...
 curl -sS -X POST "https://minecard-backend.jordanmorindev.workers.dev/admin/yearlyrecap?year=%YEAR%&from=%FROM%&until=%UNTIL%" ^
   -H "x-admin-key: %ADMIN_KEY%" ^
   %TEST_HEADER% ^
   -H "Content-Type: application/json" ^
+  --data-binary "@%STATS_FILE%" ^
   -w "\nHTTP %%{http_code}\n"
+set "CURL_STATUS=%ERRORLEVEL%"
+del "%STATS_FILE%" >nul 2>&1
 echo.
+if not "%CURL_STATUS%"=="0" goto :send_failed
 pause
 exit /b 0
+
+:saves_failed
+del "%SAVES_FILE%" >nul 2>&1
+del "%STATS_FILE%" >nul 2>&1
+echo.
+echo   Les sauvegardes n'ont pas pu etre lues ou analysees (curl, node ou worker).
+echo   Le recapitulatif n'a pas ete envoye.
+pause
+exit /b 1
+
+:send_failed
+echo.
+echo   L'envoi du recapitulatif a echoue.
+pause
+exit /b 1
 
 :missing_year
 echo.

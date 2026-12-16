@@ -35,6 +35,7 @@ import configLoader from './utils/ConfigLoader.js';
 import i18n from './utils/I18n.js';
 import themeManager from './utils/ThemeManager.js';
 import boosterManager from './business/BoosterManager.js';
+import miningManager from './business/MiningManager.js';
 import friendshipManager from './business/FriendshipManager.js';
 import profileManager from './business/ProfileManager.js';
 import titleManager, { TitleManager } from './business/TitleManager.js';
@@ -81,6 +82,8 @@ const state = {
   personalData: null,
   /** @type {object|null} Global recap currently displayed. */
   globalData: null,
+  /** @type {Map<string, string>} Localized block names of the displayed global recap. */
+  globalBlockNames: new Map(),
   /** @type {Array<{uuid: string, xp: number}>} Ranked friends of the displayed year. */
   friendEntries: [],
   /** @type {Record<string, {username: string, avatar: string}>} Public friend identities. */
@@ -1189,6 +1192,7 @@ function globalShareData() {
       ? { from: recap.period.from, to: previousDay(recap.period.to) }
       : null,
     recap,
+    blockNames: state.globalBlockNames,
   };
 }
 
@@ -1314,6 +1318,24 @@ function setEntries(map) {
       label: setNames.get(id) ?? id,
       value: Math.max(0, Math.trunc(Number(value) || 0)),
     }))
+    .filter((entry) => entry.value > 0)
+    .sort((left, right) => right.value - left.value);
+}
+
+/**
+ * Turns a `{ blockId: count }` map into sorted bar entries.
+ *
+ * @param {Record<string, number>} map - Counts per block kind.
+ * @param {Map<string, string>} names - Block id -> localized name.
+ * @returns {Array<{label: string, value: number}>} The bars, highest first.
+ */
+function blockEntries(map, names) {
+  return Object.entries(map ?? {})
+    .map(([id, value]) => {
+      const fallback = id.split('.').pop() || id;
+      const label = names.get(id) ?? fallback.charAt(0).toUpperCase() + fallback.slice(1);
+      return { label, value: Math.max(0, Math.trunc(Number(value) || 0)) };
+    })
     .filter((entry) => entry.value > 0)
     .sort((left, right) => right.value - left.value);
 }
@@ -1628,9 +1650,12 @@ async function renderGlobal(year) {
     find('[data-recap-global-trades]'),
     find('[data-recap-global-boosters]'),
     find('[data-recap-global-picks]'),
+    find('[data-recap-global-minepicks]'),
+    find('[data-recap-global-blocks]'),
   ];
 
   state.globalData = null;
+  state.globalBlockNames = new Map();
   updateDownloadButton();
   if (kpis) kpis.textContent = '';
   sections.forEach((container) => {
@@ -1676,6 +1701,10 @@ async function renderGlobal(year) {
   const likes = recap.likes ?? {};
   const boosters = recap.boosters ?? {};
   const picks = recap.friendPicks ?? {};
+  const minePicks = recap.minePicks && typeof recap.minePicks === 'object' ? recap.minePicks : null;
+  const blocks = recap.blocks && typeof recap.blocks === 'object' ? recap.blocks : null;
+  const points = recap.points && typeof recap.points === 'object' ? recap.points : null;
+  const trophies = recap.trophies && typeof recap.trophies === 'object' ? recap.trophies : null;
 
   // The godpacks are a part of the booster total, not a seventh count: they are written in the
   // booster tile, like the line under the grid of the exported picture. A row published before the
@@ -1687,7 +1716,7 @@ async function renderGlobal(year) {
     : null;
 
   if (kpis) {
-    [
+    const tiles = [
       ['recap.global.users', Math.trunc(Number(users.total) || 0)],
       ['recap.global.newUsers', Math.trunc(Number(users.new) || 0)],
       ['recap.global.trades', Math.trunc(Number(trades.total) || 0)],
@@ -1700,16 +1729,36 @@ async function renderGlobal(year) {
           : i18n.t('recap.global.godpacksLine', { count: formatNumber(godpacks) }),
       ],
       ['recap.global.picks', Math.trunc(Number(picks.total) || 0)],
-    ].forEach(([key, value, hint]) => {
+    ];
+    // The counters read from the saves (and the points of the profile cards) were added after
+    // the first publications: an older row has none of them, and the tiles are left out rather
+    // than printed as zero. Republishing the year adds them.
+    if (minePicks) tiles.push(['recap.global.minePicks', Math.trunc(Number(minePicks.total) || 0)]);
+    if (blocks) tiles.push(['recap.global.blocks', Math.trunc(Number(blocks.total) || 0)]);
+    if (points) tiles.push(['recap.global.points', Math.trunc(Number(points.total) || 0)]);
+    if (trophies) tiles.push(['recap.global.trophies', Math.trunc(Number(trophies.total) || 0)]);
+    tiles.forEach(([key, value, hint]) => {
       kpis.appendChild(buildKpi(i18n.t(key), value, hint ?? null));
     });
   }
 
   await loadSetNames();
+  let blockNames = new Map();
+  if (blocks && blocks.byKind && Object.keys(blocks.byKind).length > 0) {
+    try {
+      const list = await miningManager.listBlocks(i18n.getLang?.() === 'en' ? 'en' : 'fr');
+      blockNames = new Map(list.map((block) => [block.id, block.name]));
+    } catch (error) {
+      console.warn('[YearlyRecap] The block names could not be read.', error);
+    }
+  }
+  state.globalBlockNames = blockNames;
   const setBars = setEntries(boosters.bySet);
   renderBars(sections[0], rarityEntries(trades.byRarity), 'recap.global.noData');
   renderBars(sections[1], setBars, 'recap.global.noData');
   renderBars(sections[2], rarityEntries(picks.byRarity), 'recap.global.noData');
+  renderBars(sections[3], rarityEntries(minePicks?.byRarity), 'recap.global.noData');
+  renderBars(sections[4], blockEntries(blocks?.byKind, blockNames), 'recap.global.noData');
 
   if (generated) {
     const date = formatTimestamp(recap.generatedAt);

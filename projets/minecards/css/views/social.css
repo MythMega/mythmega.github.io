@@ -788,14 +788,25 @@
   }
 }
 
-/* Label row of a card chooser: the "missing cards" action sits in its top-right corner. */
+/* Label row of a card chooser: the criteria and "missing cards" actions sit in its top-right
+   corner, wrapping under the label when the portrait dialog is narrow. */
 .trade__cards-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
+.trade__cards-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.trade__criteria-button,
 .trade__missing-button {
   flex: 0 0 auto;
   padding: 0.2rem 0.55rem;
@@ -809,10 +820,17 @@
   cursor: pointer;
 }
 
+.trade__criteria-button:hover,
+.trade__criteria-button:focus-visible,
 .trade__missing-button:hover,
 .trade__missing-button:focus-visible {
   border-color: var(--color-accent);
   color: var(--color-text);
+}
+
+.trade__criteria-button.is-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .trade__missing-button:disabled {
@@ -820,20 +838,113 @@
   cursor: default;
 }
 
-/* Search and sort of the card chooser: two compact controls above the scroll box. */
-.trade__cards-controls {
+.trade__criteria-summary {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.trade__criteria-summary[hidden] {
+  display: none;
+}
+
+/* The criteria dialog: the search field keeps a full row, the three selects share the next rows. */
+.trade__filters-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.trade__filters-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-.trade__cards-controls .field__input {
+.trade__filters-grid .field:last-child {
+  grid-column: 1 / -1;
+}
+
+.trade__filters-grid .field__input,
+.trade__filters-body > .field .field__input {
   width: 100%;
 }
 
 .trade__cards-sort {
   min-width: 7.5rem;
   cursor: pointer;
+}
+
+/* Foldable partner and wanted-card sections of the new-trade dialog: the summary shows the
+   current choice, and the body only opens on demand to keep the card grid visible on a phone. */
+.trade__fold {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+}
+
+.trade__fold-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+
+.trade__fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.trade__fold-summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.trade__fold-label {
+  flex: 0 0 auto;
+}
+
+.trade__fold-current {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade__fold-current.is-placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.trade__fold-chevron {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.trade__fold[open] .trade__fold-chevron {
+  transform: rotate(90deg);
+}
+
+.trade__fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
 }
 
 /* A section heading inside the grid: it spans every column and only names the greyed block. */
@@ -2045,4 +2156,8 @@
   color: var(--color-text-muted);
   font-size: 0.6875rem;
   line-height: 1.4;
+}
+
+.trade__wanted-hint:empty {
+  display: none;
 }

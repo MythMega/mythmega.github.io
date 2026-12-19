@@ -3294,45 +3294,53 @@
           <button type="button" class="modal__close" data-trade-new-close aria-label="×">×</button>
           <h2 class="modal__title" id="trade-new-title" data-i18n="trade.new.title">Proposer un échange</h2>
           <form class="trade__form" data-trade-new-form novalidate>
-            <div class="field">
-              <span class="field__label" id="trade-friend-label" data-i18n="trade.new.friend">Joueur suivi</span>
-              <button type="button" class="trade__partner-button" data-trade-partner-open aria-haspopup="dialog" aria-labelledby="trade-friend-label">
-                <span class="trade__partner-avatar" data-trade-partner-avatar aria-hidden="true" hidden></span>
-                <span class="trade__partner-identity">
-                  <span class="trade__partner-name" data-trade-partner-label>Choisir un joueur suivi</span>
-                  <span class="trade__partner-stars" data-trade-partner-stars hidden></span>
-                </span>
-                <span class="trade__partner-count" data-trade-partner-count></span>
-                <span class="trade__partner-chevron" aria-hidden="true">›</span>
-              </button>
-            </div>
-            <div class="field">
-              <span class="field__label" id="trade-wanted-label" data-i18n="trade.wanted.label">Carte souhaitée (facultatif)</span>
-              <button type="button" class="trade__partner-button trade__wanted-button" data-trade-wanted-open aria-haspopup="dialog" aria-labelledby="trade-wanted-label">
-                <span class="trade__wanted-preview" data-trade-wanted-preview aria-hidden="true" hidden></span>
-                <span class="trade__partner-identity">
-                  <span class="trade__partner-name" data-trade-wanted-name>Choisir une carte</span>
-                  <span class="trade__wanted-owned" data-trade-wanted-owned></span>
-                </span>
-                <span class="trade__partner-chevron" aria-hidden="true">›</span>
-              </button>
-              <p class="trade__wanted-hint" data-trade-wanted-hint></p>
-            </div>
+            <details class="trade__fold" data-trade-partner-fold>
+              <summary class="trade__fold-summary">
+                <span class="field__label trade__fold-label" id="trade-friend-label" data-i18n="trade.new.friend">Joueur suivi</span>
+                <span class="trade__fold-current" data-trade-partner-summary>Choisir un joueur suivi</span>
+                <span class="trade__fold-chevron" aria-hidden="true">›</span>
+              </summary>
+              <div class="trade__fold-body">
+                <button type="button" class="trade__partner-button" data-trade-partner-open aria-haspopup="dialog" aria-labelledby="trade-friend-label">
+                  <span class="trade__partner-avatar" data-trade-partner-avatar aria-hidden="true" hidden></span>
+                  <span class="trade__partner-identity">
+                    <span class="trade__partner-name" data-trade-partner-label>Choisir un joueur suivi</span>
+                    <span class="trade__partner-stars" data-trade-partner-stars hidden></span>
+                  </span>
+                  <span class="trade__partner-count" data-trade-partner-count></span>
+                  <span class="trade__partner-chevron" aria-hidden="true">›</span>
+                </button>
+              </div>
+            </details>
+            <details class="trade__fold" data-trade-wanted-fold>
+              <summary class="trade__fold-summary">
+                <span class="field__label trade__fold-label" id="trade-wanted-label" data-i18n="trade.wanted.label">Carte souhaitée (facultatif)</span>
+                <span class="trade__fold-current" data-trade-wanted-summary>Choisir une carte</span>
+                <span class="trade__fold-chevron" aria-hidden="true">›</span>
+              </summary>
+              <div class="trade__fold-body">
+                <button type="button" class="trade__partner-button trade__wanted-button" data-trade-wanted-open aria-haspopup="dialog" aria-labelledby="trade-wanted-label">
+                  <span class="trade__wanted-preview" data-trade-wanted-preview aria-hidden="true" hidden></span>
+                  <span class="trade__partner-identity">
+                    <span class="trade__partner-name" data-trade-wanted-name>Choisir une carte</span>
+                    <span class="trade__wanted-owned" data-trade-wanted-owned></span>
+                  </span>
+                  <span class="trade__partner-chevron" aria-hidden="true">›</span>
+                </button>
+                <p class="trade__wanted-hint" data-trade-wanted-hint></p>
+              </div>
+            </details>
             <div class="trade__cards-block">
               <div class="trade__cards-head">
                 <span class="field__label" data-i18n="trade.new.card">Carte à donner</span>
-                <button type="button" class="trade__missing-button" data-trade-missing data-i18n="trade.missing.show" data-i18n-title="trade.missing.hint" title="Mettre en avant les cartes qu'il n'a pas">Voir ses cartes manquantes</button>
+                <div class="trade__cards-actions">
+                  <button type="button" class="trade__criteria-button" data-trade-filters-open aria-haspopup="dialog" aria-controls="trade-filters-modal">
+                    <span data-i18n="trade.cards.criteria">Critères</span>
+                  </button>
+                  <button type="button" class="trade__missing-button" data-trade-missing data-i18n="trade.missing.show" data-i18n-title="trade.missing.hint" title="Mettre en avant les cartes qu'il n'a pas">Voir ses cartes manquantes</button>
+                </div>
               </div>
-              <div class="trade__cards-controls">
-                <input class="field__input" type="search" data-trade-cards-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
-                <select class="field__input" data-trade-cards-set data-i18n-aria-label="trade.wanted.picker.set" aria-label="Filtrer par extension"></select>
-                <select class="field__input" data-trade-cards-rarity data-i18n-aria-label="trade.wanted.picker.rarity" aria-label="Filtrer par rareté"></select>
-                <select class="field__input trade__cards-sort" data-trade-cards-sort data-i18n-aria-label="trade.cards.sortLabel" aria-label="Trier par">
-                  <option value="rarity" data-i18n="trade.cards.sort.rarity">Rareté</option>
-                  <option value="quantity" data-i18n="trade.cards.sort.quantity">Exemplaires</option>
-                  <option value="number" data-i18n="trade.cards.sort.number">Numéro</option>
-                </select>
-              </div>
+              <p class="trade__criteria-summary" data-trade-filters-summary hidden></p>
               <div class="trade__card-grid" data-trade-cards></div>
               <p class="trade__empty-cards" data-trade-cards-empty role="status" hidden></p>
             </div>
@@ -3343,6 +3351,43 @@
               <button type="submit" class="btn btn--primary" data-trade-new-confirm data-i18n="trade.new.confirm">Envoyer la demande</button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- Card criteria of the new-trade chooser: their own dialog, so the vertical popup keeps
+           the card grid visible. The chosen criteria are applied to the list when this dialog
+           closes or its validation button is pressed. -->
+      <div class="modal modal--stacked" id="trade-filters-modal" data-trade-filters-modal hidden>
+        <div class="modal__dialog modal__dialog--wide trade__dialog" role="dialog" aria-modal="true" aria-labelledby="trade-filters-title">
+          <button type="button" class="modal__close" data-trade-filters-close aria-label="×">×</button>
+          <h2 class="modal__title" id="trade-filters-title" data-i18n="trade.cards.criteriaTitle">Critères de recherche</h2>
+          <div class="trade__filters-body">
+            <label class="field">
+              <span class="field__label" data-i18n="trade.cards.search">Rechercher une carte</span>
+              <input class="field__input" type="search" data-trade-cards-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
+            </label>
+            <div class="trade__filters-grid">
+              <label class="field">
+                <span class="field__label" data-i18n="trade.wanted.picker.set">Filtrer par extension</span>
+                <select class="field__input" data-trade-cards-set data-i18n-aria-label="trade.wanted.picker.set" aria-label="Filtrer par extension"></select>
+              </label>
+              <label class="field">
+                <span class="field__label" data-i18n="trade.wanted.picker.rarity">Filtrer par rareté</span>
+                <select class="field__input" data-trade-cards-rarity data-i18n-aria-label="trade.wanted.picker.rarity" aria-label="Filtrer par rareté"></select>
+              </label>
+              <label class="field">
+                <span class="field__label" data-i18n="trade.cards.sortLabel">Trier par</span>
+                <select class="field__input trade__cards-sort" data-trade-cards-sort data-i18n-aria-label="trade.cards.sortLabel" aria-label="Trier par">
+                  <option value="rarity" data-i18n="trade.cards.sort.rarity">Rareté</option>
+                  <option value="quantity" data-i18n="trade.cards.sort.quantity">Exemplaires</option>
+                  <option value="number" data-i18n="trade.cards.sort.number">Numéro</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--primary" data-trade-filters-validate data-i18n="trade.cards.criteriaApply">Valider</button>
+          </div>
         </div>
       </div>
 

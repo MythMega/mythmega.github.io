@@ -187,6 +187,15 @@ export class TradeView extends View {
     this.wantedEmpty = modalQuery('[data-trade-wanted-empty]');
     this.wantedClearButton = modalQuery('[data-trade-wanted-clear]');
     this.wantedCloseButtons = scopeElement.querySelectorAll('[data-trade-wanted-close]');
+    this.partnerFold = modalQuery('[data-trade-partner-fold]');
+    this.partnerSummary = modalQuery('[data-trade-partner-summary]');
+    this.wantedFold = modalQuery('[data-trade-wanted-fold]');
+    this.wantedSummary = modalQuery('[data-trade-wanted-summary]');
+    this.filtersModal = modalQuery('[data-trade-filters-modal]');
+    this.filtersButton = modalQuery('[data-trade-filters-open]');
+    this.filtersSummary = modalQuery('[data-trade-filters-summary]');
+    this.filtersValidate = modalQuery('[data-trade-filters-validate]');
+    this.filtersCloseButtons = scopeElement.querySelectorAll('[data-trade-filters-close]');
 
     this.partnerModal = modalQuery('[data-trade-partner-modal]');
     this.partnerSearch = modalQuery('[data-trade-partner-search]');
@@ -339,6 +348,14 @@ export class TradeView extends View {
       ['[data-trade-wanted-open]', this.wantedButton],
       ['[data-trade-wanted-modal]', this.wantedModal],
       ['[data-trade-wanted-grid]', this.wantedGrid],
+      ['[data-trade-partner-fold]', this.partnerFold],
+      ['[data-trade-partner-summary]', this.partnerSummary],
+      ['[data-trade-wanted-fold]', this.wantedFold],
+      ['[data-trade-wanted-summary]', this.wantedSummary],
+      ['[data-trade-filters-open]', this.filtersButton],
+      ['[data-trade-filters-modal]', this.filtersModal],
+      ['[data-trade-filters-summary]', this.filtersSummary],
+      ['[data-trade-filters-validate]', this.filtersValidate],
       ['[data-trade-fast]', this.fastButton],
       ['[data-trade-fast-modal]', this.fastModal],
       ['[data-trade-fast-goals]', this.fastGoals],
@@ -423,24 +440,32 @@ export class TradeView extends View {
     this.listen(this.wantedModal, 'click', (event) => {
       if (event.target === this.wantedModal) this.closeWantedPicker();
     });
+    this.listen(this.filtersButton, 'click', () => this.openCardFilters());
+    this.listen(this.filtersValidate, 'click', () => this.closeCardFilters());
+    this.filtersCloseButtons.forEach((button) => {
+      this.listen(button, 'click', () => this.closeCardFilters());
+    });
+    this.listen(this.filtersModal, 'click', (event) => {
+      if (event.target === this.filtersModal) this.closeCardFilters();
+    });
     this.listen(this.missingButton, 'click', () => void this.showMissingCards('new'));
     this.listen(this.cardSearch, 'input', () => {
       this.cardQuery = this.cardSearch.value;
-      this.applyCardFilter();
+      this.updateCardFiltersSummary();
     });
     this.listen(this.cardSetSelect, 'change', () => {
       this.cardSetFilter = this.cardSetSelect.value || 'all';
-      this.applyCardFilter();
+      this.updateCardFiltersSummary();
     });
     this.listen(this.cardRaritySelect, 'change', () => {
       this.cardRarityFilter = this.cardRaritySelect.value || 'all';
-      this.applyCardFilter();
+      this.updateCardFiltersSummary();
     });
     this.listen(this.cardSort, 'change', () => {
       this.cardSortMode = CARD_SORT_MODES.includes(this.cardSort.value)
         ? this.cardSort.value
         : 'rarity';
-      this.applyCardOrder();
+      this.updateCardFiltersSummary();
     });
     this.newCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeNewTrade());
@@ -494,7 +519,9 @@ export class TradeView extends View {
 
     this.listen(document, 'keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (!this.wantedModal.hidden) {
+      if (!this.filtersModal.hidden) {
+        this.closeCardFilters();
+      } else if (!this.wantedModal.hidden) {
         this.closeWantedPicker();
       } else if (!this.partnerModal.hidden) {
         this.closePartnerPicker();
@@ -1206,8 +1233,8 @@ export class TradeView extends View {
     this.cardSearch.value = '';
     this.cardSetFilter = 'all';
     this.cardRarityFilter = 'all';
-    if (this.cardSetSelect) this.cardSetSelect.value = 'all';
-    if (this.cardRaritySelect) this.cardRaritySelect.value = 'all';
+    if (this.cardSetSelect) this.cardSetSelect.value = '';
+    if (this.cardRaritySelect) this.cardRaritySelect.value = '';
     this.cardSortMode = 'rarity';
     this.cardSort.value = 'rarity';
     this.newError.hidden = true;
@@ -1218,6 +1245,10 @@ export class TradeView extends View {
     this.partnerDuplicates = [];
     this.resetWantedCard();
     this.resetMissingCards();
+    this.partnerFold.open = false;
+    this.wantedFold.open = false;
+    this.filtersModal.hidden = true;
+    this.updateCardFiltersSummary();
     this.newModal.hidden = false;
 
     try {
@@ -1665,6 +1696,68 @@ export class TradeView extends View {
   }
 
   /**
+   * Opens the criteria dialog of the new-trade chooser.
+   *
+   * @returns {void}
+   */
+  openCardFilters() {
+    if (!this.filtersModal) return;
+    this.filtersModal.hidden = false;
+    this.cardSearch.focus();
+  }
+
+  /**
+   * Closes the criteria dialog and applies the chosen criteria to the card list.
+   *
+   * The list is only repainted here, when the dialog closes or its validation button is pressed,
+   * so typing in the search field never rebuilds the grid behind the dialog.
+   *
+   * @param {{apply?: boolean}} [options] - `apply` false when the parent dialog closes.
+   * @returns {void}
+   */
+  closeCardFilters({ apply = true } = {}) {
+    if (!this.filtersModal || this.filtersModal.hidden) return;
+    this.filtersModal.hidden = true;
+    if (!apply) return;
+    this.cardQuery = this.cardSearch.value;
+    this.cardSetFilter = this.cardSetSelect.value || 'all';
+    this.cardRarityFilter = this.cardRaritySelect.value || 'all';
+    this.cardSortMode = CARD_SORT_MODES.includes(this.cardSort.value)
+      ? this.cardSort.value
+      : 'rarity';
+    this.applyCardOrder();
+    this.applyCardFilter();
+    this.updateCardFiltersSummary();
+  }
+
+  /**
+   * Updates the active state of the criteria button and the summary shown under the card heading.
+   *
+   * @returns {void}
+   */
+  updateCardFiltersSummary() {
+    const parts = [];
+    const query = this.cardQuery.trim();
+    if (query !== '') parts.push(query);
+    if (this.cardSetFilter !== 'all') {
+      parts.push(this.resolveSetLabel(this.cardSetFilter));
+    }
+    if (this.cardRarityFilter !== 'all') {
+      parts.push(i18n.t(`rarity.${this.cardRarityFilter}`));
+    }
+    if (this.cardSortMode !== 'rarity') {
+      parts.push(i18n.t(`trade.cards.sort.${this.cardSortMode}`));
+    }
+    if (this.filtersSummary) {
+      this.filtersSummary.textContent = parts.join(' · ');
+      this.filtersSummary.hidden = parts.length === 0;
+    }
+    if (this.filtersButton) {
+      this.filtersButton.classList.toggle('is-active', parts.length > 0);
+    }
+  }
+
+  /**
    * Fills the extension and rarity filters of the new-trade chooser.
    *
    * @returns {void}
@@ -1681,7 +1774,7 @@ export class TradeView extends View {
         i18n.t('trade.wanted.picker.allSets'),
         sets.map((set) => ({ value: set, label: this.resolveSetLabel(set) }))
       );
-      this.cardSetSelect.value = sets.includes(this.cardSetFilter) ? this.cardSetFilter : 'all';
+      this.cardSetSelect.value = sets.includes(this.cardSetFilter) ? this.cardSetFilter : '';
       this.cardSetFilter = this.cardSetSelect.value || 'all';
     }
     if (this.cardRaritySelect) {
@@ -1692,9 +1785,10 @@ export class TradeView extends View {
       );
       this.cardRaritySelect.value = rarities.map(String).includes(this.cardRarityFilter)
         ? this.cardRarityFilter
-        : 'all';
+        : '';
       this.cardRarityFilter = this.cardRaritySelect.value || 'all';
     }
+    this.updateCardFiltersSummary();
   }
 
   /**
@@ -1841,6 +1935,12 @@ export class TradeView extends View {
       ? card.name
       : i18n.t(hasPartner ? 'trade.wanted.choose' : 'trade.wanted.choosePartner');
     this.wantedName.classList.toggle('is-placeholder', card === null);
+    if (this.wantedSummary) {
+      this.wantedSummary.textContent = card
+        ? card.name
+        : i18n.t(hasPartner ? 'trade.wanted.none' : 'trade.wanted.choosePartner');
+      this.wantedSummary.classList.toggle('is-placeholder', card === null);
+    }
     this.wantedOwned.textContent = card
       ? i18n.t('trade.fast.copies.theirs', { count: card.quantity })
       : '';
@@ -1850,7 +1950,7 @@ export class TradeView extends View {
       return;
     }
     if (this.partnerDuplicates.length > 0) {
-      this.wantedHint.textContent = i18n.t('trade.wanted.hint');
+      this.wantedHint.textContent = '';
     } else {
       this.wantedHint.textContent = i18n.t(
         this.quantitiesCache.has(this.partnerUuid)
@@ -2062,6 +2162,7 @@ export class TradeView extends View {
   chooseWantedCard(card) {
     this.wantedCard = card ? { ...card } : null;
     this.wantedCardKey = card?.key ?? '';
+    if (this.wantedFold) this.wantedFold.open = false;
     this.renderWantedDisplay();
     void this.renderNewTradeCards();
   }
@@ -2238,13 +2339,16 @@ export class TradeView extends View {
   closeNewTrade() {
     this.newModal.hidden = true;
     this.closePartnerPicker();
+    this.closeCardFilters({ apply: false });
+    if (this.partnerFold) this.partnerFold.open = false;
+    if (this.wantedFold) this.wantedFold.open = false;
     this.selectedCardKey = '';
     this.cardQuery = '';
     this.cardSearch.value = '';
     this.cardSetFilter = 'all';
     this.cardRarityFilter = 'all';
-    if (this.cardSetSelect) this.cardSetSelect.value = 'all';
-    if (this.cardRaritySelect) this.cardRaritySelect.value = 'all';
+    if (this.cardSetSelect) this.cardSetSelect.value = '';
+    if (this.cardRaritySelect) this.cardRaritySelect.value = '';
     this.partnerUuid = '';
     this.partnerStars = 0;
     this.partnerWishlist = new Set();
@@ -2846,6 +2950,7 @@ export class TradeView extends View {
     this.resetMissingCards();
     this.updatePartnerDisplay();
     this.closePartnerPicker();
+    if (this.partnerFold) this.partnerFold.open = false;
     // The cards come back re-ordered, the partner's wishes first: choosing a partner is what makes
     // their wishlist relevant, so the list follows the choice.
     await this.renderNewTradeCards();
@@ -2867,6 +2972,12 @@ export class TradeView extends View {
       ? partner.username
       : i18n.t('trade.partner.choose');
     this.partnerLabel.classList.toggle('is-placeholder', partner === null);
+    if (this.partnerSummary) {
+      this.partnerSummary.textContent = partner
+        ? partner.username
+        : i18n.t('trade.partner.choose');
+      this.partnerSummary.classList.toggle('is-placeholder', partner === null);
+    }
     this.partnerCount.textContent = partner
       ? i18n.t('trade.partner.trades', { count: partner.trades })
       : '';

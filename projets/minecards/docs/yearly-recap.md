@@ -219,7 +219,9 @@ Le bouton « Télécharger l'image » exporte l'onglet actif, en 1200 × 1500 PN
 côté client avec Canvas (`js/yearly-recap-image.js`). L'image Perso contient le profil avec son niveau, les compteurs importants, le podium d'amitié avec
 les deux mentions honorables (4e et 5e) et la photo publique de chaque ami, puis le lien public ; l'image Globale contient
 les totaux communautaires (picks, blocs minés, points et trophées compris) et les barres de rareté, de picks et de blocs minés. Les deux terminent par le lien
-`web.jmdev.fr/projets/minecards/`.
+`web.jmdev.fr/projets/minecards/`. L'image Minecards montre les nouveaux sets, les cinq cartes
+préférées et l'espace dev ; ni la frise des versions majeures ni les codes de claim affichés sur
+la page ne sont dessinés dans les images exportées.
 
 Le rendu suit la langue choisie et les données de l'année affichée. Aucune interpolation n'est
 appliquée aux images : `imageSmoothingEnabled = false` sur le Canvas et `image-rendering: pixelated`

@@ -672,7 +672,7 @@ function drawFooter(ctx, height = HEIGHT) {
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {object} data - Personal export data.
- * @param {{height: number, giftY: number|null}} layout - Picture layout.
+ * @param {{height: number}} layout - Picture layout.
  * @returns {Promise<void>} Resolves once the picture is drawn.
  */
 async function drawPersonal(ctx, data, layout) {
@@ -721,9 +721,6 @@ async function drawPersonal(ctx, data, layout) {
   ], 866);
 
   await drawFriends(ctx, Array.isArray(data.friends) ? data.friends : [], 1150);
-  if (layout?.giftY !== null && layout?.giftY !== undefined) {
-    drawGiftCodes(ctx, data.giftCodes, layout.giftY);
-  }
   drawFooter(ctx, layout?.height ?? HEIGHT);
 }
 
@@ -732,7 +729,7 @@ async function drawPersonal(ctx, data, layout) {
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {object} data - Global export data.
- * @param {{height: number, giftY: number|null}} layout - Picture layout.
+ * @param {{height: number}} layout - Picture layout.
  * @returns {void}
  */
 function drawGlobal(ctx, data, layout) {
@@ -841,23 +838,20 @@ function drawGlobal(ctx, data, layout) {
     drawBarGroup(ctx, { ...group, rowSpacing: 38 });
   });
 
-  if (layout?.giftY !== null && layout?.giftY !== undefined) {
-    drawGiftCodes(ctx, data.giftCodes, layout.giftY);
-  }
   drawFooter(ctx, layout?.height ?? HEIGHT);
 }
 
 
 /**
- * Computes the fixed height of a personal or global picture and the position of its gift panel.
+ * Computes the fixed height of a personal or global picture.
  *
- * @param {object} data - Export data.
- * @returns {{height: number, giftY: number|null}} The picture layout.
+ * The gift codes of the page are never printed on the picture: the export is meant to be shared
+ * and must not hand the claim codes to other players.
+ *
+ * @returns {{height: number}} The picture layout.
  */
-function layoutFixedRecap(data) {
-  const giftCodes = Array.isArray(data?.giftCodes) ? data.giftCodes : [];
-  if (giftCodes.length === 0) return { height: HEIGHT, giftY: null };
-  return { height: HEIGHT + 96, giftY: HEIGHT - 150 + 8 };
+function layoutFixedRecap() {
+  return { height: HEIGHT };
 }
 
 /**
@@ -877,28 +871,18 @@ function setPanelHeight(set) {
 }
 
 /**
- * Returns the height of the timeline panel in the Minecards picture.
- *
- * @param {number} count - Number of major versions.
- * @returns {number} Panel height in pixels.
- */
-function timelinePanelHeight(count) {
-  return 40 + Math.max(1, count) * 46;
-}
-
-/**
  * Computes the vertical layout of the Minecards picture and its total height.
+ *
+ * The major-version timeline and the gift codes stay on the page only: neither is drawn on the
+ * picture.
  *
  * @param {object} data - Minecards export data.
  * @returns {{height: number, kpiY: number, setsTitleY: number, setsY: number,
  *   setHeights: Array<number>, favoritesTitleY: number, favoritesY: number,
- *   devTitleY: number, devY: number, timelineTitleY: number, timelineY: number,
- *   timelineHeight: number, giftY: number|null}} The layout.
+ *   devTitleY: number, devY: number}} The layout.
  */
 function layoutMinecards(data) {
   const sets = Array.isArray(data.sets) ? data.sets : [];
-  const timeline = Array.isArray(data.dev?.timeline) ? data.dev.timeline : [];
-  const giftCodes = Array.isArray(data.giftCodes) ? data.giftCodes : [];
   const setHeights = sets.map(setPanelHeight);
   let y = 310;
 
@@ -920,13 +904,6 @@ function layoutMinecards(data) {
   y += 26;
   const devY = y;
   y += 112 + 28;
-  const timelineTitleY = y;
-  y += 26;
-  const timelineY = y;
-  const timelineHeight = timelinePanelHeight(timeline.length);
-  y += timelineHeight + 20;
-  const giftY = giftCodes.length > 0 ? y : null;
-  if (giftY !== null) y += 76 + 20;
 
   return {
     height: Math.max(HEIGHT, y + 190),
@@ -938,10 +915,6 @@ function layoutMinecards(data) {
     favoritesY,
     devTitleY,
     devY,
-    timelineTitleY,
-    timelineY,
-    timelineHeight,
-    giftY,
   };
 }
 
@@ -1207,90 +1180,13 @@ function drawMinecardsDev(ctx, dev, layout) {
 }
 
 /**
-/**
- * Draws the major-version timeline of the Minecards picture.
- *
- * @param {CanvasRenderingContext2D} ctx - Canvas context.
- * @param {Array<object>} timeline - Timeline entries, oldest first.
- * @param {{timelineY: number, timelineHeight: number}} layout - Picture layout.
- * @returns {void}
- */
-function drawMinecardsTimeline(ctx, timeline, layout) {
-  const x = PADDING;
-  const y = layout.timelineY;
-  const width = WIDTH - PADDING * 2;
-  const entries = Array.isArray(timeline) ? timeline : [];
-  drawPanel(ctx, x, y, width, layout.timelineHeight, 18);
-
-  if (entries.length === 0) {
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = `500 18px ${FONT}`;
-    ctx.fillText(i18n.t('recap.minecards.timeline.empty'), x + 20, y + 50);
-    return;
-  }
-
-  ctx.strokeStyle = 'rgba(255, 207, 107, 0.3)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + 38, y + 22);
-  ctx.lineTo(x + 38, y + layout.timelineHeight - 22);
-  ctx.stroke();
-
-  entries.forEach((entry, index) => {
-    const rowY = y + 36 + index * 46;
-    ctx.beginPath();
-    ctx.arc(x + 38, rowY - 6, 5, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.gold;
-    ctx.fill();
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = COLORS.text;
-    ctx.font = `700 19px ${FONT}`;
-    ctx.fillText(entry.title || entry.version || '', x + 62, rowY, width - 240);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = `500 16px ${FONT}`;
-    ctx.fillText(formatDay(entry.date), x + width - 20, rowY);
-  });
-}
-
-/**
- * Draws the gift code panel of a recap picture.
- *
- * @param {CanvasRenderingContext2D} ctx - Canvas context.
- * @param {Array<string>} codes - Gift codes of the page.
- * @param {number} y - Top edge.
- * @returns {void}
- */
-function drawGiftCodes(ctx, codes, y) {
-  const x = PADDING;
-  const width = WIDTH - PADDING * 2;
-  drawPanel(ctx, x, y, width, 76, 18);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `500 18px ${FONT}`;
-  const label = i18n.t('recap.gift.label');
-  ctx.fillText(label, x + 20, y + 46);
-  const labelWidth = ctx.measureText(label).width;
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = `800 22px ${FONT}`;
-  ctx.fillText(codes.join('  ·  '), x + 20 + labelWidth + 14, y + 47, width - 40 - labelWidth - 14);
-}
-
-/**
  * Draws the Minecards recap.
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {object} data - Minecards export data.
  * @param {{height: number, kpiY: number, setsTitleY: number, setsY: number,
  *   setHeights: Array<number>, favoritesTitleY: number, favoritesY: number,
- *   devTitleY: number, devY: number, timelineTitleY: number, timelineY: number,
- *   timelineHeight: number, giftY: number|null}} layout - Picture layout.
+ *   devTitleY: number, devY: number}} layout - Picture layout.
  * @returns {Promise<void>} Resolves once the picture is drawn.
  */
 async function drawMinecards(ctx, data, layout) {
@@ -1336,14 +1232,6 @@ async function drawMinecards(ctx, data, layout) {
   drawSectionLabel(ctx, i18n.t('recap.minecards.dev.title'), PADDING, layout.devTitleY);
   drawMinecardsDev(ctx, data.dev, layout);
 
-  drawSectionLabel(ctx, i18n.t('recap.minecards.timeline.title'), PADDING, layout.timelineTitleY);
-  drawMinecardsTimeline(ctx, data.dev?.timeline, layout);
-
-  const giftCodes = Array.isArray(data.giftCodes) ? data.giftCodes : [];
-  if (layout.giftY !== null && giftCodes.length > 0) {
-    drawGiftCodes(ctx, giftCodes, layout.giftY);
-  }
-
   drawFooter(ctx, layout.height);
 }
 
@@ -1362,7 +1250,7 @@ export async function buildRecapShareImage(data) {
   }
   if (document.fonts?.ready) await document.fonts.ready;
 
-  const layout = data.tab === 'minecards' ? layoutMinecards(data) : layoutFixedRecap(data);
+  const layout = data.tab === 'minecards' ? layoutMinecards(data) : layoutFixedRecap();
   const height = layout.height;
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;

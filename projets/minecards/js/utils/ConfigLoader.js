@@ -1205,7 +1205,9 @@ export class ConfigLoader {
    * @param {boolean} [options.force=false] - Re-fetch the file even when a cached copy exists.
    * @returns {Promise<Array<{id: number, date: string|null, version: string,
    *   title: Record<string, string>, notes: Array<{type: string, label: string, important: boolean,
-   *   text: Record<string, string>}>}>>} The versions, newest first.
+   *   text: Record<string, string>}>, patches: Array<{index: number, date: string|null,
+   *   changes: Array<{important: boolean, text: Record<string, string>}>}>}>>} The versions,
+   *   newest first, with their patch updates sorted by descending index.
    * @throws {Error} When the file cannot be fetched or is not valid JSON.
    */
   async getChangelog({ force = false } = {}) {
@@ -1270,6 +1272,7 @@ export class ConfigLoader {
       }
 
       const rawNotes = Array.isArray(entry.Notes) ? entry.Notes : [];
+      const rawPatches = Array.isArray(entry.PatchUpdates) ? entry.PatchUpdates : [];
       versions.push({
         // `Id` orders the versions; a file that forgets one still keeps its declaration order.
         id: Number.isInteger(entry.Id) ? entry.Id : position + 1,
@@ -1277,6 +1280,10 @@ export class ConfigLoader {
         version,
         title: ConfigLoader.normalizeChangelogTitle(entry.Titles),
         notes: rawNotes.map((note) => ConfigLoader.normalizeChangelogNote(note)).filter(Boolean),
+        patches: rawPatches
+          .map((patch) => ConfigLoader.normalizeChangelogPatch(patch))
+          .filter(Boolean)
+          .sort((left, right) => right.index - left.index),
       });
     });
 
@@ -1367,6 +1374,59 @@ export class ConfigLoader {
       type: label.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'other',
       label: label || 'Other',
       important: note.IsImportant === true,
+      text,
+    };
+  }
+
+  /**
+   * Cleans one patch update of a changelog version.
+   *
+   * A patch is numbered (`Index`) and carries a `ListChanges` array whose entries hold the text per
+   * language (`Fr`, `En`, ...) and an optional `IsImportant` flag, without a `Type`.
+   *
+   * @param {unknown} patch - Raw patch entry.
+   * @returns {{index: number, date: string|null, changes: Array<{important: boolean,
+   *   text: Record<string, string>}>}|null} The patch, or null when unusable.
+   */
+  static normalizeChangelogPatch(patch) {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return null;
+    if (!Number.isInteger(patch.Index) || patch.Index < 1) {
+      console.warn('[ConfigLoader] Changelog: patch ignored (no valid Index).', patch);
+      return null;
+    }
+    const rawChanges = Array.isArray(patch.ListChanges) ? patch.ListChanges : [];
+    const changes = rawChanges
+      .map((change) => ConfigLoader.normalizeChangelogPatchChange(change))
+      .filter(Boolean);
+    return {
+      index: patch.Index,
+      date: ConfigLoader.normalizeChangelogDay(patch.Date),
+      changes,
+    };
+  }
+
+  /**
+   * Cleans one change of a patch update.
+   *
+   * @param {unknown} change - Raw change entry (`{Fr, En, IsImportant}`).
+   * @returns {{important: boolean, text: Record<string, string>}|null} The change, or null when
+   *   it holds no readable text.
+   */
+  static normalizeChangelogPatchChange(change) {
+    if (!change || typeof change !== 'object' || Array.isArray(change)) return null;
+    const text = {};
+    Object.entries(change).forEach(([key, value]) => {
+      if (key === 'IsImportant' || typeof value !== 'string') return;
+      const lang = key.trim().toLowerCase();
+      if (lang === '' || value.trim() === '') return;
+      text[lang] = value.trim();
+    });
+    if (Object.keys(text).length === 0) {
+      console.warn('[ConfigLoader] Changelog: patch change ignored (no text).', change);
+      return null;
+    }
+    return {
+      important: change.IsImportant === true,
       text,
     };
   }

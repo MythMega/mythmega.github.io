@@ -49,6 +49,7 @@ export const GOLDEN_PICKAXE_TEXTURE = 'assets/img/items/Golden_Pickaxe.png';
 export const GOLDEN_PICKAXE_ERROR_CODES = Object.freeze({
   NONE: 'none',
   PICKS_UNTOUCHED: 'picksUntouched',
+  PICKS_FULL: 'picksFull',
   NO_BOOSTER_LEFT: 'noBoosterLeft',
   NO_BOARD: 'noBoard',
 });
@@ -108,10 +109,10 @@ export class GoldenPickaxeManager {
    * @throws {Error} When the write fails.
    */
   async grant(quantity, context = null) {
-    const amount = Math.trunc(Number(quantity));
-    if (!Number.isInteger(amount) || amount <= 0) {
-      throw new TypeError(`GoldenPickaxeManager.grant expects a positive integer (received: ${quantity}).`);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new TypeError(`GoldenPickaxeManager.grant expects a positive integer (received: ${JSON.stringify(quantity)}).`);
     }
+    const amount = quantity;
 
     const apply = async (target) => {
       const inventory = normalizeInventory(await target.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS));
@@ -137,12 +138,13 @@ export class GoldenPickaxeManager {
    * Read by the inventory to grey out its button and to say which rule is missing, so the player
    * never has to click to learn it.
    *
-   * @returns {Promise<{count: number, canUse: boolean, reason: string|null}>} The stock and the
-   *   verdict (`GOLDEN_PICKAXE_ERROR_CODES` member, or null when it can be used).
+   * @returns {Promise<{count: number, canUse: boolean, maxUse: number, reason: string|null}>} The
+   *   stock, the verdict (`GOLDEN_PICKAXE_ERROR_CODES` member, or null when it can be used) and the
+   *   maximum number of pickaxes usable right now (the daily total stays capped at `picksPerDay`).
    */
   async getAvailability() {
     const count = await this.getCount();
-    if (count < 1) return { count, canUse: false, reason: GOLDEN_PICKAXE_ERROR_CODES.NONE };
+    if (count < 1) return { count, canUse: false, maxUse: 0, reason: GOLDEN_PICKAXE_ERROR_CODES.NONE };
 
     let state;
     let board;
@@ -150,26 +152,41 @@ export class GoldenPickaxeManager {
       [state, board] = await Promise.all([minePickManager.getState(), minePickManager.getBoard()]);
     } catch (error) {
       console.warn('[GoldenPickaxeManager] The Mine Pick state could not be read.', error);
-      return { count, canUse: false, reason: GOLDEN_PICKAXE_ERROR_CODES.NO_BOARD };
+      return { count, canUse: false, maxUse: 0, reason: GOLDEN_PICKAXE_ERROR_CODES.NO_BOARD };
     }
 
-    if (state.remaining >= state.picksPerDay) {
-      return { count, canUse: false, reason: GOLDEN_PICKAXE_ERROR_CODES.PICKS_UNTOUCHED };
+    // `getState()` reports the total picks left (daily allowance + bonus picks): the free picks are
+    // what remains of the daily allowance, and the cap is on that total, exactly like `use()`.
+    const freeRemaining = Math.max(0, state.remaining - state.bonusPicks);
+    if (freeRemaining >= state.picksPerDay) {
+      return { count, canUse: false, maxUse: 0, reason: GOLDEN_PICKAXE_ERROR_CODES.PICKS_UNTOUCHED };
+    }
+    const maxUse = Math.min(count, Math.max(0, state.picksPerDay - state.remaining));
+    if (maxUse < 1) {
+      return { count, canUse: false, maxUse: 0, reason: GOLDEN_PICKAXE_ERROR_CODES.PICKS_FULL };
     }
     if (Object.keys(state.picksByBooster).length >= board.length) {
-      return { count, canUse: false, reason: GOLDEN_PICKAXE_ERROR_CODES.NO_BOOSTER_LEFT };
+      return { count, canUse: false, maxUse: 0, reason: GOLDEN_PICKAXE_ERROR_CODES.NO_BOOSTER_LEFT };
     }
-    return { count, canUse: true, reason: null };
+    return { count, canUse: true, maxUse, reason: null };
   }
 
   /**
-   * Spends one pickaxe and grants one extra Mine Pick for the current UTC day.
+   * Spends pickaxes and grants extra Mine Picks for the current UTC day, up to the daily cap.
    *
-   * @returns {Promise<{count: number, remaining: number}>} The remaining pickaxes and the picks left.
-   * @throws {GoldenPickaxeError} With `none`, `picksUntouched`, `noBoosterLeft` or `noBoard`.
+   * @param {number} [quantity=1] - Number of pickaxes to use (strictly positive integer).
+   * @returns {Promise<{count: number, remaining: number}>} The remaining pickaxes and the extra
+   *   picks granted.
+   * @throws {TypeError} When the quantity is not a positive integer.
+   * @throws {GoldenPickaxeError} With `none`, `picksUntouched`, `picksFull`, `noBoosterLeft` or
+   *   `noBoard`.
    * @throws {Error} When the write fails.
    */
-  async use() {
+  async use(quantity = 1) {
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new TypeError(`GoldenPickaxeManager.use expects a positive integer (received: ${JSON.stringify(quantity)}).`);
+    }
+    const amount = quantity;
     const { picksPerDay } = await configLoader.getMinePickSettings();
     let board;
     try {
@@ -190,8 +207,8 @@ export class GoldenPickaxeManager {
           await context.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS)
         );
         const owned = inventory[GOLDEN_PICKAXE_ITEM_ID] ?? 0;
-        if (owned < 1) {
-          throw new GoldenPickaxeError(GOLDEN_PICKAXE_ERROR_CODES.NONE, 'No Golden Pickaxe to use.');
+        if (owned < amount) {
+          throw new GoldenPickaxeError(GOLDEN_PICKAXE_ERROR_CODES.NONE, 'Not enough Golden Pickaxes.');
         }
 
         // The daily allowance is resolved inside the transaction, exactly like a pick does: the
@@ -208,6 +225,12 @@ export class GoldenPickaxeManager {
             'Every free pick of the day is still available.'
           );
         }
+        if (state.remaining + state.bonusPicks + amount > picksPerDay) {
+          throw new GoldenPickaxeError(
+            GOLDEN_PICKAXE_ERROR_CODES.PICKS_FULL,
+            `The daily picks are capped at ${picksPerDay}.`
+          );
+        }
         if (Object.keys(state.picksByBooster).length >= board.length) {
           throw new GoldenPickaxeError(
             GOLDEN_PICKAXE_ERROR_CODES.NO_BOOSTER_LEFT,
@@ -215,11 +238,11 @@ export class GoldenPickaxeManager {
           );
         }
 
-        const count = owned - 1;
+        const count = owned - amount;
         const nextState = {
           ...state,
           lastResetDay: trustedDay ?? state.lastResetDay,
-          bonusPicks: state.bonusPicks + 1,
+          bonusPicks: state.bonusPicks + amount,
         };
         await context.put(
           STORES.USER_STATE,
@@ -232,9 +255,13 @@ export class GoldenPickaxeManager {
     );
 
     eventBus.emit(EVENTS.GOLDEN_PICKAXES_UPDATED, { count: result.count });
-    eventBus.emit(EVENTS.GOLDEN_PICKAXE_USED, { count: result.count, remaining: result.bonusPicks });
+    eventBus.emit(EVENTS.GOLDEN_PICKAXE_USED, {
+      count: result.count,
+      remaining: result.bonusPicks,
+      amount,
+    });
     await minePickManager.emitStateUpdated();
-    this.log(`1 Golden Pickaxe used: ${result.count} left, ${result.bonusPicks} extra pick(s).`);
+    this.log(`${amount} Golden Pickaxe(s) used: ${result.count} left, ${result.bonusPicks} extra pick(s).`);
     return { count: result.count, remaining: result.bonusPicks };
   }
 }

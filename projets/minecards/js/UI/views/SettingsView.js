@@ -90,8 +90,9 @@ import giftManager, {
 } from '../../business/GiftManager.js';
 import autoClaimManager, { AUTO_CLAIM_REASONS } from '../../business/AutoClaimManager.js';
 import Toast from '../components/Toast.js';
-import notificationCenter from '../components/NotificationCenter.js';
+import notificationCenter, { NOTIFICATION_TYPES } from '../components/NotificationCenter.js';
 import errorLog, { ERROR_SEVERITY } from '../../utils/ErrorLog.js';
+import notificationHistory from '../../utils/NotificationHistory.js';
 import reportManager from '../../business/ReportManager.js';
 import {
   REPORT_TYPES,
@@ -178,6 +179,16 @@ export const PREMIUM_PERK_KEYS = Object.freeze([
   'settings.premium.perk.traderMarkup',
 ]);
 
+/** Translation key of every notification type, shared by the journal filter and its badges. */
+const NOTIFICATION_TYPE_LABEL_KEYS = Object.freeze({
+  [NOTIFICATION_TYPES.COLLECTION]: 'settings.notifications.collection',
+  [NOTIFICATION_TYPES.EXPERIENCE]: 'settings.notifications.experience',
+  [NOTIFICATION_TYPES.TITLE]: 'settings.notifications.titleKind',
+  [NOTIFICATION_TYPES.QUEST]: 'settings.notifications.quest',
+  [NOTIFICATION_TYPES.TRADE]: 'settings.notifications.trade',
+  [NOTIFICATION_TYPES.FRIEND]: 'settings.notifications.friend',
+});
+
 export class SettingsView extends View {
   /**
    * @param {HTMLElement} rootElement - The settings `<section>`.
@@ -225,6 +236,9 @@ export class SettingsView extends View {
     this.stateReportNoteElement = query('[data-settings-state-report-note]');
     this.sentReportsElement = query('[data-settings-sent-reports]');
     this.sentReportsStatusElement = query('[data-settings-sent-status]');
+    this.notificationHistoryFilterElement = query('[data-settings-journal-filter]');
+    this.notificationHistoryCountElement = query('[data-settings-journal-count]');
+    this.notificationHistoryListElement = query('[data-settings-journal-list]');
     this.changelogAnnounceToggle = query('[data-settings-changelog-announce]');
     this.changelogAnnounceStateElement = query('[data-settings-changelog-announce-state]');
     /** @type {boolean} Last known state of the "new version" dialog preference. */
@@ -441,6 +455,8 @@ export class SettingsView extends View {
       trade: true,
       friend: true,
     };
+    /** @type {string} Type filter of the notification journal (`all` or a notification type). */
+    this.notificationHistoryFilter = 'all';
     /** @type {string} Speed of the automatic mining (`normal`, `fast`, `veryFast`, `ultra`,
      *   `gamebreaker`). */
     this.mineSpeed = DEFAULT_MINE_SPEED;
@@ -519,6 +535,7 @@ export class SettingsView extends View {
       ['[data-settings-tabpanel="premium"]', this.tabPanels.get('premium')],
       ['[data-settings-tabpanel="more"]', this.tabPanels.get('more')],
       ['[data-settings-tabpanel="errors"]', this.tabPanels.get('errors')],
+      ['[data-settings-tabpanel="journal"]', this.tabPanels.get('journal')],
       ['[data-settings-languages]', this.languageContainer],
       ['[data-settings-card-languages]', this.cardLanguageContainer],
       ['[data-settings-error-log]', this.errorLogElement],
@@ -528,6 +545,9 @@ export class SettingsView extends View {
       ['[data-settings-state-report-note]', this.stateReportNoteElement],
       ['[data-settings-sent-reports]', this.sentReportsElement],
       ['[data-settings-sent-status]', this.sentReportsStatusElement],
+      ['[data-settings-journal-filter]', this.notificationHistoryFilterElement],
+      ['[data-settings-journal-count]', this.notificationHistoryCountElement],
+      ['[data-settings-journal-list]', this.notificationHistoryListElement],
       ['[data-settings-themes]', this.themeContainer],
       ['[data-settings-animations]', this.animationContainer],
       ['[data-settings-foil]', this.foilSlider],
@@ -686,6 +706,8 @@ export class SettingsView extends View {
     await this.renderChangelog();
     await this.syncChangelogAnnounceToggle();
     this.renderErrorLog();
+    this.renderNotificationHistoryFilter();
+    this.renderNotificationHistory();
     // Painted from what this browser stored, for the account that is signed in: another person on
     // the same browser reads an empty list. `showTab()` refreshes it from the worker when the panel
     // is opened, which is when a player wants to know what became of what they sent.
@@ -778,6 +800,7 @@ export class SettingsView extends View {
     // Opening the "Error report" panel asks the worker about the reports this account sent: the
     // stored list is already on screen, the answer is what turns its statuses into facts.
     if (name === 'errors') void this.refreshSentReports();
+    if (name === 'journal') this.renderNotificationHistory();
 
     if (silent) return;
     // The changelog has a quest of its own: showing the panel is the visit it counts.
@@ -2445,12 +2468,77 @@ export class SettingsView extends View {
 
     if (version.notes.length === 0) {
       block.append(this.buildChangelogNotice('settings.changelog.noNotes'));
-      return block;
+    } else {
+      const list = document.createElement('ul');
+      list.className = 'changelog__notes';
+      version.notes.forEach((note) => list.append(this.buildChangelogNote(note, lang)));
+      block.append(list);
     }
 
+    const patches = Array.isArray(version.patches) ? version.patches : [];
+    if (patches.length > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'changelog__patches';
+      patches.forEach((patch) => wrap.append(this.buildChangelogPatch(version, patch, lang)));
+      block.append(wrap);
+    }
+    return block;
+  }
+
+  /**
+   * Builds one folded patch of a version, titled `<version> Patch #<index>`.
+   *
+   * @param {{version: string}} version - Owning version.
+   * @param {{index: number, date: string|null, changes: Array<{important: boolean,
+   *   text: Record<string, string>}>}} patch - Patch update.
+   * @param {string} lang - Active language.
+   * @returns {HTMLElement} The nested `<details>`, closed by default.
+   */
+  buildChangelogPatch(version, patch, lang) {
+    const block = document.createElement('details');
+    block.className = 'changelog__patch';
+    const summary = document.createElement('summary');
+    summary.className = 'changelog__summary changelog__summary--patch';
+    summary.textContent = `${version.version} Patch #${patch.index}`;
+    const date = typeof patch.date === 'string' ? patch.date : '';
+    if (date !== '') {
+      const meta = document.createElement('span');
+      meta.className = 'changelog__date';
+      meta.textContent = `${i18n.formatUtcDay(date, 'short')} · ${formatChangelogAge(
+        date,
+        (key, params) => i18n.t(key, params)
+      )}`;
+      summary.append(meta);
+    }
+    block.append(summary);
+
+    const changes = Array.isArray(patch.changes) ? patch.changes : [];
+    if (changes.length === 0) {
+      block.append(this.buildChangelogNotice('settings.changelog.noNotes'));
+      return block;
+    }
     const list = document.createElement('ul');
-    list.className = 'changelog__notes';
-    version.notes.forEach((note) => list.append(this.buildChangelogNote(note, lang)));
+    list.className = 'changelog__notes changelog__notes--patch';
+    changes.forEach((change) => {
+      const item = document.createElement('li');
+      item.className = 'changelog__note';
+      item.dataset.type = 'patch';
+      if (change.important) {
+        item.classList.add('is-important');
+        const star = document.createElement('span');
+        star.className = 'changelog__star';
+        star.setAttribute('role', 'img');
+        star.setAttribute('aria-label', i18n.t('settings.changelog.important'));
+        star.textContent = '★';
+        item.appendChild(star);
+      }
+      const text = document.createElement('p');
+      text.className = 'changelog__text';
+      text.textContent =
+        change.text[lang] ?? change.text[i18n.defaultLang] ?? Object.values(change.text)[0] ?? '';
+      item.appendChild(text);
+      list.appendChild(item);
+    });
     block.append(list);
     return block;
   }
@@ -2688,6 +2776,140 @@ export class SettingsView extends View {
       item.append(details);
     }
     item.append(meta);
+    return item;
+  }
+
+  /**
+   * Fills the type combobox of the notification journal.
+   *
+   * The labels follow the active language, so the picker is rebuilt on every language change while
+   * keeping the type the player selected. "All" is the default and always the first entry.
+   *
+   * @returns {void}
+   */
+  renderNotificationHistoryFilter() {
+    const select = this.notificationHistoryFilterElement;
+    if (!select) return;
+    const allowed = ['all', ...Object.values(NOTIFICATION_TYPES)];
+    const selected = allowed.includes(this.notificationHistoryFilter)
+      ? this.notificationHistoryFilter
+      : 'all';
+
+    select.textContent = '';
+    const addOption = (value, key) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = i18n.t(key);
+      select.appendChild(option);
+    };
+    addOption('all', 'settings.journal.filterAll');
+    Object.values(NOTIFICATION_TYPES).forEach((type) => {
+      addOption(type, NOTIFICATION_TYPE_LABEL_KEYS[type] ?? 'settings.journal.unknownType');
+    });
+    select.value = selected;
+    this.notificationHistoryFilter = selected;
+  }
+
+  /**
+   * Reads the chosen type from the combobox and repaints the journal.
+   *
+   * @returns {void}
+   */
+  handleNotificationHistoryFilterChange() {
+    const value = this.notificationHistoryFilterElement?.value ?? 'all';
+    const allowed = ['all', ...Object.values(NOTIFICATION_TYPES)];
+    this.notificationHistoryFilter = allowed.includes(value) ? value : 'all';
+    this.renderNotificationHistory();
+  }
+
+  /**
+   * Paints the last recorded notifications, filtered by the type combobox.
+   *
+   * @returns {void}
+   */
+  renderNotificationHistory() {
+    if (!this.notificationHistoryListElement) return;
+    const filter = this.notificationHistoryFilter || 'all';
+    const entries = notificationHistory.getEntries(filter);
+    if (this.notificationHistoryCountElement) {
+      this.notificationHistoryCountElement.textContent = i18n.t('settings.journal.count', {
+        count: entries.length,
+      });
+    }
+    if (entries.length === 0) {
+      this.notificationHistoryListElement.replaceChildren(this.buildNotificationHistoryNotice(filter));
+      return;
+    }
+    this.notificationHistoryListElement.replaceChildren(
+      ...entries.map((entry) => this.buildNotificationHistoryItem(entry))
+    );
+  }
+
+  /**
+   * Builds the empty line of the journal.
+   *
+   * @param {string} filter - Active filter (`all` or one notification type).
+   * @returns {HTMLElement} The list item carrying the sentence.
+   */
+  buildNotificationHistoryNotice(filter) {
+    const notice = document.createElement('li');
+    notice.className = 'error-log__empty settings__help';
+    notice.textContent = i18n.t(
+      filter === 'all' ? 'settings.journal.empty' : 'settings.journal.emptyFilter'
+    );
+    return notice;
+  }
+
+  /**
+   * Builds one notification entry: its type, its values and the moment it was recorded.
+   *
+   * @param {object} entry - Entry read from `notificationHistory.getEntries()`.
+   * @returns {HTMLElement} The list item.
+   */
+  buildNotificationHistoryItem(entry) {
+    const item = document.createElement('li');
+    item.className = 'error-log__item notification-log__item';
+    item.dataset.type = entry.type;
+
+    const head = document.createElement('p');
+    head.className = 'error-log__head';
+    const type = document.createElement('span');
+    type.className = 'error-log__badge notification-log__badge';
+    type.textContent = i18n.t(
+      NOTIFICATION_TYPE_LABEL_KEYS[entry.type] ?? 'settings.journal.unknownType'
+    );
+    head.appendChild(type);
+    if (typeof entry.badge === 'string' && entry.badge !== '') {
+      const value = document.createElement('span');
+      value.className = 'notification-log__value';
+      value.textContent = entry.badge;
+      head.appendChild(value);
+    }
+
+    const title = document.createElement('p');
+    title.className = 'notification-log__title';
+    title.textContent = entry.title || i18n.t('settings.journal.untitled');
+
+    const metaParts = [];
+    if (typeof entry.progress === 'number') {
+      metaParts.push(
+        i18n.t('settings.journal.progress', { percent: Math.round(entry.progress * 100) })
+      );
+    }
+    const date = SettingsView.formatErrorDate(entry.at);
+    if (date) metaParts.push(date);
+    const meta = document.createElement('p');
+    meta.className = 'error-log__meta';
+    meta.textContent = metaParts.join(' · ');
+
+    item.append(head, title);
+    if (typeof entry.message === 'string' && entry.message !== '') {
+      const message = document.createElement('p');
+      message.className = 'error-log__message';
+      message.textContent = entry.message;
+      item.appendChild(message);
+    }
+    if (meta.textContent !== '') item.appendChild(meta);
     return item;
   }
 
@@ -4526,6 +4748,9 @@ export class SettingsView extends View {
     this.listen(this.authCodeCopyButton, 'click', () => void this.handleCopyAuthCode());
     this.listen(this.authCodeSaveButton, 'click', () => void this.handleSaveAuthCode());
     this.listen(this.errorLogCopyButton, 'click', () => void this.handleCopyErrorLog());
+    this.listen(this.notificationHistoryFilterElement, 'change', () =>
+      this.handleNotificationHistoryFilterChange()
+    );
     this.listen(this.stateReportButton, 'click', () => void this.handleSendStateReport());
     this.listen(this.exportButton, 'click', () => this.handleExport());
     this.listen(this.importButton, 'click', () => this.handleImportClick());
@@ -4611,6 +4836,7 @@ export class SettingsView extends View {
       });
     this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.renderClock(payload));
     this.unsubscribers.push(errorLog.subscribe(() => this.renderErrorLog()));
+    this.unsubscribers.push(notificationHistory.subscribe(() => this.renderNotificationHistory()));
     this.log('Event subscriptions registered.');
   }
 
@@ -5700,6 +5926,8 @@ export class SettingsView extends View {
     // string too, so it has to be rewritten here.
     this.renderFoilValue();
     this.renderNotificationDurationValue();
+    this.renderNotificationHistoryFilter();
+    this.renderNotificationHistory();
     this.renderClock();
     this.renderPremiumPerks();
     // An open dialog is part of the page: its pitch and its list follow the language too.

@@ -53,6 +53,20 @@
   display: none;
 }
 
+/* Folded patch updates under the notes of the announced version. */
+.changelog-popup__patches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: min(30vh, 14rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.changelog-popup__patches[hidden] {
+  display: none;
+}
+
 /* The slide: the list is newest first, so ◄ walks back through the releases and ► walks forward.
    The row is hidden when the file holds a single version (see `syncNavigation()`). */
 .changelog-popup__nav {

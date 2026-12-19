@@ -61,6 +61,7 @@
  */
 
 import storageRepository, { STORES } from '../models/StorageRepository.js';
+import boosterManager from './BoosterManager.js';
 import configLoader from '../utils/ConfigLoader.js';
 import accountManager, { USER_STATE_KEYS } from './AccountManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
@@ -471,11 +472,13 @@ function normalizeTradeState(raw) {
       if (!card || typeof card.key !== 'string' || card.key === '') return;
       const sparks = Number(escrow.sparks);
       const eyes = Number(escrow.enderEyes);
+      const pearls = Number(escrow.pearls);
       escrows[tradeId] = {
         role: escrow.role === 'responder' ? 'responder' : 'initiator',
         card,
         sparks: Number.isFinite(sparks) && sparks > 0 ? Math.trunc(sparks) : 0,
         enderEyes: Number.isFinite(eyes) && eyes > 0 ? Math.trunc(eyes) : 0,
+        pearls: Number.isInteger(pearls) && pearls > 0 ? pearls : 0,
         createdAt: Number.isFinite(Number(escrow.createdAt)) ? Number(escrow.createdAt) : 0,
       };
     });
@@ -1367,7 +1370,9 @@ export class TradeManager {
         'This rarity is not tradable at this friendship level.'
       );
     }
-    if ((await this.getState()).enderEyes < cost.enderEyes) {
+    const currentState = await this.getState();
+    const availableEyes = currentState.enderEyes + (await this.getOwnedPearls());
+    if (availableEyes < cost.enderEyes) {
       throw new TradeError(TRADE_ERROR_CODES.NOT_ENOUGH_ENDER_EYES, 'Not enough Ender Eyes.');
     }
     if ((await sparksManager.getBalance()) < cost.sparks) {
@@ -1465,7 +1470,12 @@ export class TradeManager {
     // A replaced proposal gives its Eyes back, so they count towards the new one.
     const state = await this.getState();
     const previous = state.escrows[tradeId];
-    if (state.enderEyes + (Number(previous?.enderEyes) || 0) < cost.enderEyes) {
+    const pearlEyes = await this.getOwnedPearls();
+    const previousPearls = Number.isInteger(previous?.pearls) ? previous.pearls : 0;
+    if (
+      state.enderEyes + (Number(previous?.enderEyes) || 0) + pearlEyes + previousPearls <
+      cost.enderEyes
+    ) {
       throw new TradeError(TRADE_ERROR_CODES.NOT_ENOUGH_ENDER_EYES, 'Not enough Ender Eyes.');
     }
     if ((await sparksManager.getBalance()) + (Number(previous?.sparks) || 0) < cost.sparks) {
@@ -1700,16 +1710,33 @@ export class TradeManager {
   }
 
   /**
+   * Reads the Ender Pearls owned by the player (they complete a missing Ender Eye at trade time).
+   *
+   * @returns {Promise<number>} The pearl count.
+   */
+  async getOwnedPearls() {
+    const raw = await storageRepository.getUserState(USER_STATE_KEYS.ITEMS);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 0;
+    return Number.isInteger(raw.pearl) && raw.pearl > 0 ? raw.pearl : 0;
+  }
+
+  /**
    * Removes one copy of a card and the Sparks from the local save, and records the escrow.
+   *
+   * When the Ender Eye stock does not cover the price, the missing Eyes are bought with Ender
+   * Pearls from the inventory in the same transaction: the trade never launches with an Eye debt.
+   * The escrow remembers how many Eyes came from the stock (`enderEyes`) and how many came from
+   * Pearls (`pearls`), so each part is refunded to the stock it was taken from.
    *
    * @param {object} entry - Collection entry offered.
    * @param {{role: 'initiator'|'responder', tradeId: string, sparks: number, enderEyes: number}} escrow
    *   - Escrow data.
    * @returns {Promise<number>} The remaining stock of Ender Eyes.
-   * @throws {TradeError} When the card is no longer a duplicate, or the Eyes are missing.
+   * @throws {TradeError} When the card is no longer a duplicate, or the Eyes and Pearls are missing.
    * @throws {SparksError} When the balance does not cover the cost.
    */
   async lockCard(entry, { role, tradeId, sparks, enderEyes }) {
+    let pearlsAfter = null;
     const remainingEyes = await storageRepository.transaction(
       [STORES.COLLECTION, STORES.USER_STATE],
       'readwrite',
@@ -1733,13 +1760,27 @@ export class TradeManager {
 
         const state = normalizeTradeState(await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADES));
         const eyes = Math.max(0, Math.trunc(Number(enderEyes) || 0));
-        if (state.enderEyes < eyes) {
-          throw new TradeError(
-            TRADE_ERROR_CODES.NOT_ENOUGH_ENDER_EYES,
-            'Not enough Ender Eyes for this trade.'
+        const eyesFromStock = Math.min(state.enderEyes, eyes);
+        const missingEyes = Math.max(0, eyes - state.enderEyes);
+        if (missingEyes > 0) {
+          const rawItems = await context.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS);
+          const items =
+            rawItems && typeof rawItems === 'object' && !Array.isArray(rawItems) ? { ...rawItems } : {};
+          const ownedPearls = Number.isInteger(items.pearl) && items.pearl > 0 ? items.pearl : 0;
+          if (ownedPearls < missingEyes) {
+            throw new TradeError(
+              TRADE_ERROR_CODES.NOT_ENOUGH_ENDER_EYES,
+              'Not enough Ender Eyes or Ender Pearls for this trade.'
+            );
+          }
+          pearlsAfter = ownedPearls - missingEyes;
+          await context.put(
+            STORES.USER_STATE,
+            { ...items, pearl: pearlsAfter },
+            USER_STATE_KEYS.ITEMS
           );
         }
-        const remainingEyes = state.enderEyes - eyes;
+        const remainingEyes = state.enderEyes - eyesFromStock;
         await context.put(
           STORES.USER_STATE,
           {
@@ -1751,7 +1792,10 @@ export class TradeManager {
                 role,
                 card: buildTradeCard(entry),
                 sparks,
-                enderEyes: eyes,
+                // Only the Eyes really taken from the stock are refunded as Eyes; the ones covered
+                // by Ender Pearls go back to the pearl inventory, never into the capped Eye stock.
+                enderEyes: eyesFromStock,
+                pearls: missingEyes,
                 createdAt: Date.now(),
               },
             },
@@ -1767,9 +1811,12 @@ export class TradeManager {
       }
     );
 
-    // The Sparks were debited inside the transaction, where `applyDelta` cannot publish (the
-    // caller owns the commit): the wallet of the header and of the inventory is republished here.
+    // The Sparks and Pearls were debited inside the transaction, where they cannot publish: the
+    // wallet of the header and of the inventory is republished here.
     if (sparks > 0) await sparksManager.publishBalance();
+    if (pearlsAfter !== null) {
+      eventBus.emit(EVENTS.PEARLS_UPDATED, { count: pearlsAfter });
+    }
     return remainingEyes;
   }
 
@@ -1801,10 +1848,11 @@ export class TradeManager {
   }
 
   /**
-   * Gives one copy of a card and its Sparks back, and forgets the escrow.
+   * Gives one copy of a card, its Sparks, its Ender Eyes and its Ender Pearls back, and forgets
+   * the escrow.
    *
-   * The three writes (card, Sparks, escrow) share ONE transaction: a crash between them would
-   * otherwise let the next refresh refund a trade that was already refunded.
+   * The writes (card, Sparks, Pearls, Eyes, escrow) share ONE transaction: a crash between them
+   * would otherwise let the next refresh refund a trade that was already refunded.
    *
    * @param {object} escrow - Stored escrow entry.
    * @param {string} tradeId - Trade whose escrow must be dropped.
@@ -1815,6 +1863,7 @@ export class TradeManager {
     const card = escrow?.card;
     if (!card || typeof card.key !== 'string' || card.key === '') return undefined;
     const timestamp = new Date().toISOString();
+    let pearlsRefunded = null;
     const remainingEyes = await storageRepository.transaction(
       [STORES.COLLECTION, STORES.USER_STATE],
       'readwrite',
@@ -1832,6 +1881,19 @@ export class TradeManager {
         });
         if (escrow.sparks > 0) {
           await sparksManager.addSparks(escrow.sparks, context, SPARKS_SOURCES.TRADE);
+        }
+        const pearls = Number.isInteger(escrow.pearls) && escrow.pearls > 0 ? escrow.pearls : 0;
+        if (pearls > 0) {
+          const rawItems = await context.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS);
+          const items =
+            rawItems && typeof rawItems === 'object' && !Array.isArray(rawItems) ? { ...rawItems } : {};
+          const ownedPearls = Number.isInteger(items.pearl) && items.pearl > 0 ? items.pearl : 0;
+          pearlsRefunded = ownedPearls + pearls;
+          await context.put(
+            STORES.USER_STATE,
+            { ...items, pearl: pearlsRefunded },
+            USER_STATE_KEYS.ITEMS
+          );
         }
         const state = normalizeTradeState(
           await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADES)
@@ -1855,6 +1917,9 @@ export class TradeManager {
     // Returning an escrow credits its Sparks inside the transaction: publish them, like the debit
     // of `lockCard`, or the header would still show the balance of the proposal.
     if (Number(escrow.sparks) > 0) await sparksManager.publishBalance();
+    if (pearlsRefunded !== null) {
+      eventBus.emit(EVENTS.PEARLS_UPDATED, { count: pearlsRefunded });
+    }
     return remainingEyes;
   }
 
@@ -1879,12 +1944,14 @@ export class TradeManager {
       );
     }
     const timestamp = new Date().toISOString();
+    let isNew = false;
     await storageRepository.transaction(
       [STORES.COLLECTION, STORES.USER_STATE],
       'readwrite',
       async (context) => {
         const row = await context.get(STORES.COLLECTION, card.key);
         const quantity = Number.isInteger(row?.quantity) && row.quantity > 0 ? row.quantity : 0;
+        isNew = quantity === 0;
         await context.put(STORES.COLLECTION, {
           key: card.key,
           cardId: row?.cardId ?? card.card_id ?? card.key,
@@ -1908,6 +1975,27 @@ export class TradeManager {
         }
       }
     );
+    // Announce the received card like every other gain: the trophies, the experience, the
+    // notifications and the open collection view follow the event without a page refresh.
+    let catalogCard = null;
+    try {
+      catalogCard = await boosterManager.getCardByKey(card.key);
+    } catch (error) {
+      console.warn('[TradeManager] The received card could not be resolved from the catalogue.', error);
+    }
+    const announced = catalogCard ?? {
+      uniqueKey: card.key,
+      id: card.card_id ?? card.key,
+      style: card.style ?? 'classic',
+      set: card.set ?? '',
+      rarity: card.rarity ?? null,
+      getName: () => card.name ?? card.key,
+    };
+    eventBus.emit(EVENTS.CARDS_OBTAINED, {
+      cards: [announced],
+      newKeys: isNew ? [card.key] : [],
+      source: 'trade',
+    });
   }
 }
 

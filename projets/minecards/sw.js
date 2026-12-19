@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v327';
+const VERSION = 'v328';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -167,6 +167,7 @@ const PRECACHE_URLS = [
   './js/app.js',
   './js/yearly-recap.js',
   './js/yearly-recap-image.js',
+  './js/yearly-recap-minecards.js',
   './js/yearly-recap-intro.js',
   './js/binder-share.js',
   './js/booster-share.js',
@@ -188,6 +189,7 @@ const PRECACHE_URLS = [
   './js/utils/ErrorReport.js',
   './js/utils/ErrorReporter.js',
   './js/utils/ErrorLog.js',
+  './js/utils/NotificationHistory.js',
   './js/utils/LocalResourceWatch.js',
   './js/utils/ConsoleGate.js',
   './js/utils/ImagePreloader.js',

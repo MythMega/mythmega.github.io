@@ -19,6 +19,7 @@ import { ILLAGER_QUEST_TYPES as QUEST_TYPE_BY_KEY } from '../../../js/business/I
 const CONFIG_FILE = 'settings/config.json';
 const CARDSETS_FILE = 'settings/cardsets.json';
 const CODES_FILE = 'settings/codes.json';
+const YEARLY_RECAP_CODES_FILE = 'data/codes/yearly_recap.json';
 const MINING_FILE = 'settings/mining.json';
 const DAILY_REWARDS_FILE = 'settings/daily_connect_rewards.json';
 const DAILY_QUESTS_FILE = 'settings/dailyquest.json';
@@ -325,6 +326,30 @@ function parseDailyDay(value) {
   const french = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value.trim());
   const day = french ? `${french[3]}-${french[2]}-${french[1]}` : value.trim();
   return isDay(day) ? day : null;
+}
+
+/**
+ * Parses a changelog day, accepting the `DD-MM-YYYY` form of the file and `YYYY-MM-DD`.
+ *
+ * Mirrors `ConfigLoader.normalizeChangelogDay()` so a day the loader would drop is reported by the
+ * linter instead of silently disappearing from the page.
+ *
+ * @param {unknown} value - Raw `Date` of a version or patch.
+ * @returns {string|null} The day in `YYYY-MM-DD`, or null when it is missing or not a real day.
+ */
+function parseChangelogDay(value) {
+  if (!isFilled(value)) return null;
+  const text = value.trim();
+  const yearFirst = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+  const dayFirst = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text);
+  let year;
+  let month;
+  let day;
+  if (yearFirst) [, year, month, day] = yearFirst;
+  else if (dayFirst) [, day, month, year] = dayFirst;
+  else return null;
+  const iso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  return isDay(iso) ? iso : null;
 }
 
 /** True for a day that exists, not just for one written `YYYY-MM-DD`. */
@@ -732,6 +757,85 @@ export default [
         }
         if (isDay(start) && isDay(end) && start > end) {
           fail(`code "${code}" is available from ${start} to ${end}: the window is empty`);
+        }
+      });
+    },
+  },
+  {
+    id: 'data/yearly-recap-codes',
+    summary: 'A yearly recap gift code exists and is valid for the whole December of its year.',
+    severity: 'error',
+    files: (relativePath) => relativePath === YEARLY_RECAP_CODES_FILE,
+    /** The run is already restricted to one file, so it reads it and `settings/codes.json` directly. */
+    run(context) {
+      const entries = readOrNull(context, YEARLY_RECAP_CODES_FILE);
+      if (!Array.isArray(entries)) return;
+      const codes = readOrNull(context, CODES_FILE);
+      if (!Array.isArray(codes)) return;
+
+      const byCode = new Map();
+      codes.forEach((entry) => {
+        if (!isRecord(entry) || !isFilled(entry.Code)) return;
+        byCode.set(entry.Code.trim().toUpperCase(), entry);
+      });
+
+      const pages = new Set(['perso', 'global', 'minecards']);
+      const text = context.readText(YEARLY_RECAP_CODES_FILE);
+      entries.forEach((entry, position) => {
+        if (!isRecord(entry)) {
+          context.report({
+            file: YEARLY_RECAP_CODES_FILE,
+            line: 1,
+            column: 1,
+            message: `yearly recap code entry #${position + 1} is not an object`,
+          });
+          return;
+        }
+        const code = entry.Code;
+        const line = lineAt(text, `"Code": ${JSON.stringify(code)}`);
+        const fail = (message) =>
+          context.report({ file: YEARLY_RECAP_CODES_FILE, line, column: 1, message });
+
+        const year = entry.Year;
+        if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+          fail(`code entry #${position + 1} has Year ${JSON.stringify(year)}, expected a four-digit year`);
+          return;
+        }
+        if (!isFilled(entry.Page)) {
+          fail(`code "${code}" has no Page`);
+        } else if (!pages.has(entry.Page.trim().toLowerCase())) {
+          fail(
+            `code "${code}" targets page ${JSON.stringify(entry.Page)}, expected Perso, Global or Minecards`
+          );
+        }
+        if (!isFilled(code)) {
+          fail(`code entry #${position + 1} has no Code`);
+          return;
+        }
+
+        const descriptor = byCode.get(code.trim().toUpperCase());
+        if (!descriptor) {
+          fail(`code "${code}" is not declared in ${CODES_FILE}`);
+          return;
+        }
+        const availability = isRecord(descriptor.Availabilities) ? descriptor.Availabilities : null;
+        const first = `${year}-12-01`;
+        const last = `${year}-12-31`;
+        if (!availability) {
+          fail(`code "${code}" has no availability window in ${CODES_FILE}; it must cover ${first} to ${last}`);
+          return;
+        }
+        const start = availability.StartDate;
+        const end = availability.EndDate;
+        if (!isDay(start)) {
+          fail(`code "${code}" needs a real StartDate on or before ${first}`);
+        } else if (start > first) {
+          fail(`code "${code}" starts on ${start}, after ${first}`);
+        }
+        if (!isDay(end)) {
+          fail(`code "${code}" needs a real EndDate after ${last} (the end day is exclusive)`);
+        } else if (end <= last) {
+          fail(`code "${code}" ends on ${end}, before or on ${last} (the end day is exclusive)`);
         }
       });
     },
@@ -1875,6 +1979,57 @@ export default [
           languages
             .filter((code) => !written.includes(code))
             .forEach((code) => fail(`${where}: the note is not translated in "${code}"`, 'warning'));
+        });
+
+        if (version.PatchUpdates !== undefined && !Array.isArray(version.PatchUpdates)) {
+          fail(`version "${label}" has PatchUpdates that are not an array`);
+          return;
+        }
+        const seenPatchIndexes = new Map();
+        (Array.isArray(version.PatchUpdates) ? version.PatchUpdates : []).forEach((patch, index) => {
+          const where = `version "${label}" patch #${index + 1}`;
+          if (!isRecord(patch)) {
+            fail(`${where}: the patch is not an object`);
+            return;
+          }
+          if (!Number.isInteger(patch.Index) || patch.Index < 1) {
+            fail(`${where}: Index must be a positive integer`);
+          } else if (seenPatchIndexes.has(patch.Index)) {
+            fail(
+              `${where}: Index ${patch.Index} is already used by patch #${seenPatchIndexes.get(patch.Index)}`
+            );
+          } else {
+            seenPatchIndexes.set(patch.Index, index + 1);
+          }
+          if (patch.Date !== undefined && parseChangelogDay(patch.Date) === null) {
+            fail(`${where}: Date ${JSON.stringify(patch.Date)} is not a valid day`);
+          }
+          if (!Array.isArray(patch.ListChanges)) {
+            fail(`${where}: ListChanges must be an array`);
+            return;
+          }
+          patch.ListChanges.forEach((change, changeIndex) => {
+            const whereChange = `${where} change #${changeIndex + 1}`;
+            if (!isRecord(change)) {
+              fail(`${whereChange}: the change is not an object`);
+              return;
+            }
+            if (change.IsImportant !== undefined && typeof change.IsImportant !== 'boolean') {
+              fail(`${whereChange}: IsImportant must be a boolean`);
+            }
+            const written = Object.entries(change)
+              .filter(([key, value]) => key !== 'IsImportant' && isFilled(value))
+              .map(([key]) => key.trim().toLowerCase());
+            if (written.length === 0) {
+              fail(`${whereChange}: the change has no readable text`);
+              return;
+            }
+            languages
+              .filter((code) => !written.includes(code))
+              .forEach((code) =>
+                fail(`${whereChange}: the change is not translated in "${code}"`, 'warning')
+              );
+          });
         });
       });
     },

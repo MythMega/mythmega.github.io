@@ -317,8 +317,8 @@
      (`overflow: hidden`). 42 % is the eye-level the Full Art card centres on. */
   --card-icon-box: calc(32% * var(--card-icon-scale, 1));
   --card-icon-anchor-y: var(--card-icon-position-y, 42%);
-  /* The picture, not the outline: `--card-icon-shape-scale` grows the sprite inside a silhouette
-     that keeps its own size (`mask-size` below reads `--card-icon-box` alone). */
+  /* The picture and its silhouette share the same zoom (`mask-size` below reads the same expression),
+     so a percentage anchor keeps the picture centred on the shape. */
   background-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
 }
 
@@ -328,8 +328,10 @@
    changes, at every size and in both layouts. The prefixed properties keep the cut on WebKit. */
 .profile-card-root .card-preview:not([data-icon-shape="normal"]) .card-underlay {
   /* A silhouette that is not the square leaves its corners empty, so the picture inside it looks
-     smaller than the square one: it is zoomed by 10 %. The outline itself does not move and does
-     not grow: only `background-size` reads this factor, never `mask-size`. */
+     smaller than the square one: it is zoomed by 10 %. The MASK takes the same zoom as the
+     picture: a percentage anchor (`left` 12 %, `right` 88 %) moves two boxes of different sizes
+     by different amounts, which shifted the picture off the centre of the shape. With the same
+     box size and the same anchor, the picture stays centred on the silhouette everywhere. */
   --card-icon-shape-scale: 1.1;
   -webkit-mask-image: var(--card-icon-mask-image);
   mask-image: var(--card-icon-mask-image);
@@ -337,8 +339,8 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: var(--card-icon-position-x, 50%) var(--card-icon-anchor-y);
   mask-position: var(--card-icon-position-x, 50%) var(--card-icon-anchor-y);
-  -webkit-mask-size: auto var(--card-icon-box);
-  mask-size: auto var(--card-icon-box);
+  -webkit-mask-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
+  mask-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
 }
 
 /* The silhouettes travel as data-URL images, all drawn on a 100 x 100 canvas: one sizing rule cuts
@@ -617,8 +619,7 @@
    instead of hiding it (the card maker would draw a full-band sprite here). */
 .profile-card-root .card-preview.card-layout-classic .card-underlay {
   /* No ceiling here either: at 1.52x the avatar is wider than the card and is cropped by it,
-     which is what the biggest sizes are for. The picture carries the zoom of the silhouette, the
-     outline keeps `--card-icon-box`. */
+     which is what the biggest sizes are for. The picture and the silhouette carry the same zoom. */
   background-size: auto calc(var(--card-icon-box) * var(--card-icon-shape-scale, 1));
 }
 

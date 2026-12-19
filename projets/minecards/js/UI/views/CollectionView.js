@@ -71,9 +71,12 @@ import binderManager, {
 import Toast from '../components/Toast.js';
 import confirmPopup from '../components/ConfirmPopup.js';
 import {
+  BUY_MODE,
+  BUY_SKIP,
   SALE_MODE,
   SALE_SKIP,
   mergeSelection,
+  planBatchPurchase,
   planBatchSale,
   planWishlist,
 } from '../../utils/CollectionSelection.js';
@@ -224,6 +227,7 @@ export class CollectionView extends View {
     this.sellConfirm = this.root.querySelector('[data-collection-sell-confirm]');
     this.sellClose = this.root.querySelector('[data-collection-sell-close]');
     this.sellCancel = this.root.querySelector('[data-collection-sell-cancel]');
+    this.sellTitle = this.root.querySelector('#collection-sell-title');
 
     this.assertMarkup();
 
@@ -242,6 +246,8 @@ export class CollectionView extends View {
     this.sets = {};
     /** @type {boolean} True while the view is loading its data. */
     this.isLoading = false;
+    /** @type {boolean} True when a reload was requested while one was already running. */
+    this.reloadQueued = false;
     /**
      * @type {boolean} True when the grid may defer the illustration of the tiles that are out of
      * view. Resolved on every reload from the account setting, then from the shipped default of
@@ -321,8 +327,12 @@ export class CollectionView extends View {
      *   Plan shown by the recap dialog, and run by its confirm button.
      */
     this.sellPlan = null;
-    /** @type {Record<string, number>|null} Price per rarity, cached while the view lives. */
+    /** @type {'sell'|'buy'} Which action the open recap dialog runs. */
+    this.recapMode = 'sell';
+    /** @type {Record<string, number>|null} Sell price per rarity, cached while the view lives. */
     this.sellPrices = null;
+    /** @type {Record<string, number>|null} Buy price per rarity, cached with the sell price. */
+    this.buyPrices = null;
   }
 
   /**
@@ -901,7 +911,7 @@ export class CollectionView extends View {
     this.listen(this.sellModal, 'click', (event) => {
       if (event?.target === this.sellModal) this.closeSellRecap();
     });
-    this.listen(this.sellConfirm, 'click', () => void this.confirmSell());
+    this.listen(this.sellConfirm, 'click', () => void this.confirmRecap());
     this.listen(this.gridElement, 'click', (event) => {
       // `Element`, not `HTMLElement`: a click on the heart lands on its inline `<svg>`, which is an
       // `SVGElement` and would be discarded by an HTML-only guard.
@@ -1165,6 +1175,7 @@ export class CollectionView extends View {
     this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
     this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
     this.subscribe(EVENTS.BOOSTER_OPENED, () => this.handleBoosterOpened());
+    this.subscribe(EVENTS.CARDS_OBTAINED, () => this.handleCardsObtained());
     this.subscribe(EVENTS.FAVORITES_UPDATED, (payload) => this.handleFavoritesUpdated(payload));
     this.log('Event subscriptions registered.');
   }
@@ -1175,7 +1186,10 @@ export class CollectionView extends View {
    * @returns {Promise<void>} Resolves once the grid is rendered (or the error shown).
    */
   async reload() {
-    if (this.isLoading) return;
+    if (this.isLoading) {
+      this.reloadQueued = true;
+      return;
+    }
     this.isLoading = true;
     this.setFeedback(null);
     this.log('Loading the collection…');
@@ -1201,6 +1215,10 @@ export class CollectionView extends View {
       this.setFeedback('collection.error.load', 'error');
     } finally {
       this.isLoading = false;
+      if (this.reloadQueued) {
+        this.reloadQueued = false;
+        await this.reload();
+      }
     }
   }
 
@@ -1969,14 +1987,15 @@ export class CollectionView extends View {
    * @returns {Promise<Record<string, number>>} Price per rarity.
    */
   async loadSellPrices() {
-    if (this.sellPrices) return this.sellPrices;
+    if (this.sellPrices && this.buyPrices) return this.sellPrices;
     try {
       const prices = await sparksManager.getPrices();
       this.sellPrices = prices.sellPrice ?? {};
+      this.buyPrices = prices.buyPrice ?? {};
       return this.sellPrices;
     } catch (error) {
-      console.warn('[CollectionView] The sell prices could not be read.', error);
-      return {};
+      console.warn('[CollectionView] The prices could not be read.', error);
+      return this.sellPrices ?? {};
     }
   }
 
@@ -2045,6 +2064,19 @@ export class CollectionView extends View {
       sellPrice,
       promoPrice: PROMO_SELL_PRICE,
     });
+    const buyPrice = this.buyPrices ?? {};
+    const planBuyOne = planBatchPurchase({
+      entries: this.entries,
+      keys,
+      mode: BUY_MODE.ONE,
+      buyPrice,
+    });
+    const planBuyMissing = planBatchPurchase({
+      entries: this.entries,
+      keys,
+      mode: BUY_MODE.MISSING,
+      buyPrice,
+    });
     const wishlistPlan = planWishlist({
       keys,
       wishlist: [...this.wishlist],
@@ -2069,6 +2101,18 @@ export class CollectionView extends View {
         labelKey: 'collection.select.sellDuplicates',
         disabled: planDuplicates.copies === 0,
         titleKey: planDuplicates.copies === 0 ? 'collection.select.nothingToSell' : null,
+      },
+      {
+        id: 'buyOne',
+        labelKey: 'collection.select.buyOne',
+        disabled: planBuyOne.bought.length === 0,
+        titleKey: planBuyOne.bought.length === 0 ? 'collection.select.nothingToBuy' : null,
+      },
+      {
+        id: 'buyMissing',
+        labelKey: 'collection.select.buyMissing',
+        disabled: planBuyMissing.bought.length === 0,
+        titleKey: planBuyMissing.bought.length === 0 ? 'collection.select.nothingToBuy' : null,
       },
       {
         id: 'binder',
@@ -2118,6 +2162,12 @@ export class CollectionView extends View {
         return;
       case 'sellDuplicates':
         await this.openSellRecap(SALE_MODE.DUPLICATES);
+        return;
+      case 'buyOne':
+        await this.openPurchaseRecap(BUY_MODE.ONE);
+        return;
+      case 'buyMissing':
+        await this.openPurchaseRecap(BUY_MODE.MISSING);
         return;
       case 'binder':
         this.createBinderFromSelection();
@@ -2204,6 +2254,9 @@ export class CollectionView extends View {
       return;
     }
     this.sellPlan = plan;
+    this.recapMode = 'sell';
+    if (this.sellTitle) this.sellTitle.textContent = i18n.t('collection.select.sellTitle');
+    if (this.sellConfirm) this.sellConfirm.disabled = false;
     this.renderSellRecap(plan);
     this.closeActions();
     if (this.sellModal) {
@@ -2211,6 +2264,207 @@ export class CollectionView extends View {
       this.sellConfirm?.focus();
     }
     this.log(`Sale recap: ${plan.copies} copy(ies) for ${plan.sparks} Sparks.`);
+  }
+
+  /**
+   * Opens the recap of a batch purchase.
+   *
+   * The confirm button is disabled (and the reason printed in the dialog) when the Sparks balance
+   * does not cover the total, so the purchase can never start past the balance.
+   *
+   * @param {string} mode - One of `BUY_MODE`.
+   * @returns {Promise<void>} Resolves once the recap is displayed.
+   */
+  async openPurchaseRecap(mode) {
+    if (this.tradeBusy) return;
+    await this.loadSellPrices();
+    const plan = planBatchPurchase({
+      entries: this.entries,
+      keys: this.selectionKeys(),
+      mode,
+      buyPrice: this.buyPrices ?? {},
+    });
+    if (plan.bought.length === 0) {
+      Toast.error('collection.select.nothingToBuy');
+      return;
+    }
+    const rawBalance = await sparksManager.getBalance().catch(() => 0);
+    const balance = Number.isFinite(rawBalance) ? rawBalance : 0;
+    this.sellPlan = plan;
+    this.recapMode = 'buy';
+    if (this.sellTitle) this.sellTitle.textContent = i18n.t('collection.select.buyTitle');
+    this.renderPurchaseRecap(plan, balance);
+    this.closeActions();
+    if (this.sellModal) {
+      this.sellModal.hidden = false;
+      if (this.sellConfirm && !this.sellConfirm.disabled) this.sellConfirm.focus();
+      else this.sellCancel?.focus();
+    }
+    this.log(`Purchase recap: ${plan.copies} card(s) for ${plan.sparks} Sparks.`);
+  }
+
+  /**
+   * Builds the body of a purchase recap: what is bought, what is skipped in grey, and the balance
+   * warning when the purchase is blocked.
+   *
+   * @param {object} plan - Plan from `planBatchPurchase()`.
+   * @param {number} balance - Sparks balance read when the dialog opened.
+   * @returns {void}
+   */
+  renderPurchaseRecap(plan, balance) {
+    if (!this.sellBody) return;
+    this.sellBody.textContent = '';
+    const enough = balance >= plan.sparks;
+
+    const heading = document.createElement('p');
+    heading.className = 'collection-sell__heading';
+    heading.textContent = i18n.t('collection.select.buyLede', { count: plan.copies });
+    this.sellBody.appendChild(heading);
+
+    const bought = document.createElement('ul');
+    bought.className = 'collection-sell__list';
+    plan.bought.forEach((line) => {
+      const row = document.createElement('li');
+      row.className = 'collection-sell__row';
+      const name = document.createElement('span');
+      name.className = 'collection-sell__name';
+      CollectionView.paintSellName(name, line.rarity);
+      name.textContent = i18n.t('collection.select.buyLine', {
+        name: this.resolveEntryName(line.key),
+        copies: line.copies,
+      });
+      const cost = document.createElement('span');
+      cost.className = 'collection-sell__cost';
+      cost.textContent = `-${line.sparks} Sparks`;
+      row.append(name, cost);
+      bought.appendChild(row);
+    });
+    this.sellBody.appendChild(bought);
+
+    if (!enough) {
+      const warning = document.createElement('p');
+      warning.className = 'collection-sell__error';
+      warning.setAttribute('role', 'alert');
+      warning.textContent = i18n.t('collection.select.buyInsufficient', {
+        balance,
+        sparks: plan.sparks,
+      });
+      this.sellBody.appendChild(warning);
+    }
+
+    if (plan.skipped.length > 0) {
+      const skipped = document.createElement('details');
+      skipped.className = 'collection-sell__skipped';
+      const skippedHeading = document.createElement('summary');
+      skippedHeading.className = 'collection-sell__heading collection-sell__skipped-toggle';
+      skippedHeading.textContent = i18n.t('collection.select.buySkippedToggle', {
+        count: plan.skipped.length,
+      });
+      const list = document.createElement('ul');
+      list.className = 'collection-sell__list';
+      plan.skipped.forEach((line) => {
+        const row = document.createElement('li');
+        row.className = 'collection-sell__row';
+        const name = document.createElement('span');
+        name.className = 'collection-sell__name';
+        CollectionView.paintSellName(name, line.rarity);
+        name.textContent = this.resolveEntryName(line.key);
+        const reason = document.createElement('span');
+        reason.className = 'collection-sell__reason';
+        reason.textContent = i18n.t(CollectionView.buySkipLabelKey(line.reason));
+        row.append(name, reason);
+        list.appendChild(row);
+      });
+      skipped.append(skippedHeading, list);
+      this.sellBody.appendChild(skipped);
+    }
+
+    if (this.sellConfirm) {
+      this.sellConfirm.textContent = i18n.t('collection.select.buyConfirm', {
+        count: plan.copies,
+        sparks: plan.sparks,
+      });
+      this.sellConfirm.disabled = !enough;
+    }
+  }
+
+  /**
+   * Translates the reason a card is left out of a batch purchase.
+   *
+   * @param {string} reason - One of `BUY_SKIP`.
+   * @returns {string} Translation key of the reason.
+   */
+  static buySkipLabelKey(reason) {
+    switch (reason) {
+      case BUY_SKIP.PROMO:
+        return 'collection.select.buySkipPromo';
+      case BUY_SKIP.OWNED:
+        return 'collection.select.buySkipOwned';
+      case BUY_SKIP.NO_PRICE:
+        return 'collection.select.buySkipNoPrice';
+      default:
+        return 'collection.select.buySkipMissing';
+    }
+  }
+
+  /**
+   * Runs the action of the open recap dialog (sale or purchase).
+   *
+   * @returns {Promise<void>} Resolves once the action finished.
+   */
+  async confirmRecap() {
+    if (this.recapMode === 'buy') await this.confirmBuy();
+    else await this.confirmSell();
+  }
+
+  /**
+   * Runs the purchase the recap showed, card by card, then reloads the grid.
+   *
+   * The balance is checked again right before the first purchase: a balance spent elsewhere in the
+   * meantime blocks the whole batch instead of half-running it.
+   *
+   * @returns {Promise<void>} Resolves once the purchase finished.
+   */
+  async confirmBuy() {
+    const plan = this.sellPlan;
+    if (!plan || this.tradeBusy) return;
+    const balance = await sparksManager.getBalance().catch(() => 0);
+    if (balance < plan.sparks) {
+      this.renderPurchaseRecap(plan, balance);
+      Toast.error('collection.select.nothingToBuy');
+      return;
+    }
+    this.tradeBusy = true;
+    let copies = 0;
+    let sparks = 0;
+    let failed = 0;
+    try {
+      const byKey = this.entriesByKey();
+      for (const line of plan.bought) {
+        const entry = byKey.get(line.key);
+        if (!entry?.card) {
+          failed += 1;
+          continue;
+        }
+        try {
+          await sparksManager.buyCard(entry.card);
+          copies += line.copies;
+          sparks += line.sparks;
+        } catch (error) {
+          failed += 1;
+          console.error(`[CollectionView] The purchase of "${line.key}" failed.`, error);
+        }
+      }
+      if (copies > 0) {
+        Toast.success('collection.select.boughtCount', { params: { count: copies, sparks } });
+      }
+      if (failed > 0) Toast.error('collection.select.buyFailed');
+      this.closeSellRecap();
+      await this.reload();
+      this.log(`Batch purchase: ${copies} card(s) for ${sparks} Sparks (${failed} failure(s)).`);
+    } finally {
+      this.tradeBusy = false;
+    }
   }
 
   /**
@@ -2332,7 +2586,9 @@ export class CollectionView extends View {
     if (!this.sellModal || this.sellModal.hidden) return;
     this.sellModal.hidden = true;
     this.sellPlan = null;
-    this.log('Sale recap closed.');
+    this.recapMode = 'sell';
+    if (this.sellConfirm) this.sellConfirm.disabled = false;
+    this.log('Recap closed.');
   }
 
   /**
@@ -3847,6 +4103,21 @@ export class CollectionView extends View {
     if (!this.isInitialized) return;
     this.log('Booster opened: reloading the collection.');
     await this.reload();
+  }
+
+  /**
+   * Reloads the grid when a card was obtained outside an opening (purchase, trade, reward).
+   *
+   * @returns {Promise<void>} Resolves once the reload finished (immediate when the view is not shown).
+   */
+  async handleCardsObtained() {
+    if (!this.isInitialized) return;
+    // A batch purchase emits one event per card and reloads once when it ends: reloading here too
+    // would race the final reload and could leave the grid showing the state before the last card.
+    if (this.isActive && !this.isLoading && !this.tradeBusy) {
+      this.log('Card obtained: reloading the collection.');
+      await this.reload();
+    }
   }
 
   /**

@@ -74,7 +74,9 @@ export const BUNDLE_TEXTURE = 'assets/img/bundle.png';
 /** Directory of the mining sounds (`<blockId>.mine.mp3` / `<blockId>.break.mp3`). */
 export const BLOCK_SOUND_DIRECTORY = 'assets/sound/blocks';
 
-/** Error codes raised by this manager. */
+/** Hard ceiling of blocks a player can hold or stack, bundles included. */
+export const MINING_MAX_BLOCKS = 50;
+
 export const MINING_ERRORS = Object.freeze({
   NO_BLOCK: 'NO_BLOCK',
   NO_BLOCK_CONFIGURED: 'NO_BLOCK_CONFIGURED',
@@ -1150,19 +1152,48 @@ export class MiningManager {
   }
 
   /**
-   * Uses one block bundle when the mine has no block left.
+   * Reads how many bundles can be used right now, without exceeding the 50-block ceiling.
    *
-   * The bundle is consumed and its blocks are added to `bundleBlocks` in one transaction. Those
-   * blocks are spent after the daily allowance and survive the daily reset: a bundle already paid
-   * for is never lost. Using one while a block is still available is refused.
+   * @returns {Promise<{count: number, maxUse: number, remaining: number, blocksPerBundle: number}>}
+   *   The owned bundles, the maximum usable now and the blocks left.
+   */
+  async getBundleAvailability() {
+    try {
+      const state = await this.getState();
+      const blocksPerBundle = this.settings.blocksPerBundle;
+      const room = Math.max(0, MINING_MAX_BLOCKS - state.remaining);
+      const maxUse = Math.min(
+        state.bundles,
+        blocksPerBundle > 0 ? Math.floor(room / blocksPerBundle) : 0
+      );
+      return { count: state.bundles, maxUse, remaining: state.remaining, blocksPerBundle };
+    } catch (error) {
+      console.warn('[MiningManager] The bundle availability could not be read.', error);
+      return { count: 0, maxUse: 0, remaining: 0, blocksPerBundle: this.settings?.blocksPerBundle ?? 0 };
+    }
+  }
+
+  /**
+   * Uses block bundles and stacks their blocks, up to the 50-block ceiling.
    *
+   * The bundles are consumed and their blocks are added to `bundleBlocks` in one transaction.
+   * Those blocks are spent after the daily allowance and survive the daily reset: a bundle already
+   * paid for is never lost.
+   *
+   * @param {number} [quantity=1] - Number of bundles to use (strictly positive integer).
    * @returns {Promise<{blocksAdded: number, bundles: number, state: object}>} The recharge result.
+   * @throws {TypeError} When the quantity is not a positive integer.
    * @throws {MiningError} With `BLOCKS_REMAINING` or `NO_BUNDLE`.
    * @throws {Error} When the write fails.
    */
-  async useBundle() {
+  async useBundle(quantity = 1) {
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new TypeError(`MiningManager.useBundle expects a positive integer (received: ${JSON.stringify(quantity)}).`);
+    }
+    const amount = quantity;
     await this.init();
     const { blocksPerBundle } = this.settings;
+    const blocksAdded = blocksPerBundle * amount;
 
     const result = await storageRepository.transaction(
       STORES.USER_STATE,
@@ -1173,20 +1204,20 @@ export class MiningManager {
         );
         const current = this.resolveCurrentState(stored);
         const dailyRemaining = Math.max(0, this.settings.blocksPerDay - current.minedToday);
-        if (dailyRemaining + current.bundleBlocks > 0) {
+        if (current.bundles < amount) {
+          throw new MiningError(MINING_ERRORS.NO_BUNDLE, 'The account owns no block bundle.');
+        }
+        if (dailyRemaining + current.bundleBlocks + blocksAdded > MINING_MAX_BLOCKS) {
           throw new MiningError(
             MINING_ERRORS.BLOCKS_REMAINING,
-            'A bundle can only be used once every available block was mined.'
+            `Using ${amount} bundle(s) would exceed the ${MINING_MAX_BLOCKS}-block ceiling.`
           );
-        }
-        if (current.bundles <= 0) {
-          throw new MiningError(MINING_ERRORS.NO_BUNDLE, 'The account owns no block bundle.');
         }
 
         const next = {
           ...current,
-          bundles: current.bundles - 1,
-          bundleBlocks: current.bundleBlocks + blocksPerBundle,
+          bundles: current.bundles - amount,
+          bundleBlocks: current.bundleBlocks + blocksAdded,
         };
         await context.put(STORES.USER_STATE, next, USER_STATE_KEYS.MINING);
         return { bundles: next.bundles, bundleBlocks: next.bundleBlocks };
@@ -1202,10 +1233,10 @@ export class MiningManager {
       totalMined: state.totalMined,
       bundles: state.bundles,
     });
-    eventBus.emit(EVENTS.BUNDLE_USED, { blocksAdded: blocksPerBundle });
-    this.log(`Bundle used: +${blocksPerBundle} block(s), ${result.bundles} bundle(s) left.`);
+    eventBus.emit(EVENTS.BUNDLE_USED, { blocksAdded, amount });
+    this.log(`${amount} bundle(s) used: +${blocksAdded} block(s), ${result.bundles} bundle(s) left.`);
 
-    return { blocksAdded: blocksPerBundle, bundles: result.bundles, state };
+    return { blocksAdded, bundles: result.bundles, state };
   }
 
   /**

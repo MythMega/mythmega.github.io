@@ -9,6 +9,13 @@
 
 import i18n from './utils/I18n.js';
 import { getRarityLabel } from './classes/Card.js';
+import {
+  rarityBars as setRarityBars,
+  layoutBars as setLayoutBars,
+  totalCardsOfSets,
+  favoriteMetaText,
+  devCards,
+} from './yearly-recap-minecards.js';
 
 /** Width of the exported picture, in pixels. */
 const WIDTH = 1200;
@@ -153,14 +160,15 @@ function loadImage(source) {
  * Draws the background of the picture.
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {number} [height=HEIGHT] - Picture height.
  * @returns {void}
  */
-function drawBackground(ctx) {
-  const background = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+function drawBackground(ctx, height = HEIGHT) {
+  const background = ctx.createLinearGradient(0, 0, 0, height);
   background.addColorStop(0, COLORS.backgroundTop);
   background.addColorStop(1, COLORS.backgroundBottom);
   ctx.fillStyle = background;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, WIDTH, height);
 
   [
     { x: 120, y: 100, radius: 430, color: 'rgba(255, 176, 59, 0.18)' },
@@ -171,7 +179,7 @@ function drawBackground(ctx) {
     glow.addColorStop(0, color);
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillRect(0, 0, WIDTH, height);
   });
 }
 
@@ -636,26 +644,27 @@ function blockBars(map, names) {
  * Draws the footer with the public link.
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {number} [height=HEIGHT] - Picture height.
  * @returns {void}
  */
-function drawFooter(ctx) {
+function drawFooter(ctx, height = HEIGHT) {
   const width = WIDTH - PADDING * 2;
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(PADDING, HEIGHT - 150);
-  ctx.lineTo(WIDTH - PADDING, HEIGHT - 150);
+  ctx.moveTo(PADDING, height - 150);
+  ctx.lineTo(WIDTH - PADDING, height - 150);
   ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COLORS.muted;
   ctx.font = `500 18px ${FONT}`;
-  ctx.fillText(i18n.t('recap.share.footer'), WIDTH / 2, HEIGHT - 102);
+  ctx.fillText(i18n.t('recap.share.footer'), WIDTH / 2, height - 102);
 
   ctx.fillStyle = COLORS.gold;
   ctx.font = `800 26px ${FONT}`;
-  ctx.fillText(i18n.t('recap.share.link'), WIDTH / 2, HEIGHT - 62, width);
+  ctx.fillText(i18n.t('recap.share.link'), WIDTH / 2, height - 62, width);
 }
 
 /**
@@ -663,9 +672,10 @@ function drawFooter(ctx) {
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {object} data - Personal export data.
+ * @param {{height: number, giftY: number|null}} layout - Picture layout.
  * @returns {Promise<void>} Resolves once the picture is drawn.
  */
-async function drawPersonal(ctx, data) {
+async function drawPersonal(ctx, data, layout) {
   const profile = data.profile ?? {};
   const name = profile.name || i18n.t('recap.profile.anonymous');
   const title = profile.title || i18n.t('recap.profile.noTitle');
@@ -711,7 +721,10 @@ async function drawPersonal(ctx, data) {
   ], 866);
 
   await drawFriends(ctx, Array.isArray(data.friends) ? data.friends : [], 1150);
-  drawFooter(ctx);
+  if (layout?.giftY !== null && layout?.giftY !== undefined) {
+    drawGiftCodes(ctx, data.giftCodes, layout.giftY);
+  }
+  drawFooter(ctx, layout?.height ?? HEIGHT);
 }
 
 /**
@@ -719,9 +732,10 @@ async function drawPersonal(ctx, data) {
  *
  * @param {CanvasRenderingContext2D} ctx - Canvas context.
  * @param {object} data - Global export data.
+ * @param {{height: number, giftY: number|null}} layout - Picture layout.
  * @returns {void}
  */
-function drawGlobal(ctx, data) {
+function drawGlobal(ctx, data, layout) {
   const users = data.recap?.users ?? {};
   const trades = data.recap?.trades ?? {};
   const likes = data.recap?.likes ?? {};
@@ -827,7 +841,510 @@ function drawGlobal(ctx, data) {
     drawBarGroup(ctx, { ...group, rowSpacing: 38 });
   });
 
-  drawFooter(ctx);
+  if (layout?.giftY !== null && layout?.giftY !== undefined) {
+    drawGiftCodes(ctx, data.giftCodes, layout.giftY);
+  }
+  drawFooter(ctx, layout?.height ?? HEIGHT);
+}
+
+
+/**
+ * Computes the fixed height of a personal or global picture and the position of its gift panel.
+ *
+ * @param {object} data - Export data.
+ * @returns {{height: number, giftY: number|null}} The picture layout.
+ */
+function layoutFixedRecap(data) {
+  const giftCodes = Array.isArray(data?.giftCodes) ? data.giftCodes : [];
+  if (giftCodes.length === 0) return { height: HEIGHT, giftY: null };
+  return { height: HEIGHT + 96, giftY: HEIGHT - 150 + 8 };
+}
+
+/**
+ * Returns the height of one set panel in the Minecards picture.
+ *
+ * @param {object} set - Set statistics.
+ * @returns {number} Panel height in pixels.
+ */
+function setPanelHeight(set) {
+  const translate = (key) => i18n.t(key);
+  const rows = Math.max(
+    1,
+    setRarityBars(set?.rarity, translate).length,
+    setLayoutBars(set?.layouts, translate).length
+  );
+  return 126 + rows * 30;
+}
+
+/**
+ * Returns the height of the timeline panel in the Minecards picture.
+ *
+ * @param {number} count - Number of major versions.
+ * @returns {number} Panel height in pixels.
+ */
+function timelinePanelHeight(count) {
+  return 40 + Math.max(1, count) * 46;
+}
+
+/**
+ * Computes the vertical layout of the Minecards picture and its total height.
+ *
+ * @param {object} data - Minecards export data.
+ * @returns {{height: number, kpiY: number, setsTitleY: number, setsY: number,
+ *   setHeights: Array<number>, favoritesTitleY: number, favoritesY: number,
+ *   devTitleY: number, devY: number, timelineTitleY: number, timelineY: number,
+ *   timelineHeight: number, giftY: number|null}} The layout.
+ */
+function layoutMinecards(data) {
+  const sets = Array.isArray(data.sets) ? data.sets : [];
+  const timeline = Array.isArray(data.dev?.timeline) ? data.dev.timeline : [];
+  const giftCodes = Array.isArray(data.giftCodes) ? data.giftCodes : [];
+  const setHeights = sets.map(setPanelHeight);
+  let y = 310;
+
+  const kpiY = y;
+  y += 112 + 26;
+  const setsTitleY = y;
+  y += 26;
+  const setsY = y;
+  if (sets.length === 0) {
+    y += 54 + 22;
+  } else {
+    y += setHeights.reduce((sum, height) => sum + height, 0) + 16 * (sets.length - 1) + 22;
+  }
+  const favoritesTitleY = y;
+  y += 26;
+  const favoritesY = y;
+  y += 380 + 28;
+  const devTitleY = y;
+  y += 26;
+  const devY = y;
+  y += 112 + 28;
+  const timelineTitleY = y;
+  y += 26;
+  const timelineY = y;
+  const timelineHeight = timelinePanelHeight(timeline.length);
+  y += timelineHeight + 20;
+  const giftY = giftCodes.length > 0 ? y : null;
+  if (giftY !== null) y += 76 + 20;
+
+  return {
+    height: Math.max(HEIGHT, y + 190),
+    kpiY,
+    setsTitleY,
+    setsY,
+    setHeights,
+    favoritesTitleY,
+    favoritesY,
+    devTitleY,
+    devY,
+    timelineTitleY,
+    timelineY,
+    timelineHeight,
+    giftY,
+  };
+}
+
+/**
+ * Draws a gold uppercase section label.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {string} text - Label text.
+ * @param {number} x - Left edge.
+ * @param {number} y - Baseline.
+ * @returns {void}
+ */
+function drawSectionLabel(ctx, text, x, y) {
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 16px ${FONT}`;
+  ctx.fillText(text.toUpperCase(), x, y);
+}
+
+/**
+ * Draws a compact bar column inside a set panel.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {{x: number, y: number, width: number, title: string,
+ *   entries: Array<{label: string, value: number}>}} group - Group content.
+ * @returns {void}
+ */
+function drawMiniBars(ctx, { x, y, width, title, entries }) {
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `700 13px ${FONT}`;
+  ctx.fillText(title.toUpperCase(), x, y);
+  if (entries.length === 0) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 16px ${FONT}`;
+    ctx.fillText(i18n.t('recap.minecards.sets.empty'), x, y + 34);
+    return;
+  }
+  const max = Math.max(...entries.map((entry) => entry.value), 1);
+  entries.forEach((entry, index) => {
+    const rowY = y + 28 + index * 30;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 16px ${FONT}`;
+    ctx.fillText(entry.label, x, rowY);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 16px ${FONT}`;
+    ctx.fillText(formatNumber(entry.value), x + width, rowY);
+
+    ctx.fillStyle = COLORS.track;
+    roundedRect(ctx, x, rowY + 7, width, 6, 3);
+    ctx.fill();
+    const fill = Math.max(2, (entry.value / max) * width);
+    const gradient = ctx.createLinearGradient(x, 0, x + width, 0);
+    gradient.addColorStop(0, COLORS.orange);
+    gradient.addColorStop(1, COLORS.pink);
+    ctx.fillStyle = gradient;
+    roundedRect(ctx, x, rowY + 7, fill, 6, 3);
+    ctx.fill();
+  });
+}
+
+/**
+ * Draws one set panel of the Minecards picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {object} set - Set statistics.
+ * @param {number} x - Left edge.
+ * @param {number} y - Top edge.
+ * @param {number} width - Panel width.
+ * @param {number} height - Panel height.
+ * @returns {void}
+ */
+function drawSetPanel(ctx, set, x, y, width, height) {
+  drawPanel(ctx, x, y, width, height, 18);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `800 25px ${FONT}`;
+  ctx.fillText(set.name || set.id || '', x + 20, y + 36, width - 140);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `800 15px ${FONT}`;
+  ctx.fillText(String(set.id || '').toUpperCase(), x + width - 20, y + 34);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 16px ${FONT}`;
+  ctx.fillText(
+    `${i18n.t('recap.minecards.sets.released', {
+      date: formatDay(set.releaseDate),
+    })} · ${i18n.t('recap.minecards.sets.cards', { count: formatNumber(set.total) })}`,
+    x + 20,
+    y + 62,
+    width - 40
+  );
+
+  const groupWidth = (width - 64) / 2;
+  const groupY = y + 96;
+  drawMiniBars(ctx, {
+    x: x + 20,
+    y: groupY,
+    width: groupWidth,
+    title: i18n.t('recap.minecards.rarityTitle'),
+    entries: setRarityBars(set.rarity, (key) => i18n.t(key)),
+  });
+  drawMiniBars(ctx, {
+    x: x + 44 + groupWidth,
+    y: groupY,
+    width: groupWidth,
+    title: i18n.t('recap.minecards.layoutTitle'),
+    entries: setLayoutBars(set.layouts, (key) => i18n.t(key)),
+  });
+}
+
+/**
+ * Draws a card art in a rounded frame, or its initial when the image is missing.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {HTMLImageElement|null} image - Loaded art.
+ * @param {string} name - Card name used as fallback.
+ * @param {number} x - Left edge.
+ * @param {number} y - Top edge.
+ * @param {number} width - Frame width.
+ * @param {number} height - Frame height.
+ * @returns {void}
+ */
+function drawCardArt(ctx, image, name, x, y, width, height) {
+  ctx.save();
+  roundedRect(ctx, x, y, width, height, 12);
+  ctx.clip();
+  if (image) {
+    ctx.drawImage(image, x, y, width, height);
+  } else {
+    const fallback = ctx.createLinearGradient(x, y, x + width, y + height);
+    fallback.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    fallback.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
+    ctx.fillStyle = fallback;
+    ctx.fillRect(x, y, width, height);
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `800 ${Math.round(Math.min(width, height) * 0.32)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((name || '?').slice(0, 1).toUpperCase(), x + width / 2, y + height / 2);
+  }
+  ctx.restore();
+
+  roundedRect(ctx, x, y, width, height, 12);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+/**
+ * Draws the five favourite cards of the Minecards picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<object>} favorites - Ranked favourite cards.
+ * @param {{favoritesY: number}} layout - Picture layout.
+ * @returns {Promise<void>} Resolves once the block is drawn.
+ */
+async function drawMinecardsFavorites(ctx, favorites, layout) {
+  const x = PADDING;
+  const y = layout.favoritesY;
+  const width = WIDTH - PADDING * 2;
+  drawPanel(ctx, x, y, width, 380, 20);
+
+  const ranked = Array.isArray(favorites) ? favorites.slice(0, 5) : [];
+  if (ranked.length === 0) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 20px ${FONT}`;
+    ctx.fillText(i18n.t('recap.minecards.favorites.empty'), x + 22, y + 54);
+    return;
+  }
+
+  const images = await Promise.all(ranked.map((favorite) => loadImage(favorite.image)));
+  const top = ranked[0];
+  const featureX = x + 22;
+  const featureWidth = 200;
+  const featureHeight = (featureWidth * 500) / 360;
+  drawCardArt(ctx, images[0], top.name, featureX, y + 18, featureWidth, featureHeight);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `800 14px ${FONT}`;
+  ctx.fillText(
+    i18n.t('recap.minecards.favorites.rank', { rank: top.rank }).toUpperCase(),
+    featureX,
+    y + 334
+  );
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `700 21px ${FONT}`;
+  ctx.fillText(top.name, featureX, y + 358, 270);
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillText(favoriteMetaText(top, (key) => i18n.t(key)), featureX, y + 376, 270);
+
+  const others = ranked.slice(1);
+  if (others.length === 0) return;
+  const startX = x + 306;
+  const available = x + width - 20 - startX;
+  const gap = 12;
+  const cardWidth = Math.min(250, (available - gap * (others.length - 1)) / others.length);
+  const cardHeight = (cardWidth * 500) / 360;
+  others.forEach((favorite, index) => {
+    const cardX = startX + index * (cardWidth + gap);
+    const cardY = y + 20;
+    drawCardArt(ctx, images[index + 1], favorite.name, cardX, cardY, cardWidth, cardHeight);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.gold;
+    ctx.font = `800 13px ${FONT}`;
+    ctx.fillText(
+      i18n.t('recap.minecards.favorites.rank', { rank: favorite.rank }).toUpperCase(),
+      cardX,
+      cardY + cardHeight + 28
+    );
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 18px ${FONT}`;
+    ctx.fillText(favorite.name, cardX, cardY + cardHeight + 52, cardWidth);
+  });
+}
+
+/**
+ * Draws the developer corner of the Minecards picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {object} dev - Developer statistics.
+ * @param {{devY: number}} layout - Picture layout.
+ * @returns {void}
+ */
+function drawMinecardsDev(ctx, dev, layout) {
+  const x = PADDING;
+  const y = layout.devY;
+  const width = WIDTH - PADDING * 2;
+  const gap = 18;
+  const cardWidth = (width - gap * 3) / 4;
+  const entries = devCards(dev, (key) => i18n.t(key), formatNumber);
+  entries.forEach((entry, index) => {
+    const cardX = x + index * (cardWidth + gap);
+    drawPanel(ctx, cardX, y, cardWidth, 112, 16);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `600 14px ${FONT}`;
+    ctx.fillText(entry.label, cardX + 16, y + 30, cardWidth - 32);
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `800 28px ${FONT}`;
+    ctx.fillText(entry.value, cardX + 16, y + 72, cardWidth - 32);
+    if (entry.hint) {
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `500 13px ${FONT}`;
+      ctx.fillText(entry.hint, cardX + 16, y + 95, cardWidth - 32);
+    }
+  });
+}
+
+/**
+/**
+ * Draws the major-version timeline of the Minecards picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<object>} timeline - Timeline entries, oldest first.
+ * @param {{timelineY: number, timelineHeight: number}} layout - Picture layout.
+ * @returns {void}
+ */
+function drawMinecardsTimeline(ctx, timeline, layout) {
+  const x = PADDING;
+  const y = layout.timelineY;
+  const width = WIDTH - PADDING * 2;
+  const entries = Array.isArray(timeline) ? timeline : [];
+  drawPanel(ctx, x, y, width, layout.timelineHeight, 18);
+
+  if (entries.length === 0) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 18px ${FONT}`;
+    ctx.fillText(i18n.t('recap.minecards.timeline.empty'), x + 20, y + 50);
+    return;
+  }
+
+  ctx.strokeStyle = 'rgba(255, 207, 107, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 38, y + 22);
+  ctx.lineTo(x + 38, y + layout.timelineHeight - 22);
+  ctx.stroke();
+
+  entries.forEach((entry, index) => {
+    const rowY = y + 36 + index * 46;
+    ctx.beginPath();
+    ctx.arc(x + 38, rowY - 6, 5, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.gold;
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `700 19px ${FONT}`;
+    ctx.fillText(entry.title || entry.version || '', x + 62, rowY, width - 240);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 16px ${FONT}`;
+    ctx.fillText(formatDay(entry.date), x + width - 20, rowY);
+  });
+}
+
+/**
+ * Draws the gift code panel of a recap picture.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {Array<string>} codes - Gift codes of the page.
+ * @param {number} y - Top edge.
+ * @returns {void}
+ */
+function drawGiftCodes(ctx, codes, y) {
+  const x = PADDING;
+  const width = WIDTH - PADDING * 2;
+  drawPanel(ctx, x, y, width, 76, 18);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `500 18px ${FONT}`;
+  const label = i18n.t('recap.gift.label');
+  ctx.fillText(label, x + 20, y + 46);
+  const labelWidth = ctx.measureText(label).width;
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = `800 22px ${FONT}`;
+  ctx.fillText(codes.join('  ·  '), x + 20 + labelWidth + 14, y + 47, width - 40 - labelWidth - 14);
+}
+
+/**
+ * Draws the Minecards recap.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Canvas context.
+ * @param {object} data - Minecards export data.
+ * @param {{height: number, kpiY: number, setsTitleY: number, setsY: number,
+ *   setHeights: Array<number>, favoritesTitleY: number, favoritesY: number,
+ *   devTitleY: number, devY: number, timelineTitleY: number, timelineY: number,
+ *   timelineHeight: number, giftY: number|null}} layout - Picture layout.
+ * @returns {Promise<void>} Resolves once the picture is drawn.
+ */
+async function drawMinecards(ctx, data, layout) {
+  const sets = Array.isArray(data.sets) ? data.sets : [];
+  const totalCards = totalCardsOfSets(sets);
+  drawHeader(ctx, {
+    year: data.year,
+    kicker: i18n.t('recap.share.minecardsKicker'),
+    period: formatPeriod(data.period),
+  });
+
+  drawStats(ctx, [
+    { label: i18n.t('recap.minecards.kpi.sets'), value: sets.length },
+    { label: i18n.t('recap.minecards.kpi.cards'), value: totalCards },
+  ], layout.kpiY, { columns: 2, cardHeight: 112 });
+
+  const width = WIDTH - PADDING * 2;
+  drawSectionLabel(ctx, i18n.t('recap.minecards.sets.title'), PADDING, layout.setsTitleY);
+  if (sets.length === 0) {
+    drawPanel(ctx, PADDING, layout.setsY, width, 54, 16);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 18px ${FONT}`;
+    ctx.fillText(i18n.t('recap.minecards.sets.empty'), PADDING + 20, layout.setsY + 34);
+  } else {
+    let setY = layout.setsY;
+    sets.forEach((set, index) => {
+      const height = layout.setHeights[index];
+      drawSetPanel(ctx, set, PADDING, setY, width, height);
+      setY += height + 16;
+    });
+  }
+
+  drawSectionLabel(
+    ctx,
+    i18n.t('recap.minecards.favorites.title'),
+    PADDING,
+    layout.favoritesTitleY
+  );
+  await drawMinecardsFavorites(ctx, data.favorites, layout);
+
+  drawSectionLabel(ctx, i18n.t('recap.minecards.dev.title'), PADDING, layout.devTitleY);
+  drawMinecardsDev(ctx, data.dev, layout);
+
+  drawSectionLabel(ctx, i18n.t('recap.minecards.timeline.title'), PADDING, layout.timelineTitleY);
+  drawMinecardsTimeline(ctx, data.dev?.timeline, layout);
+
+  const giftCodes = Array.isArray(data.giftCodes) ? data.giftCodes : [];
+  if (layout.giftY !== null && giftCodes.length > 0) {
+    drawGiftCodes(ctx, giftCodes, layout.giftY);
+  }
+
+  drawFooter(ctx, layout.height);
 }
 
 /**
@@ -839,23 +1356,28 @@ function drawGlobal(ctx, data) {
  * @throws {Error} When the browser cannot encode the canvas.
  */
 export async function buildRecapShareImage(data) {
-  if (!data || (data.tab !== 'personal' && data.tab !== 'global')) {
-    throw new TypeError('A recap image needs a personal or global tab.');
+  const tabs = ['personal', 'global', 'minecards'];
+  if (!data || !tabs.includes(data.tab)) {
+    throw new TypeError('A recap image needs a personal, global or minecards tab.');
   }
   if (document.fonts?.ready) await document.fonts.ready;
 
+  const layout = data.tab === 'minecards' ? layoutMinecards(data) : layoutFixedRecap(data);
+  const height = layout.height;
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('The canvas context is unavailable.');
   ctx.imageSmoothingEnabled = false;
 
-  drawBackground(ctx);
+  drawBackground(ctx, height);
   if (data.tab === 'personal') {
-    await drawPersonal(ctx, data);
+    await drawPersonal(ctx, data, layout);
+  } else if (data.tab === 'global') {
+    drawGlobal(ctx, data, layout);
   } else {
-    drawGlobal(ctx, data);
+    await drawMinecards(ctx, data, layout);
   }
 
   return new Promise((resolve, reject) => {

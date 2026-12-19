@@ -48,6 +48,7 @@
 
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 import { truncatePercent } from '../../utils/Percent.js';
+import notificationHistory from '../../utils/NotificationHistory.js';
 
 /** Notification kinds, exposed as `data-type` in the DOM. */
 export const NOTIFICATION_TYPES = Object.freeze({
@@ -371,6 +372,17 @@ export class NotificationCenter {
       this.log(`Dropped "${normalized.title}" (${normalized.type} is switched off).`);
       return;
     }
+
+    // The journal keeps the accepted notification even when a later one merges with it: the
+    // player still received this message, with its own values, at this moment.
+    notificationHistory.record({
+      type: normalized.type,
+      variant: normalized.variant,
+      badge: normalized.badge,
+      title: normalized.title,
+      message: normalized.message,
+      progress: normalized.progress,
+    });
 
     // Several notifications of the SAME kind arriving together (the titles of one evaluation, the
     // quests that open the same day) read as one line instead of a stack of near-identical ones.

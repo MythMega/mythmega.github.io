@@ -498,6 +498,40 @@ body[data-connection="offline"] .settings__clock-value {
   list-style: none;
 }
 
+/* Patch updates of a version: nested folded blocks, indented under the version notes. */
+.changelog__patches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.changelog__patch {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.changelog__summary--patch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+/* On a patch, the date sits beside the patch number instead of under it. */
+.changelog__summary--patch .changelog__date {
+  display: inline;
+  margin-top: 0;
+  font-weight: 400;
+}
+
+.changelog__notes--patch {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
 /* One note: its kind on the left, its sentence on the right. The transparent border is the room
    the important ones paint over, so nothing shifts when a note is flagged. */
 .changelog__note {
@@ -873,6 +907,43 @@ body[data-connection="offline"] .settings__clock-value {
 
 .error-log__release:empty {
   display: none;
+}
+
+/* Notification journal: same card rhythm as the error log, with the accent colour of a notification
+   instead of the severity colour, and a combobox that keeps the type filter readable on one line. */
+.notification-log__filter {
+  max-width: 28rem;
+  margin-bottom: var(--space-2);
+}
+
+.notification-log__count {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.notification-log__item {
+  border-left-color: var(--color-accent);
+}
+
+.notification-log__badge {
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.notification-log__value {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.notification-log__title {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* Copy button of the panel: aligned on the start of the panel, above the list it exports. */

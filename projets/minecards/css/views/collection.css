@@ -818,6 +818,23 @@
   white-space: nowrap;
 }
 
+.collection-sell__cost {
+  flex: 0 0 auto;
+  color: var(--color-error);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.collection-sell__error {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
 .collection-sell__reason {
   flex: 0 0 auto;
   color: var(--color-text-muted);

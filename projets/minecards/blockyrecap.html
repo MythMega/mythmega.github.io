@@ -13,7 +13,7 @@
        It is deliberately separate from the game shell: the page is reachable only inside the
        window declared by `yearlyRecap` in `settings/config.json` (December 6 to 31 by default), and
        it reads the local save directly instead of booting the whole game. `js/yearly-recap.js`
-       owns the year picker, the two tabs (Perso / Global) and the community snapshot fetched from
+       owns the year picker, the three tabs (Perso / Global / Minecards) and the community snapshot fetched from
        `GET /yearlyrecap?year=…` of the worker. It never writes the yearly counters: the profile
        level comes from `TrophyManager.getSummary()`, which persists trophies like a game boot, and
        the page caches the public names and avatars of the five friends. -->
@@ -106,6 +106,9 @@
             <button type="button" class="recap-tab" role="tab" id="recap-tab-global"
               aria-controls="recap-panel-global" aria-selected="false" data-recap-tab="global"
               data-i18n="recap.tab.global">Global</button>
+            <button type="button" class="recap-tab" role="tab" id="recap-tab-minecards"
+              aria-controls="recap-panel-minecards" aria-selected="false" data-recap-tab="minecards"
+              data-i18n="recap.tab.minecards">Minecards</button>
           </div>
         </div>
 
@@ -175,6 +178,7 @@
         </div>
 
         <p class="recap-empty" data-recap-personal-empty hidden></p>
+        <div class="recap-gift" data-recap-gift="perso" hidden></div>
       </section>
 
       <!-- GLOBAL: the community totals, precomputed by the worker once per year. -->
@@ -204,6 +208,38 @@
           </section>
         </div>
         <p class="recap-global__generated" data-recap-global-generated hidden></p>
+        <div class="recap-gift" data-recap-gift="global" hidden></div>
+      </section>
+
+      <!-- MINECARDS: the game itself - the sets and cards released this year, the community's
+           favourite cards and a developer corner compiled from the changelog. -->
+      <section class="recap-panel" id="recap-panel-minecards" role="tabpanel" aria-labelledby="recap-tab-minecards" data-recap-panel="minecards" hidden>
+        <p class="recap-status" data-recap-minecards-status role="status"></p>
+        <div class="recap-kpis" data-recap-minecards-kpis></div>
+
+        <section class="recap-minecards__section" data-recap-minecards-sets-section>
+          <h2 class="recap-minecards__title" data-i18n="recap.minecards.sets.title">Nouveaux sets</h2>
+          <div class="recap-minecards__sets" data-recap-minecards-sets></div>
+        </section>
+
+        <section class="recap-minecards__section" data-recap-minecards-favorites-section hidden>
+          <h2 class="recap-minecards__title" data-i18n="recap.minecards.favorites.title">Les 5 cartes préférées des joueurs</h2>
+          <p class="recap-minecards__intro" data-i18n="recap.minecards.favorites.intro">Les cartes que la communauté a le plus aimées cette année.</p>
+          <div class="recap-minecards__favorites" data-recap-minecards-favorites></div>
+        </section>
+
+        <section class="recap-minecards__section recap-minecards__dev" data-recap-minecards-dev-section hidden>
+          <h2 class="recap-minecards__title" data-i18n="recap.minecards.dev.title">Espace dev</h2>
+          <div class="recap-minecards__dev-grid" data-recap-minecards-dev></div>
+        </section>
+
+        <section class="recap-minecards__section" data-recap-minecards-timeline-section hidden>
+          <h2 class="recap-minecards__title" data-i18n="recap.minecards.timeline.title">Versions majeures de l'année</h2>
+          <ol class="recap-timeline" data-recap-minecards-timeline></ol>
+          <p class="recap-empty" data-recap-minecards-timeline-empty hidden></p>
+        </section>
+
+        <div class="recap-gift" data-recap-gift="minecards" hidden></div>
       </section>
     </section>
   </main>
@@ -243,6 +279,18 @@
     </div>
     <div class="recap-intro__progress" aria-hidden="true"><span data-recap-intro-progress></span></div>
     <button type="button" class="recap-intro__skip" data-recap-intro-skip data-i18n="recap.intro.skip">Passer</button>
+  </div>
+
+  <!-- The important changes of one major version, opened from the Minecards timeline. -->
+  <div class="recap-modal" data-recap-version-modal hidden>
+    <div class="recap-modal__backdrop" data-recap-version-close aria-hidden="true"></div>
+    <div class="recap-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="recap-version-modal-title" tabindex="-1">
+      <button type="button" class="recap-modal__close" data-recap-version-close data-i18n-aria-label="recap.minecards.version.close" aria-label="Fermer">×</button>
+      <p class="recap-modal__eyebrow" data-recap-version-modal-version></p>
+      <h2 class="recap-modal__title" id="recap-version-modal-title" data-recap-version-modal-title></h2>
+      <p class="recap-modal__date" data-recap-version-modal-date></p>
+      <ul class="recap-modal__list" data-recap-version-modal-list></ul>
+    </div>
   </div>
 
   <script type="module" src="js/yearly-recap.js?v=a14863f517"></script>

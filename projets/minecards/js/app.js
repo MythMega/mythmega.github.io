@@ -181,6 +181,7 @@ const DAILY_REWARD_OFFER_DELAY_MS = 900;
 const GOLDEN_PICKAXE_REFUSAL_KEYS = Object.freeze({
   [GOLDEN_PICKAXE_ERROR_CODES.NONE]: 'inventory.goldenPickaxe.empty',
   [GOLDEN_PICKAXE_ERROR_CODES.PICKS_UNTOUCHED]: 'inventory.goldenPickaxe.tooEarly',
+  [GOLDEN_PICKAXE_ERROR_CODES.PICKS_FULL]: 'inventory.goldenPickaxe.picksFull',
   [GOLDEN_PICKAXE_ERROR_CODES.NO_BOOSTER_LEFT]: 'inventory.goldenPickaxe.noBooster',
   [GOLDEN_PICKAXE_ERROR_CODES.NO_BOARD]: 'inventory.goldenPickaxe.noBoard',
 });
@@ -2141,8 +2142,28 @@ export class App {
     modal.addEventListener('click', (event) => {
       if (event.target === modal) this.closeInventory();
     });
+
+    const quantityModal = document.querySelector('[data-inventory-quantity-modal]');
+    const quantityConfirm = quantityModal?.querySelector('[data-inventory-quantity-confirm]');
+    this.inventoryQuantity = { kind: '', max: 1, value: 1 };
+    const closeQuantity = () => this.closeInventoryQuantity();
+    quantityModal?.querySelectorAll('[data-inventory-quantity-close], [data-inventory-quantity-cancel]').forEach((button) => {
+      button.addEventListener('click', closeQuantity);
+    });
+    quantityModal?.addEventListener('click', (event) => {
+      if (event.target === quantityModal) closeQuantity();
+    });
+    quantityModal?.querySelectorAll('[data-inventory-quantity-step]').forEach((button) => {
+      button.addEventListener('click', () =>
+        this.stepInventoryQuantity(Number(button.dataset.inventoryQuantityStep))
+      );
+    });
+    quantityConfirm?.addEventListener('click', () => void this.confirmInventoryQuantity());
+
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !modal.hidden) this.closeInventory();
+      if (event.key !== 'Escape') return;
+      if (quantityModal && !quantityModal.hidden) this.closeInventoryQuantity();
+      else if (!modal.hidden) this.closeInventory();
     });
   }
 
@@ -2162,15 +2183,18 @@ export class App {
     const quota = dateSyncManager.getQuotaSnapshot();
     const daily = Number.isFinite(quota?.daily) ? quota.daily : 0;
     const bonusTotal = Number.isFinite(quota?.bonusTotal) ? quota.bonusTotal : 0;
-    const [blocks, picks, bundles, sparks, tradeState, pearls, pickaxes] = await Promise.all([
-      this.readBlocksLeft(),
-      this.readPicksLeft(),
-      this.readOwnedBundles(),
-      this.readSparksBalance(),
-      tradeManager.getState(),
-      enderPearlManager.getCount(),
-      goldenPickaxeManager.getAvailability(),
-    ]);
+    const [blocks, picks, bundleAvailability, sparks, tradeState, pearls, pickaxes] =
+      await Promise.all([
+        this.readBlocksLeft(),
+        this.readPicksLeft(),
+        miningManager.getBundleAvailability(),
+        this.readSparksBalance(),
+        tradeManager.getState(),
+        enderPearlManager.getCount(),
+        goldenPickaxeManager.getAvailability(),
+      ]);
+    const bundles = bundleAvailability?.count ?? 0;
+    const bundleMax = bundleAvailability?.maxUse ?? 0;
     const enderEyes = Number.isInteger(tradeState?.enderEyes)
       ? tradeState.enderEyes
       : TRADE_MAX_ENDER_EYES;
@@ -2201,49 +2225,91 @@ export class App {
       labelKey: 'inventory.enderPearls',
       value: pearls,
     });
-    const pearlButton = document.createElement('button');
-    pearlButton.type = 'button';
-    pearlButton.className = 'btn btn--ghost btn--small inventory__use';
-    pearlButton.textContent = i18n.t('inventory.use');
-    pearlButton.dataset.inventoryUse = 'pearl';
-    // The button is only actionable when it would DO something: a pearl gives one Eye, and the
-    // stock of Eyes is capped, so a full stock (or an empty bag) greys it out and says why.
+    const appendItemActions = (row, kind, maxUse, reason, onUse, onMore) => {
+      const actions = document.createElement('span');
+      actions.className = 'inventory__actions';
+      const use = document.createElement('button');
+      use.type = 'button';
+      use.className = 'btn btn--ghost btn--small inventory__use';
+      use.textContent = i18n.t('inventory.use');
+      use.dataset.inventoryUse = kind;
+      use.disabled = maxUse < 1;
+      if (maxUse < 1 && reason) use.title = reason;
+      use.addEventListener('click', onUse);
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'btn btn--ghost btn--small inventory__more';
+      more.textContent = '+';
+      more.dataset.inventoryMore = kind;
+      more.setAttribute('aria-label', i18n.t('inventory.quantity.moreAria'));
+      more.title = maxUse < 1 && reason ? reason : i18n.t('inventory.quantity.moreAria');
+      more.disabled = maxUse < 1;
+      more.addEventListener('click', onMore);
+      actions.append(use, more);
+      row.appendChild(actions);
+    };
+
+    // The use buttons are only actionable when they would DO something: a pearl gives one Eye, and
+    // the stock of Eyes is capped, so a full stock (or an empty bag) greys them out and says why.
     const eyesFull = enderEyes >= TRADE_MAX_ENDER_EYES;
-    pearlButton.disabled = pearls < 1 || eyesFull;
-    if (eyesFull) {
-      pearlButton.title = i18n.t('inventory.pearlFull', { max: TRADE_MAX_ENDER_EYES });
-    } else if (pearls < 1) {
-      pearlButton.title = i18n.t('inventory.pearlEmpty');
-    }
-    pearlButton.addEventListener('click', () => this.confirmEnderPearl());
-    pearlRow.appendChild(pearlButton);
+    const pearlMax = Math.max(0, Math.min(pearls, TRADE_MAX_ENDER_EYES - enderEyes));
+    const pearlReason = eyesFull
+      ? i18n.t('inventory.pearlFull', { max: TRADE_MAX_ENDER_EYES })
+      : pearls < 1
+        ? i18n.t('inventory.pearlEmpty')
+        : '';
+    appendItemActions(
+      pearlRow,
+      'pearl',
+      pearlMax,
+      pearlReason,
+      () => this.confirmEnderPearl(),
+      () => this.openInventoryQuantity('pearl', pearlMax)
+    );
     items.appendChild(pearlRow);
 
-    // The Golden Pickaxe: a second item, spent the same way (a confirmation, then one use), for one
-    // extra Mine Pick. Its button says which rule blocks it, so the player never has to click to
-    // learn why nothing happens.
+    // The Golden Pickaxe: a second item, spent the same way, for extra Mine Picks (three at most
+    // per day, bonus picks included).
     const pickaxeRow = App.buildInventoryRow({
       icon: 'goldenpickaxe',
       labelKey: 'inventory.goldenPickaxes',
       value: pickaxes.count,
     });
-    const pickaxeButton = document.createElement('button');
-    pickaxeButton.type = 'button';
-    pickaxeButton.className = 'btn btn--ghost btn--small inventory__use';
-    pickaxeButton.textContent = i18n.t('inventory.use');
-    pickaxeButton.dataset.inventoryUse = 'goldenpickaxe';
-    pickaxeButton.disabled = !pickaxes.canUse;
-    if (!pickaxes.canUse) {
-      pickaxeButton.title = i18n.t(GOLDEN_PICKAXE_REFUSAL_KEYS[pickaxes.reason] ?? 'inventory.goldenPickaxe.noBoard');
-    }
-    pickaxeButton.addEventListener('click', () => this.confirmGoldenPickaxe());
-    pickaxeRow.appendChild(pickaxeButton);
+    const pickaxeMax = pickaxes.canUse ? pickaxes.maxUse : 0;
+    const pickaxeReason = pickaxes.canUse
+      ? ''
+      : i18n.t(GOLDEN_PICKAXE_REFUSAL_KEYS[pickaxes.reason] ?? 'inventory.goldenPickaxe.noBoard');
+    appendItemActions(
+      pickaxeRow,
+      'goldenpickaxe',
+      pickaxeMax,
+      pickaxeReason,
+      () => this.confirmGoldenPickaxe(),
+      () => this.openInventoryQuantity('goldenpickaxe', pickaxeMax)
+    );
     items.appendChild(pickaxeRow);
 
-    // The Block Bundle joins the items, like the Ender Pearl and the Golden Pickaxe above it.
-    items.appendChild(
-      App.buildInventoryRow({ icon: 'bundle', labelKey: 'inventory.bundles', value: bundles })
+    // The Block Bundle joins the items, with its own Use and quantity buttons (10 blocks each, 50
+    // blocks at most in stock).
+    const bundleRow = App.buildInventoryRow({
+      icon: 'bundle',
+      labelKey: 'inventory.bundles',
+      value: bundles,
+    });
+    const bundleReason = bundles < 1
+      ? i18n.t('inventory.bundle.empty')
+      : bundleMax < 1
+        ? i18n.t('inventory.bundle.full')
+        : '';
+    appendItemActions(
+      bundleRow,
+      'bundle',
+      bundleMax,
+      bundleReason,
+      () => this.confirmBundle(),
+      () => this.openInventoryQuantity('bundle', bundleMax)
     );
+    items.appendChild(bundleRow);
     body.appendChild(items);
 
     body.appendChild(App.buildInventoryHeading('inventory.wallet'));
@@ -2332,12 +2398,133 @@ export class App {
    * @returns {Promise<void>} Resolves once the dialog was repainted.
    */
   async useGoldenPickaxe() {
+    await this.useItemQuantity('goldenpickaxe', 1);
+  }
+
+  /**
+   * Asks before spending one Block Bundle from the inventory.
+   *
+   * @returns {void}
+   */
+  confirmBundle() {
+    confirmPopup.open({
+      titleKey: 'inventory.confirm.bundle.title',
+      messageKey: 'inventory.confirm.bundle.message',
+      onConfirm: () => this.useItemQuantity('bundle', 1),
+    });
+  }
+
+  /**
+   * Opens the quantity dialog of one inventory item, bounded by its dynamic maximum.
+   *
+   * @param {'pearl'|'goldenpickaxe'|'bundle'} kind - Item to use.
+   * @param {number} maxUse - Maximum usable right now.
+   * @returns {void}
+   */
+  openInventoryQuantity(kind, maxUse) {
+    const modal = document.querySelector('[data-inventory-quantity-modal]');
+    if (!modal || !Number.isInteger(maxUse) || maxUse < 1) return;
+    this.inventoryQuantity = { kind, max: maxUse, value: 1 };
+    const title = modal.querySelector('[data-inventory-quantity-title]');
+    const message = modal.querySelector('[data-inventory-quantity-message]');
+    const maxLabel = modal.querySelector('[data-inventory-quantity-max]');
+    if (title) title.textContent = i18n.t(`inventory.quantity.title.${kind}`);
+    if (message) message.textContent = i18n.t(`inventory.quantity.message.${kind}`, { max: maxUse });
+    if (maxLabel) maxLabel.textContent = i18n.t('inventory.quantity.max', { max: maxUse });
+    this.syncInventoryQuantityDisplay();
+    modal.hidden = false;
+    modal.querySelector('[data-inventory-quantity-confirm]')?.focus();
+  }
+
+  /**
+   * Closes the quantity dialog without using anything.
+   *
+   * @returns {void}
+   */
+  closeInventoryQuantity() {
+    const modal = document.querySelector('[data-inventory-quantity-modal]');
+    if (modal && !modal.hidden) modal.hidden = true;
+    this.inventoryQuantity = { kind: '', max: 1, value: 1 };
+  }
+
+  /**
+   * Writes the chosen quantity and greys out the steps that would leave the allowed range.
+   *
+   * @returns {void}
+   */
+  syncInventoryQuantityDisplay() {
+    const modal = document.querySelector('[data-inventory-quantity-modal]');
+    if (!modal) return;
+    const { max = 1, value = 1 } = this.inventoryQuantity ?? {};
+    const output = modal.querySelector('[data-inventory-quantity-value]');
+    if (output) output.textContent = String(value);
+    modal.querySelectorAll('[data-inventory-quantity-step]').forEach((button) => {
+      const delta = Number(button.dataset.inventoryQuantityStep);
+      button.disabled = delta < 0 ? value <= 1 : value >= max;
+    });
+  }
+
+  /**
+   * Steps the chosen quantity inside [1, max].
+   *
+   * @param {number} delta - Signed step.
+   * @returns {void}
+   */
+  stepInventoryQuantity(delta) {
+    const { max = 1, value = 1 } = this.inventoryQuantity ?? {};
+    if (!Number.isInteger(delta) || delta === 0) return;
+    this.inventoryQuantity.value = Math.min(max, Math.max(1, value + delta));
+    this.syncInventoryQuantityDisplay();
+  }
+
+  /**
+   * Confirms the quantity dialog and uses the chosen count of the item.
+   *
+   * An invalid value closes the dialog without using anything and reports the accepted range.
+   *
+   * @returns {Promise<void>} Resolves once the item was used and the inventory repainted.
+   */
+  async confirmInventoryQuantity() {
+    const { kind, max, value } = this.inventoryQuantity ?? {};
+    if (!kind) return;
+    if (!Number.isInteger(max) || max < 1 || !Number.isInteger(value) || value < 1 || value > max) {
+      const limit = Number.isInteger(max) && max > 0 ? max : 1;
+      this.closeInventoryQuantity();
+      Toast.error('inventory.quantity.invalid', { params: { max: limit } });
+      return;
+    }
+    this.closeInventoryQuantity();
+    await this.useItemQuantity(kind, value);
+  }
+
+  /**
+   * Uses a count of one inventory item and repaints the inventory.
+   *
+   * @param {'pearl'|'goldenpickaxe'|'bundle'} kind - Item to use.
+   * @param {number} quantity - Number to consume.
+   * @returns {Promise<void>} Resolves once the dialog was repainted.
+   */
+  async useItemQuantity(kind, quantity) {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
+    const amount = quantity;
     try {
-      await goldenPickaxeManager.use();
-      Toast.success('inventory.goldenPickaxe.gained');
+      if (kind === 'pearl') {
+        await enderPearlManager.usePearl(amount);
+      } else if (kind === 'goldenpickaxe') {
+        await goldenPickaxeManager.use(amount);
+        Toast.success('inventory.goldenPickaxe.gained');
+      } else if (kind === 'bundle') {
+        const result = await miningManager.useBundle(amount);
+        Toast.success('mineblock.bundle.used', { params: { count: result.blocksAdded } });
+      }
     } catch (error) {
-      console.warn('[App] The Golden Pickaxe could not be used.', error);
-      Toast.error(GOLDEN_PICKAXE_REFUSAL_KEYS[error?.code] ?? 'inventory.confirm.goldenPickaxe.failed');
+      console.warn('[App] The inventory item could not be used.', error);
+      if (kind === 'pearl') Toast.error('inventory.confirm.pearl.failed');
+      else if (kind === 'goldenpickaxe') {
+        Toast.error(
+          GOLDEN_PICKAXE_REFUSAL_KEYS[error?.code] ?? 'inventory.confirm.goldenPickaxe.failed'
+        );
+      } else Toast.error('inventory.confirm.bundle.failed');
     }
     await this.openInventory();
   }

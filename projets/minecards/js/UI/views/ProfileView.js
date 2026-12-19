@@ -3021,6 +3021,32 @@ export class ProfileView extends View {
     if (this.iconSettingsTitle) this.iconSettingsTitle.textContent = i18n.t(section.titleKey);
     this.iconSettingsOwned.textContent = '';
     this.iconSettingsShop.textContent = '';
+    if (kind === 'align') {
+      // The nine anchors read as a 3 x 3 pad, in reading order, with the owned / locked state
+      // carried by each chip (locked ones keep their price and open the purchase).
+      const pad = document.createElement('div');
+      pad.className = 'profile-card-panel__align-pad';
+      pad.setAttribute('role', 'group');
+      pad.setAttribute('aria-label', i18n.t(section.sectionKey));
+      const order = [
+        'topLeft', 'top', 'topRight',
+        'left', 'center', 'right',
+        'bottomLeft', 'bottom', 'bottomRight',
+      ];
+      order.forEach((id) => {
+        const entry = section.table[id];
+        if (!entry) return;
+        const owned = entry.featureId === null
+          || Object.prototype.hasOwnProperty.call(this.purchases, entry.featureId);
+        const chip = this.buildIconChip(section, id, owned);
+        chip.classList.add('profile-card-panel__chip--align');
+        pad.appendChild(chip);
+      });
+      this.iconSettingsOwned.appendChild(pad);
+      if (this.iconSettingsShopHeading) this.iconSettingsShopHeading.hidden = true;
+      if (this.iconSettingsEmpty) this.iconSettingsEmpty.hidden = true;
+      return;
+    }
     Object.keys(section.table).forEach((id) => {
       const featureId = section.table[id].featureId;
       const owned = featureId === null

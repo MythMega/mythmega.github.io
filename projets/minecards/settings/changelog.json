@@ -1821,5 +1821,206 @@
                 }
             }
         ]
+    },
+    {
+        "Id": 22,
+        "Date": "17-12-2026",
+        "Version": "1.1.4",
+        "Titles": {
+            "Fr": "Year and Yield Update",
+            "En": "Year and Yield Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Blocky Recap : récap annuel disponible prochainement.",
+                    "En": "Blocky Recap : Year wrapped available soon."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Recap annuel Minecards Dev",
+                    "En": "Recap annuel Minecards Dev"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Journal de notifications : les 100 dernières notifications sont visible dans le journal de notification (paramètre)",
+                    "En": "Notifications log : 100 last notifications visible in notifications log (settings)"
+                }
+            },
+            {
+                "Type": "Fix",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Herobrine supprimé.",
+                    "En": "Removed Herobrine."
+                }
+            }
+        ],
+        "PatchUpdates": [
+            {
+                "Index": 1,
+                "Date": "12-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Nombreuses corrections liées au Blocky Recap.",
+                        "En": "Many fixes related to the Blocky Recap.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Ajout de 4 nouveaux types de quêtes.",
+                        "En": "Added 4 new quest types.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Les comptes sans sauvegarde en ligne ne reçoivent plus de quête quotidienne demandant d'être en ligne.",
+                        "En": "Accounts without an online save no longer get daily quests requiring them to be online.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Possibilité de sauvegarder des boosters ouverts depuis les ouvertures groupées et les ouvertures récentes.",
+                        "En": "Ability to save opened boosters from group openings and recent openings.",
+                        "IsImportant": true
+                    }
+                ]
+            },
+            {
+                "Index": 2,
+                "Date": "13-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "7 nouvelles icônes de profil inspirées de Minecraft pour plus de diversité.",
+                        "En": "7 new Minecraft-inspired profile icons for more variety.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "2 nouvelles formes d'icône de profil : hexagone et cœur.",
+                        "En": "2 new profile icon shapes: hexagon and heart.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "4 nouvelles positions de photo de profil sur la carte : haut, bas, haut gauche et bas gauche.",
+                        "En": "4 new profile picture positions on the card: top, bottom, top-left, and bottom-left.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Les personnalisations de l'icône de profil passent désormais par un menu dédié par personnalisation.",
+                        "En": "Profile icon customisations now use a separate menu per customisation.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "La couleur du titre sur la page de profil dépend désormais de la personnalisation du titre.",
+                        "En": "Title colour on the profile page now follows the title customisation.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Ajustement des taux de rareté des boosters - Carte 4 : moins de chance d'obtenir une rare, plus de chance d'obtenir une épique, et une très faible chance d'obtenir une mythique.",
+                        "En": "Adjusted booster rarity rates - Card 4: lower chance of a Rare, higher chance of an Epic, and a very small chance of a Mythic.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Ajustement des taux de rareté des boosters - Carte 5 : moins de chance d'obtenir une rare et une épique, plus de chance d'obtenir une légendaire et une mythique.",
+                        "En": "Adjusted booster rarity rates - Card 5: lower chance of a Rare and an Epic, higher chance of a Legendary and a Mythic.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Correction des trophées qui ne s'affichaient pas dans la Crew Gallery.",
+                        "En": "Fixed trophies not displaying in the Crew Gallery.",
+                        "IsImportant": false
+                    }
+                ]
+            },
+            {
+                "Index": 3,
+                "Date": "15-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Rééquilibrage de la valeur des Gold Nuggets.",
+                        "En": "Rebalanced Gold Nugget values.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Possibilité de fabriquer (craft) des bundles.",
+                        "En": "Ability to craft bundles.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Les bundles sont désormais rangés dans l'onglet Objets de l'inventaire.",
+                        "En": "Bundles are now placed under Items in the inventory.",
+                        "IsImportant": false
+                    }
+                ]
+            },
+            {
+                "Index": 4,
+                "Date": "16-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Les échanges (trades) sont désormais disponibles pour les cartes A2.",
+                        "En": "Trading is now available for A2 cards.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Blocage des pseudos ne respectant pas les règles [WIP].",
+                        "En": "Blocking usernames that do not follow the rules [WIP].",
+                        "IsImportant": true
+                    }
+                ]
+            },
+            {
+                "Index": 5,
+                "Date": "17-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Filtres par extension et rareté dans le choix des cartes d'échange.",
+                        "En": "Filter by extension and rarity when choosing trade cards.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Perles de l'End utilisables pour compléter un échange trop cher.",
+                        "En": "Ender Pearls can cover an unaffordable trade.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Utilisation multiple des perles, pioches en or et bundles depuis l'inventaire, dans la limite des plafonds.",
+                        "En": "Use multiple Ender Pearls, Golden Pickaxes and bundles from the inventory, within the caps.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Achats groupés depuis la sélection : un exemplaire ou cartes non possédées, avec récapitulatif.",
+                        "En": "Bulk purchases from the selection: one copy or missing cards, with a recap.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Sélection de l'emplacement de l'icône de profil en pad 3x3.",
+                        "En": "Profile icon position chosen on a 3x3 pad.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Image de profil recentrée sur sa forme pour les positions latérales.",
+                        "En": "Profile picture centred on its shape for side positions.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Les cartes reçues en échange apparaissent immédiatement dans la collection.",
+                        "En": "Cards received in a trade now appear immediately in the collection.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Les notes de version affichent désormais les patchs, repliés par défaut et triés par index décroissant.",
+                        "En": "Release notes now display patches, collapsed by default and sorted by descending index.",
+                        "IsImportant": false
+                    }
+                ]
+            }
+        ]
+
     }
 ]

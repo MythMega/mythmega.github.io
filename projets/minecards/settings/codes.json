@@ -263,5 +263,51 @@
             "EndDate": null
         },
         "Repeatable": false
+    },
+    {
+        "_comment": "Code cadeau Block Recap 2026 - page Perso : une carte mythique A2 au hasard.",
+        "Code": "2k26MyCardz",
+        "Rewards": [
+            {
+                "Type": "RandomCard-Filter",
+                "Qte": 1,
+                "Data": { "Rarities": [5], "Sets": ["A2"] }
+            }
+        ],
+        "Availabilities": {
+            "StartDate": "2026-12-01",
+            "EndDate": "2027-01-01"
+        },
+        "Repeatable": false
+    },
+    {
+        "_comment": "Code cadeau Block Recap 2026 - page Global : 10 perles de l'End.",
+        "Code": "2k26Togeth3r",
+        "Rewards": [
+            {
+                "RewardType": "Pearl",
+                "Quantity": 10
+            }
+        ],
+        "Availabilities": {
+            "StartDate": "2026-12-01",
+            "EndDate": "2027-01-01"
+        },
+        "Repeatable": false
+    },
+    {
+        "_comment": "Code cadeau Block Recap 2026 - page Minecards : 100 Sparks.",
+        "Code": "2k26JmD",
+        "Rewards": [
+            {
+                "RewardType": "Sparks",
+                "Quantity": 100
+            }
+        ],
+        "Availabilities": {
+            "StartDate": "2026-12-01",
+            "EndDate": "2027-01-01"
+        },
+        "Repeatable": false
     }
 ]

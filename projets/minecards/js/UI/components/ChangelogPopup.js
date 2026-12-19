@@ -31,6 +31,8 @@ export class ChangelogPopup extends Modal {
     this.okButton = null;
     /** @type {HTMLUListElement|null} List of the notes of the announced version. */
     this.notesElement = null;
+    /** @type {HTMLElement|null} Folded patch updates of the announced version. */
+    this.patchesElement = null;
     /** @type {HTMLParagraphElement|null} Badge above the title. */
     this.badgeElement = null;
     /** @type {HTMLElement|null} Release day and its age, under the title. */
@@ -170,6 +172,10 @@ export class ChangelogPopup extends Modal {
     const notes = document.createElement('ul');
     notes.className = 'changelog__notes changelog-popup__notes';
 
+    const patches = document.createElement('div');
+    patches.className = 'changelog-popup__patches';
+    patches.hidden = true;
+
     const actions = document.createElement('div');
     actions.className = 'modal__actions';
 
@@ -193,7 +199,7 @@ export class ChangelogPopup extends Modal {
     const nextButton = this.buildArrow('►', () => this.slide(-1));
     nav.append(prevButton, nextButton);
 
-    dialog.append(closeButton, badge, title, date, intro, notes, nav, actions);
+    dialog.append(closeButton, badge, title, date, intro, notes, patches, nav, actions);
 
     this.closeButton = closeButton;
     this.prevButton = prevButton;
@@ -202,6 +208,7 @@ export class ChangelogPopup extends Modal {
     this.moreButton = moreButton;
     this.okButton = okButton;
     this.notesElement = notes;
+    this.patchesElement = patches;
     this.badgeElement = badge;
     this.titleElement = title;
     this.dateElement = date;
@@ -306,6 +313,69 @@ export class ChangelogPopup extends Modal {
     const notes = Array.isArray(version.notes) ? version.notes : [];
     this.notesElement.hidden = notes.length === 0;
     this.notesElement.replaceChildren(...notes.map((note) => this.buildNote(note)));
+
+    const patches = Array.isArray(version.patches) ? version.patches : [];
+    if (this.patchesElement) {
+      this.patchesElement.hidden = patches.length === 0;
+      this.patchesElement.replaceChildren(
+        ...patches.map((patch) => this.buildPatch(version, patch))
+      );
+    }
+  }
+
+  /**
+   * Builds one folded patch update of the announced version.
+   *
+   * @param {{version: string}} version - Owning version.
+   * @param {{index: number, date: string|null, changes: Array<{important: boolean,
+   *   text: Record<string, string>}>}} patch - Patch update.
+   * @returns {HTMLElement} The nested `<details>`, closed by default.
+   */
+  buildPatch(version, patch) {
+    const block = document.createElement('details');
+    block.className = 'changelog__patch';
+    const summary = document.createElement('summary');
+    summary.className = 'changelog__summary changelog__summary--patch';
+    summary.textContent = `${version.version} Patch #${patch.index}`;
+    const date = typeof patch.date === 'string' ? patch.date : '';
+    if (date !== '') {
+      const meta = document.createElement('span');
+      meta.className = 'changelog__date';
+      meta.textContent = `${i18n.formatUtcDay(date, 'short')} · ${formatChangelogAge(
+        date,
+        (key, params) => i18n.t(key, params)
+      )}`;
+      summary.append(meta);
+    }
+    block.append(summary);
+    const lang = i18n.getLang();
+    const list = document.createElement('ul');
+    list.className = 'changelog__notes changelog__notes--patch';
+    (Array.isArray(patch.changes) ? patch.changes : []).forEach((change) => {
+      const item = document.createElement('li');
+      item.className = 'changelog__note';
+      item.dataset.type = 'patch';
+      if (change.important) {
+        item.classList.add('is-important');
+        const star = document.createElement('span');
+        star.className = 'changelog__star';
+        star.setAttribute('role', 'img');
+        star.setAttribute('aria-label', i18n.t('settings.changelog.important'));
+        star.textContent = '★';
+        item.appendChild(star);
+      }
+      const text = document.createElement('p');
+      text.className = 'changelog__text';
+      text.textContent =
+        change.text?.[lang] ??
+        change.text?.[i18n.defaultLang] ??
+        Object.values(change.text ?? {})[0] ??
+        '';
+      item.appendChild(text);
+      list.appendChild(item);
+    });
+    block.append(list);
+    return block;
   }
 
   /**

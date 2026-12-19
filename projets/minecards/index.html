@@ -523,6 +523,28 @@
         <div class="modal__body" data-inventory-modal-body></div>
       </div>
     </div>
+
+    <!-- Quantity chooser of an inventory item (the "+" button next to Use): asks how many
+         pearls, golden pickaxes or block bundles to consume, inside the dynamic cap. -->
+    <div class="modal" data-inventory-quantity-modal hidden>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="inventory-quantity-title">
+        <button type="button" class="modal__close" data-inventory-quantity-close data-i18n-aria-label="inventory.close" aria-label="Fermer">×</button>
+        <h2 class="modal__title" id="inventory-quantity-title" data-inventory-quantity-title></h2>
+        <div class="modal__body inventory-quantity">
+          <p class="modal__text" data-inventory-quantity-message></p>
+          <div class="inventory-quantity__stepper">
+            <button type="button" class="btn btn--ghost btn--small" data-inventory-quantity-step="-1" data-i18n-aria-label="inventory.quantity.less" aria-label="Moins">−</button>
+            <output class="inventory-quantity__value" data-inventory-quantity-value data-i18n-aria-label="inventory.quantity.label" aria-label="Quantité" aria-live="polite">1</output>
+            <button type="button" class="btn btn--ghost btn--small" data-inventory-quantity-step="1" data-i18n-aria-label="inventory.quantity.more" aria-label="Plus">+</button>
+            <span class="inventory-quantity__max" data-inventory-quantity-max></span>
+          </div>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-inventory-quantity-cancel data-i18n="inventory.cancel">Annuler</button>
+          <button type="button" class="btn btn--primary" data-inventory-quantity-confirm data-i18n="inventory.use">Utiliser</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="app-main" id="app-main">
@@ -2146,6 +2168,7 @@
           <button type="button" class="settings__tab" id="settings-tab-premium" role="tab" data-settings-tab="premium" aria-controls="settings-panel-premium" aria-selected="false" tabindex="-1" data-i18n="settings.tab.premium">Premium</button>
           <button type="button" class="settings__tab" id="settings-tab-more" role="tab" data-settings-tab="more" aria-controls="settings-panel-more" aria-selected="false" tabindex="-1" data-i18n="settings.tab.more">Notes de mise à jour</button>
           <button type="button" class="settings__tab" id="settings-tab-errors" role="tab" data-settings-tab="errors" aria-controls="settings-panel-errors" aria-selected="false" tabindex="-1" data-i18n="settings.tab.errors">Rapport d'erreurs</button>
+          <button type="button" class="settings__tab" id="settings-tab-journal" role="tab" data-settings-tab="journal" aria-controls="settings-panel-journal" aria-selected="false" tabindex="-1" data-i18n="settings.tab.journal">Journal</button>
         </div>
 
         <div class="settings__tabpanel" id="settings-panel-appearance" role="tabpanel"
@@ -2951,6 +2974,23 @@
           </section>
         </div>
 
+        <div class="settings__tabpanel" id="settings-panel-journal" role="tabpanel"
+             aria-labelledby="settings-tab-journal" data-settings-tabpanel="journal">
+          <!-- Notification journal: the last 100 notifications accepted by NotificationCenter, newest
+               first, persisted in localStorage like the error log. The combobox separates the
+               notification types; "All" is the default view. -->
+          <section class="panel settings__panel settings__panel--wide">
+            <h3 class="settings__title" data-i18n="settings.journal.title">Journal</h3>
+            <p class="settings__help" data-i18n="settings.journal.help">Les 100 dernières notifications du jeu, de la plus récente à la plus ancienne. Choisissez un type pour filtrer la liste.</p>
+            <label class="field notification-log__filter" for="settings-journal-filter">
+              <span class="field__label" data-i18n="settings.journal.filterLabel">Type de notification</span>
+              <select class="field__select" id="settings-journal-filter" data-settings-journal-filter></select>
+            </label>
+            <p class="settings__help notification-log__count" data-settings-journal-count></p>
+            <ul class="error-log notification-log" data-settings-journal-list></ul>
+          </section>
+        </div>
+
       </div>
 
       <!-- Confirmation modal (save import, full reset). -->
@@ -3285,6 +3325,8 @@
               </div>
               <div class="trade__cards-controls">
                 <input class="field__input" type="search" data-trade-cards-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
+                <select class="field__input" data-trade-cards-set data-i18n-aria-label="trade.wanted.picker.set" aria-label="Filtrer par extension"></select>
+                <select class="field__input" data-trade-cards-rarity data-i18n-aria-label="trade.wanted.picker.rarity" aria-label="Filtrer par rareté"></select>
                 <select class="field__input trade__cards-sort" data-trade-cards-sort data-i18n-aria-label="trade.cards.sortLabel" aria-label="Trier par">
                   <option value="rarity" data-i18n="trade.cards.sort.rarity">Rareté</option>
                   <option value="quantity" data-i18n="trade.cards.sort.quantity">Exemplaires</option>
@@ -3373,7 +3415,13 @@
                 <span class="field__label" data-i18n="trade.proposal.card">Carte à donner</span>
                 <button type="button" class="trade__missing-button" data-trade-proposal-missing data-i18n="trade.missing.show" data-i18n-title="trade.missing.hint" title="Mettre en avant les cartes qu'il n'a pas">Voir ses cartes manquantes</button>
               </div>
+              <div class="trade__cards-controls">
+                <input class="field__input" type="search" data-trade-proposal-search autocomplete="off" spellcheck="false" data-i18n-placeholder="trade.cards.search" data-i18n-aria-label="trade.cards.search" placeholder="Rechercher une carte">
+                <select class="field__input" data-trade-proposal-set data-i18n-aria-label="trade.wanted.picker.set" aria-label="Filtrer par extension"></select>
+                <select class="field__input" data-trade-proposal-rarity disabled data-i18n-aria-label="trade.wanted.picker.rarity" aria-label="Filtrer par rareté"></select>
+              </div>
               <div class="trade__card-grid" data-trade-proposal-cards></div>
+              <p class="trade__empty-cards" data-trade-proposal-empty role="status" hidden></p>
             </div>
             <p class="trade__cost-line" data-trade-proposal-cost></p>
             <p class="social__add-error" data-trade-proposal-error role="alert" hidden></p>

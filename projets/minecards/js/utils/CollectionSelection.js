@@ -22,6 +22,26 @@ export const SALE_MODE = Object.freeze({
   DUPLICATES: 'duplicates',
 });
 
+/** The two batch purchases offered by the action panel. */
+export const BUY_MODE = Object.freeze({
+  /** One copy of every selected buyable card. */
+  ONE: 'one',
+  /** One copy of every selected card the player does not own yet. */
+  MISSING: 'missing',
+});
+
+/** Why a selected card is left out of a batch purchase. */
+export const BUY_SKIP = Object.freeze({
+  /** The player already owns the card (the "buy missing" mode skips it). */
+  OWNED: 'owned',
+  /** Promo cards can never be bought. */
+  PROMO: 'promo',
+  /** The rarity has no buy price in `settings/config.json`. */
+  NO_PRICE: 'noPrice',
+  /** The key is not in the catalogue. */
+  MISSING: 'missing',
+});
+
 /** Why a selected card is left out of a batch sale. */
 export const SALE_SKIP = Object.freeze({
   /** The player does not own the card at all. */
@@ -150,6 +170,70 @@ export function planBatchSale({
     skipped,
     copies: sold.reduce((total, line) => total + line.copies, 0),
     sparks: sold.reduce((total, line) => total + line.sparks, 0),
+  };
+}
+
+/**
+ * Builds the plan of a batch purchase for a selection.
+ *
+ * Each bought card costs one copy at its rarity's buy price. Promo cards are never buyable and are
+ * reported in `skipped` so the recap can show them apart in grey; "buy missing" also skips the
+ * cards already owned, and a rarity without a buy price is reported instead of bought for nothing.
+ *
+ * @param {object} options - Plan options.
+ * @param {object[]} options.entries - Collection entries (owned or not).
+ * @param {Iterable<string>} options.keys - Selected collection keys.
+ * @param {string} options.mode - One of `BUY_MODE`.
+ * @param {Record<string, number>} [options.buyPrice={}] - Buy price per rarity.
+ * @returns {{bought: object[], skipped: object[], copies: number, sparks: number}}
+ *   The bought lines (key, rarity, copies, price, sparks), the skipped cards (key, reason, rarity),
+ *   and the totals of the purchase.
+ */
+export function planBatchPurchase({ entries, keys, mode, buyPrice = {} } = {}) {
+  const byKey = new Map((Array.isArray(entries) ? entries : []).map((entry) => [entry.key, entry]));
+  const bought = [];
+  const skipped = [];
+
+  for (const value of keys ?? []) {
+    const key = normalizeKey(value);
+    if (key === '') continue;
+    const entry = byKey.get(key);
+    const rarity = entry?.rarity ?? entry?.card?.rarity ?? null;
+    if (!entry) {
+      skipped.push({ key, reason: BUY_SKIP.MISSING, rarity: null });
+      continue;
+    }
+    if (entry.promo === true || /-promo$/i.test(String(entry.set ?? entry.card?.set ?? ''))) {
+      skipped.push({ key, reason: BUY_SKIP.PROMO, rarity });
+      continue;
+    }
+    if (mode === BUY_MODE.MISSING && entry.owned === true) {
+      skipped.push({ key, reason: BUY_SKIP.OWNED, rarity });
+      continue;
+    }
+    if (rarity === null || rarity === undefined) {
+      skipped.push({ key, reason: BUY_SKIP.NO_PRICE, rarity: null });
+      continue;
+    }
+    const price = buyPrice?.[String(rarity)];
+    if (!Number.isFinite(price) || price <= 0) {
+      skipped.push({ key, reason: BUY_SKIP.NO_PRICE, rarity });
+      continue;
+    }
+    bought.push({
+      key,
+      rarity,
+      copies: 1,
+      price,
+      sparks: price,
+    });
+  }
+
+  return {
+    bought,
+    skipped,
+    copies: bought.reduce((total, line) => total + line.copies, 0),
+    sparks: bought.reduce((total, line) => total + line.sparks, 0),
   };
 }
 

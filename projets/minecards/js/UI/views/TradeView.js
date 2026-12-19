@@ -57,6 +57,7 @@ import tradeManager, {
   isPromoCard,
 } from '../../business/TradeManager.js';
 import fastTradeManager, { FAST_TRADE_GOALS } from '../../business/FastTradeManager.js';
+import enderPearlManager from '../../business/EnderPearlManager.js';
 import { API_ENV_TEST, getApiEnvironment } from '../../utils/ApiEnvironment.js';
 
 /** How long a loaded trade list is considered fresh when the tab is shown again. */
@@ -154,6 +155,8 @@ export class TradeView extends View {
     this.partnerStarsElement = modalQuery('[data-trade-partner-stars]');
     this.cardList = modalQuery('[data-trade-cards]');
     this.cardSearch = modalQuery('[data-trade-cards-search]');
+    this.cardSetSelect = modalQuery('[data-trade-cards-set]');
+    this.cardRaritySelect = modalQuery('[data-trade-cards-rarity]');
     this.cardSort = modalQuery('[data-trade-cards-sort]');
     this.cardEmpty = modalQuery('[data-trade-cards-empty]');
     this.missingButton = modalQuery('[data-trade-missing]');
@@ -193,7 +196,11 @@ export class TradeView extends View {
 
     this.proposalModal = modalQuery('[data-trade-proposal-modal]');
     this.proposalForm = modalQuery('[data-trade-proposal-form]');
+    this.proposalSearch = modalQuery('[data-trade-proposal-search]');
+    this.proposalSetSelect = modalQuery('[data-trade-proposal-set]');
+    this.proposalRaritySelect = modalQuery('[data-trade-proposal-rarity]');
     this.proposalCards = modalQuery('[data-trade-proposal-cards]');
+    this.proposalEmpty = modalQuery('[data-trade-proposal-empty]');
     this.proposalError = modalQuery('[data-trade-proposal-error]');
     this.proposalConfirm = modalQuery('[data-trade-proposal-confirm]');
     this.proposalCost = modalQuery('[data-trade-proposal-cost]');
@@ -250,6 +257,14 @@ export class TradeView extends View {
     this.cardQuery = '';
     /** Sort chosen in the chooser: `rarity`, `quantity` or `number`. */
     this.cardSortMode = 'rarity';
+    /** Extension and rarity filters of the new-trade chooser (`all` when unfiltered). */
+    this.cardSetFilter = 'all';
+    this.cardRarityFilter = 'all';
+    /** Search and extension filter of the proposal chooser (rarity is fixed by the trade). */
+    this.proposalQuery = '';
+    this.proposalSetFilter = 'all';
+    /** Ender Pearls owned, read with the dialogs: they cover a missing Eye at launch. */
+    this.pearlCount = 0;
     /** Collection snapshot of the open new-trade dialog, used to explain the greyed cards. */
     this.collectionView = null;
     /** Sparks balance read with the collection, null when it could not be read. */
@@ -413,6 +428,14 @@ export class TradeView extends View {
       this.cardQuery = this.cardSearch.value;
       this.applyCardFilter();
     });
+    this.listen(this.cardSetSelect, 'change', () => {
+      this.cardSetFilter = this.cardSetSelect.value || 'all';
+      this.applyCardFilter();
+    });
+    this.listen(this.cardRaritySelect, 'change', () => {
+      this.cardRarityFilter = this.cardRaritySelect.value || 'all';
+      this.applyCardFilter();
+    });
     this.listen(this.cardSort, 'change', () => {
       this.cardSortMode = CARD_SORT_MODES.includes(this.cardSort.value)
         ? this.cardSort.value
@@ -431,6 +454,14 @@ export class TradeView extends View {
       void this.submitProposal();
     });
     this.listen(this.proposalCards, 'click', (event) => this.selectCard(event, 'proposal'));
+    this.listen(this.proposalSearch, 'input', () => {
+      this.proposalQuery = this.proposalSearch.value;
+      this.applyProposalFilter();
+    });
+    this.listen(this.proposalSetSelect, 'change', () => {
+      this.proposalSetFilter = this.proposalSetSelect.value || 'all';
+      this.applyProposalFilter();
+    });
     this.listen(this.proposalMissingButton, 'click', () => void this.showMissingCards('proposal'));
     this.proposalCloseButtons.forEach((button) => {
       this.listen(button, 'click', () => this.closeProposal());
@@ -489,6 +520,7 @@ export class TradeView extends View {
     // so a price the new balance covers stayed refused (the card greyed out, the dialog naming the
     // missing eyes) until the page was reloaded.
     this.subscribe(EVENTS.TRADES_UPDATED, (payload) => this.handleEyesUpdated(payload));
+    this.subscribe(EVENTS.PEARLS_UPDATED, (payload) => this.handlePearlsUpdated(payload));
 
     this.log('Ready.');
   }
@@ -513,6 +545,22 @@ export class TradeView extends View {
       void this.renderNewTradeCards();
       this.updateNewCost();
     }
+    if (!this.proposalModal.hidden) this.updateProposalCost();
+  }
+
+  /**
+   * Takes a new Ender Pearl count without reloading the tab.
+   *
+   * @param {{count?: number}} payload - Count carried by `PEARLS_UPDATED`.
+   * @returns {void}
+   */
+  handlePearlsUpdated(payload) {
+    const count = payload?.count;
+    if (!Number.isInteger(count) || count < 0) return;
+    this.pearlCount = count;
+    if (!this.isActive) return;
+    if (!this.newModal.hidden) this.updateNewCost();
+    if (!this.proposalModal.hidden) this.updateProposalCost();
   }
 
   /**
@@ -1096,18 +1144,46 @@ export class TradeView extends View {
    */
   hasEnoughEyes(cost) {
     if (this.view.enderEyes === null || this.view.enderEyes === undefined) return true;
-    return this.view.enderEyes >= cost.enderEyes;
+    const pearls = Number.isInteger(this.pearlCount) ? this.pearlCount : 0;
+    return this.view.enderEyes + pearls >= cost.enderEyes;
+  }
+
+  /**
+   * Counts the Ender Pearls needed to cover the Ender Eyes missing from one price.
+   *
+   * @param {{enderEyes: number}} cost - Cost returned by `getTradeCost()`.
+   * @returns {number} The pearls to consume (0 when the Eye stock covers the price).
+   */
+  pearlsNeeded(cost) {
+    const eyes = Number.isFinite(this.view?.enderEyes) ? this.view.enderEyes : 0;
+    return Math.max(0, (Number(cost?.enderEyes) || 0) - eyes);
+  }
+
+  /**
+   * Builds the sentence that names the pearls a price will consume, or the missing pearls.
+   *
+   * @param {number} needed - Pearls required by the price.
+   * @returns {string} The translated explanation.
+   */
+  buildPearlNotice(needed) {
+    if (needed <= 0) return '';
+    const owned = Number.isInteger(this.pearlCount) ? this.pearlCount : 0;
+    return i18n.t(owned >= needed ? 'trade.pearls.needed' : 'trade.error.notEnoughPearls', {
+      count: needed,
+      owned,
+    });
   }
 
   /**
    * Shows an explanation inside the new-trade dialog.
    *
    * @param {string} key - Translation key.
+   * @param {object} [params] - Interpolation values.
    * @returns {void}
    */
-  setNewError(key) {
+  setNewError(key, params = undefined) {
     this.newError.hidden = false;
-    this.newError.textContent = i18n.t(key);
+    this.newError.textContent = i18n.t(key, params);
   }
 
   /**
@@ -1128,6 +1204,10 @@ export class TradeView extends View {
     this.selectedCardKey = '';
     this.cardQuery = '';
     this.cardSearch.value = '';
+    this.cardSetFilter = 'all';
+    this.cardRarityFilter = 'all';
+    if (this.cardSetSelect) this.cardSetSelect.value = 'all';
+    if (this.cardRaritySelect) this.cardRaritySelect.value = 'all';
     this.cardSortMode = 'rarity';
     this.cardSort.value = 'rarity';
     this.newError.hidden = true;
@@ -1141,16 +1221,18 @@ export class TradeView extends View {
     this.newModal.hidden = false;
 
     try {
-      const [{ cards, wishlists }, collection, partnerCounts, sparks, friendship] =
+      const [{ cards, wishlists }, collection, partnerCounts, sparks, friendship, pearls] =
         await Promise.all([
           socialManager.refreshFollowing(),
           collectionManager.getCollectionView(),
           tradeManager.getPartnerCounts(),
           sparksManager.getBalance().catch(() => null),
           friendshipManager.getOverview(),
+          enderPearlManager.getCount().catch(() => 0),
         ]);
       this.collectionView = collection;
       this.sparksBalance = sparks;
+      this.pearlCount = Number.isInteger(pearls) ? pearls : 0;
       this.friendshipTiers = friendship.tiers;
       this.friendshipXp = new Map(Object.entries(friendship.xp));
       this.wishlists = new Map(Object.entries(wishlists ?? {}));
@@ -1170,6 +1252,7 @@ export class TradeView extends View {
       // stays in, its price table decides whether the friendship is high enough.
       this.tradeRules = await tradeManager.getRules();
       this.collectionEntries = await tradeManager.getTradableEntries(collection);
+      this.populateCardFilters();
 
       if (this.friends.length === 0) {
         this.newError.hidden = false;
@@ -1241,7 +1324,10 @@ export class TradeView extends View {
       if (!this.matchesWantedCard(known)) continue;
       // `null` is a promo the partner wished for: it is hidden like every other promo.
       const blocked = await this.buildBlockedWishCard(key, refusedReasons.get(key) ?? null);
-      if (blocked) this.cardGroups.blocked.push(blocked);
+      if (blocked) {
+        if (known) blocked.entry = known;
+        this.cardGroups.blocked.push(blocked);
+      }
     }
     for (const entry of otherEntries) {
       this.cardGroups.rest.push({
@@ -1327,6 +1413,8 @@ export class TradeView extends View {
     button.className = 'trade__card-button';
     button.dataset.tradeCard = entry.key;
     button.dataset.rarity = String(entry.rarity);
+    button.dataset.set = entry.set ?? '';
+    button.dataset.search = cardHaystack(entry);
     button.setAttribute('aria-pressed', 'false');
     if (missing) button.classList.add('is-missing');
     button.appendChild(tile);
@@ -1431,7 +1519,8 @@ export class TradeView extends View {
     const cost = getTradeCost(entry.rarity, stars);
     // Rarity 6 has no Ender Eye price below four stars: the table itself says so.
     if (!cost.tradable) return 'trade.cards.reason.friendship';
-    if (!this.hasEnoughEyes(cost)) return 'trade.cards.reason.eyes';
+    // A missing Eye is no longer a refusal: Ender Pearls complete the price at launch (see
+    // `pearlsNeeded()`), so the card stays selectable and the cost line names the pearls to use.
     if (Number.isFinite(this.sparksBalance) && this.sparksBalance < cost.sparks) {
       return 'trade.cards.reason.sparks';
     }
@@ -1465,6 +1554,9 @@ export class TradeView extends View {
     button.type = 'button';
     button.className = 'trade__card-button is-unavailable is-untradable';
     button.dataset.tradeUntradable = entry.key;
+    button.dataset.rarity = String(entry.rarity);
+    button.dataset.set = entry.set ?? '';
+    button.dataset.search = cardHaystack(entry);
     button.disabled = true;
     button.title = reason;
     button.appendChild(tile);
@@ -1548,11 +1640,19 @@ export class TradeView extends View {
    */
   applyCardFilter() {
     const query = normalizeCardQuery(this.cardQuery);
+    const setFilter = this.cardSetFilter;
+    const rarityFilter = this.cardRarityFilter;
     let visible = 0;
     let visibleUntradable = 0;
     Object.entries(this.cardGroups).forEach(([group, tiles]) => {
       tiles.forEach((tile) => {
-        const match = query === '' || tile.haystack.includes(query);
+        const entry = tile.entry;
+        const setOk =
+          setFilter === 'all' || (entry?.set ?? tile.button?.dataset?.set ?? '') === setFilter;
+        const rarityOk =
+          rarityFilter === 'all' ||
+          String(entry?.rarity ?? tile.button?.dataset?.rarity ?? '') === rarityFilter;
+        const match = (query === '' || tile.haystack.includes(query)) && setOk && rarityOk;
         tile.button.hidden = !match;
         if (!match) return;
         visible += 1;
@@ -1560,7 +1660,114 @@ export class TradeView extends View {
       });
     });
     if (this.cardHeading) this.cardHeading.hidden = visibleUntradable === 0;
-    this.updateCardEmptyState(visible, query === '');
+    const unfiltered = query === '' && setFilter === 'all' && rarityFilter === 'all';
+    this.updateCardEmptyState(visible, unfiltered);
+  }
+
+  /**
+   * Fills the extension and rarity filters of the new-trade chooser.
+   *
+   * @returns {void}
+   */
+  populateCardFilters() {
+    const entries = Array.isArray(this.collectionEntries) ? this.collectionEntries : [];
+    const sets = [...new Set(entries.map((entry) => entry.set).filter(Boolean))].sort();
+    const rarities = [...new Set(entries.map((entry) => entry.rarity))]
+      .filter((rarity) => Number.isInteger(rarity))
+      .sort((left, right) => right - left);
+    if (this.cardSetSelect) {
+      this.fillWantedFilter(
+        this.cardSetSelect,
+        i18n.t('trade.wanted.picker.allSets'),
+        sets.map((set) => ({ value: set, label: this.resolveSetLabel(set) }))
+      );
+      this.cardSetSelect.value = sets.includes(this.cardSetFilter) ? this.cardSetFilter : 'all';
+      this.cardSetFilter = this.cardSetSelect.value || 'all';
+    }
+    if (this.cardRaritySelect) {
+      this.fillWantedFilter(
+        this.cardRaritySelect,
+        i18n.t('trade.wanted.picker.allRarities'),
+        rarities.map((rarity) => ({ value: String(rarity), label: i18n.t(`rarity.${rarity}`) }))
+      );
+      this.cardRaritySelect.value = rarities.map(String).includes(this.cardRarityFilter)
+        ? this.cardRarityFilter
+        : 'all';
+      this.cardRarityFilter = this.cardRaritySelect.value || 'all';
+    }
+  }
+
+  /**
+   * Resolves the display name of an extension id.
+   *
+   * @param {string} setId - Extension id.
+   * @param {object|null} [sets=this.collectionView?.sets] - Known extension metadata.
+   * @returns {string} The name, or the id when unknown.
+   */
+  resolveSetLabel(setId, sets = this.collectionView?.sets) {
+    return sets?.[setId]?.name ?? setId;
+  }
+
+  /**
+   * Fills the search and extension filters of the proposal chooser.
+   *
+   * The rarity filter is shown DISABLED: a proposal always exchanges the rarity of the request.
+   *
+   * @returns {void}
+   */
+  populateProposalFilters() {
+    const entries = Array.isArray(this.collectionEntries) ? this.collectionEntries : [];
+    const sets = [...new Set(entries.map((entry) => entry.set).filter(Boolean))].sort();
+    if (this.proposalSetSelect) {
+      this.fillWantedFilter(
+        this.proposalSetSelect,
+        i18n.t('trade.wanted.picker.allSets'),
+        sets.map((set) => ({ value: set, label: this.resolveSetLabel(set) }))
+      );
+      this.proposalSetSelect.value = sets.includes(this.proposalSetFilter)
+        ? this.proposalSetFilter
+        : 'all';
+      this.proposalSetFilter = this.proposalSetSelect.value || 'all';
+    }
+    if (this.proposalRaritySelect) {
+      this.proposalRaritySelect.textContent = '';
+      const option = document.createElement('option');
+      const rarity = this.proposalTrade?.rarity;
+      option.value = Number.isInteger(rarity) ? String(rarity) : '';
+      option.textContent = Number.isInteger(rarity) ? i18n.t(`rarity.${rarity}`) : '';
+      this.proposalRaritySelect.appendChild(option);
+      this.proposalRaritySelect.value = option.value;
+      this.proposalRaritySelect.disabled = true;
+    }
+  }
+
+  /**
+   * Hides the proposal tiles that do not match its search and extension filter.
+   *
+   * @returns {void}
+   */
+  applyProposalFilter() {
+    const query = normalizeCardQuery(this.proposalQuery);
+    const setFilter = this.proposalSetFilter;
+    const tiles = [...this.proposalCards.querySelectorAll('[data-trade-card], [data-trade-untradable]')];
+    let visible = 0;
+    tiles.forEach((button) => {
+      const setOk = setFilter === 'all' || (button.dataset.set ?? '') === setFilter;
+      const text = button.dataset.search ||
+        normalizeCardQuery(
+          `${button.dataset.tradeCard ?? ''} ${button.dataset.tradeUntradable ?? ''} ${button.title ?? ''} ${button.textContent ?? ''}`
+        );
+      const match = setOk && (query === '' || text.includes(query));
+      button.hidden = !match;
+      if (match) visible += 1;
+    });
+    if (this.proposalEmpty) {
+      this.proposalEmpty.hidden = visible > 0 || tiles.length === 0 && this.collectionEntries?.length === 0;
+      this.proposalEmpty.textContent =
+        visible > 0 || this.collectionEntries?.length === 0
+          ? ''
+          : i18n.t('trade.cards.noMatch');
+    }
   }
 
   /**
@@ -1948,14 +2155,19 @@ export class TradeView extends View {
       return;
     }
     const cost = getTradeCost(entry.rarity, this.partnerStars);
-    const enoughEyes = this.hasEnoughEyes(cost);
+    const needed = this.pearlsNeeded(cost);
+    const owned = Number.isInteger(this.pearlCount) ? this.pearlCount : 0;
+    const enough = this.hasEnoughEyes(cost);
     this.newCost.textContent = '';
     this.newCost.append(
       document.createTextNode(`${i18n.t('trade.costRarity', { rarity: i18n.t(`rarity.${entry.rarity}`) })} `),
       this.buildCostPrice(entry.rarity, this.partnerStars)
     );
-    this.newCost.dataset.tone = enoughEyes ? 'info' : 'error';
-    if (!enoughEyes) {
+    this.newCost.dataset.tone = enough ? 'info' : 'error';
+    if (needed > 0) {
+      const notice = this.buildPearlNotice(needed);
+      if (notice !== '') this.newCost.append(` · ${notice}`);
+    } else if (!enough) {
       this.newCost.append(` · ${i18n.t('trade.error.notEnoughEnderEyes')}`);
     }
     this.renderWantedDisplay();
@@ -1978,8 +2190,10 @@ export class TradeView extends View {
       this.setNewError('trade.error.noFriends');
       return;
     }
-    if (!this.hasEnoughEyes(getTradeCost(entry.rarity, this.partnerStars))) {
-      this.setNewError('trade.error.notEnoughEnderEyes');
+    const needed = this.pearlsNeeded(getTradeCost(entry.rarity, this.partnerStars));
+    const ownedPearls = Number.isInteger(this.pearlCount) ? this.pearlCount : 0;
+    if (needed > ownedPearls) {
+      this.setNewError('trade.error.notEnoughPearls', { count: needed, owned: ownedPearls });
       return;
     }
 
@@ -2027,6 +2241,10 @@ export class TradeView extends View {
     this.selectedCardKey = '';
     this.cardQuery = '';
     this.cardSearch.value = '';
+    this.cardSetFilter = 'all';
+    this.cardRarityFilter = 'all';
+    if (this.cardSetSelect) this.cardSetSelect.value = 'all';
+    if (this.cardRaritySelect) this.cardRaritySelect.value = 'all';
     this.partnerUuid = '';
     this.partnerStars = 0;
     this.partnerWishlist = new Set();
@@ -2059,6 +2277,7 @@ export class TradeView extends View {
     this.fastError.textContent = '';
     this.fastModal.hidden = false;
     this.paintFastGoals();
+    this.pearlCount = await enderPearlManager.getCount().catch(() => 0);
     await this.loadFastTrades();
   }
 
@@ -2682,17 +2901,29 @@ export class TradeView extends View {
     if (this.isBusy) return;
     this.proposalTrade = trade;
     this.proposalCardKey = '';
+    this.proposalQuery = '';
+    this.proposalSetFilter = 'all';
+    if (this.proposalSearch) this.proposalSearch.value = '';
+    if (this.proposalSetSelect) this.proposalSetSelect.value = 'all';
     this.proposalError.hidden = true;
     this.proposalError.textContent = '';
     this.proposalConfirm.disabled = false;
     this.proposalCost.textContent = '';
     this.proposalCards.textContent = '';
+    if (this.proposalEmpty) {
+      this.proposalEmpty.hidden = true;
+      this.proposalEmpty.textContent = '';
+    }
     this.resetMissingCards();
     this.proposalModal.hidden = false;
 
     try {
-      const collection = await collectionManager.getCollectionView();
-      const friendship = await friendshipManager.getOverview();
+      const [collection, friendship, pearls] = await Promise.all([
+        collectionManager.getCollectionView(),
+        friendshipManager.getOverview(),
+        enderPearlManager.getCount().catch(() => 0),
+      ]);
+      this.pearlCount = Number.isInteger(pearls) ? pearls : 0;
       this.friendshipTiers = friendship.tiers;
       this.friendshipXp = new Map(Object.entries(friendship.xp));
       this.proposalStars = this.friendProgress(trade.initiator?.uuid ?? '').stars;
@@ -2720,6 +2951,7 @@ export class TradeView extends View {
           (left, right) =>
             Number(wishedByInitiator.has(right.key)) - Number(wishedByInitiator.has(left.key))
         );
+      this.populateProposalFilters();
       if (this.collectionEntries.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'trade__empty-cards';
@@ -2749,6 +2981,7 @@ export class TradeView extends View {
           }
         }
         [...tradableTiles, ...refusedTiles].forEach((tile) => this.proposalCards.appendChild(tile));
+        this.applyProposalFilter();
       }
       this.updateProposalCost();
     } catch (error) {
@@ -2780,11 +3013,20 @@ export class TradeView extends View {
       this.proposalConfirm.disabled = true;
       return;
     }
+    const needed = this.pearlsNeeded(cost);
+    const enough = this.hasEnoughEyes(cost);
     this.proposalCost.textContent = '';
     this.proposalCost.append(
       document.createTextNode(`${i18n.t('trade.costRarity', { rarity: i18n.t(`rarity.${entry.rarity}`) })} `),
       this.buildCostPrice(entry.rarity, this.proposalStars)
     );
+    this.proposalCost.dataset.tone = enough ? 'info' : 'error';
+    if (needed > 0) {
+      const notice = this.buildPearlNotice(needed);
+      if (notice !== '') this.proposalCost.append(` · ${notice}`);
+    } else if (!enough) {
+      this.proposalCost.append(` · ${i18n.t('trade.error.notEnoughEnderEyes')}`);
+    }
     this.proposalConfirm.disabled = false;
   }
 
@@ -2801,6 +3043,16 @@ export class TradeView extends View {
     if (!entry) {
       this.proposalError.hidden = false;
       this.proposalError.textContent = i18n.t('trade.error.pickCard');
+      return;
+    }
+    const needed = this.pearlsNeeded(getTradeCost(entry.rarity, this.proposalStars));
+    const ownedPearls = Number.isInteger(this.pearlCount) ? this.pearlCount : 0;
+    if (needed > ownedPearls) {
+      this.proposalError.hidden = false;
+      this.proposalError.textContent = i18n.t('trade.error.notEnoughPearls', {
+        count: needed,
+        owned: ownedPearls,
+      });
       return;
     }
 
@@ -2844,6 +3096,10 @@ export class TradeView extends View {
     this.proposalModal.hidden = true;
     this.proposalTrade = null;
     this.proposalCardKey = '';
+    this.proposalQuery = '';
+    this.proposalSetFilter = 'all';
+    if (this.proposalSearch) this.proposalSearch.value = '';
+    if (this.proposalSetSelect) this.proposalSetSelect.value = 'all';
     this.proposalStars = 0;
     this.proposalError.hidden = true;
     this.proposalError.textContent = '';

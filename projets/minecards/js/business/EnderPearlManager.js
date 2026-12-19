@@ -145,10 +145,10 @@ export class EnderPearlManager {
    * @throws {Error} When the write fails.
    */
   async grantPearls(quantity, context = null) {
-    const amount = Math.trunc(Number(quantity));
-    if (!Number.isInteger(amount) || amount <= 0) {
-      throw new TypeError(`EnderPearlManager.grantPearls expects a positive integer (received: ${quantity}).`);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new TypeError(`EnderPearlManager.grantPearls expects a positive integer (received: ${JSON.stringify(quantity)}).`);
     }
+    const amount = quantity;
 
     const apply = async (target) => {
       const inventory = normalizeInventory(await target.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS));
@@ -172,11 +172,17 @@ export class EnderPearlManager {
    * untouched, and a committed use can never take a pearl without giving its Eye. The header and
    * the inventory are published once the commit is done.
    *
+   * @param {number} [quantity=1] - Number of pearls to use (strictly positive integer).
    * @returns {Promise<{count: number, enderEyes: number}>} The remaining pearls and the new stock.
+   * @throws {TypeError} When the quantity is not a positive integer.
    * @throws {PearlError} With `none` when the inventory is empty, `enderEyesFull` at the cap.
    * @throws {Error} When the write fails.
    */
-  async usePearl() {
+  async usePearl(quantity = 1) {
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new TypeError(`EnderPearlManager.usePearl expects a positive integer (received: ${JSON.stringify(quantity)}).`);
+    }
+    const amount = quantity;
     const result = await storageRepository.transaction(
       [STORES.USER_STATE],
       'readwrite',
@@ -184,8 +190,8 @@ export class EnderPearlManager {
         const inventory = normalizeInventory(
           await context.get(STORES.USER_STATE, USER_STATE_KEYS.ITEMS)
         );
-        if (inventory[PEARL_ITEM_ID] < 1) {
-          throw new PearlError(PEARL_ERROR_CODES.NONE, 'No Ender Pearl to use.');
+        if (inventory[PEARL_ITEM_ID] < amount) {
+          throw new PearlError(PEARL_ERROR_CODES.NONE, 'Not enough Ender Pearls to use.');
         }
 
         const storedTrades = await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADES);
@@ -194,15 +200,15 @@ export class EnderPearlManager {
             ? { ...storedTrades }
             : {};
         const eyes = normalizeEyes(trades.enderEyes);
-        if (eyes >= PEARL_MAX_ENDER_EYES) {
+        if (eyes + amount > PEARL_MAX_ENDER_EYES) {
           throw new PearlError(
             PEARL_ERROR_CODES.ENDER_EYES_FULL,
-            `The Ender Eyes stock is already full (${PEARL_MAX_ENDER_EYES}).`
+            `The Ender Eyes stock would exceed the cap (${PEARL_MAX_ENDER_EYES}).`
           );
         }
 
-        const count = inventory[PEARL_ITEM_ID] - 1;
-        const enderEyes = Math.min(PEARL_MAX_ENDER_EYES, eyes + 1);
+        const count = inventory[PEARL_ITEM_ID] - amount;
+        const enderEyes = eyes + amount;
         await context.put(
           STORES.USER_STATE,
           { ...inventory, [PEARL_ITEM_ID]: count },
@@ -215,8 +221,12 @@ export class EnderPearlManager {
 
     eventBus.emit(EVENTS.PEARLS_UPDATED, { count: result.count });
     eventBus.emit(EVENTS.TRADES_UPDATED, { balance: result.enderEyes });
-    eventBus.emit(EVENTS.ENDER_PEARL_USED, { count: result.count, enderEyes: result.enderEyes });
-    this.log(`1 Ender Pearl used: ${result.count} left, ${result.enderEyes} Ender Eye(s).`);
+    eventBus.emit(EVENTS.ENDER_PEARL_USED, {
+      count: result.count,
+      enderEyes: result.enderEyes,
+      amount,
+    });
+    this.log(`${amount} Ender Pearl(s) used: ${result.count} left, ${result.enderEyes} Ender Eye(s).`);
     return result;
   }
 }

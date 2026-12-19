@@ -1,7 +1,7 @@
 /**
- * Pied de page partagé, injecté sur toutes les pages par le bootstrap.
- * La mention de la source des données est obligatoire pour la transparence ;
- * une ligne de crédit codeur complète le bas de page.
+ * Pied de page partagé (GameChartGussr), injecté sur toutes les pages par le
+ * bootstrap. La mention de la source des données est obligatoire pour la
+ * transparence ; une ligne de crédit codeur complète le bas de page.
  */
 export function injectFooter() {
   if (document.querySelector('.app-footer')) return;

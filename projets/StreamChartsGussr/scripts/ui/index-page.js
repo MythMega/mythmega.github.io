@@ -1,11 +1,12 @@
 /**
- * Script principal de `index.html` : saisie du pseudo, choix du mode,
- * bouton « rejouer sur le même », lancement de la partie.
+ * Script principal de `index.html` : choix de la plateforme (Twitch / Steam),
+ * saisie du pseudo ou du SteamID, choix du mode, lancement de la partie.
  */
 import { initSite } from './bootstrap.js';
-import { saveSettings, loadSettings } from '../data/settings-store.js';
+import { saveSettings } from '../data/settings-store.js';
 import { countCached } from '../data/streamer-repository.js';
 import { t } from './i18n.js';
+import { applyPlatform } from './theme.js';
 import { $, $$ } from './dom.js';
 import { shake, play } from './animations.js';
 import { toast } from './toast.js';
@@ -14,25 +15,40 @@ async function main() {
   const settings = await initSite();
 
   const input = $('#streamerInput');
+  const label = $('#streamerLabel');
   const replayBtn = $('#replayBtn');
   const playBtn = $('#playBtn');
+  const platformBtns = $$('.platform-btn');
   const modeCards = $$('.mode-card');
   const difficultySection = $('#difficultySection');
   const difficultyCards = $$('.difficulty-card');
   const cacheInfo = $('#cacheInfo');
 
+  let selectedPlatform = settings.platform === 'steam' ? 'steam' : 'twitch';
   let selectedMode = settings.lastMode || 'classic';
   let selectedDifficulty = settings.difficulty || 'medium';
 
-  if (settings.lastStreamer) {
-    input.value = settings.lastStreamer;
-    replayBtn.hidden = false;
-    replayBtn.textContent = t('index.replayButton', { name: settings.lastStreamer });
-  }
-
+  renderPlatformSelection();
+  applyPlatformLabels();
   renderModeSelection();
   renderDifficultySelection();
   updateDifficultyVisibility();
+  updateReplayButton();
+  applyPlatform(selectedPlatform);
+
+  platformBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.platform === 'steam' ? 'steam' : 'twitch';
+      if (next === selectedPlatform) return;
+      selectedPlatform = next;
+      saveSettings({ platform: selectedPlatform });
+      applyPlatform(selectedPlatform);
+      renderPlatformSelection();
+      applyPlatformLabels();
+      updateReplayButton();
+      play(input.closest('.input-row'), 'anim-glow');
+    });
+  });
 
   modeCards.forEach((card) => {
     card.addEventListener('click', () => {
@@ -61,6 +77,11 @@ async function main() {
     if (event.key === 'Enter') startGame();
   });
 
+  window.addEventListener('app:langchange', () => {
+    applyPlatformLabels();
+    updateReplayButton();
+  });
+
   const cachedCount = await countCached();
   if (cachedCount > 0) {
     cacheInfo.hidden = false;
@@ -86,6 +107,34 @@ async function main() {
   });
 
   /* ------------------------------------------------------------------ */
+
+  function renderPlatformSelection() {
+    platformBtns.forEach((btn) => {
+      const active = btn.dataset.platform === selectedPlatform;
+      btn.classList.toggle('is-selected', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function applyPlatformLabels() {
+    const labelKey = selectedPlatform === 'steam' ? 'index.steamIdLabel' : 'index.pseudoLabel';
+    const placeholderKey =
+      selectedPlatform === 'steam' ? 'index.steamIdPlaceholder' : 'index.pseudoPlaceholder';
+    label.dataset.i18n = labelKey;
+    label.textContent = t(labelKey);
+    input.dataset.i18nPlaceholder = placeholderKey;
+    input.placeholder = t(placeholderKey);
+    input.setAttribute('inputmode', selectedPlatform === 'steam' ? 'numeric' : 'text');
+  }
+
+  function updateReplayButton() {
+    const lastPlatform = settings.lastPlatform || 'twitch';
+    const show = Boolean(settings.lastStreamer) && lastPlatform === selectedPlatform;
+    replayBtn.hidden = !show;
+    if (show) {
+      replayBtn.textContent = t('index.replayButton', { name: settings.lastStreamer });
+    }
+  }
 
   function renderModeSelection() {
     modeCards.forEach((card) => {
@@ -116,9 +165,16 @@ async function main() {
       return;
     }
 
-    saveSettings({ lastStreamer: name, lastMode: selectedMode, difficulty: selectedDifficulty });
+    saveSettings({
+      lastStreamer: name,
+      lastPlatform: selectedPlatform,
+      platform: selectedPlatform,
+      lastMode: selectedMode,
+      difficulty: selectedDifficulty,
+    });
     const params = new URLSearchParams({
       mode: selectedMode,
+      platform: selectedPlatform,
       streamer: name,
     });
     if (selectedMode === 'top') {

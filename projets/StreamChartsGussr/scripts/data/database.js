@@ -1,13 +1,11 @@
 /**
- * Couche d'accès IndexedDB pour le cache des profils de streamers.
+ * Couche d'accès IndexedDB pour le cache des profils (Twitch et Steam).
  *
- * - Store unique `streamers`, clé primaire = `key` (pseudo normalisé).
+ * - Store unique `streamers`, clé primaire = `key` (plateforme + identifiant).
  * - Durée de vie de 14 jours, définie au niveau du repository.
- * - Si IndexedDB n'est pas disponible (navigation privée sous Firefox,
- *   quota...), on bascule sur un cache mémoire : l'app reste fonctionnelle,
- *   elle perd simplement la persistance.
+ * - Si IndexedDB n'est pas disponible, on bascule sur un cache mémoire.
  */
-const DB_NAME = 'streamguessr';
+const DB_NAME = 'gamechartgussr';
 const DB_VERSION = 1;
 const STORE = 'streamers';
 
@@ -35,7 +33,6 @@ function openDatabase() {
     request.onerror = () => reject(request.error);
   });
 
-  // On se souvient d'un échec pour ne pas retenter à chaque opération.
   dbPromise.catch(() => {
     dbPromise = null;
   });
@@ -56,8 +53,8 @@ function runStore(mode, buildRequest) {
   );
 }
 
-export function keyForPseudo(pseudo) {
-  return `sg:${pseudo.trim().toLowerCase()}`;
+export function keyForStreamer(platform, id) {
+  return `gcg:${platform}:${String(id).trim().toLowerCase()}`;
 }
 
 export async function readCached(key) {

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="dark" data-platform="twitch">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="StreamGuessr — devine le temps de stream des jeux Twitch, à partir des données de SullyGnome." />
-  <title>StreamGuessr</title>
+  <meta name="description" content="GameChartGussr — devine le temps de jeu et de stream sur Twitch et Steam." />
+  <title>GameChartGussr</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
   <header class="site-header aero">
     <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">SG</span>
+      <span class="brand-mark" aria-hidden="true">GC</span>
       <span class="brand-text">
         <strong data-i18n="app.name"></strong>
         <small data-i18n="app.tagline"></small>
@@ -37,7 +37,16 @@
     </section>
 
     <section class="setup-card aero reveal-on-load">
-      <label class="field-label" for="streamerInput" data-i18n="index.pseudoLabel"></label>
+      <p class="field-label" data-i18n="index.platformTitle"></p>
+      <div class="segmented platform-switch" role="group"
+           data-i18n-aria-label="index.platformTitle" aria-label="Plateforme">
+        <button type="button" class="segment platform-btn" data-platform="twitch" aria-pressed="false"
+                data-i18n="platform.twitch">Twitch</button>
+        <button type="button" class="segment platform-btn" data-platform="steam" aria-pressed="false"
+                data-i18n="platform.steam">Steam</button>
+      </div>
+
+      <label id="streamerLabel" class="field-label" for="streamerInput" data-i18n="index.pseudoLabel"></label>
       <div class="input-row">
         <input id="streamerInput" class="input" type="text"
                autocomplete="off" spellcheck="false" autocapitalize="none"

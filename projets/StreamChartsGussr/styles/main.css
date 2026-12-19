@@ -1,8 +1,8 @@
 /* =====================================================================
-   StreamGuessr — main.css
-   Style "aero" violet inspiré de l'univers Twitch : surfaces de verre
-   dépoli, dégradés violets, auréoles douces. Les couleurs vivent dans
-   des variables CSS basculées par l'attribut data-theme (dark / light).
+   GameChartGussr — main.css
+   Style "aero" : surfaces de verre dépoli et dégradés doux. Les couleurs
+   vivent dans des variables CSS basculées par data-theme (dark / light) et
+   data-platform (twitch = violet, steam = gris bleu métal).
    ===================================================================== */
 
 /* ---------------- 1. Tokens ---------------- */
@@ -42,6 +42,10 @@
   --shadow-aero: 0 24px 60px -24px rgba(10, 4, 20, 0.65);
   --shadow-glow: 0 18px 50px -18px rgba(145, 70, 255, 0.55);
   --grad-brand: linear-gradient(135deg, #a970ff, #772ce8);
+  --ring: rgba(145, 70, 255, 0.18);
+  --primary-shadow: rgba(145, 70, 255, 0.7);
+  --pulse-strong: rgba(145, 70, 255, 0.35);
+  --pulse-soft: rgba(145, 70, 255, 0.08);
 
   --header-h: 68px;
   --page-w: 1040px;
@@ -70,6 +74,46 @@
   --muted-strong: #4b3a63;
 
   --shadow-aero: 0 24px 50px -24px rgba(60, 30, 100, 0.28);
+}
+
+/* Plateforme Steam : palette gris bleu métal (thème sombre). */
+[data-platform="steam"] {
+  --bg-base: #0b1015;
+  --bg-glow-1: rgba(92, 124, 150, 0.34);
+  --bg-glow-2: rgba(30, 45, 60, 0.55);
+  --border-strong: rgba(150, 177, 199, 0.5);
+  --primary: #6f8da6;
+  --primary-strong: #a7bfd3;
+  --primary-deep: #52708a;
+  --primary-dark: #3c556b;
+  --text: #eaf1f6;
+  --muted: #93a6b7;
+  --muted-strong: #bfcfdc;
+  --shadow-glow: 0 18px 50px -18px rgba(120, 150, 178, 0.5);
+  --grad-brand: linear-gradient(135deg, #c2d3e1, #5e7c95);
+  --ring: rgba(140, 170, 195, 0.2);
+  --primary-shadow: rgba(120, 150, 178, 0.65);
+  --pulse-strong: rgba(140, 170, 195, 0.35);
+  --pulse-soft: rgba(140, 170, 195, 0.08);
+}
+
+/* Plateforme Steam + thème clair. */
+[data-platform="steam"][data-theme="light"] {
+  --bg-base: #edf1f4;
+  --bg-glow-1: rgba(110, 145, 175, 0.2);
+  --bg-glow-2: rgba(70, 95, 115, 0.12);
+  --border: rgba(35, 55, 72, 0.12);
+  --border-strong: rgba(90, 125, 150, 0.55);
+  --primary: #4f6f89;
+  --primary-strong: #5f819d;
+  --primary-deep: #3d5a72;
+  --primary-dark: #2f4659;
+  --text: #1f2d38;
+  --muted: #61788b;
+  --muted-strong: #3d5264;
+  --grad-brand: linear-gradient(135deg, #9fb6c9, #4f6f89);
+  --shadow-glow: 0 18px 50px -18px rgba(80, 110, 135, 0.45);
+  --shadow-aero: 0 24px 50px -24px rgba(40, 60, 80, 0.28);
 }
 
 /* ---------------- 2. Base ---------------- */
@@ -196,7 +240,7 @@ img {
 }
 
 .btn.primary:hover {
-  box-shadow: 0 22px 55px -16px rgba(145, 70, 255, 0.7);
+  box-shadow: 0 22px 55px -16px var(--primary-shadow);
 }
 
 .btn.ghost {
@@ -305,7 +349,7 @@ img {
 .input:focus {
   outline: none;
   border-color: var(--border-strong);
-  box-shadow: 0 0 0 4px rgba(145, 70, 255, 0.18);
+  box-shadow: 0 0 0 4px var(--ring);
   background: var(--surface-hover);
 }
 
@@ -806,6 +850,16 @@ select.input option {
   justify-self: start;
 }
 
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.platform-switch {
+  margin-top: -6px;
+}
+
 .settings-card .btn.danger {
   justify-self: start;
 }
@@ -1279,8 +1333,8 @@ select.input option {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(145, 70, 255, 0.35); }
-  50% { box-shadow: 0 0 0 9px rgba(145, 70, 255, 0.08); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--pulse-strong); }
+  50% { box-shadow: 0 0 0 9px var(--pulse-soft); }
 }
 
 /* ---------------- 13b. Top mode ---------------- */
@@ -1849,7 +1903,7 @@ select.input option {
 }
 
 .toggle:checked + .toggle-slider {
-  background: var(--accent, #9146ff);
+  background: var(--accent, var(--primary));
 }
 
 .toggle:checked + .toggle-slider::before {

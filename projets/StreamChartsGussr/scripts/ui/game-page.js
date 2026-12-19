@@ -1,6 +1,6 @@
 /**
  * Script principal de `game.html` : lit les paramètres d'URL, charge le
- * profil du streamer (cache puis réseau), puis démarre la vue du bon mode.
+ * profil (Twitch ou Steam, cache puis API), puis démarre la vue du bon mode.
  */
 import { initSite } from './bootstrap.js';
 import { t } from './i18n.js';
@@ -22,13 +22,20 @@ const VALID_MODES = ['classic', 'compare', 'top', 'time'];
 const VALID_DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 export async function runGame() {
-  await initSite();
+  const settings = await initSite();
 
   const params = new URLSearchParams(location.search);
   const mode = params.get('mode');
   const difficulty = params.get('difficulty') || 'medium';
+  const platformParam = params.get('platform');
+  const platform =
+    platformParam === 'steam' || platformParam === 'twitch'
+      ? platformParam
+      : settings.platform === 'steam'
+        ? 'steam'
+        : 'twitch';
   const requestedName = (params.get('streamer') || '').trim();
-  const extended = loadSettings().extendedData;
+  const extended = settings.extendedData;
 
   if (!VALID_MODES.includes(mode) || !requestedName) {
     location.replace('index.html');
@@ -45,6 +52,10 @@ export async function runGame() {
   const timeRoot = $('#timeRoot');
 
   $('#streamerName').textContent = requestedName;
+  const platformBadge = $('#platformBadge');
+  if (platformBadge) {
+    platformBadge.textContent = t(platform === 'steam' ? 'platform.steam' : 'platform.twitch');
+  }
   $('#modeBadge').textContent = t(
     mode === 'classic' ? 'classic.badge'
       : mode === 'top' ? 'top.badge'
@@ -56,8 +67,8 @@ export async function runGame() {
   const statusLine = $('#loadingStatus');
   const loadingNote = $('#loadingNote');
   const phaseMessages = {
-    search: t('loading.search', { name: requestedName }),
-    fetch: t('loading.fetch', { name: requestedName }),
+    search: t(platform === 'steam' ? 'loading.searchSteam' : 'loading.search', { name: requestedName }),
+    fetch: t(platform === 'steam' ? 'loading.fetchSteam' : 'loading.fetch', { name: requestedName }),
     cache: t('loading.cacheHit'),
     done: t('loading.done'),
   };
@@ -75,14 +86,14 @@ export async function runGame() {
 
   try {
     const { streamer, games, fromCache, stale } = await loadStreamer(requestedName, {
+      platform,
       extended,
       onPhase: (phase) => {
         if (phaseMessages[phase]) statusLine.textContent = phaseMessages[phase];
-        loadingNote.hidden = phase !== 'fetch'; // note pendant le téléchargement réseau
+        loadingNote.hidden = phase !== 'fetch';
       },
     });
 
-    // Petites pauses pour que la transition cache/réseau soit lisible.
     if (fromCache && stale) {
       statusLine.textContent = t('loading.cacheHit');
       await delay(250);
@@ -91,7 +102,7 @@ export async function runGame() {
       await delay(250);
     }
 
-      hide(loadingView);
+    hide(loadingView);
 
     if (mode === 'top') {
       const difficultyLevel = VALID_DIFFICULTIES.includes(difficulty) ? difficulty : 'medium';
@@ -124,18 +135,19 @@ export async function runGame() {
     hide(classicRoot);
     hide(compareRoot);
     hide(topRoot);
+    hide(timeRoot);
 
     let key;
     const vars = { name: requestedName };
     if (error instanceof StreamerNotFoundError) {
-      key = 'errors.notFound';
+      key = platform === 'steam' ? 'errors.notFoundSteam' : 'errors.notFound';
     } else if (error instanceof NoGamesError) {
-      key = 'errors.noData';
+      key = platform === 'steam' ? 'errors.noDataSteam' : 'errors.noData';
     } else if (error instanceof PoolTooSmallError) {
       key = 'errors.tooFew';
       vars.min = error.min;
     } else {
-      key = 'errors.network';
+      key = platform === 'steam' ? 'errors.networkSteam' : 'errors.network';
     }
 
     errorMessage.textContent = t(key, vars);

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="dark" data-platform="twitch">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="StreamGuessr — réglages : thème, langue et cache local." />
-  <title>StreamGuessr</title>
+  <meta name="description" content="GameChartGussr — réglages : thème, langue et cache local." />
+  <title>GameChartGussr</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles/main.css" />
 </head>
@@ -50,23 +50,20 @@
       <button id="clearCacheBtn" class="btn danger" type="button" data-i18n="settings.clearCache"></button>
     </section>
 
-         <section class="settings-card aero reveal-on-load">
+    <section class="settings-card aero reveal-on-load">
       <h2 data-i18n="settings.sourceTitle"></h2>
       <p class="settings-desc" data-i18n="settings.sourceDesc"></p>
-      <a class="btn ghost" href="https://sullygnome.com/" target="_blank" rel="noopener noreferrer"
-         data-i18n="settings.sourceLink">sullygnome.com</a>
+      <div class="source-links">
+        <a class="btn ghost" href="https://sullygnome.com/" target="_blank" rel="noopener noreferrer"
+           data-i18n="settings.sourceLink">sullygnome.com</a>
+        <a class="btn ghost" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer"
+           data-i18n="settings.steamLink">store.steampowered.com</a>
+      </div>
 
-      <label class="field-label" for="proxyUrlInput" data-i18n="settings.proxyLabel"></label>
-      <input id="proxyUrlInput" class="input" type="url" spellcheck="false"
-             data-i18n-placeholder="settings.proxyPlaceholder" />
-      <p class="settings-desc" data-i18n="settings.proxyHint"></p>
-
-      <label class="toggle-row" for="useAlloriginsToggle">
-        <input id="useAlloriginsToggle" type="checkbox" class="toggle" />
-        <span class="toggle-slider"></span>
-        <span class="toggle-label" data-i18n="settings.useAllorigins"></span>
-      </label>
-      <p class="settings-desc" data-i18n="settings.useAlloriginsHint"></p>
+      <label class="field-label" for="apiUrlInput" data-i18n="settings.apiUrlLabel"></label>
+      <input id="apiUrlInput" class="input" type="url" spellcheck="false"
+             data-i18n-placeholder="settings.apiUrlPlaceholder" />
+      <p class="settings-desc" data-i18n="settings.apiUrlHint"></p>
     </section>
   </main>
 

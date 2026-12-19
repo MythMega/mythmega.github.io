@@ -1,11 +1,17 @@
 /**
- * Script principal de `settings.html` : thème, langue, relais CORS et gestion du cache.
+ * Script principal de `settings.html` : thème, langue, URL du backend et
+ * gestion du cache.
  */
 import { initSite } from './bootstrap.js';
 import { saveSettings } from '../data/settings-store.js';
 import { applyTheme, currentTheme } from './theme.js';
 import { setLang, currentLanguage, t, formatSize } from './i18n.js';
 import { countCached, clearCache } from '../data/streamer-repository.js';
+import {
+  getConfiguredApiBaseUrl,
+  setConfiguredApiBaseUrl,
+  DEFAULT_API_BASE_URL,
+} from '../data/api-config.js';
 import { $, $$ } from './dom.js';
 import { toast } from './toast.js';
 
@@ -36,51 +42,16 @@ async function main() {
     }
   });
 
-  /* --- Source & relais CORS ---------------------------------------- */
+  /* --- Backend (URL de l'API) -------------------------------------- */
 
-  const PROXY_KEY = 'streamguessr.proxyUrl';
-  const USE_ALLORIGINS_KEY = 'streamguessr.useAllorigins';
-  const alloriginsToggle = $('#useAlloriginsToggle');
-  const proxyInput = $('#proxyUrlInput');
+  const apiInput = $('#apiUrlInput');
+  apiInput.value = getConfiguredApiBaseUrl();
+  apiInput.placeholder = DEFAULT_API_BASE_URL;
 
-  try {
-    proxyInput.value = localStorage.getItem(PROXY_KEY) || '';
-  } catch {
-    proxyInput.value = '';
-  }
-
-  proxyInput.addEventListener('change', () => {
-    const value = proxyInput.value.trim().replace(/\/+$/, '');
-    try {
-      if (value) localStorage.setItem(PROXY_KEY, value);
-      else localStorage.removeItem(PROXY_KEY);
-    } catch {
-      // stockage indisponible : le relais ne sera pas retenu
-    }
-    toast(t('settings.proxySaved'), { tone: 'is-good' });
-  });
-
-  /* --- Toggle relais publics (allorigins) -------------------------- */
-
-  try {
-    const stored = localStorage.getItem(USE_ALLORIGINS_KEY);
-    alloriginsToggle.checked = stored === null ? true : stored === 'true';
-  } catch {
-    alloriginsToggle.checked = true;
-  }
-
-  alloriginsToggle.addEventListener('change', () => {
-    try {
-      localStorage.setItem(USE_ALLORIGINS_KEY, String(alloriginsToggle.checked));
-    } catch {
-      // stockage indisponible
-    }
-    toast(
-      alloriginsToggle.checked
-        ? t('settings.publicRelaysEnabled')
-        : t('settings.publicRelaysDisabled'),
-      { tone: 'is-info' }
-    );
+  apiInput.addEventListener('change', () => {
+    setConfiguredApiBaseUrl(apiInput.value);
+    apiInput.value = getConfiguredApiBaseUrl();
+    toast(t('settings.apiUrlSaved'), { tone: 'is-good' });
   });
 
   /* --- Cache ------------------------------------------------------- */

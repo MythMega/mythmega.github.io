@@ -2,12 +2,14 @@
  * Réglages de l'application, persistés en localStorage.
  * Petits et synchrones : pas besoin d'IndexedDB pour ça.
  */
-const STORAGE_KEY = 'streamguessr.settings';
+const STORAGE_KEY = 'gamechartgussr.settings';
 
 export const DEFAULT_SETTINGS = {
   theme: 'dark',        // 'dark' | 'light'
   lang: 'fr',           // 'fr' | 'en'
-  lastStreamer: '',     // pseudo utilisé pour le bouton "rejouer"
+  platform: 'twitch',   // 'twitch' | 'steam'
+  lastStreamer: '',     // pseudo ou SteamID utilisé pour le bouton "rejouer"
+  lastPlatform: 'twitch',
   lastMode: 'classic',  // dernier mode de jeu choisi
   extendedData: false,  // true = 200 jeux, false = 50 jeux
   difficulty: 'medium', // 'easy' | 'medium' | 'hard'

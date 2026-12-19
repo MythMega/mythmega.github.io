@@ -1,5 +1,7 @@
 /**
- * Relais CORS personnel pour StreamGuessr — Cloudflare Worker.
+ * Relais CORS personnel pour GameChartGussr — Cloudflare Worker.
+ * (Option héritée : le backend principal fournit désormais /GCG/twitch,
+ * voir le dépôt mythmega.github.io.backend.)
  *
  * Problème : SullyGnome n'envoie pas d'en-tête CORS, et les relais publics
  * (allorigins) sont lents ou intermittents. Ce Worker déployé sur Cloudflare

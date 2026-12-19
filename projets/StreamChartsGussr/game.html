@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="dark" data-platform="twitch">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="StreamGuessr — partie en cours." />
-  <title>StreamGuessr</title>
+  <meta name="description" content="GameChartGussr — partie en cours." />
+  <title>GameChartGussr</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles/main.css" />
 </head>
@@ -23,6 +23,7 @@
       <span class="brand-mini"><strong data-i18n="app.name"></strong></span>
     </nav>
     <div class="header-right">
+      <span id="platformBadge" class="chip"></span>
       <span id="modeBadge" class="chip chip-accent"></span>
       <span class="streamer-chip">
         <img id="streamerAvatar" class="avatar" alt="" hidden />

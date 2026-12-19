@@ -84,7 +84,7 @@ function updateTranslationLabels() {
   labelTextTranslated.textContent = `Description en ${translatedName} (optionnelle)`;
   translationHint.textContent =
     `Les champs principaux sont considérés comme étant en ${baseName}. ` +
-    'Renseignez le nom et la description traduits pour télécharger deux cartes.';
+    'Renseignez le nom et la description traduits pour télécharger une archive ZIP (FR + EN).';
 }
 
 /* Applique la classe de mise en page au conteneur de la carte.
@@ -279,6 +279,40 @@ async function renderCardBlob() {
   return dataUrlToBlob(canvas.toDataURL('image/png'));
 }
 
+/* Caractères interdits dans un nom de fichier (Windows / tous systèmes).
+ * Les espaces sont conservés : « SERIE-A3 / B001 » donne « SERIE-A3 _ B001 ».
+ * Un nom vide retombe sur « carte ». */
+function sanitizeFileName(name) {
+  const cleaned = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim();
+  return cleaned || 'carte';
+}
+
+/* Convertit un Blob PNG en Blob WebP (qualité 0,92) pour l'archive ZIP.
+ * Renvoie null si le navigateur ne sait pas encoder le WebP ou si la lecture échoue. */
+function convertPngToWebp(pngBlob, quality = 0.92) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(pngBlob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      try {
+        canvas.toBlob((webp) => resolve(webp && webp.type === 'image/webp' ? webp : null), 'image/webp', quality);
+      } catch (e) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
 /* Convertit une Data URL en Blob (utilisé en dernier recours). */
 function dataUrlToBlob(dataUrl) {
   const parts = String(dataUrl).split(',');
@@ -340,12 +374,30 @@ document.getElementById('download-btn').addEventListener('click', async () => {
 
     applyLayoutClass(layout);
 
-    for (const render of renders) {
-      cardTitle.textContent = render.name;
-      cardText.textContent = render.description;
-      const blob = await renderCardBlob();
-      const languageSuffix = render.lang ? `_${render.lang.toLowerCase()}` : '';
-      downloadBlob(blob, `${baseName}_${layout}${languageSuffix}.png`);
+    if (renders.length > 1 && typeof JSZip !== 'undefined') {
+      // Plusieurs cartes : une seule archive ZIP, un dossier par langue, PNG + WebP.
+      // Nom des fichiers : « <Série / Set>_<layout>.<ext> » (espaces conservés).
+      const safeSeries = sanitizeFileName(inputSeries.value);
+      const zip = new JSZip();
+      for (const render of renders) {
+        cardTitle.textContent = render.name;
+        cardText.textContent = render.description;
+        const pngBlob = await renderCardBlob();
+        const folder = zip.folder(render.lang.toLowerCase());
+        folder.file(`${safeSeries}_${layout}.png`, pngBlob);
+        const webpBlob = await convertPngToWebp(pngBlob);
+        if (webpBlob) folder.file(`${safeSeries}_${layout}.webp`, webpBlob);
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, `${safeSeries}.zip`);
+    } else {
+      for (const render of renders) {
+        cardTitle.textContent = render.name;
+        cardText.textContent = render.description;
+        const blob = await renderCardBlob();
+        const languageSuffix = render.lang ? `_${render.lang.toLowerCase()}` : '';
+        downloadBlob(blob, `${baseName}_${layout}${languageSuffix}.png`);
+      }
     }
   } catch (e) {
     console.error('Erreur lors du téléchargement de la carte :', e);

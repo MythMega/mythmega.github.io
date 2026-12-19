@@ -1,5 +1,9 @@
 /* Gestionnaire du tableau de données avec tri, édition et prévisualisation */
 class TableManager {
+  /* Forme acceptée par l'auto-incrémentation : « SERIE-<serie> / <lettre> » ou
+   * « SERIE-<serie> / <lettre><chiffres> » (les chiffres existants sont remplacés). */
+  static INDEX_PATTERN = /^SERIE-([^/\s]+)\s*\/\s*([A-Za-z])(\d*)$/;
+
   constructor(containerElement, onCardSelect = null, onItemsChange = null) {
     this.container = containerElement;
     this.onCardSelect = onCardSelect;
@@ -9,6 +13,9 @@ class TableManager {
     this.items = [];
     this.currentSort = { field: 'index', order: 'asc' };
     this.globalBackground = '';
+    // Réordonnancement par glisser-déposer : ligne déplacée et ligne survolée.
+    this.dragIndex = null;
+    this.dropTarget = null;
   }
 
   setItems(items, globalBackground = '') {
@@ -63,6 +70,122 @@ class TableManager {
     this.items.splice(idx, 1);
     this.render();
     this.notifyItemsChanged();
+  }
+
+  /* --- Réordonnancement par glisser-déposer -------------------------------- */
+
+  /* Déplace la ligne `fromIdx` avant ou après la ligne `targetIdx`.
+   * `after` vient de la moitié de la ligne cible où le pointeur a été relâché. */
+  moveRow(fromIdx, targetIdx, after) {
+    if (!this.items[fromIdx] || !this.items[targetIdx]) {
+      this.clearDragState();
+      return;
+    }
+    this.clearDragState();
+    if (fromIdx === targetIdx) return;
+
+    let insertAt = targetIdx + (after ? 1 : 0);
+    const [moved] = this.items.splice(fromIdx, 1);
+    // La suppression décale les positions situées après la ligne déplacée.
+    if (fromIdx < insertAt) insertAt--;
+    this.items.splice(insertAt, 0, moved);
+
+    this.render();
+  }
+
+  /* Retire les marqueurs visuels de glisser-déposer et oublie l'état courant. */
+  clearDragState() {
+    this.dragIndex = null;
+    this.dropTarget = null;
+    this.container.querySelectorAll('tr.dragging, tr.drop-before, tr.drop-after').forEach((row) => {
+      row.classList.remove('dragging', 'drop-before', 'drop-after');
+    });
+  }
+
+  /* Retire seulement les traits d'insertion (la ligne déplacée reste marquée). */
+  clearDropMarkers() {
+    this.container.querySelectorAll('tr.drop-before, tr.drop-after').forEach((row) => {
+      row.classList.remove('drop-before', 'drop-after');
+    });
+  }
+
+  /* --- Vérification et auto-incrémentation des index ----------------------- */
+
+  /* Nom anglais d'une carte pour les messages (repli : nom FR, puis index). */
+  cardEnglishName(item) {
+    return item.nameEN || item.nameFR || item.index || '(sans nom)';
+  }
+
+  /* Signale les index utilisés par plusieurs cartes (y compris les index vides). */
+  checkUniqueIndexes() {
+    if (!this.items || this.items.length === 0) {
+      alert('Aucune carte chargée.');
+      return;
+    }
+
+    const groups = new Map();
+    this.items.forEach((item) => {
+      const index = String(item.index || '').trim().toUpperCase();
+      if (!groups.has(index)) groups.set(index, []);
+      groups.get(index).push(item);
+    });
+
+    const duplicates = Array.from(groups.entries()).filter(([, list]) => list.length > 1);
+    if (duplicates.length === 0) {
+      alert(`Tous les index sont uniques (${this.items.length} carte(s)).`);
+      return;
+    }
+
+    let message = `${duplicates.length} index en double :\n\n`;
+    duplicates.slice(0, 30).forEach(([index, list]) => {
+      const label = index || '(index vide)';
+      const names = list.map((item) => this.cardEnglishName(item)).join(', ');
+      message += `• ${label} — ${list.length} cartes : ${names}\n`;
+    });
+    if (duplicates.length > 30) message += `\n… et ${duplicates.length - 30} autre(s).\n`;
+    alert(message);
+  }
+
+  /* Renumérote les index « SERIE-<serie> / <lettre>[chiffres] » en
+   * « SERIE-<serie> / <lettre>NNN », avec un compteur de 3 chiffres par lettre
+   * (dans l'ordre actuel du tableau). Les lignes d'une autre forme sont
+   * signalées par leur nom anglais : l'utilisateur peut les ignorer ou annuler. */
+  autoIncrementIndexes() {
+    if (!this.items || this.items.length === 0) {
+      alert('Aucune carte chargée.');
+      return;
+    }
+
+    const invalid = this.items.filter((item) => !TableManager.INDEX_PATTERN.test(String(item.index || '').trim()));
+    if (invalid.length === this.items.length) {
+      alert(
+        'Aucun index ne suit la forme « SERIE-<serie> / <lettre> » (ex. : SERIE-A3 / U).\n' +
+        'Aucun index n’a été modifié.'
+      );
+      return;
+    }
+
+    if (invalid.length > 0) {
+      let message = `${invalid.length} index ne suivent pas la forme « SERIE-<serie> / <lettre> » :\n\n`;
+      invalid.slice(0, 30).forEach((item) => {
+        message += `• ${item.index || '(index vide)'} — ${this.cardEnglishName(item)}\n`;
+      });
+      if (invalid.length > 30) message += `\n… et ${invalid.length - 30} autre(s).\n`;
+      message += '\nOK : ignorer ces lignes et renuméroter les autres.\nAnnuler : ne rien modifier.';
+      if (!confirm(message)) return;
+    }
+
+    const counters = new Map();
+    this.items.forEach((item) => {
+      const match = TableManager.INDEX_PATTERN.exec(String(item.index || '').trim());
+      if (!match) return;
+      const prefix = `SERIE-${match[1].toUpperCase()} / ${match[2].toUpperCase()}`;
+      const next = (counters.get(prefix) || 0) + 1;
+      counters.set(prefix, next);
+      item.index = `${prefix}${String(next).padStart(3, '0')}`;
+    });
+
+    this.render();
   }
 
   /* Donne le focus à la première cellule d'une ligne (fin de tableau pour un ajout)
@@ -206,7 +329,11 @@ class TableManager {
     return `
       <div class="table-toolbar">
         <span class="table-row-count">${count} ligne(s)</span>
-        <button type="button" class="btn-add-row" title="Ajouter une ligne vide à la fin du tableau">➕ Ajouter une ligne</button>
+        <div class="table-toolbar-actions">
+          <button type="button" class="btn-toolbar-action btn-check-unique" title="Signale les index utilisés par plusieurs cartes">🔍 Vérifier l'unicité des index</button>
+          <button type="button" class="btn-toolbar-action btn-auto-index" title="Renumérote les index « SERIE-&lt;serie&gt; / &lt;lettre&gt; » en 001, 002… (un compteur par lettre)">🔢 Auto-incrémenter les index</button>
+          <button type="button" class="btn-add-row" title="Ajouter une ligne vide à la fin du tableau">➕ Ajouter une ligne</button>
+        </div>
       </div>
     `;
   }
@@ -221,6 +348,7 @@ class TableManager {
 
     return `
       <tr class="bulk-apply-row">
+        <th class="col-drag"></th>
         <th>
           ${bulkInput('index', 'index-input', 'Appliquer cet Index à toutes les lignes')}
         </th>
@@ -296,6 +424,7 @@ class TableManager {
       <table class="bulk-table">
         <thead>
           <tr>
+            <th class="col-drag" title="Glisser la poignée d'une ligne pour la déplacer"></th>
             <th data-sort="index">Index (Série) ${sortIndicator('index')}</th>
             <th>Underlay</th>
             <th>Fond</th>
@@ -319,6 +448,9 @@ class TableManager {
       const isGlobalBackground = !!this.globalBackground && item.background === this.globalBackground;
       html += `
         <tr data-index="${idx}">
+          <td class="col-drag">
+            <span class="drag-handle" draggable="true" title="Glisser pour réordonner" aria-label="Réordonner la ligne">⠿</span>
+          </td>
           <td class="col-index">
             <input type="text" class="cell-input index-input" data-idx="${idx}" data-field="index" value="${this.escapeHtml(item.index)}">
           </td>
@@ -509,6 +641,70 @@ class TableManager {
     if (addButton) {
       addButton.addEventListener('click', () => this.addRow());
     }
+
+    // Vérification de l'unicité des index.
+    const checkUniqueButton = this.container.querySelector('.btn-check-unique');
+    if (checkUniqueButton) {
+      checkUniqueButton.addEventListener('click', () => this.checkUniqueIndexes());
+    }
+
+    // Auto-incrémentation des index (SERIE-<serie> / <lettre>NNN).
+    const autoIndexButton = this.container.querySelector('.btn-auto-index');
+    if (autoIndexButton) {
+      autoIndexButton.addEventListener('click', () => this.autoIncrementIndexes());
+    }
+
+    // Réordonnancement : la poignée est le seul élément « draggable » de la ligne,
+    // pour ne pas gêner la sélection de texte dans les champs.
+    this.container.querySelectorAll('.drag-handle').forEach(handle => {
+      handle.addEventListener('dragstart', (e) => {
+        const row = handle.closest('tr[data-index]');
+        if (!row) return;
+        this.dragIndex = parseInt(row.getAttribute('data-index'), 10);
+        row.classList.add('dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(this.dragIndex));
+          try {
+            e.dataTransfer.setDragImage(row, 20, 20);
+          } catch (err) {
+            // Certains navigateurs refusent l'image de glisser : on continue sans.
+          }
+        }
+      });
+      handle.addEventListener('dragend', () => this.clearDragState());
+    });
+
+    this.container.querySelectorAll('tbody tr[data-index]').forEach(row => {
+      row.addEventListener('dragover', (e) => {
+        if (this.dragIndex === null) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+
+        const targetIdx = parseInt(row.getAttribute('data-index'), 10);
+        if (targetIdx === this.dragIndex) {
+          this.dropTarget = null;
+          this.clearDropMarkers();
+          return;
+        }
+
+        const rect = row.getBoundingClientRect();
+        const after = e.clientY > rect.top + rect.height / 2;
+        this.dropTarget = { idx: targetIdx, after };
+        this.clearDropMarkers();
+        row.classList.add(after ? 'drop-after' : 'drop-before');
+      });
+
+      row.addEventListener('drop', (e) => {
+        if (this.dragIndex === null) return;
+        e.preventDefault();
+        const targetIdx = parseInt(row.getAttribute('data-index'), 10);
+        const after = this.dropTarget && this.dropTarget.idx === targetIdx
+          ? this.dropTarget.after
+          : false;
+        this.moveRow(this.dragIndex, targetIdx, after);
+      });
+    });
 
     // Duplication d'une ligne, juste après celle-ci.
     this.container.querySelectorAll('.btn-duplicate-row').forEach(btn => {

@@ -11,7 +11,7 @@
         "id": "level-2",
         "requiredLevel": 2,
         "text": {
-            "fr": "Dandelion",
+            "fr": "Pissenlit",
             "en": "Dandelion"
         }
     },
@@ -75,7 +75,7 @@
         "requiredLevel": 10,
         "text": {
             "fr": "Chaud comme un four",
-            "en": "Hot as furnace"
+            "en": "Hot as a furnace"
         }
     },
     {
@@ -237,6 +237,308 @@
         "text": {
             "fr": "Etoile du Nether",
             "en": "Nether Star"
+        }
+    },
+    {
+        "id": "level-31",
+        "requiredLevel": 31,
+        "text": {
+            "fr": "Tricheur",
+            "en": "Cheater"
+        }
+    },
+    {
+        "id": "level-32",
+        "requiredLevel": 32,
+        "text": {
+            "fr": "Composteur",
+            "en": "Composter"
+        }
+    },
+    {
+        "id": "level-33",
+        "requiredLevel": 33,
+        "text": {
+            "fr": "Redstoneur",
+            "en": "Redstoner"
+        }
+    },
+    {
+        "id": "level-34",
+        "requiredLevel": 34,
+        "text": {
+            "fr": "Fan de PVP",
+            "en": "PVP fan"
+        }
+    },
+    {
+        "_comment": "Reference a CSGO ('Rush B')",
+        "id": "level-35",
+        "requiredLevel": 35,
+        "text": {
+            "fr": "Rush Bedrock",
+            "en": "Rush Bedrock"
+        }
+    },
+    {
+        "id": "level-36",
+        "requiredLevel": 36,
+        "text": {
+            "fr": "Spécialiste des Potions",
+            "en": "Potions Expert"
+        }
+    },
+    {
+        "id": "level-37",
+        "requiredLevel": 37,
+        "text": {
+            "fr": "Tendu comme corde d'un arc",
+            "en": "High-strung as a bowstring"
+        }
+    },
+    {
+        "id": "level-38",
+        "requiredLevel": 38,
+        "text": {
+            "fr": "Mignon comme un Axolot",
+            "en": "As cute as an Axolotl"
+        }
+    },
+    {
+        "id": "level-39",
+        "requiredLevel": 39,
+        "text": {
+            "fr": "Dur comme une enclume",
+            "en": "As hard as an Anvil"
+        }
+    },
+    {
+        "_comment": "Reference a Dark Souls ('Praise the sun')",
+        "id": "level-40",
+        "requiredLevel": 40,
+        "text": {
+            "fr": "Loué soit le Glowstone",
+            "en": "Praise the Glowstone"
+        }
+    },
+    {
+        "id": "level-41",
+        "requiredLevel": 41,
+        "text": {
+            "fr": "Tranchant comme une Epée",
+            "en": "As sharp as a Sword"
+        }
+    },
+    {
+        "id": "level-42",
+        "requiredLevel": 42,
+        "text": {
+            "fr": "Potio-holique",
+            "en": "Potionaholic"
+        }
+    },
+    {
+        "id": "level-43",
+        "requiredLevel": 43,
+        "text": {
+            "fr": "Creeper-actif",
+            "en": "Creeper-active"
+        }
+    },
+    {
+        "id": "level-44",
+        "requiredLevel": 44,
+        "text": {
+            "fr": "Cobble-stone",
+            "en": "Cobble-Stoned"
+        }
+    },
+    {
+        "_comment": "Reference a Factorio ('The Factory Must Grow')",
+        "id": "level-45",
+        "requiredLevel": 45,
+        "text": {
+            "fr": "L'usine à fer doit grandir",
+            "en": "The Iron Farm Must Grow"
+        }
+    },
+    {
+        "id": "level-46",
+        "requiredLevel": 46,
+        "text": {
+            "fr": "Drip-stone",
+            "en": "Drip-Stoned"
+        }
+    },
+    {
+        "id": "level-47",
+        "requiredLevel": 47,
+        "text": {
+            "fr": "Iron-ique",
+            "en": "Iron-ic"
+        }
+    },
+    {
+        "id": "level-48",
+        "requiredLevel": 48,
+        "text": {
+            "fr": "Ender-dog",
+            "en": "Enderdog"
+        }
+    },
+    {
+        "id": "level-49",
+        "requiredLevel": 49,
+        "text": {
+            "fr": "Ego en diamant",
+            "en": "Diamond Ego"
+        }
+    },
+    {
+        "_comment": "Reference a Xbox 360 ('Xbox Live Gold')",
+        "id": "level-50",
+        "requiredLevel": 50,
+        "text": {
+            "fr": "Minecards Live Gold",
+            "en": "Minecards Live Gold"
+        }
+    },
+    {
+        "id": "level-51",
+        "requiredLevel": 51,
+        "text": {
+            "fr": "Panda Roux",
+            "en": "Red Panda"
+        }
+    },
+    {
+        "id": "level-52",
+        "requiredLevel": 52,
+        "text": {
+            "fr": "Poke-feeteur",
+            "en": "Poke-feeter"
+        }
+    },
+    {
+        "id": "level-53",
+        "requiredLevel": 53,
+        "text": {
+            "fr": "Boum Creeper",
+            "en": "Boom Creeper"
+        }
+    },
+    {
+        "id": "level-54",
+        "requiredLevel": 54,
+        "text": {
+            "fr": "Shulkerisé",
+            "en": "Shulkered"
+        }
+    },
+    {
+        "_comment": "Reference a Elden Ring ('try finger but hole')",
+        "id": "level-55",
+        "requiredLevel": 55,
+        "text": {
+            "fr": "Essayer Pioche, mais Trou",
+            "en": "Try Pickaxe, But Hole"
+        }
+    },
+    {
+        "id": "level-56",
+        "requiredLevel": 56,
+        "text": {
+            "fr": "Shader activé",
+            "en": "Shader on"
+        }
+    },
+    {
+        "id": "level-57-0",
+        "requiredLevel": 57,
+        "text": {
+            "fr": "Fait en Vanilla",
+            "en": "Vanilla Made"
+        }
+    },
+    {
+        "id": "level-57-1",
+        "requiredLevel": 57,
+        "text": {
+            "fr": "Fait avec Fabric",
+            "en": "Made with Fabric"
+        }
+    },
+    {
+        "id": "level-57-2",
+        "requiredLevel": 57,
+        "text": {
+            "fr": "Fait avec Forge",
+            "en": "Made with Forge"
+        }
+    },
+    {
+        "id": "level-58",
+        "requiredLevel": 58,
+        "text": {
+            "fr": "Dans le stockage de l'End",
+            "en": "In Ender Cloud storage"
+        }
+    },
+    {
+        "id": "level-59",
+        "requiredLevel": 59,
+        "text": {
+            "fr": "Faithful 32",
+            "en": "Faithful 32"
+        }
+    },
+    {
+        "_comment": "Reference a Mario ('Champignon 1-UP')",
+        "id": "level-60",
+        "requiredLevel": 60,
+        "text": {
+            "fr": "Totem 1-UP",
+            "en": "1-UP Totem"
+        }
+    },
+    {
+        "id": "level-61",
+        "requiredLevel": 61,
+        "text": {
+            "fr": "Seau de lait",
+            "en": "Milk Bucket"
+        }
+    },
+    {
+        "id": "level-62",
+        "requiredLevel": 62,
+        "text": {
+            "fr": "Chair putréfiée",
+            "en": "Rotten Flesh"
+        }
+    },
+    {
+        "id": "level-63",
+        "requiredLevel": 63,
+        "text": {
+            "fr": "Distributeur à Booster",
+            "en": "Booster Dispenser"
+        }
+    },
+    {
+        "id": "level-64",
+        "requiredLevel": 64,
+        "text": {
+            "fr": "Joueur à pointe",
+            "en": "Tipped Player"
+        }
+    },
+    {
+        "id": "level-65",
+        "requiredLevel": 65,
+        "text": {
+            "fr": "Chunk-NORRIS",
+            "en": "Chunk-NORRIS"
         }
     }
 ]

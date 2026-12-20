@@ -841,6 +841,8 @@ export class SocialManager {
         Object.entries(state.wishlistCache).filter(([followed]) => followed !== uuid)
       ),
     });
+    // The Follow List of the save changed: the automatic online upload follows this action.
+    eventBus.emit(EVENTS.FOLLOW_REMOVED, { uuid });
     return true;
   }
 

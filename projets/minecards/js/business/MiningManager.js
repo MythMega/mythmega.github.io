@@ -823,6 +823,9 @@ export class MiningManager {
       blocksPerDay: state.blocksPerDay,
       totalMined,
       bundles: state.bundles,
+      // The tap broke the block and wrote the save: `remaining: 0` on this payload is the
+      // "last block of the mine" moment the automatic online upload listens to.
+      broke: true,
     });
     this.log(
       `"${source.id}" broken: ${rewards.map((reward) => `${reward.amount} ${reward.type}`).join(', ') || 'no reward'} (block ${minedToday}/${state.blocksPerDay}).`

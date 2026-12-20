@@ -1433,6 +1433,9 @@ export class TradeManager {
     }
 
     eventBus.emit(EVENTS.TRADES_UPDATED, { balance });
+    // Online action accepted by the worker and stored locally (the offered card is in escrow):
+    // the automatic online save follows it.
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: 'created', tradeId });
     return response;
   }
 
@@ -1522,6 +1525,7 @@ export class TradeManager {
     }
 
     eventBus.emit(EVENTS.TRADES_UPDATED, { balance });
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: fast ? 'fast' : 'proposed', tradeId });
     return response;
   }
 
@@ -1544,6 +1548,7 @@ export class TradeManager {
       }),
     });
     await this.syncAfterAction();
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: 'denied', tradeId });
   }
 
   /**
@@ -1564,6 +1569,7 @@ export class TradeManager {
       }),
     });
     await this.syncAfterAction();
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: 'accepted', tradeId });
   }
 
   /**
@@ -1584,7 +1590,10 @@ export class TradeManager {
         trade_id: tradeId,
       }),
     });
-    if (!quiet) await this.syncAfterAction();
+    if (!quiet) {
+      await this.syncAfterAction();
+      eventBus.emit(EVENTS.TRADE_ACTION, { action: 'cancelled', tradeId });
+    }
   }
 
   /**
@@ -1629,6 +1638,7 @@ export class TradeManager {
 
     if (received) await this.addReceivedCard(received, trade.id);
     await this.syncAfterAction();
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: 'claimed', tradeId: trade.id });
     return received ?? null;
   }
 
@@ -1671,6 +1681,7 @@ export class TradeManager {
     });
     eventBus.emit(EVENTS.TRADES_UPDATED, { balance: afterRefund.enderEyes });
     await this.syncAfterAction();
+    eventBus.emit(EVENTS.TRADE_ACTION, { action: 'refused', tradeId: trade.id });
   }
 
   /**

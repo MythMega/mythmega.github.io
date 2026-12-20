@@ -55,6 +55,7 @@ import configLoader, { DEFAULT_BINDER_SETTINGS } from '../../utils/ConfigLoader.
 import collectionManager from '../../business/CollectionManager.js';
 import accountManager from '../../business/AccountManager.js';
 import sparksManager, { PROMO_PROTECTED, PROMO_SELL_PRICE } from '../../business/SparksManager.js';
+import autosaveManager from '../../business/AutosaveManager.js';
 import profileManager, {
   PROFILE_ERROR_CODES,
   getProfileErrorMessageKey,
@@ -2438,6 +2439,9 @@ export class CollectionView extends View {
     let copies = 0;
     let sparks = 0;
     let failed = 0;
+    // One upload for the whole batch: each card writes its transaction and emits its event, so
+    // the autosave manager is held until the loop ends, then ONE request is armed.
+    autosaveManager.beginBatch();
     try {
       const byKey = this.entriesByKey();
       for (const line of plan.bought) {
@@ -2463,6 +2467,7 @@ export class CollectionView extends View {
       await this.reload();
       this.log(`Batch purchase: ${copies} card(s) for ${sparks} Sparks (${failed} failure(s)).`);
     } finally {
+      autosaveManager.endBatch();
       this.tradeBusy = false;
     }
   }
@@ -2606,6 +2611,9 @@ export class CollectionView extends View {
     let copies = 0;
     let sparks = 0;
     let failed = 0;
+    // One upload for the whole batch: each card writes its transaction and emits its event, so
+    // the autosave manager is held until the loop ends, then ONE request is armed.
+    autosaveManager.beginBatch();
     try {
       for (const line of plan.sold) {
         try {
@@ -2634,6 +2642,7 @@ export class CollectionView extends View {
       await this.reload();
       this.log(`Batch sale: ${copies} copy(ies) for ${sparks} Sparks (${failed} failure(s)).`);
     } finally {
+      autosaveManager.endBatch();
       this.tradeBusy = false;
     }
   }

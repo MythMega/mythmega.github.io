@@ -292,6 +292,17 @@ export const AUTOSAVE_ACTIONS = Object.freeze({
   TRADE: 'trade',
   MINE_PICK: 'minepick',
   FRIEND_PICK: 'friendpick',
+  // Every other moment where the save changes and the online backup must follow: a card sold,
+  // an item spent, the trainer card published, an online action (follow, like, trade action),
+  // the last block of the mine, a daily quest claimed, a gift distribution and a level reward.
+  SALE: 'sale',
+  ITEM: 'item',
+  PUBLISH: 'publish',
+  ONLINE: 'online',
+  MINE_EMPTY: 'mineempty',
+  DAILY_QUEST: 'dailyquest',
+  GIFT: 'gift',
+  LEVEL_REWARD: 'levelreward',
 });
 
 /** Every autosave trigger, in the order the developer options list them. */

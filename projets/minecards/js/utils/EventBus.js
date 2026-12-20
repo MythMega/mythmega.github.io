@@ -107,6 +107,9 @@ export const EVENTS = Object.freeze({
   /** Payload: `{ uuid }`. Emitted by `SocialManager` once a player is stored in the Follow List:
    * the `AddFriend` quest counts a successful follow (never a follow that failed the check). */
   FOLLOW_ADDED: 'FOLLOW_ADDED',
+  /** Payload: `{ uuid }`. Emitted by `SocialManager.removeFollow()` once a player was removed
+   * from the Follow List of the save. */
+  FOLLOW_REMOVED: 'FOLLOW_REMOVED',
   /** Payload: `null`. Emitted by `SocialManager.deleteOnlineData()`: the Follow List drops the
    * players of the erased account. The friendship XP is local and kept on purpose, so refollowing
    * after a republication finds the same stars. */
@@ -114,6 +117,10 @@ export const EVENTS = Object.freeze({
   /** Payload: `{ tradeId }`. Emitted by `TradeManager` when a refresh observes a trade that just
    * reached `completed`, once per trade: the `TradeComplete` quest counts it. */
   TRADE_COMPLETED: 'TRADE_COMPLETED',
+  /** Payload: `{ action, tradeId }`. Emitted by `TradeManager` once the worker accepted a trade
+   * action (`created`, `proposed`, `fast`, `denied`, `accepted`, `cancelled`, `claimed`,
+   * `refused`) and the local save reflects it: the automatic upload follows that online action. */
+  TRADE_ACTION: 'TRADE_ACTION',
   /** Payload: `{ action }` (`created` or `updated`). Emitted by `SocialManager` once the worker
    * accepted the publication of the trainer card: the `PublishProfilCard` quest counts it. */
   PROFILE_CARD_PUBLISHED: 'PROFILE_CARD_PUBLISHED',
@@ -179,10 +186,12 @@ export const EVENTS = Object.freeze({
    * it may grant go through `SPARKS_UPDATED`, the resources and the pearls through
    * `MINING_UPDATED` / `PEARLS_UPDATED`, like every other credit. */
   CRAFT_UPDATED: 'CRAFT_UPDATED',
-  /** Payload: `{ day, minedToday, remaining, blocksPerDay, totalMined }`. Emitted by MiningManager
-   * after a tap on a block and whenever the daily allowance rolls over: the mine screen and its
-   * dedicated statistics repaint. The rewards themselves are carried by the result of `mine()`,
-   * and the Sparks go through `SPARKS_UPDATED` like every other credit. */
+  /** Payload: `{ day, minedToday, remaining, blocksPerDay, totalMined, broke? }`. Emitted by
+   * MiningManager after a tap on a block and whenever the daily allowance rolls over: the mine
+   * screen and its dedicated statistics repaint. `broke: true` is added when the tap broke the
+   * block (and therefore wrote the save); `remaining: 0` on that same payload means the last
+   * block of the allowance was just mined. The rewards themselves are carried by the result of
+   * `mine()`, and the Sparks go through `SPARKS_UPDATED` like every other credit. */
   MINING_UPDATED: 'MINING_UPDATED',
   /** Payload: `{ week, offers }`. Emitted by TraderManager after a purchase and whenever the shop
    * is rebuilt: the trading screen repaints its offers and its prices. The card itself is announced
@@ -191,8 +200,9 @@ export const EVENTS = Object.freeze({
   TRADER_UPDATED: 'TRADER_UPDATED',
   /** The Illager Shop changed: a purchase, or a currency that expired and was converted. */
   ILLAGER_SHOP_UPDATED: 'ILLAGER_SHOP_UPDATED',
-  /** Payload: `{ type, amount }` or `{ questId, claimed }`. Emitted by `IllagerQuestManager` once
-   * a counter moved or a quest was claimed: the quests dialog repaints from it. */
+  /** Payload: `{ type, amount }` or `{ questId, claimed, daily }`. Emitted by
+   * `IllagerQuestManager` once a counter moved or a quest was claimed: the quests dialog repaints
+   * from it. `daily: true` on a claim tells a daily quest from a dated Illager quest. */
   ILLAGER_QUESTS_UPDATED: 'ILLAGER_QUESTS_UPDATED',
   /** Payload: `{ questId, typeKey, labels, currencyId, currencyName, rewards }`. Emitted by
    * `IllagerQuestManager` when a quest reaches its requirement, once: the notifier announces it. */

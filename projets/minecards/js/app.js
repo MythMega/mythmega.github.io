@@ -88,6 +88,8 @@ import autoClaimManager from './business/AutoClaimManager.js';
 import dailyRewardManager from './business/DailyRewardManager.js';
 import levelRewardManager from './business/LevelRewardManager.js';
 import autosaveManager from './business/AutosaveManager.js';
+import saveSyncManager from './business/SaveSyncManager.js';
+import SaveSyncBoot from './business/SaveSyncBoot.js';
 import friendPickManager from './business/FriendPickManager.js';
 import socialManager, { getPseudoRefusalReason, isPseudoRefusal } from './business/SocialManager.js';
 import renamePseudoDialog from './UI/components/RenamePseudoDialog.js';
@@ -304,6 +306,15 @@ export class App {
     this.dailyRewardDay = null;
     /** @type {Function|null} Unsubscribe function of the VIEW_CHANGED subscription. */
     this.unsubscribeViewChanged = null;
+
+    /** @type {SaveSyncBoot} Boot check and offer of a newer online save. */
+    this.saveSyncBoot = new SaveSyncBoot({
+      accountManager,
+      saveSyncManager,
+      autosaveManager,
+      confirmDialog: confirmPopup,
+      showError: (key) => Toast.error(key),
+    });
 
     /** @type {boolean} */
     this.isStarted = false;
@@ -688,6 +699,10 @@ export class App {
     const timeSync = this.synchronizeClock();
     illagerQuestManager.start(timeSync);
     autosaveManager.start();
+    // Hold automatic uploads during the boot: a boot event (friend packs, a pick, ...) can
+    // schedule one, and it must not overwrite a newer online save before the player answered the
+    // offer made by `checkNewerOnlineSave()` at the end of this boot.
+    autosaveManager.suspend();
     // The yearly recap only knows the running totals of the save. Its baseline is taken at the first
     // launch of the year, never in December when the page opens: otherwise the recap would start
     // counting at the moment the player visits it. It only needs the local estimate read above, so
@@ -785,6 +800,11 @@ export class App {
     console.info(
       `[App] Ready (lang: ${i18n.getLang()}, card lang: ${cardLanguage.getLang()} [${cardLanguage.getPreference()}], theme: ${themeManager.getTheme()}).`
     );
+    // The boot is finished: one quick read checks whether the account has a NEWER online save
+    // than the date this device synchronized with. It never blocks the game: the offer arrives
+    // when the worker answers, and a refusal leaves the local save untouched (the next automatic
+    // upload then overwrites the remote save).
+    void this.checkNewerOnlineSave();
   }
 
   /**
@@ -2853,6 +2873,68 @@ export class App {
     container.textContent = '';
     container.append(title, message, hint, detail, actions);
     container.hidden = false;
+  }
+
+  /**
+   * Checks once, after the boot, whether the online save is newer than the local reference.
+   *
+   * The local reference is the exact server datetime (`saved_at`, UTC) returned by our last
+   * upload or taken from the save we loaded (`SaveSyncState`). When the worker answers a newer
+   * date, the player is asked whether to load it.
+   *
+   * First use of the feature on a device (no local reference yet): the remote date is simply
+   * adopted as the reference, with no offer, because the two dates cannot be compared yet and
+   * loading an older remote save over newer local progress would lose it. From that point on, a
+   * newer remote save is offered on every boot.
+   *
+   * Any failure (offline, worker down) is logged and ignored: the game simply starts normally.
+   *
+   * @returns {Promise<void>} Resolves once the check and any offer finished.
+   */
+  async checkNewerOnlineSave() {
+    return this.saveSyncBoot.checkNewerOnlineSave();
+  }
+
+  /**
+   * Asks the player whether to load a newer online save found at boot.
+   *
+   * "Charger" downloads the save and reloads the game; "Garder ma sauvegarde" closes the dialog
+   * and records the refusal, so the next automatic upload overwrites the remote save.
+   *
+   * @param {string} uuid - Account UUID owning the remote save.
+   * @param {string} savedAt - Server datetime (`saved_at`) of the newer remote save.
+   * @returns {void}
+   */
+  offerNewerOnlineSave(uuid, savedAt) {
+    this.saveSyncBoot.offerNewerOnlineSave(uuid, savedAt);
+  }
+
+  /**
+   * Loads the newer online save offered at boot.
+   *
+   * `SaveSyncManager.downloadLastSave()` validates the file, replaces the local game, stores the
+   * server date as the new local reference and reloads the page. On failure the local game is
+   * untouched and the reason is shown as a toast.
+   *
+   * @returns {Promise<void>} Resolves once the load failed (a success reloads the page).
+   */
+  async loadNewerOnlineSave() {
+    return this.saveSyncBoot.loadNewerOnlineSave();
+  }
+
+  /**
+   * Records that the player refused to load a newer online save.
+   *
+   * The local save stays as is; the refusal is remembered for this exact remote date so the same
+   * offer does not come back on every refresh. At the first action that triggers an automatic
+   * upload, the local save overwrites the remote one and its answer becomes the new reference.
+   *
+   * @param {string} uuid - Account UUID.
+   * @param {string} savedAt - Remote datetime that was refused.
+   * @returns {void}
+   */
+  declineNewerOnlineSave(uuid, savedAt) {
+    this.saveSyncBoot.declineNewerOnlineSave(uuid, savedAt);
   }
 
   /**

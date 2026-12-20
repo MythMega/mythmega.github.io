@@ -25,8 +25,12 @@ export class ConfirmPopup extends Modal {
     this.titleElement = null;
     /** @type {HTMLButtonElement|null} Confirm button. */
     this.confirmButton = null;
+    /** @type {HTMLButtonElement|null} Cancel button. */
+    this.cancelButton = null;
     /** @type {(() => unknown)|null} Callback run on the confirmation. */
     this.onConfirm = null;
+    /** @type {(() => unknown)|null} Callback run when the dialog is dismissed without confirming. */
+    this.onCancel = null;
     /** @type {boolean} True while the confirmed action is running. */
     this.isBusy = false;
   }
@@ -71,6 +75,7 @@ export class ConfirmPopup extends Modal {
     cancel.className = 'btn btn--ghost';
     cancel.dataset.confirmPopupClose = '';
     cancel.textContent = i18n.t('inventory.cancel');
+    this.cancelButton = cancel;
     actions.append(this.confirmButton, cancel);
 
     dialog.append(close, title, body, actions);
@@ -94,17 +99,30 @@ export class ConfirmPopup extends Modal {
    * @param {string} options.messageKey - Translation key of the explanation.
    * @param {object} [options.params={}] - Interpolation parameters of both keys.
    * @param {string} [options.confirmKey='inventory.use'] - Translation key of the confirm button.
+   * @param {string} [options.cancelKey='inventory.cancel'] - Translation key of the cancel button.
    * @param {(() => unknown)|null} [options.onConfirm=null] - Run once the player confirms.
+   * @param {(() => unknown)|null} [options.onCancel=null] - Run once when the dialog is dismissed
+   *   without confirming (Cancel, close cross, backdrop, Escape).
    * @returns {void}
    */
-  open({ titleKey, messageKey, params = {}, confirmKey = 'inventory.use', onConfirm = null }) {
+  open({
+    titleKey,
+    messageKey,
+    params = {},
+    confirmKey = 'inventory.use',
+    cancelKey = 'inventory.cancel',
+    onConfirm = null,
+    onCancel = null,
+  }) {
     this.ensureMarkup();
     this.onConfirm = typeof onConfirm === 'function' ? onConfirm : null;
+    this.onCancel = typeof onCancel === 'function' ? onCancel : null;
     this.isBusy = false;
     this.titleElement.textContent = i18n.t(titleKey);
     this.messageElement.textContent = i18n.t(messageKey, params);
     this.confirmButton.textContent = i18n.t(confirmKey);
     this.confirmButton.disabled = false;
+    if (this.cancelButton) this.cancelButton.textContent = i18n.t(cancelKey);
     super.open({ initialFocus: this.confirmButton });
   }
 
@@ -115,10 +133,21 @@ export class ConfirmPopup extends Modal {
    */
   close() {
     if (!this.isOpen()) return;
+    const cancel = this.onCancel;
     this.onConfirm = null;
+    this.onCancel = null;
     this.isBusy = false;
     if (this.confirmButton) this.confirmButton.disabled = false;
     super.close();
+    // A dismissal without confirmation is a real answer for the callers that ask a question
+    // with no neutral outcome (the boot's "load the newer online save?" offer records a refusal).
+    if (cancel) {
+      try {
+        cancel();
+      } catch (error) {
+        console.warn('[ConfirmPopup] The cancel handler failed.', error);
+      }
+    }
   }
 
   /**
@@ -129,6 +158,8 @@ export class ConfirmPopup extends Modal {
   async confirm() {
     if (this.isBusy) return;
     const action = this.onConfirm;
+    // The dialog is closing because the player CONFIRMED: the cancel handler must not run.
+    this.onCancel = null;
     if (!action) {
       this.close();
       return;

@@ -1008,7 +1008,13 @@ export class IllagerQuestManager {
       `Quest "${quest.id}" claimed: ${quest.rewards.currency} ${quest.currencyId ?? 'daily'}, ` +
         `${quest.rewards.sparks} Sparks, ${quest.rewards.xp} XP.`
     );
-    eventBus.emit(ILLAGER_QUESTS_EVENT, { questId: quest.id, claimed: true });
+    // `daily` tells a claimed daily quest from a dated Illager quest: the automatic online save
+    // only follows the daily claim.
+    eventBus.emit(ILLAGER_QUESTS_EVENT, {
+      questId: quest.id,
+      claimed: true,
+      daily: quest.daily === true,
+    });
     if (quest.rewards.sparks > 0) await sparksManager.publishBalance();
     // A daily quest always re-evaluates the trophies, even without XP: its own counter moved.
     if (quest.rewards.xp > 0 || quest.daily) {

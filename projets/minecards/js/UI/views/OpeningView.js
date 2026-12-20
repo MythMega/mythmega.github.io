@@ -31,6 +31,7 @@ import boosterManager, { BoosterManager } from '../../business/BoosterManager.js
 import collectionManager from '../../business/CollectionManager.js';
 import profileManager from '../../business/ProfileManager.js';
 import dateSyncManager, { BOOSTER_SOURCES } from '../../business/DateSyncManager.js';
+import autosaveManager from '../../business/AutosaveManager.js';
 import CardComponent from '../components/CardComponent.js';
 import Toast from '../components/Toast.js';
 import dailyRewardPopup from '../components/DailyRewardPopup.js';
@@ -1096,6 +1097,9 @@ export class OpeningView extends View {
     ];
     const results = [];
     let failure = null;
+    // One upload for the whole batch: every pack opens its own transaction and emits its own
+    // event, so the autosave manager is held until the loop ends, then ONE request is armed.
+    autosaveManager.beginBatch();
 
     try {
       for (const source of sources) {
@@ -1108,6 +1112,7 @@ export class OpeningView extends View {
         }
       }
     } finally {
+      autosaveManager.endBatch();
       this.isBusy = false;
       this.openButton.disabled = false;
       this.renderBatchButton();

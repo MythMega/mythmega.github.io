@@ -1,22 +1,27 @@
 /**
- * Online save API integration tests - run against the DEPLOYED worker.
+ * Online save API integration tests - run against the DEPLOYED worker TEST database.
  *
  * The unit suite (`save_sync.test.mjs`) covers the browser half with a stubbed `fetch`; this one
- * drives the real routes, the real D1 schema and the real `auth_code` rules. It is skipped unless
- * the base URL is given, so `npm test` stays offline-safe:
+ * drives the real routes, the real D1 schema and the real `auth_code` rules. The worker serves
+ * both databases from the same URL: every request carries `X-Minecard-Env: test`, exactly like
+ * the game configured with `env: "test"`, so these throwaway accounts never touch production.
+ * It is skipped unless the base URL is given, so `npm test` stays offline-safe:
  *
  *   MINECARD_API_BASE=https://minecard-backend.jordanmorindev.workers.dev npm test
  *
  * It creates throwaway accounts through the first upload (that is the documented path for an
- * account that never published its trainer card) and leaves their `users`/`saves` rows behind.
- * Remove them with the admin SQL of the backend (`sql/schema/admin/clear_user.sql`).
+ * account that never published its trainer card) and leaves their `users`/`saves` rows in the
+ * test database. Remove them with the backend cleanup script when the test database is reset.
  */
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { isNewerSyncTimestamp } from '../../js/business/SaveSyncState.js';
+
 const BASE = (process.env.MINECARD_API_BASE ?? '').replace(/\/+$/, '');
 const skip = BASE === '' ? 'MINECARD_API_BASE is not set' : false;
+const TEST_HEADERS = Object.freeze({ 'X-Minecard-Env': 'test' });
 
 /**
  * Sends one JSON request.
@@ -28,7 +33,10 @@ const skip = BASE === '' ? 'MINECARD_API_BASE is not set' : false;
 async function send(path, { method = 'GET', body = null } = {}) {
   const response = await fetch(`${BASE}${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers: {
+      ...TEST_HEADERS,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   const payload = await response.json().catch(() => ({}));
@@ -101,6 +109,27 @@ test('a first upload creates the account and returns the server date', { skip },
   const file = await send(`/saves/last/file?${query(credentials)}`);
   assert.equal(file.status, 200);
   assert.equal(file.body.save, buildSaveText('first'));
+});
+
+test('a later upload moves the server date forward and keeps the latest file', { skip }, async () => {
+  const credentials = buildCredentials();
+  const first = await upload(credentials, buildSaveText('first-version'));
+  const firstLast = await send(`/saves/last?${query(credentials)}`);
+  assert.equal(firstLast.status, 200);
+  assert.equal(firstLast.body.exists, true);
+  assert.equal(firstLast.body.saved_at, first.saved_at);
+
+  // The worker timestamps have one-second resolution: wait for the next second so the second
+  // upload is strictly newer, as it is when another device saves later.
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  const second = await upload(credentials, buildSaveText('second-version'));
+  assert.equal(isNewerSyncTimestamp(second.saved_at, first.saved_at), true);
+
+  const secondLast = await send(`/saves/last?${query(credentials)}`);
+  assert.equal(secondLast.body.saved_at, second.saved_at);
+  const file = await send(`/saves/last/file?${query(credentials)}`);
+  assert.equal(file.body.saved_at, second.saved_at);
+  assert.equal(file.body.save, buildSaveText('second-version'));
 });
 
 test('a wrong code is refused on every route and writes nothing', { skip }, async () => {

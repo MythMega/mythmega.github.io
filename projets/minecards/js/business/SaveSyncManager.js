@@ -29,6 +29,7 @@ import socialManager, {
   SocialError,
 } from './SocialManager.js';
 import { saveFile, getSaveErrorMessageKey } from '../classes/SaveFile.js';
+import { recordSyncedSave } from './SaveSyncState.js';
 import { withApiEnvironment } from '../utils/ApiEnvironment.js';
 import { ERROR_SEVERITY } from '../utils/ErrorLog.js';
 import { reportError } from '../utils/ErrorReporter.js';
@@ -158,7 +159,13 @@ export class SaveSyncManager {
   /**
    * Uploads the current game as a `.save` file.
    *
-   * @returns {Promise<{savedAt: string|null, kept: number, byteLength: number}>} The upload result.
+   * The worker answers with the exact datetime it stored (`saved_at`, UTC). That date is BOTH:
+   *   - returned to the caller (`savedAt`, with `status: 'ok'` once the worker accepted the file);
+   *   - written to the local synchronization state (`SaveSyncState`), so this device remembers
+   *     the same date the database holds and can detect a newer remote save at the next boot.
+   *
+   * @returns {Promise<{status: 'ok', savedAt: string|null, kept: number, byteLength: number}>}
+   *   The request state and the server datetime taken into account for this save.
    * @throws {SaveSyncError} When the save cannot be built, is too large, or the upload fails.
    */
   async uploadCurrentSave() {
@@ -179,10 +186,15 @@ export class SaveSyncManager {
 
     const savedAt = typeof payload?.saved_at === 'string' ? payload.saved_at : null;
     const kept = Number.isInteger(payload?.kept) ? payload.kept : 0;
+    // The server datetime is the reference this device remembers: it is the SAME value stored
+    // in the database for this upload, so a later `GET /saves/last` compares two dates of the
+    // same clock and time zone.
+    if (savedAt !== null) recordSyncedSave(uuid, savedAt);
     // Published only once the worker accepted the file, so a refused upload never moves the
     // `UploadSave` quest counter.
     eventBus.emit(EVENTS.SAVE_UPLOADED, { savedAt, kept });
     return {
+      status: 'ok',
       savedAt,
       kept,
       byteLength: file.byteLength,
@@ -232,7 +244,11 @@ export class SaveSyncManager {
 
     let restored;
     try {
-      restored = await saveFile.importFromFile(new Blob([payload.save], { type: 'text/plain' }));
+      // `reload: false` lets this method store the server date of the loaded save BEFORE the
+      // page reloads: the next boot then knows that this device matches that exact remote save.
+      restored = await saveFile.importFromFile(new Blob([payload.save], { type: 'text/plain' }), {
+        reload: false,
+      });
     } catch (error) {
       // A refused file leaves the current data untouched: `importFromFile` validates before it
       // opens its transaction and the transaction is aborted on any failure.
@@ -242,9 +258,13 @@ export class SaveSyncManager {
         { cause: error }
       );
     }
+    const restoredUuid = restored?.uuid ?? resolved.uuid;
+    const savedAt = typeof payload.saved_at === 'string' ? payload.saved_at : null;
+    if (savedAt !== null) recordSyncedSave(restoredUuid, savedAt);
+    window.location.reload();
     return {
-      uuid: restored?.uuid ?? resolved.uuid,
-      savedAt: typeof payload.saved_at === 'string' ? payload.saved_at : null,
+      uuid: restoredUuid,
+      savedAt,
     };
   }
 

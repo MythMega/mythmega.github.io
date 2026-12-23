@@ -68,6 +68,7 @@ import socialManager, { SOCIAL_ERROR_CODES } from './SocialManager.js';
 import boosterManager, { BoosterManager } from './BoosterManager.js';
 import dateSyncManager from './DateSyncManager.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
+import i18n from '../utils/I18n.js';
 
 /**
  * Number of friend packs a day: they take the first rows of the Mine Pick board.
@@ -139,14 +140,77 @@ export function buildDefaultFriendPickState() {
 }
 
 /**
+ * Normalizes one card of the full booster a worker may return with a pick.
+ *
+ * The card may travel as a bare collection key or as an object (the catalogue shape or a flat
+ * `{ key, name, rarity }` descriptor): both are accepted, because an older or newer worker must
+ * never make the whole pick unreadable. A malformed entry is dropped, not repaired.
+ *
+ * @param {unknown} value - Candidate card of the pack.
+ * @returns {{key: string, name: string, rarity: number}|null} The descriptor, or null.
+ */
+function normalizePackCard(value) {
+  if (typeof value === 'string') {
+    const key = value.trim();
+    return key !== '' && key.length <= 160 ? { key, name: '', rarity: 0 } : null;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const rawKey = [value.key, value.uniqueKey, value.card_key, value.id].find(
+    (candidate) => typeof candidate === 'string' && candidate.trim() !== ''
+  );
+  const key = typeof rawKey === 'string' ? rawKey.trim().slice(0, 160) : '';
+  if (key === '') return null;
+  const rawName = [value.name, value.card_name, value.cardName].find(
+    (candidate) => typeof candidate === 'string' && candidate.trim() !== ''
+  );
+  const rawRarity = Math.trunc(Number(value.rarity ?? value.card_rarity ?? 0));
+  return {
+    key,
+    name: typeof rawName === 'string' ? rawName.trim().slice(0, 120) : '',
+    rarity: Number.isInteger(rawRarity) && rawRarity >= 1 && rawRarity <= 6 ? rawRarity : 0,
+  };
+}
+
+/**
+ * Reads the full booster a worker may attach to one pick, when it sends it.
+ *
+ * Several field names are accepted (`cards`, `pack_cards`, `booster_cards`, `pack`, `booster`) so
+ * the client takes the booster as soon as the worker exposes it, whatever the column is called. A
+ * single card is not a booster: the list is kept only from two cards up to the god-pack ceiling.
+ *
+ * @param {object} value - Entry of the `GET /picks/selected` answer.
+ * @returns {Array<{key: string, name: string, rarity: number}>} The pack cards, or an empty list.
+ */
+function normalizePickPack(value) {
+  const source = [
+    value?.cards,
+    value?.pack_cards,
+    value?.booster_cards,
+    value?.pack,
+    value?.booster,
+  ].find((candidate) => Array.isArray(candidate));
+  if (!source) return [];
+  const cards = [];
+  for (const candidate of source) {
+    if (cards.length >= FRIEND_PICK_CARDS_MAX) break;
+    const card = normalizePackCard(candidate);
+    if (card) cards.push(card);
+  }
+  return cards.length >= 2 ? cards : [];
+}
+
+/**
  * Normalizes one card taken from the pack of a player, as the owner reads it back.
  *
  * `xp` is the amount the worker stored with the pick: the owner applies THAT number, never a
- * formula of its own, so the two sides of the friendship always move by the same value.
+ * formula of its own, so the two sides of the friendship always move by the same value. `pack`
+ * carries the whole booster when the worker sends it; it is empty otherwise (the owner then falls
+ * back on the local booster history, see `refreshTaken()`).
  *
  * @param {unknown} value - Entry of the `GET /picks/selected` answer.
  * @returns {{id: string, code: string, cardKey: string, cardName: string, rarity: number,
- *   xp: number, picker: {uuid: string, username: string, avatar: string}}|null} The pick, or null.
+ *   xp: number, pack: Array<{key: string, name: string, rarity: number}>,
+ *   picker: {uuid: string, username: string, avatar: string}}|null} The pick, or null.
  */
 export function normalizeTakenPick(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -167,11 +231,122 @@ export function normalizeTakenPick(value) {
     cardName: typeof value.card_name === 'string' ? value.card_name.trim() : '',
     rarity,
     xp,
+    pack: normalizePickPack(value),
     picker: {
       uuid,
       username: typeof picker.username === 'string' ? picker.username.trim() : '',
       avatar: typeof picker.avatar === 'string' ? picker.avatar.trim() : '',
     },
+  };
+}
+
+/**
+ * Builds the cards shown by a friend-pick notification.
+ *
+ * Order of preference for the whole booster: the pack the worker returned with the pick, then
+ * the local booster history (its entry is matched by the pick's pack `code`). When neither knows
+ * the pack, only the chosen card is returned and `boosterAvailable` is false, so the callers can
+ * print "booster indisponible".
+ *
+ * @param {{code: string, cardKey: string, cardName: string, rarity: number,
+ *   pack: Array<{key: string, name: string, rarity: number}>}} pick - Normalized pick.
+ * @param {object|null} chosenCard - Catalogue card of the chosen key, or null.
+ * @param {(code: string) => Promise<object|null>} findHistoryPack - Local history lookup.
+ * @returns {Promise<{cards: Array<object>, boosterAvailable: boolean, chosen: object}>}
+ *   The display cards (chosen one marked), the availability flag and the chosen descriptor.
+ */
+async function buildPickDisplayCards(pick, chosenCard, findHistoryPack) {
+  const chosen = {
+    ...describePickCard(chosenCard, {
+      key: pick.cardKey,
+      name: pick.cardName,
+      rarity: pick.rarity,
+    }),
+    chosen: true,
+  };
+
+  const historyEntry = pick.pack.length === 0 ? await findHistoryPack(pick.code) : null;
+  const descriptors =
+    pick.pack.length > 0
+      ? pick.pack.map((entry) => ({ ...entry, card: null }))
+      : historyEntry
+        ? historyEntry.keys.map((key, index) => ({
+            key,
+            card: historyEntry.cards?.[index] ?? null,
+          }))
+        : [];
+
+  const cards = [];
+  for (const descriptor of descriptors) {
+    let card = descriptor.card ?? null;
+    if (!card && typeof descriptor.key === 'string' && descriptor.key !== '') {
+      try {
+        card = await boosterManager.getCardByKey(descriptor.key);
+      } catch (error) {
+        card = null;
+      }
+    }
+    const entry = describePickCard(card, {
+      key: descriptor.key,
+      name: descriptor.name,
+      rarity: descriptor.rarity,
+    });
+    if (typeof descriptor.key === 'string' && descriptor.key !== '') entry.key = descriptor.key;
+    cards.push(entry);
+  }
+
+  if (cards.length >= 2) {
+    if (!cards.some((entry) => entry.key === chosen.key)) {
+      cards.unshift({ ...chosen, chosen: false });
+    }
+    let marked = false;
+    return {
+      chosen,
+      boosterAvailable: true,
+      cards: cards.map((entry) => {
+        const isChosen = !marked && entry.key === chosen.key;
+        if (isChosen) marked = true;
+        return { ...entry, chosen: isChosen };
+      }),
+    };
+  }
+  return { chosen, boosterAvailable: false, cards: [chosen] };
+}
+
+/**
+ * Builds one display descriptor of a notification card from a catalogue card.
+ *
+ * The name uses the interface language and the illustration uses the card language, exactly like
+ * the opening scene. A card missing from the local catalogue keeps the name and rarity the worker
+ * sent, with no illustration, so the notification still shows something readable.
+ *
+ * @param {object|null} card - Catalogue card (`Card`) or null.
+ * @param {{key?: string, name?: string, rarity?: number}} [fallback] - Values used without a card.
+ * @returns {{key: string, name: string, image: string, rarity: number, chosen: boolean}} Descriptor.
+ */
+function describePickCard(card, fallback = {}) {
+  const lang = i18n.getLang() || 'fr';
+  let name = typeof fallback.name === 'string' ? fallback.name.trim() : '';
+  if (card && typeof card.getName === 'function') {
+    name = card.getName(lang) || name;
+  }
+  const key = card?.uniqueKey ?? (typeof fallback.key === 'string' ? fallback.key : '');
+  const illustration = typeof card?.illustration === 'string' ? card.illustration : '';
+  let image = '';
+  if (illustration !== '') {
+    try {
+      image = i18n.resolveImagePath(illustration);
+    } catch (error) {
+      image = '';
+    }
+  }
+  const rarity = card?.rarity ?? (Number.isInteger(fallback.rarity) ? fallback.rarity : 0);
+  return {
+    key,
+    name: name || key,
+    image,
+    rarity: Number.isInteger(rarity) && rarity >= 1 && rarity <= 6 ? rarity : 0,
+    chosen: false,
   };
 }
 
@@ -1019,6 +1194,22 @@ export class FriendPickManager {
       .filter(Boolean);
     if (picks.length === 0) return 0;
 
+    // The booster history is read at most once per refresh: each fresh pick looks its pack up by
+    // `code` there when the worker did not send the full booster.
+    let historyEntries = null;
+    const findHistoryPack = async (code) => {
+      if (typeof code !== 'string' || code === '') return null;
+      if (historyEntries === null) {
+        try {
+          historyEntries = await boosterManager.getBoosterHistory();
+        } catch (error) {
+          console.warn('[FriendPickManager] The booster history could not be read.', error);
+          historyEntries = [];
+        }
+      }
+      return historyEntries.find((entry) => typeof entry?.code === 'string' && entry.code === code) ?? null;
+    };
+
     // The worker hands a pick over until it is acknowledged: a failed ack (or a crash between the
     // credit and the ack) must not pay this side twice while the picker paid once.
     const { manager: friendshipManager } = await loadFriendship();
@@ -1062,9 +1253,14 @@ export class FriendPickManager {
         } catch (error) {
           console.warn('[FriendPickManager] The card of the pick could not be read.', error);
         }
+        const display = await buildPickDisplayCards(pick, card, findHistoryPack);
         eventBus.emit(EVENTS.FRIEND_PICK_TAKEN, {
           picker: pick.picker,
-          cardName: card?.name ?? pick.cardName,
+          cardName: display.chosen.name || pick.cardName,
+          cardKey: pick.cardKey,
+          code: pick.code,
+          cards: display.cards,
+          boosterAvailable: display.boosterAvailable,
           xp: pick.xp,
         });
       }

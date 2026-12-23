@@ -4,6 +4,7 @@
             {
                 "_comment": "name is the same in any language. Rarity can be [bronze, silver, gold, diamond, emerald]. MusthaveAllRequirementsCompleted make all requirements have to be completed, if false only one requirement must be completed. If experience is not null, take that experience, if its null, give experience depending on rarity given in config.json-ExperiencePerTrophy",
                 "Name": "Full Diam's",
+                "HideIfUnobtained": false,
                 "Rarity": "diamond",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -22,6 +23,7 @@
             },
             {
                 "Name": "Quinte Flush Royale",
+                "HideIfUnobtained": false,
                 "Rarity": "gold",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -51,6 +53,7 @@
             },
             {
                 "Name": "Genesis Animals",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -68,6 +71,7 @@
             },
             {
                 "Name": "Genesis Mobs",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -85,6 +89,7 @@
             },
             {
                 "Name": "Diamond Stuff",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {

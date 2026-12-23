@@ -98,7 +98,7 @@ import dateSyncManager from './DateSyncManager.js';
 import boosterManager, { buildCollectionTimestamp } from './BoosterManager.js';
 import promoManager, { isPromoSetId, PROMO_SET_SUFFIX } from './PromoManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
-import illagerShopManager from './IllagerShopManager.js';
+import illagerShopManager, { ILLAGER_SHOP_EVENT } from './IllagerShopManager.js';
 import dailyRewardManager from './DailyRewardManager.js';
 import enderPearlManager from './EnderPearlManager.js';
 import goldenPickaxeManager from './GoldenPickaxeManager.js';
@@ -1271,6 +1271,26 @@ export class RedeemManager {
     if (hasBundle || rewards.some((reward) => reward.type === 'resource')) {
       // The Mine view reloads its inventory from this event; the transaction already committed.
       eventBus.emit(EVENTS.MINING_UPDATED, { source: 'redeem' });
+    }
+    if (rewards.some((reward) => reward.type === 'pearl')) {
+      // The inventory and the trade dialog follow the pearl stock through `PEARLS_UPDATED`.
+      eventBus.emit(EVENTS.PEARLS_UPDATED, { count: await enderPearlManager.getCount() });
+    }
+    if (rewards.some((reward) => reward.type === 'goldenpickaxe')) {
+      // The crafting stock shows the Golden Pickaxes: publish the committed count.
+      eventBus.emit(EVENTS.GOLDEN_PICKAXES_UPDATED, {
+        count: await goldenPickaxeManager.getCount(),
+      });
+    }
+    const currencyIds = [
+      ...new Set(
+        rewards.filter((reward) => reward.type === 'currency').map((reward) => reward.key)
+      ),
+    ];
+    for (const currencyId of currencyIds) {
+      // The Illager Shop reads the balance of its currencies from this event.
+      const balance = await illagerShopManager.getBalance(currencyId);
+      eventBus.emit(ILLAGER_SHOP_EVENT, { currencyId, balance });
     }
 
     if (grantedCards.length > 0) {

@@ -61,10 +61,11 @@ export const DEFAULT_BOOSTER_SPARKS_REWARD = 5;
 /**
  * Default number of past openings kept in `user_state["boosterHistory"]`.
  *
- * Overridable through `boosters.historySize` in `settings/config.json`; the history is only read
- * by the statistics view, so the default keeps ~10 entries which is what the UI displays.
+ * Overridable through `boosters.historySize` in `settings/config.json`. The default keeps 100
+ * entries so a friend's pick can still show its whole booster a long time after the opening
+ * (see `FriendPickManager`), while the statistics view simply reads its own slice.
  */
-export const BOOSTER_HISTORY_SIZE = 10;
+export const BOOSTER_HISTORY_SIZE = 100;
 
 /**
  * Number of openings a player can pin and keep forever (the saved slots of the statistics screen).
@@ -954,7 +955,7 @@ export class BoosterManager {
    *
    * @param {number} [limit=BOOSTER_HISTORY_SIZE] - Maximum number of entries to return.
    * @returns {Promise<Array<{code: string|null, setId: string, openedAt: string|null, godpack: boolean, keys: string[], set: object|null, cards: (Card|null)[]}>>}
-   *   The most recent openings first.
+   *   The most recent openings first (up to `BOOSTER_HISTORY_SIZE` by default).
    * @throws {Error} When the history cannot be read or the extensions cannot be loaded.
    */
   async getBoosterHistory(limit = BOOSTER_HISTORY_SIZE) {

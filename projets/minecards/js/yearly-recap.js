@@ -2243,6 +2243,38 @@ async function renderSharedPersonal(year, generation = state.renderGeneration) {
  *   A shared document to draw instead of the local save.
  * @returns {Promise<void>} Resolves once the panel is drawn.
  */
+/**
+ * Marks one year's own recap as opened, which unlocks its Blocky Recap trophy.
+ *
+ * Only the account's own recap counts: a shared link shows another player's year and a preview year
+ * shows a countdown, not a recap. The trophy is persisted silently, like every trophy reached
+ * outside the game (see `TrophyManager.getSummary`); the header level is refreshed when the year
+ * was recorded for the first time.
+ *
+ * @param {number} year - Recap year displayed by the page.
+ * @returns {Promise<void>} Resolves once the year is recorded and the trophy evaluated.
+ */
+async function markRecapOpened(year) {
+  if (state.sharedUser || !state.account || !Number.isInteger(year)) return;
+  try {
+    const changed = await yearlyRecapManager.recordOpenedYear(year);
+    if (!changed) return;
+    const summary = await trophyManager.getSummary();
+    state.level = summary.level ?? null;
+    renderProfileHeader();
+  } catch (error) {
+    console.warn('[YearlyRecap] The recap trophy could not be unlocked.', error);
+  }
+}
+
+/**
+ * Draws the personal tab of one year.
+ *
+ * @param {number} year - Selected year.
+ * @param {object|null} [provided=null] - Recap already read by the caller, when any.
+ * @param {number} [generation] - Render generation (guards stale asynchronous draws).
+ * @returns {Promise<void>} Resolves once the tab is drawn.
+ */
 async function renderPersonal(year, provided = null, generation = state.renderGeneration) {
   if (!isCurrentYear(year, generation)) return;
   const highlight = find('.recap-highlight');
@@ -2308,6 +2340,11 @@ async function renderPersonal(year, provided = null, generation = state.renderGe
     }
     return;
   }
+
+  // The recap of this year is really displayed for the account: record the opening, and unlock
+  // the Blocky Recap trophy that goes with it.
+  await markRecapOpened(year);
+  if (!isCurrentYear(year, generation)) return;
 
   const counters = recap.counters;
   setPeriod(recap.period);

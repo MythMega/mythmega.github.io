@@ -226,6 +226,58 @@ test('ensureStatistics repairs a crafted total left below its detail', async () 
   assert.equal(await accountManager.ensureStatistics(), false);
 });
 
+test('collection trophies honour HideIfUnobtained', () => {
+  // `HideIfUnobtained: true` keeps the trophy off the catalogue until it is earned; a missing,
+  // null or false value leaves it visible, with its progress.
+  const index = 'SERIE-A1 / D017';
+  const normalized = Card.normalizeIndexToId(index);
+  const card = new Card({
+    id: index,
+    names: { fr: 'Carte test' },
+    descriptions: {},
+    rarity: 1,
+    style: 'classic',
+    illustration: 'cards/test.png',
+    set: 'A1',
+  });
+  const entry = (name, hide) => ({
+    Name: name,
+    Rarity: 'gold',
+    ...(hide === undefined ? {} : { HideIfUnobtained: hide }),
+    Requirements: { RequirementType: 'CardList', Type: 'any', Items: [index] },
+    Icon: './assets/img/trophy/A1/custom/test.webp',
+  });
+  const catalog = {
+    collection: new Map([
+      ['A1', { Booster: 'A1', TrophyList: [
+        entry('Visible', false),
+        entry('Secret', true),
+        entry('Default'),
+        entry('Null', null),
+      ] }],
+    ]),
+  };
+  const context = {
+    sets: [{ setId: 'A1', name: 'Genesis', cards: [card], printingsByIndex: new Map([[normalized, [card]]]) }],
+    ownedKeys: new Set(),
+  };
+
+  const manager = new TrophyManager();
+  const trophies = manager.buildCollectionTrophies(catalog, context);
+  const byName = Object.fromEntries(trophies.map((trophy) => [trophy.name, trophy]));
+
+  assert.equal(byName.Visible.hideIfUnobtained, false);
+  assert.equal(byName.Secret.hideIfUnobtained, true);
+  assert.equal(byName.Default.hideIfUnobtained, false);
+  assert.equal(byName.Null.hideIfUnobtained, false);
+
+  // Locked: only the flagged trophy is hidden from the catalogue.
+  assert.equal(TrophyManager.isDisplayable(byName.Visible), true);
+  assert.equal(TrophyManager.isDisplayable(byName.Secret), false);
+  // Unlocked: the secret trophy appears like any other.
+  assert.equal(TrophyManager.isDisplayable({ ...byName.Secret, unlocked: true }), true);
+});
+
 test('normalizeStats drops nothing from a record it does not know', () => {
   // The rule is generic, not a list of the five counters known today: a field added later must not
   // be erased by the next booster opening either.

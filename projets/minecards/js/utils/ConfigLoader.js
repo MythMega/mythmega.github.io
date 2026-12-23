@@ -1575,6 +1575,12 @@ export class ConfigLoader {
     const spark = shop.dailySparkOffer && typeof shop.dailySparkOffer === 'object'
       ? shop.dailySparkOffer
       : {};
+    // `deal` is the documented spelling; `Deal` is accepted for saves/configuration written before it.
+    const rawDeal = shop.deal && typeof shop.deal === 'object'
+      ? shop.deal
+      : shop.Deal && typeof shop.Deal === 'object'
+        ? shop.Deal
+        : {};
     const multiplier = Number(spark.priceMultiplier);
     return {
       seedSalt:
@@ -1590,6 +1596,16 @@ export class ConfigLoader {
         DEFAULT_SHOP_SETTINGS.tradesPerDay
       ),
       pinnedPath: ConfigLoader.normalizePath(shop.pinnedPath, DEFAULT_SHOP_SETTINGS.pinnedPath),
+      dealsPath: ConfigLoader.normalizePath(
+        shop.dealsPath ?? rawDeal.dealsPath,
+        DEFAULT_SHOP_SETTINGS.dealsPath
+      ),
+      deal: {
+        maxOfferCounts: ConfigLoader.normalizePositiveInteger(
+          rawDeal.maxOfferCounts ?? rawDeal.MaxOfferCounts,
+          DEFAULT_SHOP_SETTINGS.deal.maxOfferCounts
+        ),
+      },
       rarityValues: ConfigLoader.normalizeValueMap(shop.rarityValues, DEFAULT_SHOP_SETTINGS.rarityValues),
       itemsValues: ConfigLoader.normalizeValueMap(shop.itemsValues, DEFAULT_SHOP_SETTINGS.itemsValues),
       offers: ConfigLoader.normalizeOffers(shop.offers, DEFAULT_SHOP_SETTINGS.offers),
@@ -1939,7 +1955,9 @@ export class ConfigLoader {
           ? Math.min(Math.max(boosters.godpackChancePercent, 0), 100)
           : 0.5,
       historySize:
-        Number.isInteger(boosters.historySize) && boosters.historySize > 0 ? boosters.historySize : 10,
+        Number.isInteger(boosters.historySize) && boosters.historySize > 0
+          ? boosters.historySize
+          : 100,
       upcomingPreviewDays:
         Number.isInteger(boosters.upcomingPreviewDays) && boosters.upcomingPreviewDays >= 0
           ? boosters.upcomingPreviewDays
@@ -2033,8 +2051,9 @@ export class ConfigLoader {
    * Every path falls back to `DEFAULT_TROPHY_SETTINGS`, so a partially edited configuration still
    * loads the shipped catalogue.
    *
-   * @returns {Promise<{directory: string, boostersConfigPath: string, globalConfigPath: string}>}
-   *   The directory of the per-extension trophy files and the two shared tier files.
+   * @returns {Promise<{directory: string, boostersConfigPath: string, globalConfigPath: string,
+   *   yearlyConfigPath: string}>} The directory of the per-extension trophy files and the three
+   *   shared catalogue files (extension tiers, global tiers, Blocky Recap trophies).
    * @throws {Error} See `load()`.
    */
   async getTrophySettings() {
@@ -2049,6 +2068,10 @@ export class ConfigLoader {
       globalConfigPath: ConfigLoader.normalizePath(
         trophies.globalConfigPath,
         DEFAULT_TROPHY_SETTINGS.globalConfigPath
+      ),
+      yearlyConfigPath: ConfigLoader.normalizePath(
+        trophies.yearlyConfigPath,
+        DEFAULT_TROPHY_SETTINGS.yearlyConfigPath
       ),
     };
   }

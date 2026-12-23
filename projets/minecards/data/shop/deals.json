@@ -1,0 +1,18 @@
+[
+    {
+        "DealID": "deal-old-booster",
+        "MaxUsePerCycle": 1,
+        "Item": {
+            "Type": "Booster",
+            "Series": [ "A1" ]
+        },
+        "PriceMin": {
+            "Glowstone Dust": 10,
+            "Sparks": 10
+        },
+        "PriceMax": {
+            "Glowstone Dust": 15,
+            "Sparks": 10
+        }
+    }
+]

@@ -3,6 +3,7 @@
     "TrophyList": [
         {
                 "Name": "Cover me in Debris",
+                "HideIfUnobtained": false,
                 "Rarity": "diamond",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -20,6 +21,7 @@
             },
             {
                 "Name": "Serious Dedication",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -38,6 +40,7 @@
             },
             {
                 "Name": "Expedition",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -56,6 +59,7 @@
             },
             {
                 "Name": "Melting Mobs",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {
@@ -77,6 +81,7 @@
             },
             {
                 "Name": "Last Tear",
+                "HideIfUnobtained": false,
                 "Rarity": "emerald",
                 "MusthaveAllRequirementsCompleted": true,
                 "Requirements": {

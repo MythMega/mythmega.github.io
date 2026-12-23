@@ -46,13 +46,14 @@ export const DEFAULT_SPARKS_SETTINGS = Object.freeze({
  * Default location of the trophy catalogue, used whenever `settings/config.json` omits a path.
  *
  * `boostersConfigPath` describes the tiers recurring on every extension, `globalConfigPath` the
- * account-wide tiers, and `directory` holds one `<setId>.json` per extension with the collection
- * trophies.
+ * account-wide tiers, `yearlyConfigPath` the Blocky Recap trophies and `directory` holds one
+ * `<setId>.json` per extension with the collection trophies.
  */
 export const DEFAULT_TROPHY_SETTINGS = Object.freeze({
   directory: 'data/trophies',
   boostersConfigPath: 'settings/boosters_trophy.json',
   globalConfigPath: 'settings/global_trophy.json',
+  yearlyConfigPath: 'data/trophies/yearly.json',
 });
 
 /**
@@ -259,6 +260,8 @@ export const DEFAULT_SHOP_SETTINGS = Object.freeze({
   seedSalt: 'minecards-trader-v1',
   allItemsUniques: true,
   pinnedPath: 'data/shop/pinned_offers.json',
+  dealsPath: 'data/shop/deals.json',
+  deal: Object.freeze({ maxOfferCounts: 2 }),
   // Daily resource-for-resource trades shown by the trader: each one exchanges two mined resources
   // for the same value, the dearest side counting one unit (`1 Ultima` against `2 Void Dust`). They
   // are drawn from the UTC day alone, so every player sees the same ones, and they roll over at

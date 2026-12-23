@@ -946,6 +946,14 @@ body[data-connection="offline"] .settings__clock-value {
   overflow-wrap: anywhere;
 }
 
+/* The cards saved with a notification (friend-pick booster) get their own readable row; the
+   chosen card keeps the accent outline drawn by `notifications.css`. */
+.notification-log__item .notification-cards {
+  grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
+  max-width: 32rem;
+  margin-top: var(--space-2);
+}
+
 /* Copy button of the panel: aligned on the start of the panel, above the list it exports. */
 /* The optional note sent with a state report: the field is capped at 250 in the markup, and this
    keeps it on one readable line instead of stretching over the whole panel. */

@@ -83,6 +83,9 @@ export const TROPHY_FAMILY_MINING = 'mining';
 /** Value of the "every Mine Pick trophy" option of the family combo. */
 export const TROPHY_FAMILY_MINEPICK = 'minepick';
 
+/** Value of the "every Blocky Recap trophy" option of the family combo. */
+export const TROPHY_FAMILY_YEARLY = 'yearly';
+
 /** Prefix of the per-extension collection options of the family combo (`collection:<setId>`). */
 export const TROPHY_FAMILY_COLLECTION_PREFIX = 'collection:';
 
@@ -91,6 +94,7 @@ const CATEGORY_ORDER = Object.freeze([
   TROPHY_CATEGORIES.BOOSTER,
   TROPHY_CATEGORIES.GLOBAL,
   TROPHY_CATEGORIES.COLLECTION,
+  TROPHY_CATEGORIES.YEARLY,
 ]);
 
 export class TrophiesView extends View {
@@ -405,6 +409,10 @@ export class TrophiesView extends View {
     if (trophies.some((trophy) => TrophyManager.isMinePickTrophy(trophy))) {
       options.push({ value: TROPHY_FAMILY_MINEPICK, label: i18n.t('trophies.familyMinePick') });
     }
+    // The Blocky Recap trophies have no extension of their own: one family entry filters them all.
+    if (trophies.some((trophy) => trophy.category === TROPHY_CATEGORIES.YEARLY)) {
+      options.push({ value: TROPHY_FAMILY_YEARLY, label: i18n.t('trophies.familyYearly') });
+    }
     const collectionSets = new Map();
     trophies.forEach((trophy) => {
       if (trophy.category !== TROPHY_CATEGORIES.COLLECTION) return;
@@ -443,6 +451,8 @@ export class TrophiesView extends View {
   renderTrophies() {
     if (!this.trophyState) return;
     const trophies = this.trophyState.trophies.filter((trophy) => {
+      // A trophy flagged `HideIfUnobtained` stays off the page until it is earned.
+      if (!TrophyManager.isDisplayable(trophy)) return false;
       if (!this.matchesFamily(trophy)) return false;
       if (this.status === TROPHY_FILTERS.UNLOCKED) return trophy.unlocked;
       if (this.status === TROPHY_FILTERS.LOCKED) return !trophy.unlocked;
@@ -526,6 +536,9 @@ export class TrophiesView extends View {
     }
     if (this.family === TROPHY_FAMILY_MINEPICK) {
       return TrophyManager.isMinePickTrophy(trophy);
+    }
+    if (this.family === TROPHY_FAMILY_YEARLY) {
+      return trophy.category === TROPHY_CATEGORIES.YEARLY;
     }
     if (this.family.startsWith(TROPHY_FAMILY_SET_PREFIX)) {
       return trophy.setId === this.family.slice(TROPHY_FAMILY_SET_PREFIX.length);

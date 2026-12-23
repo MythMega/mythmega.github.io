@@ -307,11 +307,12 @@ export class App {
     /** @type {Function|null} Unsubscribe function of the VIEW_CHANGED subscription. */
     this.unsubscribeViewChanged = null;
 
-    /** @type {SaveSyncBoot} Boot check and offer of a newer online save. */
+    /** @type {SaveSyncBoot} Boot check, offer of a newer online save and automatic online sync. */
     this.saveSyncBoot = new SaveSyncBoot({
       accountManager,
       saveSyncManager,
       autosaveManager,
+      socialManager,
       confirmDialog: confirmPopup,
       showError: (key) => Toast.error(key),
     });
@@ -802,8 +803,9 @@ export class App {
     );
     // The boot is finished: one quick read checks whether the account has a NEWER online save
     // than the date this device synchronized with. It never blocks the game: the offer arrives
-    // when the worker answers, and a refusal leaves the local save untouched (the next automatic
-    // upload then overwrites the remote save).
+    // when the worker answers, and a refusal leaves the local save untouched. Once that recovery
+    // workflow is settled, an online account automatically publishes its trainer card and uploads
+    // its save in the background (a local-only account is not touched).
     void this.checkNewerOnlineSave();
   }
 

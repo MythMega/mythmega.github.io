@@ -422,6 +422,15 @@ SCHEMAS = {
                                 "Toutes les exigences requises",
                             ),
                             field(
+                                "HideIfUnobtained",
+                                "boolean",
+                                "Masquer tant qu'obtenu",
+                                optional=True,
+                                nullable=True,
+                                help="Vrai : le trophée n'apparaît dans la liste qu'une fois obtenu. "
+                                "Faux ou vide : il reste visible avec sa progression.",
+                            ),
+                            field(
                                 "Requirements",
                                 "object",
                                 "Exigences",

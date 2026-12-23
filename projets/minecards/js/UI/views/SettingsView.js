@@ -90,7 +90,10 @@ import giftManager, {
 } from '../../business/GiftManager.js';
 import autoClaimManager, { AUTO_CLAIM_REASONS } from '../../business/AutoClaimManager.js';
 import Toast from '../components/Toast.js';
-import notificationCenter, { NOTIFICATION_TYPES } from '../components/NotificationCenter.js';
+import notificationCenter, {
+  NOTIFICATION_TYPES,
+  buildNotificationCardsElement,
+} from '../components/NotificationCenter.js';
 import errorLog, { ERROR_SEVERITY } from '../../utils/ErrorLog.js';
 import notificationHistory from '../../utils/NotificationHistory.js';
 import reportManager from '../../business/ReportManager.js';
@@ -2903,6 +2906,10 @@ export class SettingsView extends View {
     meta.textContent = metaParts.join(' · ');
 
     item.append(head, title);
+    // The journal repaints the cards saved with the notification: no worker or booster history
+    // lookup is done here, the booster stays readable exactly as it was announced.
+    const cards = buildNotificationCardsElement(entry.cards, { showNames: true });
+    if (cards) item.appendChild(cards);
     if (typeof entry.message === 'string' && entry.message !== '') {
       const message = document.createElement('p');
       message.className = 'error-log__message';
@@ -5527,6 +5534,10 @@ export class SettingsView extends View {
         items.push(i18n.t('gifts.result.card', { name, count: total.quantity }));
       } else if (total.type === GIFT_TYPES.SPARKS) {
         items.push(i18n.t('gifts.result.sparks', { count: total.quantity }));
+      } else if (total.type === GIFT_TYPES.PEARL) {
+        items.push(i18n.t('gifts.item.pearl', { count: total.quantity }));
+      } else if (total.type === GIFT_TYPES.GOLDEN_PICKAXE) {
+        items.push(i18n.t('gifts.item.goldenPickaxe', { count: total.quantity }));
       } else {
         const set = info.setName ?? i18n.t('gifts.item.unknown', { key: total.key });
         items.push(i18n.t('gifts.result.booster', { set, count: total.quantity }));

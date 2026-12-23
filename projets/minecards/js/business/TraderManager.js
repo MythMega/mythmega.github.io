@@ -16,6 +16,11 @@
  *   - the DAILY TRADES: `shop.tradesPerDay` (3) resource-for-resource swaps, drawn from the UTC
  *     day alone (see below). Each one is worth the same on both sides and can be taken in either
  *     direction, once per day.
+ *   - the DAILY DEALS: boosters sold for mined resources and/or Sparks, declared in
+ *     `data/shop/deals.json` (`shop.dealsPath`). One or two deals are all shown; with three or more,
+ *     at most `shop.deal.maxOfferCounts` distinct deals are drawn from the UTC day alone. Their
+ *     quantities are drawn between `PriceMin` and `PriceMax`, and `MaxUsePerCycle` caps each one
+ *     per day.
  *
  * THE DAILY TRADES
  *   Two mined resources are drawn, and the amounts follow their VALUES: the dearest side is one
@@ -60,7 +65,7 @@ import dateSyncManager from './DateSyncManager.js';
 import { USER_STATE_KEYS } from './AccountManager.js';
 import boosterManager, { BoosterManager } from './BoosterManager.js';
 import promoManager from './PromoManager.js';
-import miningManager, { resourceSlug } from './MiningManager.js';
+import miningManager, { resourceSlug, SPARKS_RESOURCE, SPARKS_TEXTURE } from './MiningManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
 import { createSeededRandom, hashSeed } from './MinePickManager.js';
 
@@ -78,6 +83,12 @@ export const TRADE_PREFIX = 'swap';
 
 /** Prefix of the key of the daily Sparks offer (`spark-<day>`). */
 export const SPARK_OFFER_PREFIX = 'spark';
+
+/** Prefix of the key of a daily deal (`deal-<day>-<DealID>`). */
+export const DEAL_PREFIX = 'deal';
+
+/** How many daily deals are shown when `shop.deal.maxOfferCounts` is absent. */
+export const DEFAULT_MAX_DEAL_OFFERS = 2;
 
 /** How many pairs a daily trade draw tries before falling back to a deterministic pick. */
 const TRADE_ATTEMPTS = 40;
@@ -423,6 +434,12 @@ export class TraderManager {
     this.sparkOfferCache = null;
     /** @type {Promise<object>|null} In-flight daily Sparks offer. */
     this.sparkOfferPromise = null;
+    /** @type {Array<object>|null} Deals read from `data/shop/deals.json`. */
+    this.dealEntries = null;
+    /** @type {{day: string, deals: Array<object>}|null} Cached deals of the day. */
+    this.dealsCache = null;
+    /** @type {Promise<Array<object>>|null} In-flight deal draw. */
+    this.dealsPromise = null;
   }
 
   /**
@@ -545,6 +562,9 @@ export class TraderManager {
       // opened the next morning starts with an untouched offer.
       sparkDay: /^\d{4}-\d{2}-\d{2}$/.test(source.sparkDay) ? source.sparkDay : null,
       sparkBought: source.sparkBought === true,
+      // The daily deals roll over at midnight UTC like the trades: the day owns their use counts.
+      dealDay: /^\d{4}-\d{2}-\d{2}$/.test(source.dealDay) ? source.dealDay : null,
+      dealUses: TraderManager.normalizeCounters(source.dealUses),
     };
   }
 
@@ -740,6 +760,283 @@ export class TraderManager {
     } finally {
       this.sparkOfferPromise = null;
     }
+  }
+
+  /**
+   * Reads the deal entries from `shop.dealsPath` once per session.
+   *
+   * A missing or malformed file simply leaves the shop without deals: the rest of the trader
+   * keeps working. An entry without a `DealID`, a known item type (`Booster`) or a series list is
+   * dropped with a warning.
+   *
+   * @returns {Promise<Array<object>>} The normalized deal entries.
+   */
+  async loadDealEntries() {
+    if (this.dealEntries) return this.dealEntries;
+    try {
+      const raw = await BoosterManager.fetchJson(this.settings.dealsPath);
+      this.dealEntries = Array.isArray(raw)
+        ? raw.map((entry) => TraderManager.normalizeDealEntry(entry)).filter((entry) => entry !== null)
+        : [];
+      if (!Array.isArray(raw)) {
+        console.warn(`[TraderManager] "${this.settings.dealsPath}" is not a list of deals.`);
+      }
+    } catch (error) {
+      console.warn(`[TraderManager] "${this.settings.dealsPath}" could not be read.`, error);
+      this.dealEntries = [];
+    }
+    return this.dealEntries;
+  }
+
+  /**
+   * Normalizes one entry of `data/shop/deals.json`.
+   *
+   * @param {unknown} raw - Raw entry.
+   * @returns {{dealId: string, maxUses: number, series: string[], priceMin: object,
+   *   priceMax: object}|null} The usable entry, or null when it cannot be sold.
+   */
+  static normalizeDealEntry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const rawId = raw.DealID ?? raw.dealId;
+    const dealId = rawId === null || rawId === undefined ? '' : String(rawId).trim();
+    if (dealId === '') {
+      console.warn('[TraderManager] A deal has no "DealID"; it is ignored.', raw);
+      return null;
+    }
+    const item = raw.Item ?? raw.item;
+    const type = typeof item?.Type === 'string' ? item.Type.trim().toLowerCase() : '';
+    const series = Array.isArray(item?.Series ?? item?.series)
+      ? (item.Series ?? item.series)
+          .filter((value) => typeof value === 'string' && value.trim() !== '')
+          .map((value) => value.trim())
+      : [];
+    if (type !== 'booster' || series.length === 0) {
+      console.warn(`[TraderManager] Deal "${dealId}" has no supported item; it is ignored.`, raw);
+      return null;
+    }
+    const rawUses = raw.MaxUsePerCycle ?? raw.maxUsePerCycle;
+    const uses = Math.trunc(Number(rawUses));
+    return {
+      dealId,
+      maxUses: Number.isFinite(uses) && uses > 0 ? uses : 1,
+      series,
+      priceMin: raw.PriceMin ?? raw.priceMin ?? {},
+      priceMax: raw.PriceMax ?? raw.priceMax ?? {},
+    };
+  }
+
+  /**
+   * Draws the daily deals of one UTC day.
+   *
+   * Selection rule: one or two deals in the file are all shown; with three or more, at most
+   * `shop.deal.maxOfferCounts` distinct deals are drawn. The draw and the prices use the seed salt
+   * and the day ONLY (no account, no device), so every player gets the same deals.
+   *
+   * @param {object} [options] - Read options.
+   * @param {boolean} [options.force=false] - Redraw even when the day is cached.
+   * @returns {Promise<Array<object>>} The deals of the day.
+   * @throws {Error} When the configuration cannot be read.
+   */
+  async getDeals({ force = false } = {}) {
+    await this.init();
+    const day = await this.getTradeDay();
+    if (!day) return [];
+
+    if (force) {
+      this.dealsCache = null;
+      this.dealsPromise = null;
+    }
+    if (this.dealsCache?.day === day) return this.dealsCache.deals;
+    if (this.dealsPromise) return this.dealsPromise;
+
+    this.dealsPromise = (async () => {
+      const entries = await this.loadDealEntries();
+      if (entries.length === 0) return [];
+      await boosterManager.init();
+      const { seedSalt, deal } = this.settings;
+      const selectionRandom = createSeededRandom(hashSeed(`${seedSalt}|deals|${day}`));
+      const ordered = entries.slice();
+      for (let index = ordered.length - 1; index > 0; index -= 1) {
+        const pick = Math.floor(selectionRandom() * (index + 1));
+        [ordered[index], ordered[pick]] = [ordered[pick], ordered[index]];
+      }
+      const limit = ordered.length <= 2
+        ? ordered.length
+        : Math.min(ordered.length, Math.max(1, Math.trunc(deal?.maxOfferCounts ?? DEFAULT_MAX_DEAL_OFFERS)));
+      const selected = ordered.slice(0, limit);
+      const deals = [];
+      selected.forEach((entry) => {
+        const random = createSeededRandom(hashSeed(`${seedSalt}|deal|${day}|${entry.dealId}`));
+        const eligible = entry.series.filter((setId) => {
+          const set = boosterManager.getLoadedSet(setId);
+          return Boolean(set) && boosterManager.isSetReleased(setId);
+        });
+        if (eligible.length === 0) {
+          console.warn(`[TraderManager] Deal "${entry.dealId}" names no released series.`);
+          return;
+        }
+        const setId = eligible[Math.min(eligible.length - 1, Math.floor(random() * eligible.length))];
+        const set = boosterManager.getLoadedSet(setId);
+        const { price, sparksPrice } = this.buildDealPrice(entry, random);
+        if (price.length === 0 && sparksPrice <= 0) {
+          console.warn(`[TraderManager] Deal "${entry.dealId}" has no usable price.`);
+          return;
+        }
+        deals.push({
+          key: `${DEAL_PREFIX}-${day}-${entry.dealId}`,
+          source: 'deal',
+          day,
+          dealId: entry.dealId,
+          itemType: 'booster',
+          quantity: 1,
+          setId,
+          setName: set?.name ?? setId,
+          icon: set?.icon ?? set?.texture ?? 'assets/img/booster.png',
+          price,
+          sparksPrice,
+          sparksTexture: SPARKS_TEXTURE,
+          maxUses: entry.maxUses,
+        });
+      });
+      this.log(`Deals of ${day}: ${deals.length} drawn from ${entries.length}.`);
+      return deals;
+    })();
+
+    try {
+      const deals = await this.dealsPromise;
+      this.dealsCache = { day, deals };
+      return deals;
+    } finally {
+      this.dealsPromise = null;
+    }
+  }
+
+  /**
+   * Builds the price of a deal: random quantities between `PriceMin` and `PriceMax`.
+   *
+   * `Sparks` is the currency, not a mined resource: it is read apart so the purchase can debit the
+   * Sparks balance. A name that matches no mined resource is ignored.
+   *
+   * @param {object} entry - Normalized deal entry.
+   * @param {() => number} random - Seeded generator of the deal.
+   * @returns {{price: Array<object>, sparksPrice: number}} The resource lines and the Sparks price.
+   */
+  buildDealPrice(entry, random) {
+    const bySlug = new Map(this.items.map((item) => [item.slug, item]));
+    const minMap = entry.priceMin && typeof entry.priceMin === 'object' ? entry.priceMin : {};
+    const maxMap = entry.priceMax && typeof entry.priceMax === 'object' ? entry.priceMax : {};
+    const price = [];
+    let sparksPrice = 0;
+
+    Object.entries(minMap).forEach(([name, rawMin]) => {
+      const min = Math.trunc(Number(rawMin));
+      if (!Number.isFinite(min) || min < 0) return;
+      const rawMax = maxMap[name] ?? maxMap[resourceSlug(name)];
+      const maxValue = Math.trunc(Number(rawMax));
+      const max = Number.isFinite(maxValue) && maxValue >= min ? maxValue : min;
+      const quantity = min + Math.floor(random() * (max - min + 1));
+      if (quantity <= 0) return;
+      const slug = resourceSlug(name);
+      if (slug === SPARKS_RESOURCE) {
+        sparksPrice += quantity;
+        return;
+      }
+      const item = bySlug.get(slug);
+      if (!item) {
+        console.warn(`[TraderManager] Deal "${entry.dealId}" asks for unknown resource "${name}".`);
+        return;
+      }
+      price.push({ ...item, quantity, total: quantity * item.value });
+    });
+
+    price.sort((left, right) => right.value - left.value);
+    return { price, sparksPrice };
+  }
+
+  /**
+   * Buys a daily deal: resources and Sparks are spent, the booster is credited to its extension.
+   *
+   * The whole read-modify-write runs in ONE transaction: a failure can never charge the price
+   * without granting the booster, and two rapid taps can never buy past `MaxUsePerCycle`.
+   *
+   * @param {string} dealKey - Key of the deal (`deal-<day>-<DealID>`).
+   * @returns {Promise<{deal: object, setId: string, setName: string, resources: Record<string, number>|null,
+   *   balance: number|null, day: string}>} The committed purchase.
+   * @throws {TraderError} With `NO_OFFER`, `SOLD_OUT`, `INSUFFICIENT_RESOURCES` or
+   *   `INSUFFICIENT_SPARKS`.
+   */
+  async buyDeal(dealKey) {
+    const deals = await this.getDeals();
+    const deal = deals.find((candidate) => candidate.key === dealKey);
+    if (!deal) {
+      throw new TraderError(TRADER_ERRORS.NO_OFFER, `No deal "${dealKey}" today.`);
+    }
+    const day = deal.day;
+    const cost = Object.fromEntries(deal.price.map((line) => [line.slug, line.quantity]));
+
+    const result = await storageRepository.transaction(
+      STORES.USER_STATE,
+      'readwrite',
+      async (context) => {
+        const state = this.normalizeState(
+          await context.get(STORES.USER_STATE, USER_STATE_KEYS.TRADER)
+        );
+        const uses = state.dealDay === day ? state.dealUses : {};
+        const bought = uses[deal.key] ?? 0;
+        if (bought >= deal.maxUses) {
+          throw new TraderError(TRADER_ERRORS.SOLD_OUT, `Deal "${deal.key}" is exhausted for ${day}.`);
+        }
+
+        const resources = Object.keys(cost).length > 0
+          ? await miningManager.spendResources(cost, context)
+          : null;
+        let balance = null;
+        if (deal.sparksPrice > 0) {
+          balance = await sparksManager.applyDelta(
+            context,
+            -deal.sparksPrice,
+            SPARKS_SOURCES.TRADER
+          );
+        }
+        await dateSyncManager.addBonusBoosters(deal.setId, deal.quantity, context);
+        await context.put(
+          STORES.USER_STATE,
+          { ...state, dealDay: day, dealUses: { ...uses, [deal.key]: bought + 1 } },
+          USER_STATE_KEYS.TRADER
+        );
+        return { resources, balance };
+      }
+    );
+
+    // The purchase is committed: refreshing the quota mirror is best effort, like the monthly shop.
+    try {
+      await dateSyncManager.getRemainingBoosters();
+      if (result.balance !== null) await sparksManager.publishBalance();
+    } catch (error) {
+      console.warn('[TraderManager] The mirrors could not be refreshed after the deal.', error);
+    }
+    dateSyncManager.emitQuotaUpdated(deal.setId);
+
+    const state = await this.getState({ force: true });
+    const mining = await miningManager.getState();
+    eventBus.emit(EVENTS.TRADER_UPDATED, { week: state.week, offers: state.offers });
+    eventBus.emit(EVENTS.MINING_UPDATED, {
+      day: mining.day,
+      minedToday: mining.minedToday,
+      remaining: mining.remaining,
+      blocksPerDay: mining.blocksPerDay,
+      totalMined: mining.totalMined,
+    });
+
+    this.log(`Deal "${deal.key}" bought: 1 booster ${deal.setId} (day ${day}).`);
+    return {
+      deal: state.deals.find((candidate) => candidate.key === deal.key) ?? deal,
+      setId: deal.setId,
+      setName: deal.setName,
+      resources: result.resources,
+      balance: result.balance,
+      day,
+    };
   }
 
   /**
@@ -1227,6 +1524,7 @@ export class TraderManager {
     // A stamp that is not the current day is a rollover: yesterday's trades are available again.
     const tradeUses = state.tradeDay === tradeDay ? state.tradeUses : {};
     const sparkBought = state.sparkDay === tradeDay && state.sparkBought;
+    const dealUses = state.dealDay === tradeDay ? state.dealUses : {};
 
     return {
       week,
@@ -1246,6 +1544,26 @@ export class TraderManager {
       trades: trades.map((trade) =>
         this.describeTrade(trade, stored.resources, tradeUses[trade.key] ?? 0, TRADE_MAX_USES)
       ),
+      deals: (await this.getDeals({ force })).map((deal) => {
+        const lines = deal.price.map((line) => {
+          const available = stored.resources[line.slug] ?? 0;
+          return { ...line, available, missing: Math.max(0, line.quantity - available) };
+        });
+        const bought = dealUses[deal.key] ?? 0;
+        const remaining = Math.max(0, deal.maxUses - bought);
+        const exhausted = remaining === 0;
+        const sparksMissing = Math.max(0, deal.sparksPrice - sparks);
+        return {
+          ...deal,
+          price: lines,
+          bought,
+          remaining,
+          exhausted,
+          sparksMissing,
+          affordable:
+            !exhausted && lines.every((line) => line.missing === 0) && sparksMissing === 0,
+        };
+      }),
       offers: offers.map((offer) => {
         const lines = offer.price.map((line) => {
           const available = stored.resources[line.slug] ?? 0;
@@ -1601,6 +1919,9 @@ export class TraderManager {
     this.tradesPromise = null;
     this.sparkOfferCache = null;
     this.sparkOfferPromise = null;
+    this.dealEntries = null;
+    this.dealsCache = null;
+    this.dealsPromise = null;
   }
 }
 

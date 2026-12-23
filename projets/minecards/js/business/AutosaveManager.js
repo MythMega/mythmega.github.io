@@ -35,6 +35,7 @@
 
 import { AUTOSAVE_ACTIONS, AUTOSAVE_ACTION_IDS } from './AccountManager.js';
 import { saveSyncManager } from './SaveSyncManager.js';
+import socialManager from './SocialManager.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 
 /**
@@ -350,12 +351,19 @@ export class AutosaveManager {
    * Tells whether the account already has an online save.
    *
    * The answer is cached for the session: the only way an account stops being online is the
-   * deletion of its data, which reloads the application.
+   * deletion of its data, which reloads the application. A local-only account (no secret code)
+   * is answered offline WITHOUT any worker read: `getLastSaveDate()` would create a secret code
+   * and make the account look online, while autosave must never turn a local account online.
    *
    * @returns {Promise<boolean>} True when the worker holds at least one save.
    */
   async hasUploadedBefore() {
     if (this.uploadedBefore !== null) return this.uploadedBefore;
+    const authCode = await socialManager.getAuthCode().catch(() => '');
+    if (authCode === '') {
+      this.uploadedBefore = false;
+      return false;
+    }
     const { exists } = await saveSyncManager.getLastSaveDate();
     this.uploadedBefore = exists === true;
     return this.uploadedBefore;

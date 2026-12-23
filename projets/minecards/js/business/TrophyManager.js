@@ -5,7 +5,7 @@
  * `data/trophies/<setId>.json` and the `levelling` / `ExperiencePerTrophy` sections of
  * `settings/config.json`.
  *
- * THREE FAMILIES, all stored and displayed the same way:
+ * FOUR FAMILIES, all stored and displayed the same way:
  *   1. `booster` — recurring on every extension, declared once in `settings/boosters_trophy.json`:
  *        - `completionTrophy`  : a share of the extension's cards must be owned. `distinctCards:
  *          false` measures the distinct card indexes (`1` as soon as one printing of the index is
@@ -21,7 +21,12 @@
  *   3. `collection` — declared in `data/trophies/<setId>.json`: a list of card indexes to own
  *      (`RequirementType: "CardList"`), optionally restricted to one layout (`classic` / `fullart`).
  *      `MusthaveAllRequirementsCompleted` tells whether every listed index is required or one is
- *      enough. Any other requirement type is ignored for now, as documented in the file itself.
+ *      enough. `HideIfUnobtained: true` keeps the trophy off the catalogue until it is earned; a
+ *      missing, `null` or `false` value leaves it visible with its progress. Any other requirement
+ *      type is ignored for now, as documented in the file itself.
+ *   4. `yearly` — declared in `data/trophies/yearly.json`: one Blocky Recap trophy per year,
+ *      unlocked once the player opened their own recap of that year (`openedYears` of
+ *      `user_state["yearlyRecap"]`, written by `YearlyRecapManager.recordOpenedYear`).
  *
  * EXPERIENCE AND LEVEL
  *   The total experience is DERIVED, never accumulated: `boostersOpened` × `experience.everyBooster`
@@ -67,6 +72,8 @@ export const TROPHY_CATEGORIES = Object.freeze({
   BOOSTER: 'booster',
   GLOBAL: 'global',
   COLLECTION: 'collection',
+  /** Blocky Recap trophies, one per year (`data/trophies/yearly.json`). */
+  YEARLY: 'yearly',
 });
 
 /** Requirement types of `data/trophies/*.json` implemented today. */
@@ -353,8 +360,8 @@ export class TrophyManager {
    *
    * @param {object} [options] - Load options.
    * @param {boolean} [options.force=false] - Re-read the files even when they are cached.
-   * @returns {Promise<{boosters: object, global: object, collection: Map<string, object>, directory: string}>}
-   *   The catalogue.
+   * @returns {Promise<{boosters: object, global: object, collection: Map<string, object>,
+   *   yearly: object[], directory: string}>} The catalogue.
    * @throws {Error} When a shared tier file cannot be read.
    */
   async loadCatalog({ force = false } = {}) {
@@ -379,14 +386,18 @@ export class TrophyManager {
    * @throws {Error} When a shared tier file cannot be read.
    */
   async readCatalog() {
-    const [{ directory, boostersConfigPath, globalConfigPath }, cardSets] = await Promise.all([
-      configLoader.getTrophySettings(),
-      configLoader.getCardSets(),
-    ]);
+    const [{ directory, boostersConfigPath, globalConfigPath, yearlyConfigPath }, cardSets] =
+      await Promise.all([configLoader.getTrophySettings(), configLoader.getCardSets()]);
 
-    const [boosters, global] = await Promise.all([
+    // The yearly file is optional: a catalogue that ships no Blocky Recap trophy must not take the
+    // whole trophy page down with it.
+    const [boosters, global, yearly] = await Promise.all([
       TrophyManager.fetchJson(boostersConfigPath),
       TrophyManager.fetchJson(globalConfigPath),
+      TrophyManager.fetchJson(yearlyConfigPath).catch((error) => {
+        console.warn(`[TrophyManager] No Blocky Recap trophies (${error.message}).`);
+        return [];
+      }),
     ]);
 
     // A set that is not released yet ships no trophy file on purpose: its catalogue is read from
@@ -404,15 +415,27 @@ export class TrophyManager {
       }
     }
 
+    const yearlyList = Array.isArray(yearly)
+      ? yearly
+      : Array.isArray(yearly?.TrophyList)
+        ? yearly.TrophyList
+        : [];
+
     this.log(
       `Catalogue loaded: ${released.length} extension(s) of collection trophies, ` +
-        `${Object.keys(global ?? {}).filter((key) => key !== '_comment').length} global counter(s).`
+        `${Object.keys(global ?? {}).filter((key) => key !== '_comment').length} global counter(s), ` +
+        `${yearlyList.length} Blocky Recap trophy(ies).`
     );
-    return { boosters: boosters ?? {}, global: global ?? {}, collection, directory };
+    return { boosters: boosters ?? {}, global: global ?? {}, collection, yearly: yearlyList, directory };
   }
 
   /**
    * Fetches and parses a JSON file shipped with the application.
+   *
+   * The request carries no `cache: 'no-store'`: the service worker must be able to answer it. Its
+   * `networkFirst` strategy already revalidates every online read (`cache: 'no-cache'`) and falls
+   * back to the precached copy offline, while `no-store` bypassed the worker entirely and left the
+   * trophy catalogue unavailable without a network.
    *
    * @param {string} path - Path relative to the application root.
    * @returns {Promise<object>} The parsed payload.
@@ -422,7 +445,7 @@ export class TrophyManager {
     const normalized = String(path).replace(/^\.\//, '');
     let response;
     try {
-      response = await fetch(normalized, { cache: 'no-store' });
+      response = await fetch(normalized);
     } catch (error) {
       throw new Error(`Unable to fetch \"${normalized}\".`, { cause: error });
     }
@@ -492,6 +515,19 @@ export class TrophyManager {
       minePick = await minePickManager.getState();
     } catch (error) {
       console.warn('[TrophyManager] The counters of the Mine Pick could not be read.', error);
+    }
+    // The years whose Blocky Recap the player opened: they unlock the yearly trophies. The raw
+    // record is read here (rather than through `YearlyRecapManager`) so this manager never joins
+    // the import cycle of `AccountManager`; a save that never opened the page reads an empty set.
+    let openedRecapYears = new Set();
+    try {
+      const recapState = await storageRepository.getItem(
+        STORES.USER_STATE,
+        USER_STATE_KEYS.YEARLY_RECAP
+      );
+      openedRecapYears = TrophyManager.readOpenedRecapYears(recapState);
+    } catch (error) {
+      console.warn('[TrophyManager] The opened recap years could not be read.', error);
     }
 
     const rows = Array.isArray(ownedRows) ? ownedRows.filter((row) => row && typeof row.key === 'string') : [];
@@ -622,6 +658,8 @@ export class TrophyManager {
       // Mine Pick counters, shared by its two families.
       minePickTotalPicks: minePick.totalPicks,
       minePickPicksByRarity: minePick.picksByRarity ?? {},
+      // Years whose Blocky Recap the player opened, for the yearly family.
+      openedRecapYears,
       profile,
       defaultName: limits.defaultName,
       levelling,
@@ -666,6 +704,7 @@ export class TrophyManager {
       ...this.buildBoosterTrophies(catalog.boosters, context),
       ...this.buildGlobalTrophies(catalog.global, context),
       ...this.buildCollectionTrophies(catalog, context),
+      ...this.buildYearlyTrophies(catalog.yearly, context),
     ].map(applyState);
 
     return [...base, ...this.buildLevelTrophies(catalog.global, context, base, persisted).map(applyState)];
@@ -947,6 +986,8 @@ export class TrophyManager {
             ? 'trophy.collection.desc'
             : 'trophy.collection.any.desc',
           icon: resolveTrophyIcon(entry.Icon),
+          // `HideIfUnobtained`: a secret medal, hidden from the catalogue until it is earned.
+          hideIfUnobtained: TrophyManager.readHideIfUnobtained(entry),
           requiredCards,
           // `MusthaveAllRequirementsCompleted`: false means ONE required card is enough to validate
           // the collection. The notification of a collection needs it to say "validated".
@@ -957,6 +998,76 @@ export class TrophyManager {
           experience:
             Number.isInteger(entry.Experience) && entry.Experience > 0 ? entry.Experience : null,
         });
+      });
+    });
+
+    return trophies;
+  }
+
+  /**
+   * Builds the Blocky Recap trophies declared in `data/trophies/yearly.json`.
+   *
+   * The file is an array with one entry per year (`Year`, `Name`, `Rarity`, `Icon`, `Experience`,
+   * `HideIfUnobtained`). A trophy is unlocked once the player opened their OWN recap of its year:
+   * `context.openedRecapYears` is the only condition. `HideIfUnobtained: true` keeps the trophy off
+   * the catalogue until then (see `TrophyManager.isDisplayable`).
+   *
+   * @param {unknown} entries - Raw content of the yearly file (an array of trophy objects, or an
+   *   object carrying a `TrophyList`).
+   * @param {object} context - Reading context (needs `openedRecapYears`).
+   * @returns {object[]} The trophies, in file order; an entry without a valid year is skipped.
+   */
+  buildYearlyTrophies(entries, context) {
+    const list = Array.isArray(entries)
+      ? entries
+      : Array.isArray(entries?.TrophyList)
+        ? entries.TrophyList
+        : [];
+    const opened =
+      context?.openedRecapYears instanceof Set ? context.openedRecapYears : new Set();
+    const trophies = [];
+
+    list.forEach((entry, index) => {
+      if (!entry || typeof entry !== 'object') return;
+      const year = Number(entry.Year);
+      if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+        console.warn(
+          `[TrophyManager] Yearly trophy #${index} has no valid Year ` +
+            `(${JSON.stringify(entry.Year)}) and is ignored.`
+        );
+        return;
+      }
+      const rarity = normalizeRarity(entry.Rarity) ?? 'bronze';
+      const name = typeof entry.Name === 'string' && entry.Name.trim() !== ''
+        ? entry.Name.trim()
+        : `#${index + 1}`;
+      const unlocked = opened.has(year);
+
+      trophies.push({
+        id: buildTrophyId(TROPHY_CATEGORIES.YEARLY, [year, name]),
+        category: TROPHY_CATEGORIES.YEARLY,
+        // Every Blocky Recap trophy is of the same type: one single group.
+        group: 'recap',
+        groupKey: 'trophy.group.recap',
+        rarity,
+        setId: null,
+        setName: null,
+        titleKey: null,
+        name,
+        year,
+        descriptionKey: 'trophy.yearly.desc',
+        icon: resolveTrophyIcon(entry.Icon),
+        hideIfUnobtained: TrophyManager.readHideIfUnobtained(entry),
+        params: {
+          rarityKey: `trophy.rarity.${rarity}`,
+          year,
+          current: unlocked ? 1 : 0,
+          target: 1,
+        },
+        progress: unlocked ? 1 : 0,
+        unlocked,
+        experience:
+          Number.isInteger(entry.Experience) && entry.Experience > 0 ? entry.Experience : null,
       });
     });
 
@@ -1295,6 +1406,53 @@ export class TrophyManager {
         };
       })
       .filter((tier) => tier.rarity !== null && tier.target > 0);
+  }
+
+  /**
+   * Tells whether a trophy entry asks to stay hidden until it is earned.
+   *
+   * `HideIfUnobtained` is read on the trophy entries of `data/trophies/*.json` (collection and
+   * yearly trophies). Only the boolean `true` hides the trophy: a missing value, `null` or `false`
+   * keeps it visible, so a malformed value never hides a medal by accident.
+   *
+   * @param {unknown} entry - Raw trophy entry of the file.
+   * @returns {boolean} True when the trophy must stay hidden while it is locked.
+   */
+  static readHideIfUnobtained(entry) {
+    return entry?.HideIfUnobtained === true;
+  }
+
+  /**
+   * Reads the recap years the player opened out of `user_state["yearlyRecap"]`.
+   *
+   * `YearlyRecapManager.recordOpenedYear` writes `openedYears`; the list is re-normalized here
+   * (distinct four-digit years only) so a malformed save can never unlock a trophy by accident.
+   *
+   * @param {unknown} state - Stored `user_state["yearlyRecap"]`.
+   * @returns {Set<number>} The distinct opened years.
+   */
+  static readOpenedRecapYears(state) {
+    const source = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+    const years = new Set();
+    (Array.isArray(source.openedYears) ? source.openedYears : []).forEach((value) => {
+      const year = Number(value);
+      if (Number.isInteger(year) && year >= 1000 && year <= 9999) years.add(year);
+    });
+    return years;
+  }
+
+  /**
+   * Tells whether a trophy may appear in the catalogue.
+   *
+   * A trophy flagged `HideIfUnobtained` is shown as soon as it is unlocked, like a secret trophy;
+   * every other trophy is always shown, locked or not.
+   *
+   * @param {object} trophy - Evaluated trophy state.
+   * @returns {boolean} True when the catalogue may display the trophy.
+   */
+  static isDisplayable(trophy) {
+    if (!trophy || typeof trophy !== 'object') return false;
+    return !(trophy.hideIfUnobtained === true && !trophy.unlocked);
   }
 
   /**

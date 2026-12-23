@@ -41,6 +41,12 @@
  *   gained the most XP during the year without a new ledger. Their public name and avatar are
  *   fetched at most once a month and kept in `profiles`, because a yearly page must not ask the
  *   worker for the same five players on every visit.
+ *
+ * OPENED YEARS
+ *   `openedYears` lists the recap years the player actually opened on their own account: the page
+ *   records the year once the personal recap is displayed (`recordOpenedYear`). The Blocky Recap
+ *   trophies of `data/trophies/yearly.json` are unlocked from that list, so the save carries the
+ *   proof of the visit like any other trophy source.
  */
 
 import configLoader from '../utils/ConfigLoader.js';
@@ -208,13 +214,31 @@ function emptyCounters() {
 }
 
 /**
+ * Normalizes the recap years the player opened.
+ *
+ * The list is deduplicated and sorted oldest first: a year recorded twice (an older save, a
+ * retried write) can never count as two trophies.
+ *
+ * @param {unknown} raw - Stored `openedYears`.
+ * @returns {number[]} The four-digit years, oldest first.
+ */
+function normalizeOpenedYears(raw) {
+  const years = new Set();
+  (Array.isArray(raw) ? raw : []).forEach((value) => {
+    const year = counter(value);
+    if (year >= 1000 && year <= 9999) years.add(year);
+  });
+  return Array.from(years).sort((left, right) => left - right);
+}
+
+/**
  * Normalizes the stored recap bookkeeping.
  *
  * @param {unknown} raw - `user_state["yearlyRecap"]`.
  * @returns {{version: number, baseline: {year: number, capturedAt: string, counters: object}|null,
  *   archives: Record<string, {year: number, archivedAt: string, from: string, to: string,
  *   counters: object}>, profiles: Record<string, {username: string, avatar: string,
- *   fetchedAt: string}>}} The state.
+ *   fetchedAt: string}>, openedYears: number[]}} The state.
  */
 function normalizeState(raw) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -243,7 +267,13 @@ function normalizeState(raw) {
     });
   }
 
-  return { version: 1, baseline, archives, profiles: normalizeProfiles(source.profiles) };
+  return {
+    version: 1,
+    baseline,
+    archives,
+    profiles: normalizeProfiles(source.profiles),
+    openedYears: normalizeOpenedYears(source.openedYears),
+  };
 }
 
 export class YearlyRecapManager {
@@ -638,6 +668,7 @@ export class YearlyRecapManager {
         baseline,
         archives,
         profiles: state.profiles,
+        openedYears: state.openedYears,
       });
       console.info(
         `[YearlyRecapManager] Baseline for ${year} stored${previous ? `, ${previous.year} archived` : ''}.`
@@ -840,9 +871,42 @@ export class YearlyRecapManager {
         baseline: latest.baseline,
         archives: latest.archives,
         profiles,
+        openedYears: latest.openedYears,
       });
     } catch (error) {
       console.warn('[YearlyRecapManager] The friend profiles could not be stored.', error);
+    }
+  }
+
+  /**
+   * Records that the player opened their own recap of one year.
+   *
+   * The yearly trophies of `data/trophies/yearly.json` read that list, so the call is the single
+   * source of the unlock. It is idempotent: an already recorded year writes nothing and returns
+   * false. A malformed year is ignored rather than stored, and a failed write only logs (the recap
+   * page still displays).
+   *
+   * @param {number} year - Recap year displayed to the player.
+   * @returns {Promise<boolean>} True when the year was added to the save.
+   */
+  async recordOpenedYear(year) {
+    const value = counter(year);
+    if (value < 1000 || value > 9999) return false;
+    const state = await this.readState();
+    if (state.openedYears.includes(value)) return false;
+    try {
+      await storageRepository.setUserState(USER_STATE_KEYS.YEARLY_RECAP, {
+        version: 1,
+        baseline: state.baseline,
+        archives: state.archives,
+        profiles: state.profiles,
+        openedYears: normalizeOpenedYears([...state.openedYears, value]),
+      });
+      console.info(`[YearlyRecapManager] Recap of ${value} marked as opened.`);
+      return true;
+    } catch (error) {
+      console.warn('[YearlyRecapManager] The opened recap year could not be stored.', error);
+      return false;
     }
   }
 

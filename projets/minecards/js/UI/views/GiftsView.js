@@ -257,6 +257,8 @@ export class GiftsView extends View {
     const isBundle = info.type === 'bundle';
     const isPearl = info.type === GIFT_TYPES.PEARL;
     const isPickaxe = info.type === GIFT_TYPES.GOLDEN_PICKAXE;
+    const isResource = info.type === 'resource';
+    const isCurrency = info.type === 'currency';
 
     const item = document.createElement('li');
     item.className = 'gifts__item';
@@ -300,9 +302,19 @@ export class GiftsView extends View {
             ? i18n.t('gifts.item.pearl', { count: gift.quantity })
             : isPickaxe
               ? i18n.t('gifts.item.goldenPickaxe', { count: gift.quantity })
-              : i18n.t('gifts.item.booster', {
-              set: info.setName ?? i18n.t('gifts.item.unknown', { key: gift.key }),
-            });
+              : isResource
+                ? i18n.t('gifts.item.resource', {
+                    name: i18n.t(`mineblock.resource.${gift.key}`),
+                    count: gift.quantity,
+                  })
+                : isCurrency
+                  ? i18n.t('gifts.item.currency', {
+                      name: info.setName ?? gift.key,
+                      count: gift.quantity,
+                    })
+                  : i18n.t('gifts.item.booster', {
+                      set: info.setName ?? i18n.t('gifts.item.unknown', { key: gift.key }),
+                    });
     head.appendChild(title);
 
     const badge = document.createElement('span');

@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v332';
+const VERSION = 'v340';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -366,6 +366,17 @@ const PRECACHE_URLS = [
      added later is fetched and stored by the runtime strategy on the visit that needs it. */
   './data/promo_cards/A1.json',
   './data/trophies/A1.json',
+  './data/trophies/A2.json',
+  './data/trophies/yearly.json',
+  /* The medals of the Blocky Recap trophies: the icon of the 2026 entry (`yearly.json`) and the
+     rarity medals of the family under `Global/recap`. They are tiny and clicked from the trophy
+     page, so they belong to the shell like the catalogue that names them. */
+  './assets/img/trophy/recap/2026.webp',
+  './assets/img/trophy/Global/recap/bronze.webp',
+  './assets/img/trophy/Global/recap/silver.webp',
+  './assets/img/trophy/Global/recap/gold.webp',
+  './assets/img/trophy/Global/recap/diamond.webp',
+  './assets/img/trophy/Global/recap/emerald.webp',
   /* The 374 MB of illustrations under `cards/` and the booster artworks (11 MB) are left to the
      runtime strategy: they are far too big to fetch up front, and the screen that uses one of them
      has to be visited before it can be needed offline anyway. What is stored here is what the core

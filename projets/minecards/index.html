@@ -1952,6 +1952,19 @@
               <p class="mineblock__trader-empty" data-mineblock-trader-empty hidden data-i18n="mineblock.trader.empty">Le marchand n'a rien à vendre pour le moment.</p>
               <ul class="mineblock__trader-list" data-mineblock-trader-list></ul>
             </section>
+            <!-- The daily deals: a booster bought with resources and/or Sparks, drawn for the UTC day
+                 from `data/shop/deals.json`. The view builds the list; only the shell lives here. -->
+            <section class="mineblock__deals" data-mineblock-deal-offers hidden>
+              <div class="mineblock__trades-head">
+                <h3 class="mineblock__trades-title" data-i18n="mineblock.trader.deal.title">Offres du jour</h3>
+                <p class="mineblock__trades-reset" data-mineblock-deal-restock-row hidden>
+                  <span class="mineblock__trades-reset-label" data-i18n="mineblock.trader.deal.reset">Nouvelles offres dans</span>
+                  <time class="mineblock__trades-reset-value" data-mineblock-deal-restock>--:--:--</time>
+                </p>
+              </div>
+              <p class="mineblock__trades-empty" data-mineblock-deal-empty hidden data-i18n="mineblock.trader.deal.empty">Aucune offre aujourd'hui.</p>
+              <ul class="mineblock__deal-list" data-mineblock-deal-list></ul>
+            </section>
             <!-- One resource sold for Sparks, drawn for the day, once a day. The view builds the
                  body from the offer: only the shell and the reset clock live here. -->
             <section class="mineblock__spark-offer" data-mineblock-spark-offer hidden>

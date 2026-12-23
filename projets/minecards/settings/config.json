@@ -150,7 +150,7 @@
     "monthlyBoosterLimit": 10,
 
     "godpackChancePercent": 0.5,
-    "historySize": 10,
+    "historySize": 100,
     "upcomingPreviewDays": 30,
     "releaseAnnouncementDays": 7
   },
@@ -337,10 +337,11 @@
   },
 
   "trophies": {
-    "_comment": "Trophy catalogue. 'boostersConfigPath' holds the tiers recurring on every extension (completion + opened boosters), 'globalConfigPath' the account wide tiers, and 'directory' one file per extension (<setId>.json) listing the collection trophies. The XP of a trophy comes from 'ExperiencePerTrophy', unless its JSON declares its own 'Experience'.",
+    "_comment": "Trophy catalogue. 'boostersConfigPath' holds the tiers recurring on every extension (completion + opened boosters), 'globalConfigPath' the account wide tiers, 'yearlyConfigPath' the Blocky Recap trophies (one per year, unlocked by opening that year's recap) and 'directory' one file per extension (<setId>.json) listing the collection trophies. The XP of a trophy comes from 'ExperiencePerTrophy', unless its JSON declares its own 'Experience'.",
     "directory": "data/trophies",
     "boostersConfigPath": "settings/boosters_trophy.json",
-    "globalConfigPath": "settings/global_trophy.json"
+    "globalConfigPath": "settings/global_trophy.json",
+    "yearlyConfigPath": "data/trophies/yearly.json"
   },
 
   "profile": {
@@ -445,6 +446,10 @@
       "_comment": "One resource sold for Sparks per UTC day, once. Its quantity is drawn so that quantity * its value in 'itemsValues' never exceeds 'maxResourceValue'; 'priceMultiplier' turns that value into the price in Sparks (2 = the player pays twice the value).",
       "maxResourceValue": 100,
       "priceMultiplier": 1
+    },
+    "deal": {
+      "_comment": "Daily deals (data/shop/deals.json): one or two deals are all shown; with three or more, at most 'maxOfferCounts' distinct deals are drawn each UTC day. Their price is drawn between PriceMin and PriceMax, and MaxUsePerCycle caps each deal per day.",
+      "maxOfferCounts": 2
     }
   }
 }

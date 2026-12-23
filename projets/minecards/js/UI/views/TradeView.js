@@ -73,6 +73,19 @@ const TRADE_AUTO_REFRESH_MS = 500;
 const CARD_SORT_MODES = Object.freeze(['rarity', 'quantity', 'number']);
 
 /**
+ * Statuses of a trade that is still open: only those show the copy analysis of both cards.
+ *
+ * A closed trade (`completed`, `declined`, `cancelled`, `expired`) already moved the collection:
+ * the card given left it and the card received may have entered it, so counting the current copies
+ * would describe the collection now instead of what the trade changes.
+ */
+const ACTIVE_TRADE_STATUSES = Object.freeze([
+  TRADE_STATUSES.PENDING,
+  TRADE_STATUSES.PROPOSED,
+  TRADE_STATUSES.ACCEPTED,
+]);
+
+/**
  * Normalizes a card search text: lowercased, without diacritics or repeated spaces.
  *
  * @param {unknown} value - Typed query.
@@ -319,6 +332,8 @@ export class TradeView extends View {
     this.quantitiesCache = new Map();
     /** Copies of each key this account owns, read with the trade lists (wanted-card note). */
     this.quantities = new Map();
+    /** True once `quantities` was read: an empty collection is a real answer, a failed read is not. */
+    this.quantitiesLoaded = false;
     this.isBusy = false;
     this.isFriendBusy = false;
     this.loadedAt = 0;
@@ -664,6 +679,9 @@ export class TradeView extends View {
         collectionManager.getQuantities().catch(() => null),
       ]);
       if (quantities) this.quantities = quantities;
+      // A failed read (`null`) leaves the previous snapshot in place and keeps the analysis hidden:
+      // showing "NEW" on every received card because the collection is unreadable would lie.
+      this.quantitiesLoaded = quantities !== null && quantities !== undefined;
       this.view = view;
       this.loadedAt = Date.now();
       this.render();
@@ -794,6 +812,13 @@ export class TradeView extends View {
       trade.status === TRADE_STATUSES.PENDING &&
       typeof trade.wanted_card_key === 'string' &&
       trade.wanted_card_key !== '';
+    // Both cards are analysed against the local collection: the copies left after giving one,
+    // and whether the card received is already owned (its count) or would be a NEW card.
+    const analysis = this.analyzeTradeCards(trade, {
+      givenKey: wantedPreview ? trade.wanted_card_key : myCard?.key ?? '',
+      receivedKey: otherCard?.key ?? '',
+      wantedPreview,
+    });
     const givenTile = wantedPreview
       ? await this.buildCardTile(
           {
@@ -801,13 +826,27 @@ export class TradeView extends View {
             card_id: trade.wanted_card_key,
             name: await this.cardNameOf(trade.wanted_card_key),
           },
-          { label: i18n.t('trade.given'), compact: true, wanted: true }
+          {
+            label: i18n.t('trade.given'),
+            compact: true,
+            wanted: true,
+            detail: analysis.givenDetail,
+          }
         )
-      : await this.buildCardTile(myCard, { label: i18n.t('trade.given'), compact: true });
+      : await this.buildCardTile(myCard, {
+          label: i18n.t('trade.given'),
+          compact: true,
+          detail: analysis.givenDetail,
+        });
     cards.append(
       givenTile,
       this.buildArrow(),
-      await this.buildCardTile(otherCard, { label: i18n.t('trade.received'), compact: true })
+      await this.buildCardTile(otherCard, {
+        label: i18n.t('trade.received'),
+        compact: true,
+        detail: analysis.receivedDetail,
+        isNew: analysis.receivedIsNew,
+      })
     );
 
     const meta = document.createElement('div');
@@ -909,14 +948,77 @@ export class TradeView extends View {
   }
 
   /**
+   * Analyses both cards of one open trade against the collection of this account.
+   *
+   * The local save removes the card of a sent request or proposal as soon as it is locked, so the
+   * copies read for an already engaged card are the copies LEFT after the trade. A card requested
+   * by an incoming trade (`wantedPreview`) is still held: one copy will leave when the request is
+   * confirmed. On the received side, a card already owned announces its copies and a card never
+   * owned announces the "NEW" ribbon of an opening.
+   *
+   * Closed trades (history) stay untouched: their cards already moved the collection, so counting
+   * now would describe the wrong moment. Nothing is shown either while the collection is unread.
+   *
+   * @param {object} trade - Trade shown in a row.
+   * @param {{givenKey: string, receivedKey: string, wantedPreview: boolean}} cards - Keys of both
+   *   cards and whether the given side is the still-unclaimed card an incoming request asks for.
+   * @returns {{givenDetail: string, receivedDetail: string, receivedIsNew: boolean}} The lines
+   *   and badge to paint on the two tiles.
+   */
+  analyzeTradeCards(trade, { givenKey = '', receivedKey = '', wantedPreview = false } = {}) {
+    const analysis = { givenDetail: '', receivedDetail: '', receivedIsNew: false };
+    if (!ACTIVE_TRADE_STATUSES.includes(trade?.status)) return analysis;
+    if (!this.quantitiesLoaded) return analysis;
+    if (typeof givenKey === 'string' && givenKey !== '') {
+      const owned = this.storedCopies(givenKey);
+      if (owned !== null) {
+        if (wantedPreview) {
+          // The requested card is not locked yet: it only leaves if this account confirms.
+          if (owned >= 1) {
+            analysis.givenDetail = i18n.t('trade.card.remaining', { count: owned - 1 });
+          }
+        } else {
+          analysis.givenDetail = i18n.t('trade.card.remaining', { count: owned });
+        }
+      }
+    }
+    if (typeof receivedKey === 'string' && receivedKey !== '') {
+      const owned = this.storedCopies(receivedKey);
+      if (owned !== null) {
+        if (owned === 0) {
+          analysis.receivedIsNew = true;
+        } else {
+          analysis.receivedDetail = i18n.t('trade.card.alreadyOwned', { count: owned });
+        }
+      }
+    }
+    return analysis;
+  }
+
+  /**
+   * Reads the copies of one card from the collection snapshot of the trade lists.
+   *
+   * @param {string} key - Collection key.
+   * @returns {number|null} Copies held (0 for a card absent from the snapshot), or null while the
+   *   collection was never read.
+   */
+  storedCopies(key) {
+    if (!this.quantitiesLoaded) return null;
+    const count = this.quantities.get(key);
+    return Number.isFinite(count) ? Number(count) : 0;
+  }
+
+  /**
    * Builds one card tile.
    *
    * @param {object|null} payload - Card stored in the trade.
    * @param {{label?: string, compact?: boolean, quantity?: number, cost?: string,
-   *   detail?: string, artOnly?: boolean, wanted?: boolean}} [options] - Tile options. `detail`
-   *   writes its own line under the name (the copies of a fast trade), `wanted` marks the card a
-   *   request asks for (its illustration breathes) and `artOnly` drops the caption and the name,
-   *   which the claim animation does not want over the artwork.
+   *   detail?: string, artOnly?: boolean, wanted?: boolean, isNew?: boolean}} [options] - Tile
+   *   options. `detail` writes its own line under the name (the copies of a fast trade or the
+   *   analysis of the exchanged cards), `wanted` marks the card a request asks for (its
+   *   illustration breathes), `isNew` pins the "NEW" ribbon of an opening on the artwork and
+   *   `artOnly` drops the caption and the name, which the claim animation does not want over the
+   *   artwork.
    * @returns {Promise<HTMLElement>} The tile.
    */
   async buildCardTile(
@@ -929,6 +1031,7 @@ export class TradeView extends View {
       detail = '',
       artOnly = false,
       wanted = false,
+      isNew = false,
     } = {}
   ) {
     const tile = document.createElement('div');
@@ -945,6 +1048,10 @@ export class TradeView extends View {
       return tile;
     }
 
+    // The artwork and its ribbon share one positioned box, so the "NEW" mark stays on the card
+    // picture in the compact row of a trade and in the tiles of a chooser alike.
+    const media = document.createElement('span');
+    media.className = 'trade__card-media';
     const image = document.createElement('img');
     image.className = 'trade__card-image';
     image.alt = payload.name || '';
@@ -954,8 +1061,15 @@ export class TradeView extends View {
     if (source) {
       image.src = source;
       image.addEventListener('error', () => image.remove());
-      tile.appendChild(image);
+      media.appendChild(image);
     }
+    if (isNew) {
+      const badge = document.createElement('span');
+      badge.className = 'trade__card-badge';
+      badge.textContent = i18n.t('opening.card.new');
+      media.appendChild(badge);
+    }
+    if (media.childElementCount > 0) tile.appendChild(media);
     if (artOnly) return tile;
 
     const body = document.createElement('span');
@@ -2536,6 +2650,47 @@ export class TradeView extends View {
   }
 
   /**
+   * Analyses both cards of one fast-trade suggestion against this account's collection.
+   *
+   * Unlike a sent trade, the duplicate offered is still in the collection: nothing is locked
+   * before the launch, so one copy is removed from the stock read to announce what stays after
+   * the trade. On the received side, the copies the partner holds stay visible next to this
+   * account's own count, or the "NEW" ribbon when the card is missing from the collection.
+   *
+   * @param {object} row - Suggestion returned by `fastTradeManager`.
+   * @returns {{givenDetail: string, receivedDetail: string, receivedIsNew: boolean}} The lines
+   *   and badge to paint on the two card tiles.
+   */
+  analyzeFastTradeCards(row) {
+    const result = { givenDetail: '', receivedDetail: '', receivedIsNew: false };
+    const giveKey = typeof row?.give?.key === 'string' ? row.give.key : '';
+    const giveOwned = Number.isFinite(row?.give?.quantity)
+      ? Number(row.give.quantity)
+      : this.storedCopies(giveKey);
+    if (giveOwned !== null && giveOwned >= 1) {
+      result.givenDetail = i18n.t('trade.card.remaining', { count: Math.max(0, giveOwned - 1) });
+    }
+    const receiveKey = typeof row?.receive?.key === 'string' ? row.receive.key : '';
+    const receiveOwned = this.storedCopies(receiveKey);
+    const theirCopies = i18n.t('trade.fast.copies.theirs', {
+      count: Number.isFinite(row?.receive?.quantity) ? Number(row.receive.quantity) : 0,
+    });
+    if (receiveKey !== '' && receiveOwned !== null) {
+      if (receiveOwned === 0) {
+        result.receivedDetail = theirCopies;
+        result.receivedIsNew = true;
+      } else {
+        result.receivedDetail = `${theirCopies} · ${i18n.t('trade.card.alreadyOwned', {
+          count: receiveOwned,
+        })}`;
+      }
+    } else {
+      result.receivedDetail = theirCopies;
+    }
+    return result;
+  }
+
+  /**
    * Builds one suggestion: the partner, both cards, the price and the launch button.
    *
    * @param {object} row - Suggestion returned by `fastTradeManager`.
@@ -2570,6 +2725,9 @@ export class TradeView extends View {
     identity.append(name, meta);
     head.append(avatar, identity);
 
+    // Both cards carry the same copy analysis as the trade lists, inside their own card box:
+    // the copies left after giving one, and the copies already owned (or the "NEW" ribbon).
+    const analysis = this.analyzeFastTradeCards(row);
     const cards = document.createElement('div');
     cards.className = 'trade__fast-cards';
     cards.append(
@@ -2578,7 +2736,7 @@ export class TradeView extends View {
         {
           label: i18n.t('trade.given'),
           compact: true,
-          detail: i18n.t('trade.fast.copies.mine', { count: row.give.quantity }),
+          detail: analysis.givenDetail,
         }
       ),
       this.buildArrow(),
@@ -2589,7 +2747,8 @@ export class TradeView extends View {
           label: i18n.t('trade.received'),
           compact: true,
           wanted: true,
-          detail: i18n.t('trade.fast.copies.theirs', { count: row.receive.quantity }),
+          detail: analysis.receivedDetail,
+          isNew: analysis.receivedIsNew,
         }
       )
     );

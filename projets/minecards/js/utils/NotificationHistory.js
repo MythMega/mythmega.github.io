@@ -28,6 +28,41 @@ export const NOTIFICATION_HISTORY_LIMIT = 100;
 /** Longest text kept per field, in characters, to keep the payload bounded. */
 const TEXT_MAX_CHARS = 400;
 
+/** Largest number of cards kept with one notification (a god pack holds twelve). */
+export const NOTIFICATION_CARDS_MAX = 12;
+
+/**
+ * Normalizes the cards attached to one notification (a friend-pick booster, for example).
+ *
+ * Each card is a small display descriptor saved with the notification so the journal never has
+ * to ask the worker or the booster history again: `{ key, name, image, rarity, chosen }`. Invalid
+ * entries are dropped silently, and the list is capped so a hand-edited payload can never bloat
+ * `localStorage`.
+ *
+ * @param {unknown} raw - Candidate card list.
+ * @returns {Array<{key: string, name: string, image: string, rarity: number, chosen: boolean}>}
+ *   The sanitized cards, in their original order.
+ */
+export function normalizeNotificationCards(raw) {
+  if (!Array.isArray(raw)) return [];
+  const cards = [];
+  for (const candidate of raw) {
+    if (cards.length >= NOTIFICATION_CARDS_MAX) break;
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
+    const key = cleanText(candidate.key).trim().slice(0, 160);
+    if (key === '') continue;
+    const rarity = Math.trunc(Number(candidate.rarity));
+    cards.push({
+      key,
+      name: cleanText(candidate.name).trim().slice(0, 120),
+      image: cleanText(candidate.image).trim().slice(0, 400),
+      rarity: Number.isInteger(rarity) && rarity >= 1 && rarity <= 6 ? rarity : 0,
+      chosen: candidate.chosen === true,
+    });
+  }
+  return cards;
+}
+
 /**
  * Restricts one stored text field to a printable string.
  *
@@ -41,7 +76,8 @@ function cleanText(value) {
 export class NotificationHistory {
   constructor() {
     /** @type {Array<{type: string, variant: string, badge: string, title: string,
-     *   message: string, progress: number|null, at: string}>} Notifications, newest first. */
+     *   message: string, progress: number|null, cards: Array<object>, at: string}>}
+     *   Notifications, newest first. */
     this.entries = [];
     /** @type {boolean} True once `localStorage` was read. */
     this.loaded = false;
@@ -102,7 +138,7 @@ export class NotificationHistory {
    *
    * @param {object} entry - Valid or freshly recorded entry.
    * @returns {{type: string, variant: string, badge: string, title: string, message: string,
-   *   progress: number|null, at: string}} Normalized entry.
+   *   progress: number|null, cards: Array<object>, at: string}} Normalized entry.
    */
   static normalize(entry) {
     const progress = Number.isFinite(entry?.progress)
@@ -118,6 +154,9 @@ export class NotificationHistory {
       title: cleanText(entry?.title),
       message: cleanText(entry?.message),
       progress,
+      // Cards travel with the notification (friend pick booster) and are saved as they were shown,
+      // so the journal never needs another worker or history lookup.
+      cards: normalizeNotificationCards(entry?.cards),
       at,
     };
   }
@@ -201,6 +240,7 @@ export class NotificationHistory {
    * @param {string} [entry.title] - Main line.
    * @param {string} [entry.message] - Secondary line.
    * @param {number|null} [entry.progress] - Completion ratio (0-1), when the notification had one.
+   * @param {Array<object>} [entry.cards] - Display cards (friend-pick booster), saved as shown.
    * @returns {object|null} The stored entry, or null when the type was unusable.
    */
   record(entry = {}) {

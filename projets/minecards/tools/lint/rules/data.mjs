@@ -389,6 +389,59 @@ export function checkAnimateField(value, label, fail) {
   });
 }
 
+/**
+ * Validates `data/trophies/yearly.json`: the Blocky Recap trophies, one entry per year.
+ *
+ * A yearly trophy is unlocked by opening the recap of its year: a missing `Year` or a year that is
+ * not four digits could never match, so the entry must be rejected at build time. `HideIfUnobtained`
+ * accepts a boolean or null, like the collection trophies.
+ *
+ * @param {object} context - Linter context.
+ * @param {string} file - Path of the yearly file.
+ * @param {unknown[]} entries - Parsed array of trophy entries.
+ * @returns {void}
+ */
+function checkYearlyTrophies(context, file, entries) {
+  const text = context.readText(file);
+  const names = new Set();
+
+  entries.forEach((trophy, position) => {
+    if (!isRecord(trophy)) {
+      context.report({ file, line: 1, column: 1, message: `yearly trophy #${position + 1} is not an object` });
+      return;
+    }
+    const name = isFilled(trophy.Name) ? trophy.Name.trim() : '';
+    const line = name === '' ? 1 : lineAt(text, `"Name": ${JSON.stringify(trophy.Name)}`);
+    const fail = (message, severity) => context.report({ file, line, column: 1, message, severity });
+
+    if (name === '') fail(`yearly trophy #${position + 1} has no Name`);
+    else if (names.has(name)) fail(`yearly trophy "${name}" is declared twice`);
+    else names.add(name);
+
+    if (!TROPHY_RARITIES.has(trophy.Rarity)) {
+      fail(`yearly trophy "${name}" rarity ${JSON.stringify(trophy.Rarity)} is not bronze, silver, gold, diamond or emerald`);
+    }
+    if (!Number.isInteger(trophy.Year) || trophy.Year < 1000 || trophy.Year > 9999) {
+      fail(`yearly trophy "${name}" Year ${JSON.stringify(trophy.Year)} is not a four-digit year`);
+    }
+    if (!isFilled(trophy.Icon)) fail(`yearly trophy "${name}" has no Icon`);
+    if (trophy.Experience !== undefined && trophy.Experience !== null) {
+      if (!Number.isFinite(trophy.Experience) || trophy.Experience < 0) {
+        fail(`yearly trophy "${name}" Experience ${JSON.stringify(trophy.Experience)} is not a non-negative number`);
+      }
+    }
+    if (
+      trophy.HideIfUnobtained !== undefined &&
+      trophy.HideIfUnobtained !== null &&
+      typeof trophy.HideIfUnobtained !== 'boolean'
+    ) {
+      fail(
+        `yearly trophy "${name}" HideIfUnobtained ${JSON.stringify(trophy.HideIfUnobtained)} is not true, false or null`
+      );
+    }
+  });
+}
+
 export default [
   {
     id: 'data/card-catalogue',
@@ -943,6 +996,20 @@ export default [
         const setId = name.slice(0, -'.json'.length);
         const file = `${paths.trophies}/${name}`;
         const root = readOrNull(context, file);
+        // The Blocky Recap trophies are a plain array (`yearly.json`); every other trophy file is a
+        // per-extension object carrying a `TrophyList`.
+        if (Array.isArray(root)) {
+          if (setId === 'yearly') checkYearlyTrophies(context, file, root);
+          else {
+            context.report({
+              file,
+              line: 1,
+              column: 1,
+              message: 'a trophy file is an object with a TrophyList (only yearly.json is an array)',
+            });
+          }
+          return;
+        }
         if (!isRecord(root)) return;
         const text = context.readText(file);
 
@@ -1011,6 +1078,17 @@ export default [
             if (!Number.isFinite(trophy.Experience) || trophy.Experience < 0) {
               fail(`trophy "${trophyName}" Experience ${JSON.stringify(trophy.Experience)} is not a non-negative number`);
             }
+          }
+          // `HideIfUnobtained` hides the trophy until it is earned: only a boolean or null is read,
+          // a quoted `"false"` would silently keep the medal visible.
+          if (
+            trophy.HideIfUnobtained !== undefined &&
+            trophy.HideIfUnobtained !== null &&
+            typeof trophy.HideIfUnobtained !== 'boolean'
+          ) {
+            fail(
+              `trophy "${trophyName}" HideIfUnobtained ${JSON.stringify(trophy.HideIfUnobtained)} is not true, false or null`
+            );
           }
         });
 

@@ -710,12 +710,45 @@
   text-align: center;
 }
 
+/* One positioned box holds the artwork and its corner ribbon: the "NEW" mark stays on the card
+   picture in the compact row of a trade and in the tiles of a chooser. */
+.trade__card-media {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
 .trade__card-image {
   display: block;
   width: 100%;
   aspect-ratio: 5 / 7;
   object-fit: cover;
   background-color: var(--color-surface-alt);
+}
+
+/* "NEW": the same corner ribbon as the card of an opening (`.card-reveal__badge`), pinned on the
+   artwork of a received card this account does not own yet. */
+.trade__card-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 1px 0.3rem 2px 0.35rem;
+  border-radius: 0 0 0 var(--radius-sm);
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+/* The picture of a trade row is small (3.25rem): the ribbon is scaled down so it stays on one line
+   without being clipped by the left edge of the card, like the thumbnails of an opening. */
+.trade__card--compact .trade__card-badge {
+  padding: 1px 2px 0 3px;
+  font-size: 0.5rem;
+  letter-spacing: 0.02em;
 }
 
 .trade__card-body {
@@ -754,10 +787,13 @@
   align-items: center;
 }
 
-.trade__card--compact .trade__card-image {
+.trade__card--compact .trade__card-media {
   width: 3.25rem;
+}
+
+.trade__card--compact .trade__card-image {
+  width: 100%;
   aspect-ratio: 5 / 7;
-  flex: 0 0 auto;
 }
 
 .trade__card--compact .trade__card-body {
@@ -782,9 +818,14 @@
    height and the head and the foot of the dialog keep their room. Only the picture shrinks: the
    name and the details of the tile stay readable. */
 @media (orientation: portrait) {
-  .trade__card-grid .trade__card-image {
+  .trade__card-grid .trade__card-media {
     width: 50%;
     margin-inline: auto;
+  }
+
+  .trade__card-grid .trade__card-image {
+    width: 100%;
+    margin-inline: 0;
   }
 }
 

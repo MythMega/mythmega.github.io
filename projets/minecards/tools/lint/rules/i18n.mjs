@@ -337,6 +337,15 @@ export default [
           'trophy.booster.stats.desc'
         );
       }
+      // The Blocky Recap trophies compose their category, group and description keys themselves.
+      if (context.exists('data/trophies/yearly.json')) {
+        expected.push(
+          'trophies.familyYearly',
+          'trophy.category.yearly',
+          'trophy.group.recap',
+          'trophy.yearly.desc'
+        );
+      }
 
       dictionaries.forEach((dictionary) => {
         expected.forEach((key) => {

@@ -20,20 +20,27 @@ import {
   AUTOSAVE_ACTION_IDS,
 } from '../../js/business/AccountManager.js';
 import { saveSyncManager } from '../../js/business/SaveSyncManager.js';
+import socialManager from '../../js/business/SocialManager.js';
 import eventBus, { EVENTS } from '../../js/utils/EventBus.js';
 
 installFakeStorage();
 
 const originalGetLastSaveDate = saveSyncManager.getLastSaveDate;
 const originalUploadCurrentSave = saveSyncManager.uploadCurrentSave;
+const originalGetAuthCode = socialManager.getAuthCode;
 
 /** Set by each test to control the two stubbed worker calls. */
 let online = true;
 let uploads = 0;
 
+/** Secret code answered by the online-account stub (empty string for a local-only account). */
+let authCode = 'ABCDEFGH12345678';
+
 test.beforeEach(() => {
   online = true;
   uploads = 0;
+  authCode = 'ABCDEFGH12345678';
+  socialManager.getAuthCode = async () => authCode;
   saveSyncManager.getLastSaveDate = async () => ({ exists: online, savedAt: null });
   saveSyncManager.uploadCurrentSave = async () => {
     uploads += 1;
@@ -42,6 +49,7 @@ test.beforeEach(() => {
 });
 
 test.afterEach(() => {
+  socialManager.getAuthCode = originalGetAuthCode;
   saveSyncManager.getLastSaveDate = originalGetLastSaveDate;
   saveSyncManager.uploadCurrentSave = originalUploadCurrentSave;
 });
@@ -139,6 +147,22 @@ test('the upload runs only when the account already has an online save', async (
   const other = new AutosaveManager();
   await flushNow(other, 'purchase');
   assert.equal(uploads, 1);
+});
+
+test('a local-only account never asks the worker nor uploads', async () => {
+  const manager = new AutosaveManager();
+  authCode = '';
+  let reads = 0;
+  saveSyncManager.getLastSaveDate = async () => {
+    reads += 1;
+    return { exists: true, savedAt: null };
+  };
+
+  await flushNow(manager, 'purchase');
+
+  assert.equal(reads, 0);
+  assert.equal(uploads, 0);
+  assert.equal(manager.uploadedBefore, false);
 });
 
 test('an upload marks the account as online without asking the worker again', async () => {

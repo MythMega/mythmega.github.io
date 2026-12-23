@@ -831,6 +831,17 @@ export class IllagerQuestManager {
   }
 
   /**
+   * Reads how many items an item-use event spent.
+   *
+   * @param {{amount?: unknown}|null|undefined} payload - Event payload.
+   * @returns {number} A positive integer, 1 when the payload carries no usable amount.
+   */
+  static eventAmount(payload) {
+    const amount = Math.trunc(Number(payload?.amount));
+    return Number.isFinite(amount) && amount > 0 ? amount : 1;
+  }
+
+  /**
    * Turns the absolute counter of the mine into a quest delta.
    *
    * `MINING_UPDATED` carries `totalMined`, not the block that was just broken: the manager keeps the
@@ -1073,14 +1084,20 @@ export class IllagerQuestManager {
       eventBus.on(EVENTS.CARD_SOLD, (payload) =>
         safely(this.record(ILLAGER_QUEST_TYPES.SELL_CARD, payload?.copies ?? 1))
       ),
-      eventBus.on(EVENTS.BUNDLE_USED, () =>
-        safely(this.record(ILLAGER_QUEST_TYPES.USE_BUNDLE, 1))
+      // A bulk use carries how many items were spent: the quest must count every one of them,
+      // not the single event. A missing or malformed amount still counts the action once.
+      eventBus.on(EVENTS.BUNDLE_USED, (payload) =>
+        safely(this.record(ILLAGER_QUEST_TYPES.USE_BUNDLE, IllagerQuestManager.eventAmount(payload)))
       ),
-      eventBus.on(EVENTS.ENDER_PEARL_USED, () =>
-        safely(this.record(ILLAGER_QUEST_TYPES.USE_ENDER_PEARL, 1))
+      eventBus.on(EVENTS.ENDER_PEARL_USED, (payload) =>
+        safely(
+          this.record(ILLAGER_QUEST_TYPES.USE_ENDER_PEARL, IllagerQuestManager.eventAmount(payload))
+        )
       ),
-      eventBus.on(EVENTS.GOLDEN_PICKAXE_USED, () =>
-        safely(this.record(ILLAGER_QUEST_TYPES.USE_GOLD_PICKAXE, 1))
+      eventBus.on(EVENTS.GOLDEN_PICKAXE_USED, (payload) =>
+        safely(
+          this.record(ILLAGER_QUEST_TYPES.USE_GOLD_PICKAXE, IllagerQuestManager.eventAmount(payload))
+        )
       ),
       eventBus.on(EVENTS.CRAFT_UPDATED, () =>
         safely(this.record(ILLAGER_QUEST_TYPES.DO_ONE_CRAFT, 1))

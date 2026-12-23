@@ -243,6 +243,11 @@ export class MineBlockView extends View {
     this.sparkBody = this.root.querySelector('[data-mineblock-spark-body]');
     this.sparkRestockRow = this.root.querySelector('[data-mineblock-spark-restock-row]');
     this.sparkRestock = this.root.querySelector('[data-mineblock-spark-restock]');
+    this.dealSection = this.root.querySelector('[data-mineblock-deal-offers]');
+    this.dealList = this.root.querySelector('[data-mineblock-deal-list]');
+    this.dealEmpty = this.root.querySelector('[data-mineblock-deal-empty]');
+    this.dealRestockRow = this.root.querySelector('[data-mineblock-deal-restock-row]');
+    this.dealRestock = this.root.querySelector('[data-mineblock-deal-restock]');
     this.offerModal = this.root.querySelector('[data-mineblock-offer-modal]');
     this.offerTitle = this.root.querySelector('[data-mineblock-offer-title]');
     this.offerBody = this.root.querySelector('[data-mineblock-offer-body]');
@@ -302,6 +307,8 @@ export class MineBlockView extends View {
     this.isTrading = false;
     /** @type {boolean} True while the daily Sparks offer is being bought. */
     this.isBuyingSpark = false;
+    /** @type {boolean} True while a daily deal is being bought. */
+    this.isBuyingDeal = false;
     /**
      * @type {Array<{element: HTMLElement, endMs: number}>} Every countdown of the shop, with the
      *   instant it runs to. Rebuilt on each render and ticked by `CLOCK_TICK`.
@@ -381,6 +388,10 @@ export class MineBlockView extends View {
       ['[data-mineblock-spark-offer]', this.sparkOfferElement],
       ['[data-mineblock-spark-body]', this.sparkBody],
       ['[data-mineblock-spark-restock]', this.sparkRestock],
+      ['[data-mineblock-deal-offers]', this.dealSection],
+      ['[data-mineblock-deal-list]', this.dealList],
+      ['[data-mineblock-deal-empty]', this.dealEmpty],
+      ['[data-mineblock-deal-restock]', this.dealRestock],
       ['[data-mineblock-offer-modal]', this.offerModal],
       ['[data-mineblock-offer-title]', this.offerTitle],
       ['[data-mineblock-offer-body]', this.offerBody],
@@ -480,6 +491,11 @@ export class MineBlockView extends View {
     this.listen(this.sparkBody, 'click', (event) => {
       const buy = event.target.closest('[data-spark-buy]');
       if (buy instanceof HTMLElement) void this.buySparkOffer();
+    });
+    // The daily deals are rebuilt with every shop refresh: one delegated listener owns their buttons.
+    this.listen(this.dealList, 'click', (event) => {
+      const buy = event.target.closest('[data-deal-buy]');
+      if (buy instanceof HTMLElement) void this.buyDeal(buy.dataset.dealBuy);
     });
     this.listen(this.traderClose, 'click', () => this.closeModal(this.traderModal));
     this.listen(this.traderDismiss, 'click', () => this.closeModal(this.traderModal));
@@ -1572,11 +1588,13 @@ export class MineBlockView extends View {
     }
     this.renderTrades();
     this.renderOffers();
+    this.renderDeals();
     this.renderSparkOffer();
     this.renderTraderClock();
     this.log(
       `Shop rendered: ${this.traderState.offers.length} offer(s), ` +
-        `${this.traderState.trades.length} daily trade(s).`
+        `${this.traderState.trades.length} daily trade(s), ` +
+        `${(this.traderState.deals ?? []).length} daily deal(s).`
     );
   }
 
@@ -1619,6 +1637,165 @@ export class MineBlockView extends View {
       chip.append(icon, count);
       this.traderWallet.appendChild(chip);
     });
+  }
+
+  /**
+   * Draws the daily deals of the trader, provided by `data/shop/deals.json`.
+   *
+   * @returns {void}
+   */
+  renderDeals() {
+    const deals = this.traderState?.deals ?? [];
+    if (this.dealSection) this.dealSection.hidden = deals.length === 0;
+    if (this.dealList) {
+      this.dealList.textContent = '';
+      deals.forEach((deal) => this.dealList.appendChild(this.buildDeal(deal)));
+      this.dealList.classList.remove('is-busy');
+    }
+    if (this.dealEmpty) this.dealEmpty.hidden = deals.length > 0;
+  }
+
+  /**
+   * Formats the price of a deal as `"12 Glowstone Dust, 10 Sparks"`.
+   *
+   * @param {object} deal - Deal returned by `TraderManager.getState()`.
+   * @returns {string} The readable price.
+   */
+  formatDealPrice(deal) {
+    const parts = (deal.price ?? []).map((line) =>
+      i18n.t('mineblock.trader.trades.amount', {
+        count: line.quantity,
+        resource: this.resolveResourceLabel(line),
+      })
+    );
+    if (deal.sparksPrice > 0) {
+      parts.push(i18n.t('mineblock.trader.trades.amount', {
+        count: deal.sparksPrice,
+        resource: i18n.t('mineblock.trader.deal.currency'),
+      }));
+    }
+    return parts.join(', ');
+  }
+
+  /**
+   * Builds one daily deal row: booster icon, name, price and buy button.
+   *
+   * @param {object} deal - Deal returned by `TraderManager.getState()`.
+   * @returns {HTMLElement} The `<li>` of the deal.
+   */
+  buildDeal(deal) {
+    const item = document.createElement('li');
+    item.className = 'mineblock__deal';
+    item.dataset.dealKey = deal.key;
+    item.dataset.state = deal.exhausted
+      ? 'used'
+      : deal.affordable
+        ? 'ready'
+        : 'expensive';
+
+    const icon = document.createElement('img');
+    icon.className = 'mineblock__deal-icon';
+    icon.src = i18n.resolveImagePath(deal.icon);
+    icon.alt = '';
+    icon.decoding = 'async';
+    icon.addEventListener('error', () => {
+      icon.hidden = true;
+    });
+
+    const body = document.createElement('div');
+    body.className = 'mineblock__deal-body';
+
+    const name = document.createElement('p');
+    name.className = 'mineblock__deal-name';
+    name.textContent = i18n.t('mineblock.trader.deal.booster', { set: deal.setName });
+
+    const price = document.createElement('ul');
+    price.className = 'mineblock__offer-price';
+    deal.price.forEach((line) => price.appendChild(this.buildPriceLine(line)));
+    if (deal.sparksPrice > 0) {
+      const entry = document.createElement('li');
+      entry.className = 'mineblock__price';
+      entry.dataset.resource = 'sparks';
+      if (deal.sparksMissing > 0) entry.classList.add('is-missing');
+      const sparkIcon = document.createElement('img');
+      sparkIcon.className = 'mineblock__price-icon';
+      sparkIcon.src = i18n.resolveImagePath(deal.sparksTexture);
+      sparkIcon.alt = '';
+      sparkIcon.decoding = 'async';
+      sparkIcon.addEventListener('error', () => {
+        sparkIcon.hidden = true;
+      });
+      const value = document.createElement('span');
+      value.className = 'mineblock__price-value';
+      value.textContent = `×${deal.sparksPrice}`;
+      const label = document.createElement('span');
+      label.className = 'mineblock__price-name';
+      label.textContent = i18n.t('mineblock.trader.deal.currency');
+      entry.append(sparkIcon, value, label);
+      price.appendChild(entry);
+    }
+
+    const stock = document.createElement('p');
+    stock.className = 'mineblock__offer-stock';
+    stock.textContent = i18n.t('mineblock.trader.stock', {
+      remaining: deal.remaining,
+      max: deal.maxUses,
+    });
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn--primary btn--small mineblock__offer-buy';
+    button.dataset.dealBuy = deal.key;
+    button.disabled = deal.exhausted || !deal.affordable;
+    button.textContent = deal.exhausted
+      ? i18n.t('mineblock.trader.exhausted')
+      : i18n.t('mineblock.trader.buy');
+    button.title = deal.exhausted
+      ? i18n.t('mineblock.trader.exhausted')
+      : this.formatDealPrice(deal);
+
+    body.append(name, price, stock, button);
+    item.append(icon, body);
+    return item;
+  }
+
+  /**
+   * Buys a daily deal and reports the booster that landed in the quota.
+   *
+   * @param {string} dealKey - Key of the deal (`deal-<day>-<DealID>`).
+   * @returns {Promise<void>} Resolves once the purchase was reported.
+   */
+  async buyDeal(dealKey) {
+    if (!dealKey || this.isBuyingDeal) return;
+    const deal = (this.traderState?.deals ?? []).find((candidate) => candidate.key === dealKey);
+    if (!deal) {
+      this.setTraderFeedback('mineblock.trader.error.offer', 'error');
+      return;
+    }
+    const offerName = i18n.t('mineblock.trader.deal.booster', { set: deal.setName });
+    const confirmed = await traderPurchaseModal.open({
+      title: i18n.t('mineblock.trader.confirm.buyTitle'),
+      message: i18n.t('mineblock.trader.deal.confirm', {
+        offer: offerName,
+        price: this.formatDealPrice(deal),
+      }),
+      details: i18n.t('mineblock.trader.deal.once'),
+    });
+    if (!confirmed) return;
+    this.isBuyingDeal = true;
+    this.setTraderFeedback(null);
+    this.dealList?.classList.add('is-busy');
+
+    try {
+      const result = await traderManager.buyDeal(dealKey);
+      Toast.success('mineblock.trader.deal.done', { params: { set: result.setName } });
+    } catch (error) {
+      console.error('[MineBlockView] The daily deal could not be bought.', error);
+      this.setTraderFeedback(getTraderErrorMessageKey(error?.code), 'error');
+    } finally {
+      this.isBuyingDeal = false;
+      this.dealList?.classList.remove('is-busy');
+    }
   }
 
   /**
@@ -2110,6 +2287,17 @@ export class MineBlockView extends View {
         : '--:--:--';
       this.sparkRestock.setAttribute('datetime', new Date(sparkEndMs).toISOString());
       this.traderCountdowns.push({ element: this.sparkRestock, endMs: sparkEndMs });
+    }
+
+    // The daily deals end with the UTC day they were drawn from, like the trades.
+    const dealEndMs = MineBlockView.endOfUtcDay(this.traderState?.deals?.[0]?.day ?? null);
+    if (this.dealRestockRow) this.dealRestockRow.hidden = dealEndMs === null;
+    if (dealEndMs !== null && this.dealRestock) {
+      this.dealRestock.textContent = now > 0
+        ? this.formatRemaining(dealEndMs - now)
+        : '--:--:--';
+      this.dealRestock.setAttribute('datetime', new Date(dealEndMs).toISOString());
+      this.traderCountdowns.push({ element: this.dealRestock, endMs: dealEndMs });
     }
 
     // The weekly shop rerolls on the Monday that follows the one it was drawn from, at 00:00 UTC.

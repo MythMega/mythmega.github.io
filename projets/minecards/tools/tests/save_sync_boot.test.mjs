@@ -5,15 +5,18 @@
  *   - the boot check reads the remote date once, holds the automatic upload BEFORE any read, and
  *     keeps it held while the "newer online save" offer is on screen;
  *   - an event emitted during the offer cannot upload while the dialog waits for the answer;
- *   - a refusal records the remote date, drops the actions observed during the offer, keeps the
- *     same offer from coming back, and the next real action overwrites the remote save after the
- *     2-second delay (the server date becomes the new local reference);
- *   - accepting calls the download once, releases the hold, and does not upload the old local save;
- *   - with no newer remote save (or no local reference) no dialog opens and the hold is released.
+ *   - a refusal records the remote date, drops the actions observed during the offer, then an
+ *     online account publishes its trainer card and uploads its save once, which replaces the
+ *     refused remote save (the server date becomes the new local reference);
+ *   - accepting calls the download once, releases the hold, and does not upload or publish;
+ *   - a failed load shows the error without publishing or uploading the kept local save;
+ *   - after the recovery workflow, an online account publishes its card and uploads its save on
+ *     every boot (no newer remote, older remote, first check or no online save yet);
+ *   - a local-only account (no secret code) never publishes nor uploads on boot.
  *
  * The real `AutosaveManager`, `SaveSyncState` and `SaveSyncBoot` run together; only the worker
- * calls (`accountManager`, `saveSyncManager`) and the confirmation dialog are stubs. No request
- * leaves the process and no DOM is needed.
+ * calls (`accountManager`, `saveSyncManager`, `socialManager`) and the confirmation dialog are
+ * stubs. No request leaves the process and no DOM is needed.
  */
 
 import assert from 'node:assert/strict';
@@ -37,6 +40,7 @@ import eventBus, { EVENTS } from '../../js/utils/EventBus.js';
 installFakeStorage();
 
 const UUID = '11111111-1111-4111-8111-111111111111';
+const AUTH_CODE = 'ABCDEFGHIJKLMNOP';
 const OLD_DATE = '2026-12-19 10:00:00';
 const REMOTE_DATE = '2026-12-19 10:05:00';
 const NEW_LOCAL_DATE = '2026-12-19 10:10:00';
@@ -119,15 +123,18 @@ function stop(manager) {
  * @param {string|null} [options.localDate] - Local synchronization date, or null for none.
  * @param {string|null} [options.remoteDate] - Remote saved_at offered by the stub.
  * @param {boolean} [options.remoteExists] - Whether the account has an online save.
+ * @param {boolean} [options.online] - Whether the account has its online secret code.
  * @param {Function} [options.onDownload] - Extra work of `downloadLastSave` before it succeeds.
  * @returns {{boot: SaveSyncBoot, manager: AutosaveManager, dialogs: object[], errors: string[],
- *   calls: {getUuid: number, getLast: number, downloads: number, uploads: number},
+ *   calls: {getUuid: number, getLast: number, downloads: number, uploads: number,
+ *   publishes: number, getAuthCode: number},
  *   uploadDates: string[], setRemote: Function}} The collaborators and their call log.
  */
 function buildBoot({
   localDate = OLD_DATE,
   remoteDate = REMOTE_DATE,
   remoteExists = true,
+  online = true,
   onDownload = null,
 } = {}) {
   storedValues.delete(getSaveSyncStorageKey(UUID));
@@ -140,10 +147,11 @@ function buildBoot({
 
   const dialogs = [];
   const errors = [];
-  const calls = { getUuid: 0, getLast: 0, downloads: 0, uploads: 0 };
+  const calls = { getUuid: 0, getLast: 0, downloads: 0, uploads: 0, publishes: 0, getAuthCode: 0 };
   const uploadDates = [];
   let remoteSavedAt = remoteDate;
   let remoteOnline = remoteExists;
+  let hasOnlineAccount = online;
 
   const accountManager = {
     /**
@@ -154,6 +162,27 @@ function buildBoot({
     async getUuid() {
       calls.getUuid += 1;
       return UUID;
+    },
+  };
+
+  const socialManager = {
+    /**
+     * Returns the secret code of an online account, or an empty string when offline.
+     *
+     * @returns {Promise<string>} The fixed code or an empty string.
+     */
+    async getAuthCode() {
+      calls.getAuthCode += 1;
+      return hasOnlineAccount ? AUTH_CODE : '';
+    },
+    /**
+     * Records the trainer card publication of the test.
+     *
+     * @returns {Promise<{action: string}>} The publication result.
+     */
+    async publishOwnCard() {
+      calls.publishes += 1;
+      return { action: 'updated' };
     },
   };
 
@@ -194,6 +223,7 @@ function buildBoot({
     accountManager,
     saveSyncManager,
     autosaveManager: manager,
+    socialManager,
     confirmDialog,
     showError: (key) => errors.push(key),
     log: () => {},
@@ -212,11 +242,14 @@ function buildBoot({
       remoteOnline = exists;
       remoteSavedAt = savedAt;
     },
+    setOnline: (value) => {
+      hasOnlineAccount = value;
+    },
     clock,
   };
 }
 
-test('a newer remote save opens the offer and holds the automatic upload during the dialog', async () => {
+test('a newer remote save opens the offer and holds the automatic upload and boot sync during the dialog', async () => {
   const { boot, manager, dialogs, calls, clock } = buildBoot();
   try {
     await boot.checkNewerOnlineSave();
@@ -242,6 +275,8 @@ test('a newer remote save opens the offer and holds the automatic upload during 
         cancelKey: 'save.sync.keepLocal',
       }
     );
+    assert.equal(calls.publishes, 0);
+    assert.equal(calls.uploads, 0);
 
     // An event emitted while the offer waits must not arm the 2-second upload.
     eventBus.emit(EVENTS.CARD_SOLD, { key: 'SERIE-A1 / T001_classic', copies: 1 });
@@ -257,57 +292,47 @@ test('a newer remote save opens the offer and holds the automatic upload during 
   }
 });
 
-test('a refusal holds the pending action, hides the same offer, and the next action overwrites the remote', async () => {
+test('a refusal settles the workflow: the online account publishes and uploads once, replacing the refused remote', async () => {
   const { boot, manager, dialogs, calls, clock } = buildBoot();
   try {
     await boot.checkNewerOnlineSave();
     assert.equal(dialogs.length, 1);
     assert.equal(manager.suspended, true);
 
-    // Boot action before the refusal: kept pending, never uploaded.
+    // Boot action before the refusal: kept pending, never uploaded while the dialog waits.
     eventBus.emit(EVENTS.CARD_SOLD, { key: 'SERIE-A1 / T001_classic', copies: 1 });
     assert.equal(clock.timers.size, 0);
-    dialogs[0].onCancel();
+    await dialogs[0].onCancel();
 
-    assert.deepEqual(readSaveSyncState(UUID), {
-      savedAt: OLD_DATE,
-      declinedSavedAt: REMOTE_DATE,
-    });
-    assert.equal(manager.suspended, false);
-    assert.equal(manager.pendingAction, null);
-    assert.equal(manager.timer, null);
-    assert.equal(clock.timers.size, 0);
-    assert.equal(calls.uploads, 0);
-
-    // A second boot does not ask for the same refused remote save and releases the hold.
-    await boot.checkNewerOnlineSave();
-    assert.equal(dialogs.length, 1);
-    assert.equal(manager.suspended, false);
-    assert.equal(calls.uploads, 0);
-
-    // The next real action schedules the single 2-second upload, which overwrites the remote.
-    eventBus.emit(EVENTS.CARD_SOLD, { key: 'SERIE-A1 / T001_classic', copies: 1 });
-    assert.equal(manager.pendingAction, 'sale');
-    assert.equal(manager.timer === null, false);
-    const scheduled = [...clock.timers.values()][0];
-    assert.equal(scheduled.delay, 2000);
-    scheduled.callback();
-    await delay(20);
-
+    assert.equal(calls.publishes, 1);
     assert.equal(calls.uploads, 1);
     assert.deepEqual(readSaveSyncState(UUID), {
       savedAt: NEW_LOCAL_DATE,
       declinedSavedAt: null,
     });
+    assert.equal(manager.suspended, false);
+    assert.equal(manager.pendingAction, null);
+    assert.equal(manager.timer, null);
+    assert.equal(clock.timers.size, 0);
+
     const remote = await boot.saveSyncManager.getLastSaveDate();
     assert.deepEqual(remote, { exists: true, savedAt: NEW_LOCAL_DATE });
+
+    // A second boot sees an up-to-date remote save and syncs again without any dialog.
+    await boot.checkNewerOnlineSave();
+    assert.equal(dialogs.length, 1);
+    assert.equal(calls.publishes, 2);
+    assert.equal(calls.uploads, 2);
+    assert.equal(manager.suspended, false);
+    assert.equal(manager.timer, null);
+    assert.equal(clock.timers.size, 0);
   } finally {
     stop(manager);
     clock.restore();
   }
 });
 
-test('accepting the offer downloads once and releases the hold without uploading the old save', async () => {
+test('accepting the offer downloads once and releases the hold without uploading or publishing', async () => {
   const { boot, manager, dialogs, calls, clock } = buildBoot();
   try {
     await boot.checkNewerOnlineSave();
@@ -318,6 +343,7 @@ test('accepting the offer downloads once and releases the hold without uploading
     await dialogs[0].onConfirm();
 
     assert.equal(calls.downloads, 1);
+    assert.equal(calls.publishes, 0);
     assert.equal(calls.uploads, 0);
     assert.equal(manager.suspended, false);
     assert.equal(manager.pendingAction, null);
@@ -332,7 +358,7 @@ test('accepting the offer downloads once and releases the hold without uploading
   }
 });
 
-test('a failed load shows the error, releases the hold and drops the pending boot action', async () => {
+test('a failed load shows the error and keeps the local save without publishing or uploading', async () => {
   const failure = new SaveSyncError(SAVE_SYNC_ERROR_CODES.INVALID_SAVE, 'bad file');
   const { boot, manager, dialogs, calls, errors, clock } = buildBoot({
     onDownload: async () => {
@@ -345,6 +371,7 @@ test('a failed load shows the error, releases the hold and drops the pending boo
     await dialogs[0].onConfirm();
 
     assert.equal(calls.downloads, 1);
+    assert.equal(calls.publishes, 0);
     assert.equal(calls.uploads, 0);
     assert.deepEqual(errors, ['save.sync.error.invalidSave']);
     assert.equal(manager.suspended, false);
@@ -365,15 +392,18 @@ test('a failed load shows the error, releases the hold and drops the pending boo
   }
 });
 
-test('without a newer remote save the check opens no dialog and resumes autosave', async () => {
+test('without a newer remote save the online account publishes and uploads at boot', async () => {
   const older = buildBoot({ remoteDate: '2026-12-19 09:59:59' });
   try {
     await older.boot.checkNewerOnlineSave();
     assert.equal(older.dialogs.length, 0);
     assert.equal(older.manager.suspended, false);
     assert.equal(older.manager.uploadedBefore, true);
+    assert.equal(older.calls.publishes, 1);
+    assert.equal(older.calls.uploads, 1);
+    assert.equal(older.manager.timer, null);
     assert.deepEqual(readSaveSyncState(UUID), {
-      savedAt: OLD_DATE,
+      savedAt: NEW_LOCAL_DATE,
       declinedSavedAt: null,
     });
   } finally {
@@ -381,29 +411,114 @@ test('without a newer remote save the check opens no dialog and resumes autosave
     older.clock.restore();
   }
 
+  // No online save yet, but the account already published a trainer card: it stays online.
   const missing = buildBoot({ remoteExists: false });
   try {
     await missing.boot.checkNewerOnlineSave();
     assert.equal(missing.dialogs.length, 0);
     assert.equal(missing.manager.suspended, false);
     assert.equal(missing.manager.uploadedBefore, null);
+    assert.equal(missing.calls.publishes, 1);
+    assert.equal(missing.calls.uploads, 1);
+    assert.deepEqual(readSaveSyncState(UUID), {
+      savedAt: NEW_LOCAL_DATE,
+      declinedSavedAt: null,
+    });
   } finally {
     stop(missing.manager);
     missing.clock.restore();
   }
 
-  // First check on this device (no local reference): the remote date is adopted silently.
+  // First check on this device (no local reference): the remote date is adopted, then synced.
   const fresh = buildBoot({ localDate: null });
   try {
     await fresh.boot.checkNewerOnlineSave();
     assert.equal(fresh.dialogs.length, 0);
     assert.equal(fresh.manager.suspended, false);
+    assert.equal(fresh.calls.publishes, 1);
+    assert.equal(fresh.calls.uploads, 1);
     assert.deepEqual(readSaveSyncState(UUID), {
-      savedAt: REMOTE_DATE,
+      savedAt: NEW_LOCAL_DATE,
       declinedSavedAt: null,
     });
   } finally {
     stop(fresh.manager);
     fresh.clock.restore();
+  }
+});
+
+test('a local-only account never reads the worker, publishes nor uploads at boot', async () => {
+  const offline = buildBoot({ online: false, remoteExists: false });
+  try {
+    await offline.boot.checkNewerOnlineSave();
+    assert.equal(offline.dialogs.length, 0);
+    assert.equal(offline.calls.getAuthCode, 1);
+    // No worker read at all: `getLastSaveDate()` would create a secret code on a local account.
+    assert.equal(offline.calls.getUuid, 0);
+    assert.equal(offline.calls.getLast, 0);
+    assert.equal(offline.calls.publishes, 0);
+    assert.equal(offline.calls.uploads, 0);
+    assert.equal(offline.manager.suspended, false);
+    assert.equal(offline.manager.timer, null);
+  } finally {
+    stop(offline.manager);
+    offline.clock.restore();
+  }
+});
+
+test('a failed card publication does not prevent the online save at boot', async () => {
+  const { boot, manager, calls, clock } = buildBoot({
+    remoteDate: '2026-12-19 09:59:59',
+  });
+  boot.socialManager.publishOwnCard = async () => {
+    calls.publishes += 1;
+    throw new Error('pseudo refused');
+  };
+  try {
+    await boot.checkNewerOnlineSave();
+    assert.equal(calls.publishes, 1);
+    assert.equal(calls.uploads, 1);
+    assert.equal(manager.suspended, false);
+    assert.equal(manager.timer, null);
+    assert.deepEqual(readSaveSyncState(UUID), {
+      savedAt: NEW_LOCAL_DATE,
+      declinedSavedAt: null,
+    });
+  } finally {
+    stop(manager);
+    clock.restore();
+  }
+});
+
+test('a failed boot upload leaves the pending boot action to the next automatic upload', async () => {
+  const { boot, manager, calls, clock } = buildBoot({
+    remoteDate: '2026-12-19 09:59:59',
+  });
+  boot.saveSyncManager.uploadCurrentSave = async () => {
+    calls.uploads += 1;
+    throw new Error('network down');
+  };
+  try {
+    await boot.checkNewerOnlineSave();
+    assert.equal(calls.publishes, 1);
+    assert.equal(calls.uploads, 1);
+    assert.equal(manager.suspended, false);
+    assert.deepEqual(readSaveSyncState(UUID), {
+      savedAt: OLD_DATE,
+      declinedSavedAt: null,
+    });
+
+    // The next real action still schedules its single 2-second upload.
+    eventBus.emit(EVENTS.CARD_SOLD, { key: 'SERIE-A1 / T001_classic', copies: 1 });
+    assert.equal(manager.pendingAction, 'sale');
+    assert.notEqual(manager.timer, null);
+    const scheduled = [...clock.timers.values()][0];
+    assert.equal(scheduled.delay, 2000);
+    scheduled.callback();
+    await delay(20);
+    assert.equal(calls.uploads, 2);
+  } finally {
+    stop(manager);
+    clock.restore();
   }
 });

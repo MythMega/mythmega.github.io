@@ -754,23 +754,33 @@ export class IllagerShopManager {
   /**
    * Grants the rewards of a trade inside a transaction.
    *
+   * The keys created by the transaction are collected so the caller can announce the card AFTER
+   * the commit with the real `CARDS_OBTAINED.newKeys`, like every other card gain.
+   *
    * @param {Array<object>} rewards - Rewards of the offer.
    * @param {object} context - Transaction context.
-   * @returns {Promise<void>} Resolves once every reward is written.
+   * @returns {Promise<string[]>} The collection keys created by this purchase.
    * @throws {Error} When a write fails (the whole purchase is rolled back).
    */
   async grantRewards(rewards, context) {
+    const newKeys = [];
     for (const reward of rewards) {
       if (reward.type === ILLAGER_REWARD_TYPES.SPARKS) {
         await sparksManager.addSparks(reward.quantity, context, SPARKS_SOURCES.ILLAGER);
       } else if (reward.type === ILLAGER_REWARD_TYPES.ULTIMA) {
         await miningManager.grantResources({ [reward.slug]: reward.quantity }, context);
       } else if (reward.type === ILLAGER_REWARD_TYPES.CARD) {
-        await boosterManager.addCardToCollection([reward.card], reward.quantity, context);
+        const granted = await boosterManager.addCardToCollection(
+          [reward.card],
+          reward.quantity,
+          context
+        );
+        newKeys.push(...granted.newKeys);
       } else if (reward.type === ILLAGER_REWARD_TYPES.BOOSTER) {
         await dateSyncManager.addBonusBoosters(reward.setId, reward.quantity, context);
       }
     }
+    return newKeys;
   }
 
   /**
@@ -845,7 +855,7 @@ export class IllagerShopManager {
         if (nextBalance === 0) delete balances[currencyId];
         else balances[currencyId] = nextBalance;
 
-        await this.grantRewards(offer.rewards, context);
+        const newKeys = await this.grantRewards(offer.rewards, context);
         await context.put(
           STORES.USER_STATE,
           {
@@ -857,16 +867,44 @@ export class IllagerShopManager {
           },
           ILLAGER_STATE_KEY
         );
-        return { balance: nextBalance };
+        return { balance: nextBalance, newKeys };
       }
     );
 
-    const card = offer.rewards.find((reward) => reward.card)?.card ?? null;
+    // The cards of the offer stay the live catalogue instances (not the transaction copies), so
+    // the popup and the notifications keep their methods.
+    const cards = offer.rewards.filter((reward) => reward.card).map((reward) => reward.card);
+    const card = cards[0] ?? null;
     // The rewards are granted inside the transaction, where `addSparks` cannot publish (the caller
-    // owns the commit): an offer paid in the shop currency but rewarding Sparks must therefore
-    // republish the balance here, or the header and the inventory keep the old wallet.
+    // owns the commit): every other balance or stock the offer changed is therefore republished
+    // here, once the commit landed, like every other reward flow.
     if (offer.rewards.some((reward) => reward.type === ILLAGER_REWARD_TYPES.SPARKS)) {
       await sparksManager.publishBalance();
+    }
+    if (offer.rewards.some((reward) => reward.type === ILLAGER_REWARD_TYPES.ULTIMA)) {
+      // The resource lands in the mine: the mine and the crafting stock repaint from this event.
+      const mining = await miningManager.getState();
+      eventBus.emit(EVENTS.MINING_UPDATED, {
+        day: mining.day,
+        minedToday: mining.minedToday,
+        remaining: mining.remaining,
+        blocksPerDay: mining.blocksPerDay,
+        totalMined: mining.totalMined,
+        bundles: mining.bundles,
+      });
+    }
+    if (offer.rewards.some((reward) => reward.type === ILLAGER_REWARD_TYPES.BOOSTER)) {
+      // `DateSyncManager` mirrors the quota in memory: read the committed value back for every
+      // rewarded extension before publishing it, or the header would show the old count.
+      const sets = [
+        ...new Set(
+          offer.rewards
+            .filter((reward) => reward.type === ILLAGER_REWARD_TYPES.BOOSTER)
+            .map((reward) => reward.setId)
+        ),
+      ];
+      for (const boostedSet of sets) await dateSyncManager.getRemainingBoosters(boostedSet);
+      dateSyncManager.emitQuotaUpdated(sets[0] ?? null);
     }
     this.log(`Bought "${offerKey}" for ${offer.price} ${currencyId} (balance: ${committed.balance}).`);
     eventBus.emit(ILLAGER_SHOP_EVENT, {
@@ -874,12 +912,13 @@ export class IllagerShopManager {
       balance: committed.balance,
       offerKey,
     });
-    // The card is what was bought: it is announced the way a trader announces one, so the
-    // collection, the trophies and the notifications follow it.
-    if (card) {
+    // The card is what was bought: it is announced the way a trader announces one, with the keys
+    // the transaction really created, so the collection, the trophies, the notifications and the
+    // "new" ribbon follow it.
+    if (cards.length > 0) {
       eventBus.emit(EVENTS.CARDS_OBTAINED, {
-        cards: [card],
-        newKeys: [],
+        cards,
+        newKeys: committed.newKeys,
         source: 'illager',
       });
     }

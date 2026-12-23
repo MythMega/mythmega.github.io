@@ -71,6 +71,7 @@ import promoManager from './PromoManager.js';
 import sparksManager, { SPARKS_SOURCES } from './SparksManager.js';
 import enderPearlManager, { PEARL_ITEM_ID } from './EnderPearlManager.js';
 import goldenPickaxeManager, { GOLDEN_PICKAXE_ITEM_ID } from './GoldenPickaxeManager.js';
+import illagerShopManager from './IllagerShopManager.js';
 import { configLoader } from '../utils/ConfigLoader.js';
 import eventBus, { EVENTS } from '../utils/EventBus.js';
 
@@ -460,8 +461,26 @@ export class GiftManager {
     if (type === GIFT_TYPES.PEARL) {
       return { type, key, setName: null, card: null, unknown: key !== PEARL_ITEM_ID };
     }
-    if (type === GIFT_TYPES.GOLDEN_PICKAXE) {
-      return { type, key, setName: null, card: null, unknown: key !== GOLDEN_PICKAXE_ITEM_ID };
+    // Redeem codes store the reward type `goldenpickaxe` (no underscore): it is the same item and
+    // must read as a Golden Pickaxe in the history instead of an unknown gift.
+    if (type === GIFT_TYPES.GOLDEN_PICKAXE || type === 'goldenpickaxe') {
+      return {
+        type: GIFT_TYPES.GOLDEN_PICKAXE,
+        key,
+        setName: null,
+        card: null,
+        unknown: key !== GOLDEN_PICKAXE_ITEM_ID,
+      };
+    }
+    // A mined resource and an Illager currency enter the history through a redeem code: both are
+    // named by their slug/id and must read as their own item instead of an unknown gift.
+    if (type === 'resource') {
+      return { type, key, setName: null, card: null, unknown: false };
+    }
+    if (type === 'currency') {
+      // The currency catalogue is loaded by the code resolution; without it the raw id stays shown.
+      const currency = illagerShopManager.getCurrency(key);
+      return { type, key, setName: currency?.name ?? null, card: null, unknown: false };
     }
     return { type, key, setName: null, card: null, unknown: true };
   }
@@ -507,14 +526,15 @@ export class GiftManager {
       return { ok: true, target: { type, key: key || 'sparks', quantity } };
     }
 
-    // An inventory item is named by its id, which is also its canonical key.
+    // An inventory item is named by its id, which is also its canonical key. The quantity is the
+    // number of items to credit and must travel with the target: the grant reads `item.quantity`.
     if (type === GIFT_TYPES.PEARL) {
       if (key !== PEARL_ITEM_ID) return { ok: false, reason: GIFT_IGNORE_REASONS.UNKNOWN_ITEM };
-      return { ok: true, target: { type, key } };
+      return { ok: true, target: { type, key, quantity } };
     }
     if (type === GIFT_TYPES.GOLDEN_PICKAXE) {
       if (key !== GOLDEN_PICKAXE_ITEM_ID) return { ok: false, reason: GIFT_IGNORE_REASONS.UNKNOWN_ITEM };
-      return { ok: true, target: { type, key } };
+      return { ok: true, target: { type, key, quantity } };
     }
 
     if (key === '') {
@@ -599,7 +619,6 @@ export class GiftManager {
     }
 
     const hasBoosterGift = plan.some((item) => item.type === GIFT_TYPES.BOOSTER);
-    const hasSparksGift = plan.some((item) => item.type === GIFT_TYPES.SPARKS);
     if (hasBoosterGift) {
       // The daily allowance has to be part of the quota record rewritten below.
       await dateSyncManager.ensureDailyReset();
@@ -624,6 +643,10 @@ export class GiftManager {
         // Sparks credited by THIS run, recorded in `stats` next to the balance (a line already
         // received is skipped above, so re-running never counts a gift twice).
         let giftedSparks = 0;
+        // Items credited by THIS run: a skipped duplicate must not announce a stock that did not
+        // move, and the caller publishes the counts after the commit.
+        let grantedPearls = 0;
+        let grantedPickaxes = 0;
 
         for (const item of plan) {
           // Anti-duplicate: the line number is the identity of a gift.
@@ -643,8 +666,10 @@ export class GiftManager {
             };
           } else if (item.type === GIFT_TYPES.PEARL) {
             await enderPearlManager.grantPearls(item.quantity, context);
+            grantedPearls += item.quantity;
           } else if (item.type === GIFT_TYPES.GOLDEN_PICKAXE) {
             await goldenPickaxeManager.grant(item.quantity, context);
+            grantedPickaxes += item.quantity;
           } else if (item.type === GIFT_TYPES.SPARKS) {
             if (sparks === 0) {
               // Read once, lazily: a run without a Sparks gift never touches the balance.
@@ -691,7 +716,10 @@ export class GiftManager {
         if (hasBoosterGift && quota) {
           await context.put(STORES.USER_STATE, quota, USER_STATE_KEYS.QUOTA);
         }
-        if (hasSparksGift) {
+        // Only a run that really credited Sparks writes the balance: a Spark line already received
+        // (the cursor was rewound, or the save was restored behind the history) must never rewrite
+        // the wallet with the zero of a skipped plan.
+        if (giftedSparks > 0) {
           await context.put(STORES.USER_STATE, sparks, USER_STATE_KEYS.SPARKS);
           await sparksManager.recordFlow(context, {
             earned: giftedSparks,
@@ -706,12 +734,29 @@ export class GiftManager {
           USER_STATE_KEYS.GIFT_SYNC
         );
 
-        return { alreadyReceived, nextCursor, sparks };
+        return {
+          alreadyReceived,
+          nextCursor,
+          sparks,
+          giftedSparks,
+          grantedPearls,
+          grantedPickaxes,
+        };
       }
     );
 
-    if (hasSparksGift) {
+    if (result.giftedSparks > 0) {
       eventBus.emit(EVENTS.SPARKS_UPDATED, { balance: result.sparks });
+    }
+    if (result.grantedPearls > 0) {
+      // The trade dialog and the other item screens follow the pearl stock from this event.
+      eventBus.emit(EVENTS.PEARLS_UPDATED, { count: await enderPearlManager.getCount() });
+    }
+    if (result.grantedPickaxes > 0) {
+      // The crafting stock shows the Golden Pickaxes: publish the committed count.
+      eventBus.emit(EVENTS.GOLDEN_PICKAXES_UPDATED, {
+        count: await goldenPickaxeManager.getCount(),
+      });
     }
 
     if (hasBoosterGift) {

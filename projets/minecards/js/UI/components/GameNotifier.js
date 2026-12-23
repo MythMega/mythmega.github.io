@@ -236,6 +236,9 @@ export class GameNotifier {
    * @param {object} payload - `FRIEND_PICK_TAKEN` payload.
    * @param {{uuid: string, username: string}} [payload.picker] - Player who took the card.
    * @param {string} [payload.cardName] - Card they took, already resolved in the reader's language.
+   * @param {Array<object>} [payload.cards] - Display cards: the whole booster when known, or the
+   *   chosen card alone.
+   * @param {boolean} [payload.boosterAvailable] - False when the booster is not available anymore.
    * @returns {void}
    */
   handleFriendPickTaken(payload) {
@@ -245,6 +248,8 @@ export class GameNotifier {
       typeof payload?.cardName === 'string' && payload.cardName.trim() !== ''
         ? payload.cardName.trim()
         : i18n.t('notif.friend.unknownCard');
+    const cards = Array.isArray(payload?.cards) ? payload.cards : [];
+    const boosterUnavailable = cards.length > 0 && payload?.boosterAvailable === false;
 
     // Without a known pseudo the sentence needs its anonymous shape: a placeholder like "Un ami"
     // in the `{name}` slot would read "Un ami, ton ami, a pioché …".
@@ -254,6 +259,8 @@ export class GameNotifier {
         name === ''
           ? i18n.t('notif.friend.pickAnonymous', { card })
           : i18n.t('notif.friend.pick', { name, card }),
+      cards,
+      message: boosterUnavailable ? i18n.t('notif.friend.boosterUnavailable') : '',
     });
   }
 

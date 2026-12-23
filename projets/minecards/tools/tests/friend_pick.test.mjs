@@ -26,6 +26,7 @@ import {
   FRIEND_PICK_SEEN_DAYS,
   buildDefaultFriendPickState,
   normalizeRemotePick,
+  normalizeTakenPick,
 } from '../../js/business/FriendPickManager.js';
 import { MinePickManager } from '../../js/business/MinePickManager.js';
 import boosterManager from '../../js/business/BoosterManager.js';
@@ -696,6 +697,131 @@ test('a card taken from our pack pays OUR side with the very amount stored, and 
     assert.equal(readState(USER_STATE_KEYS.FRIENDSHIP).xp[OTHER_FRIEND], 4);
     assert.equal(announced.length, 1);
   } finally {
+    unsubscribe();
+    stub.restore();
+  }
+});
+
+/**
+ * Builds a fake catalogue card of the tests.
+ *
+ * @param {string} key - Collection key.
+ * @param {number} [rarity=3] - Card rarity.
+ * @returns {object} A Card-like object with a localized name and an illustration path.
+ */
+function fakeCard(key, rarity = 3) {
+  return {
+    uniqueKey: key,
+    rarity,
+    illustration: `./cards/A2/<lang>/${key}.png`,
+    /**
+     * Returns a deterministic localized name.
+     *
+     * @param {string} lang - Language code.
+     * @returns {string} The name.
+     */
+    getName: (lang) => `Nom ${lang} ${key}`,
+  };
+}
+
+test('a pick keeps the whole booster returned by the worker, chosen card highlighted', async () => {
+  resetStorage();
+  const pack = [
+    { key: 'A2_1', name: 'Un', rarity: 2 },
+    { key: 'A2_2', name: 'Deux', rarity: 3 },
+    { key: 'A2_9', name: 'Neuf', rarity: 4 },
+    { key: 'A2_4', name: 'Quatre', rarity: 1 },
+    { key: 'A2_5', name: 'Cinq', rarity: 5 },
+  ];
+  const stub = stubFriendEnvironment({
+    answer: async (path) =>
+      String(path).startsWith('/picks/selected?') ? { picks: [{ ...takenPick(), cards: pack }] } : { picks: [] },
+  });
+  const originalGetCardByKey = boosterManager.getCardByKey;
+  const originalGetHistory = boosterManager.getBoosterHistory;
+  boosterManager.getCardByKey = async (key) => fakeCard(key);
+  boosterManager.getBoosterHistory = async () => {
+    throw new Error('the history must not be read when the worker sent the booster');
+  };
+  const manager = new FriendPickManager();
+  const announced = [];
+  const unsubscribe = eventBus.on(EVENTS.FRIEND_PICK_TAKEN, (payload) => announced.push(payload));
+
+  try {
+    assert.equal(await manager.refreshTaken(), 1);
+    assert.equal(announced.length, 1);
+    const payload = announced[0];
+    assert.equal(payload.boosterAvailable, true);
+    assert.equal(payload.cards.length, 5);
+    assert.deepEqual(
+      payload.cards.map((card) => card.key),
+      ['A2_1', 'A2_2', 'A2_9', 'A2_4', 'A2_5']
+    );
+    assert.deepEqual(
+      payload.cards.filter((card) => card.chosen).map((card) => card.key),
+      ['A2_9']
+    );
+    const chosen = payload.cards.find((card) => card.chosen);
+    // The local catalogue is the authority for the illustration and the rarity.
+    assert.equal(chosen.rarity, 3);
+    assert.ok(chosen.image.includes('A2_9.png'));
+    assert.equal(payload.cardName, chosen.name);
+
+    // The same booster is read back without the worker: the raw entry keeps its full pack.
+    const raw = { ...takenPick(), cards: pack };
+    assert.equal(normalizeTakenPick(raw).pack.length, 5);
+    assert.equal(normalizeTakenPick({ ...takenPick(), cards: ['A2_9'] }).pack.length, 0);
+  } finally {
+    boosterManager.getCardByKey = originalGetCardByKey;
+    boosterManager.getBoosterHistory = originalGetHistory;
+    unsubscribe();
+    stub.restore();
+  }
+});
+
+test('without a server booster the local history supplies the pack, otherwise only the chosen card remains', async () => {
+  resetStorage();
+  const stub = stubFriendEnvironment({
+    answer: async (path) =>
+      String(path).startsWith('/picks/selected?') ? { picks: [takenPick()] } : { picks: [] },
+  });
+  const originalGetCardByKey = boosterManager.getCardByKey;
+  const originalGetHistory = boosterManager.getBoosterHistory;
+  boosterManager.getCardByKey = async (key) => fakeCard(key);
+  const manager = new FriendPickManager();
+  const announced = [];
+  const unsubscribe = eventBus.on(EVENTS.FRIEND_PICK_TAKEN, (payload) => announced.push(payload));
+
+  try {
+    boosterManager.getBoosterHistory = async () => [
+      {
+        code: 'pack-a',
+        keys: ['A2_1', 'A2_2', 'A2_9', 'A2_4', 'A2_5'],
+        cards: ['A2_1', 'A2_2', 'A2_9', 'A2_4', 'A2_5'].map((key) => fakeCard(key)),
+      },
+    ];
+    assert.equal(await manager.refreshTaken(), 1);
+    assert.equal(announced[0].boosterAvailable, true);
+    assert.deepEqual(
+      announced[0].cards.map((card) => card.key),
+      ['A2_1', 'A2_2', 'A2_9', 'A2_4', 'A2_5']
+    );
+    assert.deepEqual(
+      announced[0].cards.filter((card) => card.chosen).map((card) => card.key),
+      ['A2_9']
+    );
+
+    // The pack left the 100-entry history and the worker sent no booster: chosen card only.
+    resetStorage();
+    boosterManager.getBoosterHistory = async () => [];
+    assert.equal(await manager.refreshTaken(), 1);
+    assert.equal(announced[1].boosterAvailable, false);
+    assert.equal(announced[1].cards.length, 1);
+    assert.equal(announced[1].cards[0].key, 'A2_9');
+    assert.equal(announced[1].cards[0].chosen, true);
+  } finally {
+    boosterManager.getCardByKey = originalGetCardByKey;
+    boosterManager.getBoosterHistory = originalGetHistory;
     unsubscribe();
     stub.restore();
   }

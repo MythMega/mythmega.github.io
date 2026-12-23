@@ -18,6 +18,10 @@ import {
   notificationCenter,
 } from '../../js/UI/components/NotificationCenter.js';
 import { setFocusMode } from '../../js/utils/FocusMode.js';
+import {
+  NotificationHistory,
+  normalizeNotificationCards,
+} from '../../js/utils/NotificationHistory.js';
 
 /**
  * Builds a center whose queue can be inspected without a DOM.
@@ -75,6 +79,49 @@ test('different groups and ungrouped items stay apart', () => {
   assert.equal(center.queue[0].title, 'Titre');
   assert.equal(center.queue[1].title, 'Quête');
   assert.equal(center.queue[2].title, 'Booster ouvert');
+});
+
+test('notification cards are sanitized, bounded and kept in the history entry', () => {
+  const cards = normalizeNotificationCards([
+    { key: 'A2_1', name: 'Un', image: './cards/A2/fr/A2_1.png', rarity: 2, chosen: false },
+    { key: 'A2_9', name: 'Neuf', image: './cards/A2/fr/A2_9.png', rarity: 4, chosen: true },
+    { key: '', name: 'Sans clé' },
+    'garbage',
+    { key: 'A2_2', rarity: 99, chosen: 'yes' },
+  ]);
+  assert.equal(cards.length, 3);
+  assert.deepEqual(cards[1], {
+    key: 'A2_9',
+    name: 'Neuf',
+    image: './cards/A2/fr/A2_9.png',
+    rarity: 4,
+    chosen: true,
+  });
+  assert.equal(cards[2].rarity, 0);
+  assert.equal(cards[2].chosen, false);
+
+  const tooMany = Array.from({ length: 20 }, (_value, index) => ({ key: `K${index}` }));
+  assert.equal(normalizeNotificationCards(tooMany).length, 12);
+
+  const history = new NotificationHistory();
+  const recorded = history.record({
+    type: NOTIFICATION_TYPES.FRIEND,
+    title: 'Alex a pioché Neuf',
+    cards,
+  });
+  assert.equal(recorded.cards.length, 3);
+  assert.equal(history.getEntries(NOTIFICATION_TYPES.FRIEND)[0].cards[1].chosen, true);
+});
+
+test('a pushed notification keeps its cards for display and for the journal', () => {
+  const center = createCenter();
+  const cards = [
+    { key: 'A2_1', name: 'Un', image: './cards/A2/fr/A2_1.png', rarity: 2, chosen: false },
+    { key: 'A2_9', name: 'Neuf', image: './cards/A2/fr/A2_9.png', rarity: 4, chosen: true },
+  ];
+  center.push({ type: NOTIFICATION_TYPES.FRIEND, title: 'Pick', cards });
+  assert.equal(center.queue[0].cards.length, 2);
+  assert.equal(center.queue[0].cards[1].chosen, true);
 });
 
 test('an item without a merge key never folds into another one', () => {

@@ -48,7 +48,9 @@
 
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 import { truncatePercent } from '../../utils/Percent.js';
-import notificationHistory from '../../utils/NotificationHistory.js';
+import notificationHistory, {
+  normalizeNotificationCards,
+} from '../../utils/NotificationHistory.js';
 
 /** Notification kinds, exposed as `data-type` in the DOM. */
 export const NOTIFICATION_TYPES = Object.freeze({
@@ -96,6 +98,61 @@ export const NOTIFICATION_EXIT_MS = 220;
 
 /** Horizontal travel (pixels) that dismisses a notification by swipe. */
 export const NOTIFICATION_SWIPE_PX = 40;
+
+/**
+ * Builds the card strip of a notification (and of the journal entry that records it).
+ *
+ * The goal is shared by the toast and the settings journal: a friend-pick notification shows the
+ * whole booster when it is known, the chosen card highlighted, or the single card when the
+ * booster is gone. The input cards are display descriptors `{ key, name, image, rarity, chosen }`
+ * already normalized by `NotificationHistory`; the helper sanitizes them again so both callers are
+ * safe. With `showNames: false` (the compact toast) the names stay in `alt` and `title` only.
+ *
+ * @param {unknown} cards - Display cards to paint.
+ * @param {object} [options] - Rendering options.
+ * @param {boolean} [options.showNames=true] - Print the card name under each illustration.
+ * @returns {HTMLElement|null} The strip, or null when there is no usable card or no DOM.
+ */
+export function buildNotificationCardsElement(cards, { showNames = true } = {}) {
+  const list = normalizeNotificationCards(cards);
+  if (list.length === 0) return null;
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+
+  const strip = document.createElement('div');
+  strip.className = 'notification-cards';
+  strip.dataset.count = String(list.length);
+  list.forEach((card) => {
+    const tile = document.createElement('div');
+    tile.className = 'notification-cards__card';
+    if (card.chosen) tile.classList.add('is-chosen');
+    if (card.rarity > 0) tile.dataset.rarity = String(card.rarity);
+    tile.title = card.name || card.key;
+
+    if (card.image !== '') {
+      const image = document.createElement('img');
+      image.className = 'notification-cards__image';
+      image.src = card.image;
+      image.alt = card.name || card.key;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      tile.appendChild(image);
+    } else {
+      const fallback = document.createElement('span');
+      fallback.className = 'notification-cards__fallback';
+      fallback.textContent = card.name || card.key;
+      tile.appendChild(fallback);
+    }
+
+    if (showNames && card.name !== '') {
+      const name = document.createElement('span');
+      name.className = 'notification-cards__name';
+      name.textContent = card.name;
+      tile.appendChild(name);
+    }
+    strip.appendChild(tile);
+  });
+  return strip;
+}
 
 export class NotificationCenter {
   constructor() {
@@ -331,6 +388,7 @@ export class NotificationCenter {
    * @param {string} item.title - Main line (already translated / already a data name).
    * @param {string} [item.message=''] - Secondary line.
    * @param {number|null} [item.progress=null] - Completion ratio (0-1) drawn as a bar.
+   * @param {Array<object>} [item.cards=[]] - Display cards (friend-pick booster), chosen one marked.
    * @param {object|null} [item.action=null] - What a click opens instead of only dismissing (a
    *   trade notification leads to the trade tab). Handled by `setActionHandler()`.
    * @param {object} [item.merge] - Coalescing rule of the item (see `mergeIntoWaiting()`); an item
@@ -356,6 +414,7 @@ export class NotificationCenter {
       title: typeof item.title === 'string' ? item.title : '',
       message: typeof item.message === 'string' ? item.message : '',
       progress: Number.isFinite(item.progress) ? Math.max(0, Math.min(item.progress, 1)) : null,
+      cards: normalizeNotificationCards(item.cards),
       action:
         item.action && typeof item.action === 'object' && !Array.isArray(item.action)
           ? { ...item.action }
@@ -382,6 +441,7 @@ export class NotificationCenter {
       title: normalized.title,
       message: normalized.message,
       progress: normalized.progress,
+      cards: normalized.cards,
     });
 
     // Several notifications of the SAME kind arriving together (the titles of one evaluation, the
@@ -587,6 +647,11 @@ export class NotificationCenter {
     title.className = 'notification__title';
     title.textContent = item.title;
     element.appendChild(title);
+
+    if (item.cards.length > 0) {
+      const cards = buildNotificationCardsElement(item.cards, { showNames: false });
+      if (cards) element.appendChild(cards);
+    }
 
     if (item.message !== '') {
       const message = document.createElement('p');

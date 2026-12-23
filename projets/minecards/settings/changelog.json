@@ -2073,6 +2073,14 @@
                 }
             },
             {
+                "Type": "Feature",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Statistiques : nouvel encart détaillant la source des points du compte (cartes, ressources, boosters, Sparks, etc.).",
+                    "En": "Statistics: new panel detailing where the account points come from (cards, resources, boosters, Sparks, etc.)."
+                }
+            },
+            {
                 "Type": "Info",
                 "IsImportant": false,
                 "Text": {

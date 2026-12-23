@@ -1602,6 +1602,14 @@
           <p class="stats__big" data-stats-crafted>0</p>
         </div>
 
+        <!-- Account value ("Points"): where the points of the account come from, source by source.
+             Recomputed on every render by `AccountValueManager.build()`, never stored. -->
+        <div class="panel stats__panel stats__panel--points">
+          <h3 class="stats__title" data-i18n="stats.points.title">Points</h3>
+          <p class="stats__line" data-stats-points-summary></p>
+          <div class="stats__bars" data-stats-points></div>
+        </div>
+
         <div class="panel stats__panel">
           <h3 class="stats__title" data-i18n="stats.completion.title">Complétion</h3>
           <p class="stats__line" data-stats-completion-global></p>

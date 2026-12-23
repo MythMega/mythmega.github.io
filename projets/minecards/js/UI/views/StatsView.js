@@ -1,6 +1,6 @@
 /**
- * StatsView - Booster count, completion, rarity distribution, most drawn card, Mine Pick
- * counters and the last openings.
+ * StatsView - Booster count, completion, rarity distribution, account value ("Points"), most
+ * drawn card, Mine Pick counters and the last openings.
  *
  * Reference: `.docs/steps/5.md` point 3. Reads `user_state["stats"]`, `user_state["boosterHistory"]`,
  * `user_state["minePick"]` (through `MinePickManager`) and the collection (via
@@ -36,6 +36,7 @@ import {
 } from '../../business/SparksManager.js';
 import miningManager from '../../business/MiningManager.js';
 import tradeManager from '../../business/TradeManager.js';
+import accountValueManager from '../../business/AccountValueManager.js';
 import trophyManager from '../../business/TrophyManager.js';
 import profileManager from '../../business/ProfileManager.js';
 import { CARD_RARITY, getRarityLabel } from '../../classes/Card.js';
@@ -56,6 +57,25 @@ export const STATS_BACK_VIEW = 'profile';
 
 /** Number of past openings displayed. */
 export const STATS_HISTORY_SIZE = 10;
+
+/**
+ * Terms of the account value ("Points") shown in the Points panel, as returned by
+ * `AccountValueManager.build()`. Rows are sorted by descending value at render time; this order
+ * only breaks ties.
+ */
+export const STATS_POINT_SOURCES = Object.freeze([
+  'cardSaleValue',
+  'distinctRarityValue',
+  'bonusBoosterValue',
+  'sparks',
+  'resourceValue',
+  'bundleValue',
+  'customCurrencyValue',
+  'profileCustomizationValue',
+  'friendshipValue',
+  'likeValue',
+  'levelValue',
+]);
 
 export class StatsView extends View {
   /**
@@ -93,6 +113,8 @@ export class StatsView extends View {
     this.sparksSummaryElement = this.root.querySelector('[data-stats-sparks-summary]');
     this.sparksEarnedElement = this.root.querySelector('[data-stats-sparks-earned]');
     this.sparksSpentElement = this.root.querySelector('[data-stats-sparks-spent]');
+    this.pointsSummaryElement = this.root.querySelector('[data-stats-points-summary]');
+    this.pointsElement = this.root.querySelector('[data-stats-points]');
     this.topElement = this.root.querySelector('[data-stats-top]');
     this.historyElement = this.root.querySelector('[data-stats-history]');
     this.historyEmptyElement = this.root.querySelector('[data-stats-history-empty]');
@@ -145,6 +167,8 @@ export class StatsView extends View {
       ['[data-stats-sparks-summary]', this.sparksSummaryElement],
       ['[data-stats-sparks-earned]', this.sparksEarnedElement],
       ['[data-stats-sparks-spent]', this.sparksSpentElement],
+      ['[data-stats-points-summary]', this.pointsSummaryElement],
+      ['[data-stats-points]', this.pointsElement],
       ['[data-stats-top]', this.topElement],
       ['[data-stats-history]', this.historyElement],
       ['[data-stats-saved]', this.savedElement],
@@ -258,12 +282,14 @@ export class StatsView extends View {
       const mining = await miningManager.getState({ lang: cardLanguage.getLang() });
       const miningBlocks = await miningManager.listBlocks(cardLanguage.getLang());
       const miningResources = await miningManager.listResources();
+      const points = await this.loadAccountValue(view, stats, trophyState?.level?.level);
       this.renderBoosters(stats);
       this.renderProgress(stats, trophyState.level?.level);
       this.renderCompletion(view);
       this.renderRarity(stats);
       this.renderSold(stats);
       this.renderSparks(stats);
+      this.renderPoints(points);
       this.renderTop(stats, view);
       this.renderMinePick(minepick, view, minepickCards);
       this.renderMining(mining, miningBlocks, miningResources);
@@ -433,6 +459,135 @@ export class StatsView extends View {
       SPARKS_SPENT_SOURCES,
       'stats.sparks.empty.spent'
     );
+  }
+
+  /**
+   * Computes the account value ("Points") and its per-source breakdown.
+   *
+   * `AccountValueManager.build()` reads every account source itself and a missing source counts
+   * zero, so the only failure left is an unreadable save. The panel then shows its empty line
+   * instead of breaking the whole statistics page.
+   *
+   * @param {{entries: object[]}} view - Collection view from the manager.
+   * @param {object} stats - Raw `user_state["stats"]` value (its received likes are a points term).
+   * @param {unknown} level - Level returned by the trophy evaluation.
+   * @returns {Promise<object|null>} The breakdown of `AccountValueManager.build()`, or null.
+   */
+  async loadAccountValue(view, stats, level) {
+    try {
+      return await accountValueManager.build({
+        entries: view?.entries ?? [],
+        level: Number.isInteger(level) && level > 0 ? level : 1,
+        likes: Math.max(0, Number(stats?.likesReceived) || 0),
+      });
+    } catch (error) {
+      console.warn('[StatsView] The account value could not be computed.', error);
+      return null;
+    }
+  }
+
+  /**
+   * Renders the Points panel: the exact total and one bar per source that contributes points.
+   *
+   * The sources are the terms of the account value formula (`AccountValueManager`), sorted from
+   * the biggest to the smallest so the main source reads first. A zero term is left out, like the
+   * Sparks origins above: the panel answers "where do my points come from". Each row shows the
+   * exact amount with the separators of the active language, and its share of the total.
+   *
+   * @param {object|null} breakdown - Value returned by `loadAccountValue()`.
+   * @returns {void}
+   */
+  renderPoints(breakdown) {
+    const total = Math.max(0, Math.trunc(Number(breakdown?.total) || 0));
+    this.pointsElement.textContent = '';
+    if (!breakdown || total === 0) {
+      this.pointsSummaryElement.textContent = '';
+      this.pointsElement.textContent = i18n.t('stats.points.empty');
+      return;
+    }
+    this.pointsSummaryElement.textContent = i18n.t('stats.points.summary', {
+      total: StatsView.formatPoints(total),
+    });
+    STATS_POINT_SOURCES.map((key) => ({
+      key,
+      value: Math.max(0, Math.trunc(Number(breakdown[key]) || 0)),
+    }))
+      .filter((row) => row.value > 0)
+      .sort((left, right) => right.value - left.value)
+      .forEach((row) => {
+        this.pointsElement.appendChild(
+          this.buildPointsBar(i18n.t(`stats.points.source.${row.key}`), row.value, total)
+        );
+      });
+  }
+
+  /**
+   * Formats an exact point amount with the separators of the active language.
+   *
+   * The Points panel details where the points come from, so it keeps every digit, unlike the
+   * compact total of the profile card: `12 345` in French, `12,345` in English.
+   *
+   * @param {number} value - Point amount.
+   * @returns {string} The exact amount as text.
+   */
+  static formatPoints(value) {
+    const amount = Math.max(0, Math.trunc(Number(value) || 0));
+    const lang = String(i18n.getLang() ?? 'fr').toLowerCase();
+    try {
+      return new Intl.NumberFormat(lang.startsWith('fr') ? 'fr' : 'en').format(amount);
+    } catch (error) {
+      console.warn('[StatsView] The point amount could not be formatted.', error);
+      return String(amount);
+    }
+  }
+
+  /**
+   * Builds one row of the Points panel: label, exact amount with its share, and a bar.
+   *
+   * @param {string} label - Source label.
+   * @param {number} points - Points of this source.
+   * @param {number} total - Account total.
+   * @returns {HTMLElement} The bar row.
+   */
+  buildPointsBar(label, points, total) {
+    const safeTotal = Math.max(0, Number(total) || 0);
+    const safePoints = Math.max(0, Number(points) || 0);
+    const ratio = safeTotal > 0 ? Math.min(1, safePoints / safeTotal) : 0;
+    const percent = truncatePercent(ratio);
+
+    const row = document.createElement('div');
+    row.className = 'stats__bar';
+
+    const header = document.createElement('div');
+    header.className = 'stats__bar-header';
+    const name = document.createElement('span');
+    name.className = 'stats__bar-label';
+    name.textContent = label;
+    const value = document.createElement('span');
+    value.className = 'stats__bar-value';
+    value.textContent = i18n.t('stats.points.row', {
+      points: StatsView.formatPoints(safePoints),
+      percent: i18n.t('percent.value', { percent: percentLabel(ratio) }),
+    });
+    header.appendChild(name);
+    header.appendChild(value);
+
+    const track = document.createElement('div');
+    track.className = 'stats__track';
+    const fill = document.createElement('div');
+    fill.className = 'stats__fill';
+    fill.style.width = `${percent}%`;
+    fill.setAttribute('role', 'progressbar');
+    fill.setAttribute('aria-valuenow', String(percent));
+    fill.setAttribute('aria-valuemin', '0');
+    fill.setAttribute('aria-valuemax', '100');
+    fill.setAttribute('aria-label', label);
+    fill.setAttribute('aria-valuetext', value.textContent);
+    track.appendChild(fill);
+
+    row.appendChild(header);
+    row.appendChild(track);
+    return row;
   }
 
   /**

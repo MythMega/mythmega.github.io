@@ -9,8 +9,8 @@
  * WHAT THE PLAYER SEES
  *   The Illager Shop is the second merchant of the mine. Its offers come from ONE set, and a set is
  *   open only between the two days of its `Availabilities` window (both included), read on the
- *   trusted UTC clock. Between two sets the shop is empty: the button stays visible but greyed, and
- *   the dialog shows the patrol picture with the countdown of the next set, without revealing it.
+ *   trusted UTC clock. Between two sets the shop is empty: the dialog shows the patrol picture with
+ *   the countdown of the next set, without revealing it.
  *
  * THE CURRENCY
  *   An offer is paid in ONE custom currency, the `CurrencyUsed` of its set, and a currency is

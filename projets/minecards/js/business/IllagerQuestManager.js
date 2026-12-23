@@ -703,7 +703,8 @@ export class IllagerQuestManager {
    * @param {boolean} [options.force=false] - Re-read the data files.
    * @returns {Promise<{day: string|null, currency: object|null, balance: number, open: boolean,
    *   quests: Array<object>, nextStart: string|null}>} The dated quests of the moment. `open` is
-   *   false when every available quest is claimed, which is the grey state of the button.
+   *   false when every available quest is claimed, which the dialog uses to count down to the next
+   *   ones.
    * @throws {Error} When the save cannot be read.
    */
   async getState({ force = false } = {}) {

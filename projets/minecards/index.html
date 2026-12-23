@@ -252,25 +252,25 @@
        declared before anything that uses them (see `css/fonts.css`). -->
   <link rel="stylesheet" href="css/fonts.css?v=e3f7422bcb">
   <link rel="stylesheet" href="css/themes.css?v=d0d8f41e69">
-  <link rel="stylesheet" href="css/base.css?v=d8c6a97ccd">
+  <link rel="stylesheet" href="css/base.css?v=5b531258e4">
   <link rel="stylesheet" href="css/views/onboarding.css?v=2fd1a25d17">
   <link rel="stylesheet" href="css/views/opening.css?v=6088f35d10">
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
-  <link rel="stylesheet" href="css/views/collection.css?v=97c75b2f17">
+  <link rel="stylesheet" href="css/views/collection.css?v=540b609e1d">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
   <link rel="stylesheet" href="css/views/stats.css?v=4e5e0ab22b">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
-  <link rel="stylesheet" href="css/views/mineblock.css?v=e68f7b50e5">
+  <link rel="stylesheet" href="css/views/mineblock.css?v=31713f3c93">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
-  <link rel="stylesheet" href="css/views/profile.css?v=e55e2793d7">
+  <link rel="stylesheet" href="css/views/profile.css?v=a02dfaef1d">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
   <link rel="stylesheet" href="css/components/trophy.css?v=4d242aca90">
-  <link rel="stylesheet" href="css/views/settings.css?v=e2cc547de1">
+  <link rel="stylesheet" href="css/views/settings.css?v=ead0da339c">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
   <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
   <link rel="stylesheet" href="css/views/legal.css?v=9a3a75e8b6">
-  <link rel="stylesheet" href="css/views/social.css?v=bc5a5a1771">
+  <link rel="stylesheet" href="css/views/social.css?v=aaf1754bd7">
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
   <link rel="stylesheet" href="css/components/app-menu.css?v=db6cbdefac">
   <link rel="stylesheet" href="css/components/booster-3d.css?v=07939f43ff">
@@ -280,7 +280,7 @@
   <link rel="stylesheet" href="css/components/generated-card.css?v=e18d7ce898">
   <link rel="stylesheet" href="css/components/modal.css?v=8f03b7ba72">
   <link rel="stylesheet" href="css/components/price.css?v=29eed905e0">
-  <link rel="stylesheet" href="css/components/changelog-popup.css?v=aca968efcc">
+  <link rel="stylesheet" href="css/components/changelog-popup.css?v=2c06ed76c2">
   <link rel="stylesheet" href="css/components/toast.css?v=ecf37624fe">
   <link rel="stylesheet" href="css/components/auto-claim.css?v=ff72a8cf9b">
   <link rel="stylesheet" href="css/components/daily-reward.css?v=1478306f93">
@@ -288,7 +288,7 @@
   <link rel="stylesheet" href="css/components/card-roulette.css?v=8d1e9bac98">
   <link rel="stylesheet" href="css/components/error-popup.css?v=7532bb3c9d">
   <link rel="stylesheet" href="css/components/image-loader.css?v=40c1405fc5">
-  <link rel="stylesheet" href="css/components/notifications.css?v=c902ce7950">
+  <link rel="stylesheet" href="css/components/notifications.css?v=706342247b">
   <link rel="stylesheet" href="css/components/install-prompt.css?v=11cabfc4d6">
   <link rel="stylesheet" href="css/components/info-hint.css?v=848c08b3f4">
   <!-- Animation modes: loaded LAST on purpose, they only override the animation of an opening
@@ -1815,98 +1815,122 @@
       </div>
     </section>
 
-    <!-- 4 bis. Mine: ten blocks a day, mined ONE BY ONE.
-         The block of the moment is drawn at random (by weight) among the five kinds shipped with the
-         application, and breaking it takes as many taps as its hardness. It is always worth its own
-         dust, sometimes Sparks, and the screen shows the resources harvested so far. The daily
+    <!-- 4 bis. Village: the landing page of the destination, with one button per activity (the mine
+         and its four dialogs). The Mine button opens the mine itself: ten blocks a day, mined ONE BY
+         ONE. The block of the moment is drawn at random (by weight) among the five kinds shipped with
+         the application, and breaking it takes as many taps as its hardness. It is always worth its
+         own dust, sometimes Sparks, and the screen shows the resources harvested so far. The daily
          allowance resets at midnight UTC, exactly like the boosters and the Mine Pick. Everything is
          rendered by `MineBlockView`; the rules live in `settings/mining.json`. -->
-    <section class="view" id="view-mineblock" data-view="mineblock" aria-hidden="true">
-      <div class="view__header">
-        <h2 class="view__title" data-i18n="view.mineblock.title">Mine</h2>
-        <!-- The one action of the page, pushed to the top right of the screen. A screen of its own,
-             opened here and closed with its close button (the trade itself comes later): the markup
-             is the modal below. -->
-        <div class="view__header-actions mineblock__header-actions">
-          <button type="button" class="btn btn--ghost btn--small" data-mineblock-trader aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.trader" aria-label="Marchand itinérant">
-            <img class="mineblock__trader-icon" src="assets/img/wanderingtrader.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <span data-i18n="mineblock.trader">Marchand itinérant</span>
-          </button>
-          <!-- The Illager Shop: the second merchant of the mine, paid in a custom currency. It is
-               greyed while no set of offers is open, but it stays clickable: the dialog then tells
-               when the patrol comes back. -->
-          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button" data-mineblock-illager aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.illager" aria-label="Illager Shop">
-            <img class="mineblock__trader-icon" src="assets/img/illager_shop.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <span data-i18n="mineblock.illager">Illager Shop</span>
-          </button>
-          <!-- The Illager quests: dated objectives paid in the currency of the shop. Greyed while
-               none is available, but still clickable: the dialog then counts down to the next ones. -->
-          <button type="button" class="btn btn--ghost btn--small mineblock__illager-button mineblock__quests-button" data-mineblock-quests aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.quests" aria-label="Illager Quests">
-            <img class="mineblock__trader-icon" src="assets/img/illager_quest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <span data-i18n="mineblock.quests">Illager Quests</span>
-            <span class="mineblock__quests-badge" data-quests-badge hidden aria-hidden="true"></span>
-          </button>
-          <!-- The daily quests: the calendar says it all. The dot is green when a quest waits to
-               be claimed, orange while one is under way, and absent when the day is finished. -->
-          <button type="button" class="btn btn--ghost btn--small mineblock__daily-button" data-mineblock-daily aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.daily.title" aria-label="Quêtes journalières">
-            <span class="mineblock__daily-icon" aria-hidden="true"></span>
-            <span class="mineblock__daily-dot" data-daily-badge hidden aria-hidden="true"></span>
-          </button>
-        </div>
+    <section class="view" id="view-mineblock" data-view="mineblock" data-mineblock-stage="village" aria-hidden="true">
+      <!-- The Village: the landing page of the destination. Five big buttons lead to the mine and
+           to the four dialogs that used to sit in the header of the mine. -->
+      <div class="view__header village__header" data-mineblock-village-header>
+        <h2 class="view__title" data-i18n="view.mineblock.title">Place du village</h2>
       </div>
 
-      <p class="feedback" data-mineblock-feedback role="status" hidden></p>
+      <!-- The menu of the village. The image of each button carries no `src` on purpose: the view
+           writes the day or night file that matches the active theme when the menu is displayed, so
+           only the images the player needs are downloaded. -->
+      <div class="village" data-mineblock-village>
+        <button type="button" class="village__button village__button--wide" data-village-action="mine">
+          <img class="village__image" data-village-image="mine" alt="" decoding="async">
+          <span class="village__label" data-i18n="village.mine">Mine</span>
+        </button>
+        <button type="button" class="village__button" data-village-action="trader" aria-haspopup="dialog" aria-expanded="false">
+          <img class="village__image" data-village-image="trader" alt="" decoding="async">
+          <span class="village__label" data-i18n="village.trader">Marchand itinérant</span>
+        </button>
+        <button type="button" class="village__button" data-village-action="daily" aria-haspopup="dialog" aria-expanded="false">
+          <img class="village__image" data-village-image="daily" alt="" decoding="async">
+          <span class="village__label" data-i18n="village.daily">Quêtes quotidiennes</span>
+          <!-- The dot is the whole state of the daily quests: green to claim, orange under way,
+               absent when the day is finished. -->
+          <span class="village__badge village__badge--dot" data-daily-badge hidden aria-hidden="true"></span>
+        </button>
+        <button type="button" class="village__button" data-village-action="illager" aria-haspopup="dialog" aria-expanded="false">
+          <img class="village__image" data-village-image="illager" alt="" decoding="async">
+          <span class="village__label" data-i18n="village.illager">Illager Shop</span>
+        </button>
+        <button type="button" class="village__button" data-village-action="quests" aria-haspopup="dialog" aria-expanded="false">
+          <img class="village__image" data-village-image="quests" alt="" decoding="async">
+          <span class="village__label" data-i18n="village.quests">Illager Quests</span>
+          <!-- Complete Illager quests waiting to be claimed: a count, never a silent button. -->
+          <span class="village__badge" data-quests-badge hidden aria-hidden="true"></span>
+        </button>
+      </div>
 
-      <div class="mineblock">
-        <section class="panel mineblock__panel">
-          <p class="mineblock__name" data-mineblock-name></p>
-          <p class="mineblock__remaining" data-mineblock-remaining aria-live="polite"></p>
-          <p class="mineblock__countdown" data-mineblock-countdown hidden>
-            <span data-i18n="mineblock.nextReset">Nouveaux blocs dans</span>
-            <time class="mineblock__countdown-value" data-mineblock-countdown-value>--:--:--</time>
-          </p>
-
-          <!-- The block of the moment, and the layer its rewards fly out into (the bursts are built
-               by the view: nothing is written here by hand). -->
-          <div class="mineblock__stage">
-            <button type="button" class="mineblock__rock" data-mineblock-rock>
-              <span class="mineblock__rock-inner">
-                <!-- `draggable="false"` on both pictures: a click on the block that moves the mouse
-                     must mine, never start a native drag of the picture. -->
-                <img class="mineblock__texture" data-mineblock-texture alt="" decoding="async" draggable="false">
-                <img class="mineblock__crack" data-mineblock-crack alt="" aria-hidden="true" hidden draggable="false">
-              </span>
-              <span class="mineblock__burst" data-mineblock-burst aria-hidden="true"></span>
+      <!-- The Mine itself, opened by the Mine button of the village. Its markup is the historical
+           mine screen: the block, the inventory and the bundle, plus the trader shortcut. -->
+      <div class="mineblock-screen" data-mineblock-screen hidden>
+        <div class="view__header">
+          <div class="mineblock__header-top">
+            <button type="button" class="btn btn--ghost btn--small" data-mineblock-back data-i18n="village.back">Retour au Village</button>
+            <h2 class="view__title" data-i18n="view.mineblock.mineTitle">Mine</h2>
+          </div>
+          <!-- The only action of the mine: the wandering trader, pushed to the top right of the
+               screen. The four other dialogs are opened from the village menu. -->
+          <div class="view__header-actions mineblock__header-actions">
+            <button type="button" class="btn btn--ghost btn--small" data-mineblock-trader aria-haspopup="dialog" aria-expanded="false" data-i18n-aria-label="mineblock.trader" aria-label="Marchand itinérant">
+              <img class="mineblock__trader-icon" src="assets/img/wanderingtrader.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <span data-i18n="mineblock.trader">Marchand itinérant</span>
             </button>
-            <p class="mineblock__hint" data-mineblock-hint></p>
           </div>
+        </div>
 
-          <p class="mineblock__empty" data-mineblock-empty hidden data-i18n="mineblock.empty">Tous les blocs du jour sont minés : revenez après minuit UTC.</p>
+        <p class="feedback" data-mineblock-feedback role="status" hidden></p>
 
-          <div class="mineblock__bundle" data-mineblock-bundle hidden>
-            <img class="mineblock__bundle-art" src="assets/img/bundle.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <div class="mineblock__bundle-copy">
-              <h3 class="mineblock__bundle-title" data-i18n="mineblock.bundle.title">Recharger la mine</h3>
-              <p class="mineblock__bundle-description" data-mineblock-bundle-description></p>
-              <p class="mineblock__bundle-owned" data-mineblock-bundle-owned></p>
+        <div class="mineblock">
+          <section class="panel mineblock__panel">
+            <p class="mineblock__name" data-mineblock-name></p>
+            <p class="mineblock__remaining" data-mineblock-remaining aria-live="polite"></p>
+            <p class="mineblock__countdown" data-mineblock-countdown hidden>
+              <span data-i18n="mineblock.nextReset">Nouveaux blocs dans</span>
+              <time class="mineblock__countdown-value" data-mineblock-countdown-value>--:--:--</time>
+            </p>
+
+            <!-- The block of the moment, and the layer its rewards fly out into (the bursts are built
+                 by the view: nothing is written here by hand). -->
+            <div class="mineblock__stage">
+              <button type="button" class="mineblock__rock" data-mineblock-rock>
+                <span class="mineblock__rock-inner">
+                  <!-- `draggable="false"` on both pictures: a click on the block that moves the mouse
+                       must mine, never start a native drag of the picture. -->
+                  <img class="mineblock__texture" data-mineblock-texture alt="" decoding="async" draggable="false">
+                  <img class="mineblock__crack" data-mineblock-crack alt="" aria-hidden="true" hidden draggable="false">
+                </span>
+                <span class="mineblock__burst" data-mineblock-burst aria-hidden="true"></span>
+              </button>
+              <p class="mineblock__hint" data-mineblock-hint></p>
             </div>
-            <button type="button" class="btn btn--primary mineblock__bundle-use" data-mineblock-bundle-use></button>
-          </div>
 
-          <h3 class="stats__title" data-i18n="mineblock.resources.title">Ressources</h3>
-          <ul class="mineblock__resources" data-mineblock-resources></ul>
+            <p class="mineblock__empty" data-mineblock-empty hidden data-i18n="mineblock.empty">Tous les blocs du jour sont minés : revenez après minuit UTC.</p>
 
-          <!-- The inventory: a chest, and nothing else. The fourty-one frames of the animated webp
-               are packed into ONE sprite (`assets/img/chest-sprite.webp`) and drawn on this canvas,
-               so the view can play the opening frames (1-21) when the dialog opens, hold the open
-               chest while it is displayed, then play the closing frames (22-41) and settle back on
-               the first one. The label below is the accessible name (`.sr-only`): the chest IS the
-               button. Without JavaScript the canvas stays empty, so the button still has its name. -->
-          <button type="button" class="mineblock__inventory" data-mineblock-inventory aria-haspopup="dialog" aria-expanded="false">
-            <canvas class="mineblock__inventory-icon" data-mineblock-inventory-icon width="150" height="150" aria-hidden="true"></canvas>
-            <span class="sr-only" data-i18n="mineblock.inventory">Inventaire</span>
-          </button>
-        </section>
+            <div class="mineblock__bundle" data-mineblock-bundle hidden>
+              <img class="mineblock__bundle-art" src="assets/img/bundle.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <div class="mineblock__bundle-copy">
+                <h3 class="mineblock__bundle-title" data-i18n="mineblock.bundle.title">Recharger la mine</h3>
+                <p class="mineblock__bundle-description" data-mineblock-bundle-description></p>
+                <p class="mineblock__bundle-owned" data-mineblock-bundle-owned></p>
+              </div>
+              <button type="button" class="btn btn--primary mineblock__bundle-use" data-mineblock-bundle-use></button>
+            </div>
+
+            <h3 class="stats__title" data-i18n="mineblock.resources.title">Ressources</h3>
+            <ul class="mineblock__resources" data-mineblock-resources></ul>
+
+            <!-- The inventory: a chest, and nothing else. The fourty-one frames of the animated webp
+                 are packed into ONE sprite (`assets/img/chest-sprite.webp`) and drawn on this canvas,
+                 so the view can play the opening frames (1-21) when the dialog opens, hold the open
+                 chest while it is displayed, then play the closing frames (22-41) and settle back on
+                 the first one. The label below is the accessible name (`.sr-only`): the chest IS the
+                 button. Without JavaScript the canvas stays empty, so the button still has its name. -->
+            <button type="button" class="mineblock__inventory" data-mineblock-inventory aria-haspopup="dialog" aria-expanded="false">
+              <canvas class="mineblock__inventory-icon" data-mineblock-inventory-icon width="150" height="150" aria-hidden="true"></canvas>
+              <span class="sr-only" data-i18n="mineblock.inventory">Inventaire</span>
+            </button>
+          </section>
+        </div>
       </div>
 
       <!-- Inventory: every resource harvested so far, with its name. Opened by the chest. -->
@@ -4048,19 +4072,18 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
       <span data-i18n="nav.collection">Collection</span>
     </button>
-    <!-- The Mine: ten blocks a day, mined one by one. It takes the slot the trophies used to hold;
-         the trophy catalogue is now reached from the profile, next to the statistics. -->
+    <!-- The Village: the mine, the wandering trader, the quests and the Illager Shop. It takes the
+         slot the trophies used to hold; the trophy catalogue is now reached from the profile, next to
+         the statistics. -->
     <button type="button" class="app-nav__item" data-nav-target="mineblock">
-      <!-- A stylized pickaxe rotated 45 degrees counter-clockwise: a crescent-shaped head tapered at both tips, connected at its center to a straight handle extending down to the right. -->
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
-        <g transform="rotate(-45 12 12)">
-          <!-- Tête de la pioche -->
-          <path d="M 3 9 C 8 4 16 4 21 9 C 16 6.5 8 6.5 3 9 Z" fill="currentColor"></path>
-          <!-- Manche de la pioche -->
-          <path d="M 12 7 L 12 21"></path>
-        </g>
+      <!-- A house: a pitched roof over four walls and a centred door, drawn with the same 24-unit
+           box as the other icons of the bar, which give it its stroke. -->
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 11.5 12 4l9 7.5"/>
+        <path d="M5.5 10.2V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.8"/>
+        <path d="M10 20v-5.5h4V20"/>
       </svg>
-      <span data-i18n="nav.mineblock">Mine</span>
+      <span data-i18n="nav.mineblock">Village</span>
     </button>
     <!-- The main action: styled like a primary button so it reads as THE thing to do. -->
     <button type="button" class="app-nav__item app-nav__item--primary" data-nav-target="opening">
@@ -4177,7 +4200,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=f6d5546327"></script>
+  <script type="module" src="js/app.js?v=3c9a892b38"></script>
 
 </body>
 </html>

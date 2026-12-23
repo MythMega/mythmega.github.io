@@ -52,7 +52,7 @@
  */
 
 /* Bump on every change of the precache list or of a strategy. */
-const VERSION = 'v340';
+const VERSION = 'v345';
 
 /* Prefix of the caches this worker owns. `activate` only ever deletes the caches that carry it, so
    the other projects of the same host (the sibling tools under `external/`) keep theirs. */
@@ -398,10 +398,6 @@ const PRECACHE_URLS = [
   './assets/img/heart.svg',
   /* The calendar of the daily connection rewards (a mask, so one file for every theme). */
   './assets/img/calendar.svg',
-  /* The two illustrations of the daily quests button, one per scheme: the button sits on the mine
-     screen, which is where a player lands, so both files are stored up front. */
-  './assets/img/daily_quest_clear.webp',
-  './assets/img/daily_quest_dark.webp',
   /* The 41 frames of the mine chest, packed into one 1050 × 900 sheet (7 columns): one request of
      65 KB instead of an animated webp whose frames the view could not address one by one. */
   './assets/img/chest-sprite.webp',

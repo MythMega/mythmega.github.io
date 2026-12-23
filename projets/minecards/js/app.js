@@ -1265,6 +1265,7 @@ export class App {
         return;
       case ILLAGER_QUEST_TYPES.MINE_BLOCK:
         show(MINE_BLOCK_VIEW_NAME);
+        this.mineBlockView?.showMine();
         highlight('[data-mineblock-rock]');
         return;
       case ILLAGER_QUEST_TYPES.MINE_PICK_CARDS:
@@ -1336,6 +1337,7 @@ export class App {
         return;
       case ILLAGER_QUEST_TYPES.USE_BUNDLE:
         show(MINE_BLOCK_VIEW_NAME);
+        this.mineBlockView?.showMine();
         if (tutorial) await pause();
         reveal('[data-mineblock-bundle-use]');
         highlight('[data-mineblock-bundle-use]');

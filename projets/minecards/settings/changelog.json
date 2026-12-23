@@ -2022,5 +2022,93 @@
             }
         ]
 
+    },
+    {
+        "Id": 23,
+        "Date": "23-12-2026",
+        "Version": "1.1.5",
+        "Titles": {
+            "Fr": "Village & Trader Update",
+            "En": "Village & Trader Update"
+        },
+        "Notes": [
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Rework de la page de la mine : c'est désormais la place du village.",
+                    "En": "Mine page rework: it is now the village square."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Nouveau trophée de récap : récupérez-le !",
+                    "En": "New recap trophy: claim it!"
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Le booster et la carte choisis sont désormais visibles dans la notification de friend pick et dans les logs.",
+                    "En": "The chosen booster and card are now visible in the friend pick notification and in the logs."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Deal du jour : achat de certains objets rares, comme des boosters d'ancienne série, contre de la glowstone et des sparks, une fois par jour auprès du marchand itinérant.",
+                    "En": "Deal of the day: buy some rare items, like boosters from old series, with Glowstone and Sparks, once per day from the wandering trader."
+                }
+            },
+            {
+                "Type": "Feature",
+                "IsImportant": true,
+                "Text": {
+                    "Fr": "Si votre sauvegarde en ligne est plus récente que celle chargée, une popup vous propose de charger la dernière version.",
+                    "En": "If your online save is newer than the loaded one, a popup offers you to load the latest version."
+                }
+            },
+            {
+                "Type": "Info",
+                "IsImportant": false,
+                "Text": {
+                    "Fr": "Historique des boosters passé de 10 à 100.",
+                    "En": "Booster history increased from 10 to 100."
+                }
+            }
+        ],
+        "PatchUpdates": [
+            {
+                "Index": 1,
+                "Date": "23-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Correction des sauvegardes en ligne déclenchées à tort.",
+                        "En": "Fixed online saves wrongly triggered.",
+                        "IsImportant": false
+                    }
+                ]
+            },
+            {
+                "Index": 2,
+                "Date": "23-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Correction du bug des perles de l'End comptées une seule fois dans les quêtes en cas d'usage multiple.",
+                        "En": "Fixed the Ender Pearl bug counted only once in quests when used multiple times.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Changement des timings d'expiration des échanges.",
+                        "En": "Changed trade expiration timings.",
+                        "IsImportant": false
+                    }
+                ]
+            }
+        ]
     }
 ]

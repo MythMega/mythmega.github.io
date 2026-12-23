@@ -28,7 +28,8 @@
 import i18n from '../../utils/I18n.js';
 import soundManager, { UI_SOUNDS } from '../../utils/SoundManager.js';
 
-/** Views that carry the popup, in the order of the bottom bar. */
+/** Views that carry the popup, in the order of the bottom bar. The Village (`mineblock`) has none: its
+ * five image buttons explain themselves. */
 export const VIEW_HELP_NAMES = Object.freeze([
   'opening',
   'collection',
@@ -37,7 +38,6 @@ export const VIEW_HELP_NAMES = Object.freeze([
   'trophies',
   'titles',
   'minepick',
-  'mineblock',
   'settings',
   'info',
 ]);

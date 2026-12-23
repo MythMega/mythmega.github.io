@@ -38,6 +38,35 @@ import View from './View.js';
 export const MINE_BLOCK_VIEW_NAME = 'mineblock';
 
 /**
+ * Pictures of the five village buttons, one file per scheme.
+ *
+ * The menu only downloads the family the active theme asks for: the button carries no `src` in the
+ * markup, and `applyVillageImages()` writes the light or dark file when the village is displayed.
+ */
+export const VILLAGE_IMAGES = Object.freeze({
+  mine: {
+    light: 'assets/img/village/mine_day.webp',
+    dark: 'assets/img/village/mine_night.webp',
+  },
+  trader: {
+    light: 'assets/img/village/wandering_day.webp',
+    dark: 'assets/img/village/wandering_night.webp',
+  },
+  daily: {
+    light: 'assets/img/village/quest_day.webp',
+    dark: 'assets/img/village/quest_night.webp',
+  },
+  illager: {
+    light: 'assets/img/village/pillager_day.webp',
+    dark: 'assets/img/village/pillager_night.webp',
+  },
+  quests: {
+    light: 'assets/img/village/pillager_quest_day.webp',
+    dark: 'assets/img/village/pillager_quest_night.webp',
+  },
+});
+
+/**
  * Delay before the next block lands, in milliseconds.
  *
  * Only a fallback: the real value is `mining.nextBlockDelayMs` of `settings/config.json`, so the
@@ -188,7 +217,6 @@ export class MineBlockView extends View {
     this.traderList = this.root.querySelector('[data-mineblock-trader-list]');
     this.traderEmpty = this.root.querySelector('[data-mineblock-trader-empty]');
     this.traderFeedback = this.root.querySelector('[data-mineblock-trader-feedback]');
-    this.illagerButton = this.root.querySelector('[data-mineblock-illager]');
     this.illagerModal = this.root.querySelector('[data-illager-modal]');
     this.illagerClose = this.root.querySelector('[data-illager-close]');
     this.illagerDismiss = this.root.querySelector('[data-illager-dismiss]');
@@ -206,7 +234,6 @@ export class MineBlockView extends View {
     this.illagerPatrolTimer = this.root.querySelector('[data-illager-patrol-timer]');
     this.illagerFeedback = this.root.querySelector('[data-illager-feedback]');
 
-    this.questsButton = this.root.querySelector('[data-mineblock-quests]');
     this.questsModal = this.root.querySelector('[data-quest-modal]');
     this.questsClose = this.root.querySelector('[data-quest-close]');
     this.questsDismiss = this.root.querySelector('[data-quest-dismiss]');
@@ -220,7 +247,6 @@ export class MineBlockView extends View {
     this.questsNextTimer = this.root.querySelector('[data-quest-next]');
     this.questsFeedback = this.root.querySelector('[data-quest-feedback]');
     this.questsBadge = this.root.querySelector('[data-quests-badge]');
-    this.dailyButton = this.root.querySelector('[data-mineblock-daily]');
     this.dailyModal = this.root.querySelector('[data-daily-modal]');
     this.dailyClose = this.root.querySelector('[data-daily-close]');
     this.dailyDismiss = this.root.querySelector('[data-daily-dismiss]');
@@ -253,6 +279,18 @@ export class MineBlockView extends View {
     this.offerBody = this.root.querySelector('[data-mineblock-offer-body]');
     this.offerClose = this.root.querySelector('[data-mineblock-offer-close]');
     this.offerDismiss = this.root.querySelector('[data-mineblock-offer-dismiss]');
+    this.villageHeader = this.root.querySelector('[data-mineblock-village-header]');
+    this.villageStage = this.root.querySelector('[data-mineblock-village]');
+    this.mineScreen = this.root.querySelector('[data-mineblock-screen]');
+    this.villageMineButton = this.root.querySelector('[data-village-action="mine"]');
+    this.villageTraderButton = this.root.querySelector('[data-village-action="trader"]');
+    this.villageDailyButton = this.root.querySelector('[data-village-action="daily"]');
+    this.villageIllagerButton = this.root.querySelector('[data-village-action="illager"]');
+    this.villageQuestsButton = this.root.querySelector('[data-village-action="quests"]');
+    this.backButton = this.root.querySelector('[data-mineblock-back]');
+    this.villageImages = Array.from(this.root.querySelectorAll('[data-village-image]'));
+    /** @type {'village'|'mine'} Stage of the page: the village menu or the mine itself. */
+    this.stage = 'village';
 
     this.assertMarkup();
 
@@ -337,6 +375,15 @@ export class MineBlockView extends View {
    */
   assertMarkup() {
     this.requireMarkup([
+      ['[data-mineblock-village-header]', this.villageHeader],
+      ['[data-mineblock-village]', this.villageStage],
+      ['[data-mineblock-screen]', this.mineScreen],
+      ['[data-village-action="mine"]', this.villageMineButton],
+      ['[data-village-action="trader"]', this.villageTraderButton],
+      ['[data-village-action="daily"]', this.villageDailyButton],
+      ['[data-village-action="illager"]', this.villageIllagerButton],
+      ['[data-village-action="quests"]', this.villageQuestsButton],
+      ['[data-mineblock-back]', this.backButton],
       ['[data-mineblock-feedback]', this.feedbackElement],
       ['[data-mineblock-name]', this.nameElement],
       ['[data-mineblock-remaining]', this.remainingElement],
@@ -369,15 +416,12 @@ export class MineBlockView extends View {
       ['[data-mineblock-trader-list]', this.traderList],
       ['[data-mineblock-trader-empty]', this.traderEmpty],
       ['[data-mineblock-trader-feedback]', this.traderFeedback],
-      ['[data-mineblock-illager]', this.illagerButton],
       ['[data-illager-modal]', this.illagerModal],
       ['[data-illager-list]', this.illagerList],
       ['[data-illager-feedback]', this.illagerFeedback],
-      ['[data-mineblock-quests]', this.questsButton],
       ['[data-quest-modal]', this.questsModal],
       ['[data-quest-list]', this.questsList],
       ['[data-quest-feedback]', this.questsFeedback],
-      ['[data-mineblock-daily]', this.dailyButton],
       ['[data-daily-modal]', this.dailyModal],
       ['[data-daily-list]', this.dailyList],
       ['[data-daily-feedback]', this.dailyFeedback],
@@ -439,6 +483,46 @@ export class MineBlockView extends View {
    * @returns {void}
    */
   bindEvents() {
+    // The village menu: the Mine button opens the mine itself, the four others open their dialog.
+    this.listen(this.villageMineButton, 'click', () => this.showMine());
+    this.listen(this.villageTraderButton, 'click', () => {
+      this.openModal(this.traderModal, this.villageTraderButton);
+    });
+    this.listen(this.villageDailyButton, 'click', () => {
+      this.openModal(this.dailyModal, this.villageDailyButton);
+    });
+    this.listen(this.villageIllagerButton, 'click', () => {
+      this.openModal(this.illagerModal, this.villageIllagerButton);
+    });
+    this.listen(this.villageQuestsButton, 'click', () => {
+      this.openModal(this.questsModal, this.villageQuestsButton);
+    });
+    this.listen(this.backButton, 'click', () => this.setStage('village'));
+    // Tapping the destination again while the mine is open comes back to the village menu (the
+    // router does not emit a view change when the same view is already displayed). From another
+    // view the router lands on the menu by itself, so the click is only ours while the mine shows.
+    const navButton = document.querySelector('.app-nav [data-nav-target="mineblock"]');
+    if (navButton) {
+      this.listen(navButton, 'click', () => {
+        if (this.isActive && this.stage === 'mine') this.setStage('village');
+      });
+    }
+    // Each picture fades in once its file is decoded; a theme change swaps the file in place.
+    this.villageImages.forEach((image) => {
+      this.listen(image, 'load', () => image.classList.add('is-loaded'));
+      this.listen(image, 'error', () => image.classList.remove('is-loaded'));
+    });
+    this.listen(window, 'resize', () => this.updateVillageLayout());
+    // The available height can change without a window resize (a mobile URL bar, a rotation, a
+    // zoom): observing the main column keeps the menu fitted to the space that is really left.
+    if (typeof ResizeObserver === 'function') {
+      const main = this.root.closest('.app-main');
+      if (main) {
+        this.mainResizeObserver = new ResizeObserver(() => this.updateVillageLayout());
+        this.mainResizeObserver.observe(main);
+      }
+    }
+
     this.listen(this.rockElement, 'click', (event) => this.handleRockClick(event));
     // A press that slides the mouse would start a native drag of the picture of the block: no drag,
     // on any browser, the gesture stays a mining tap.
@@ -504,7 +588,6 @@ export class MineBlockView extends View {
       if (event.target === this.traderModal) this.closeModal(this.traderModal);
     });
 
-    this.listen(this.illagerButton, 'click', () => this.openModal(this.illagerModal, this.illagerButton));
     // One delegated listener: the offers are rebuilt after every purchase.
     this.listen(this.illagerList, 'click', (event) => {
       const buy = event.target.closest('[data-illager-buy]');
@@ -522,7 +605,6 @@ export class MineBlockView extends View {
       if (event.target === this.illagerModal) this.closeModal(this.illagerModal);
     });
 
-    this.listen(this.questsButton, 'click', () => this.openModal(this.questsModal, this.questsButton));
     // One delegated listener: the quests are rebuilt after every claim.
     this.listen(this.questsList, 'click', (event) => {
       const claim = event.target.closest('[data-quest-claim]');
@@ -534,7 +616,6 @@ export class MineBlockView extends View {
       if (event.target === this.questsModal) this.closeModal(this.questsModal);
     });
 
-    this.listen(this.dailyButton, 'click', () => this.openModal(this.dailyModal, this.dailyButton));
     // The daily list pays its quests with the same handler, told which dialog to repaint.
     this.listen(this.dailyList, 'click', (event) => {
       const claim = event.target.closest('[data-quest-claim]');
@@ -586,9 +667,11 @@ export class MineBlockView extends View {
       else this.closeModal();
       return;
     }
-    if (!this.isActive || !this.state?.block) return;
+    if (!this.isActive) return;
     if (this.openDialog || this.offerDialog) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // The mining keys belong to the mine itself: the village menu only answers Escape.
+    if (this.stage !== 'mine' || !this.state?.block) return;
 
     if (event.key === ' ') {
       // A focused button (the chest, the trader…) already answers Space by itself: only the rock
@@ -762,6 +845,10 @@ export class MineBlockView extends View {
     this.subscribe(EVENTS.LANG_CHANGED, () => this.handleLanguageChanged());
     this.subscribe(EVENTS.CARD_LANG_CHANGED, () => this.handleLanguageChanged());
     this.subscribe(EVENTS.CLOCK_TICK, (payload) => this.handleClockTick(payload));
+    // The village pictures ship in two files, one per scheme: a theme change swaps them in place.
+    this.subscribe(EVENTS.THEME_CHANGED, () => {
+      if (this.isActive && this.stage === 'village') this.applyVillageImages();
+    });
     // The badge of the quests must follow the counters LIVE: a quest that becomes ready while
     // the player mines must show on the button before the dialog is opened.
     this.subscribe(EVENTS.ILLAGER_QUESTS_UPDATED, () => {
@@ -1273,6 +1360,82 @@ export class MineBlockView extends View {
   clearTimers() {
     this.timers.forEach((timer) => window.clearTimeout(timer));
     this.timers = [];
+  }
+
+  /**
+   * Shows the mine itself (the block, the inventory and the bundle).
+   *
+   * @returns {void}
+   */
+  showMine() {
+    this.setStage('mine');
+  }
+
+  /**
+   * Switches the page between its village menu and the mine.
+   *
+   * Landing on the village also scrolls back to the top and re-fits the menu: the mine may have
+   * been scrolled, and the picture family follows the active theme.
+   *
+   * @param {'village'|'mine'} stage - Stage to display.
+   * @returns {void}
+   */
+  setStage(stage) {
+    const next = stage === 'mine' ? 'mine' : 'village';
+    this.stage = next;
+    this.root.dataset.mineblockStage = next;
+    this.villageHeader.hidden = next !== 'village';
+    this.villageStage.hidden = next !== 'village';
+    this.mineScreen.hidden = next !== 'mine';
+    if (next !== 'village') return;
+    this.stopTouchHold();
+    this.stopMineHold();
+    if (!this.isActive) return;
+    // A player may have scrolled the mine: the menu is measured from the top of the page.
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    this.updateVillageLayout();
+    this.applyVillageImages();
+  }
+
+  /**
+   * Sizes the village menu to the space left by the header and the bottom bar.
+   *
+   * The height is measured instead of guessed in CSS: the header grows with the safe area of a
+   * notched phone, and the bottom bar is fixed. Writing the exact height on the section makes the
+   * five buttons fit without a single pixel of scrolling, on a phone as on a wide screen.
+   *
+   * @returns {void}
+   */
+  updateVillageLayout() {
+    if (!this.isActive || this.stage !== 'village') return;
+    const main = this.root.closest('.app-main');
+    if (!main) return;
+    const style = window.getComputedStyle(main);
+    const paddingTop = Number.parseFloat(style.paddingTop) || 0;
+    const paddingBottom = Number.parseFloat(style.paddingBottom) || 0;
+    const mainTop = main.getBoundingClientRect().top;
+    const available = Math.floor(window.innerHeight - (mainTop + paddingTop) - paddingBottom);
+    if (available > 0) this.root.style.setProperty('--village-height', `${available}px`);
+  }
+
+  /**
+   * Writes the village picture matching the active scheme on every button that does not show it yet.
+   *
+   * The image starts without a `src`, so the browser never fetches the other family: a player on a
+   * dark theme only downloads the night files, and a theme switch swaps them in place. The scheme
+   * is read from `data-scheme`, written on `<html>` by `ThemeManager` and by the pre-render bootstrap.
+   *
+   * @returns {void}
+   */
+  applyVillageImages() {
+    const scheme = document.documentElement.dataset.scheme === 'dark' ? 'dark' : 'light';
+    this.villageImages.forEach((image) => {
+      const entry = VILLAGE_IMAGES[image.dataset.villageImage];
+      if (!entry || image.dataset.villageScheme === scheme) return;
+      image.dataset.villageScheme = scheme;
+      image.classList.remove('is-loaded');
+      image.src = entry[scheme];
+    });
   }
 
   /**
@@ -2335,19 +2498,13 @@ export class MineBlockView extends View {
   }
 
   /**
-   * Reads the Illager Shop and greys its button when no set is open today.
+   * Reads the Illager Shop, then refreshes the quest badges.
    *
-   * The button is never disabled: a player who taps it while the patrol is away must still learn
-   * WHEN the merchant comes back, which is exactly what the dialog shows.
-   *
-   * @returns {Promise<void>} Resolves once the button reflects the day.
+   * @returns {Promise<void>} Resolves once the state is read.
    */
   async refreshIllagerAvailability() {
     try {
-      const state = await illagerShopManager.getState();
-      this.illagerState = state;
-      this.illagerButton?.classList.toggle('is-quiet', !state.open);
-      this.illagerButton?.setAttribute('aria-disabled', String(!state.open));
+      this.illagerState = await illagerShopManager.getState();
     } catch (error) {
       console.warn('[MineBlockView] The Illager Shop could not be read.', error);
     }
@@ -2375,8 +2532,6 @@ export class MineBlockView extends View {
    */
   paintIllager(state) {
     this.illagerState = state;
-    this.illagerButton?.classList.toggle('is-quiet', !state.open);
-    this.illagerButton?.setAttribute('aria-disabled', String(!state.open));
 
     const currency = state.currency;
     this.illagerWallet.hidden = !currency;
@@ -2642,18 +2797,13 @@ export class MineBlockView extends View {
   }
 
   /**
-   * Reads the Illager quests and the daily quests, then updates both buttons.
+   * Reads the Illager quests and the daily quests, then updates both badges of the village menu.
    *
-   * The Illager button is greyed when none is available today; the calendar only shows a dot. Both
-   * stay clickable: the dialogs explain the day even when there is nothing to claim.
-   *
-   * @returns {Promise<void>} Resolves once both buttons reflect the day.
+   * @returns {Promise<void>} Resolves once both badges reflect the day.
    */
   async refreshQuestAvailability() {
     try {
       const state = await illagerQuestManager.getState();
-      this.questsButton?.classList.toggle('is-quiet', !state.open);
-      this.questsButton?.setAttribute('aria-disabled', String(!state.open));
       this.paintQuestBadge(state);
     } catch (error) {
       console.warn('[MineBlockView] The Illager quests could not be read.', error);
@@ -2685,8 +2835,6 @@ export class MineBlockView extends View {
    */
   paintQuests(state) {
     this.questsState = state;
-    this.questsButton?.classList.toggle('is-quiet', !state.open);
-    this.questsButton?.setAttribute('aria-disabled', String(!state.open));
     this.paintQuestBadge(state);
 
     const currency = state.currency;
@@ -2749,33 +2897,21 @@ export class MineBlockView extends View {
   }
 
   /**
-   * Shows the daily state on the calendar button: a green dot when a quest waits to be claimed, an
-   * orange one while a quest is under way, and no dot when the day is finished or untouched.
+   * Shows the daily state on the daily button of the village: a green dot when a quest waits to be
+   * claimed, an orange one while a quest is under way, and no dot when the day is finished.
    *
    * @param {object|null} state - State returned by `IllagerQuestManager.getDailyState()`.
    * @returns {void}
    */
   paintDailyBadge(state) {
+    if (!this.dailyBadge) return;
     const badge = state?.badge === 'ready' || state?.badge === 'progress' ? state.badge : 'none';
-    if (this.dailyBadge) {
-      this.dailyBadge.hidden = badge === 'none';
-      this.dailyBadge.dataset.state = badge;
-    }
-    if (!this.dailyButton) return;
-    const label = i18n.t('mineblock.daily.title');
-    const detail =
-      badge === 'ready'
-        ? i18n.t('mineblock.daily.badgeReady')
-        : badge === 'progress'
-          ? i18n.t('mineblock.daily.badgeProgress')
-          : '';
-    const text = detail === '' ? label : `${label} · ${detail}`;
-    this.dailyButton.setAttribute('aria-label', text);
-    this.dailyButton.title = text;
+    this.dailyBadge.hidden = badge === 'none';
+    this.dailyBadge.dataset.state = badge;
   }
 
   /**
-   * Shows how many quests are complete and still unclaimed on the button of the mine.
+   * Shows how many quests are complete and still unclaimed on the quests button of the village.
    *
    * @param {object|null} state - State returned by `IllagerQuestManager.getState()`.
    * @returns {void}
@@ -3441,7 +3577,7 @@ export class MineBlockView extends View {
     }
     if (!(payload.utc instanceof Date) || payload.formatted === '--:--:--') return;
     const day = payload.utc.toISOString().slice(0, 10);
-    // The button of the Illagers reflects the day: greyed between two sets, and repainted when a set
+    // The quest badges of the village reflect the day, and the Illager state is repainted when a set
     // opens or closes under the player's feet. One read per day is enough (it also converts the
     // currencies that expired), so the stamp keeps the tick from touching the save every second.
     if (this.illagerDay !== day) {
@@ -3466,6 +3602,8 @@ export class MineBlockView extends View {
   handleViewActivated() {
     this.isActive = true;
     this.log('View activated.');
+    // The destination always lands on its menu: the mine itself is one click further.
+    this.setStage('village');
     // The speed may have been changed in the settings while another view was open.
     void this.refreshMineSpeed().catch((error) => {
       console.warn('[MineBlockView] The mining speed could not be refreshed.', error);
@@ -3551,8 +3689,11 @@ export class MineBlockView extends View {
     this.stopMineHold();
     this.clearTimers();
     this.stopChestAnimation();
+    this.mainResizeObserver?.disconnect();
+    this.mainResizeObserver = null;
     this.state = null;
     this.displayedTexture = null;
+    this.root.style.removeProperty('--village-height');
   }
 }
 

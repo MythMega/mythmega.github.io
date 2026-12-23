@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ServerControl">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0284c7"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="15" width="38" height="13" rx="3"/>
+    <rect x="13" y="34" width="38" height="13" rx="3"/>
+    <circle cx="21" cy="21.5" r="2" fill="#ffffff" stroke="none"/>
+    <circle cx="21" cy="40.5" r="2" fill="#ffffff" stroke="none"/>
+    <path d="M31 21.5h13M31 40.5h13"/>
+  </g>
+</svg>

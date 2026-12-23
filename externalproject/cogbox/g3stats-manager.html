@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr" data-i18n-title="g3.title" data-i18n-desc="g3.desc">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cogbox.G3StatsManager — Éditeur de stats Gears of War 3 | MythMega</title>
+    <meta name="description" content="Cogbox.G3StatsManager : outil Windows en Python pour lire, chercher et modifier les statistiques de Gears of War 3 dans le fichier PlayerStorage.dat de COGBox.">
+    <meta name="keywords" content="Cogbox.G3StatsManager, COGBox, Gears of War 3, PlayerStorage.dat, éditeur de statistiques, outil Python, MythMega, jmdev">
+    <meta name="author" content="MythMega">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#05060f">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://web.jmdev.fr/externalproject/cogbox/g3stats-manager.html">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MythMega — JMDV">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:url" content="https://web.jmdev.fr/externalproject/cogbox/g3stats-manager.html">
+    <meta property="og:title" content="Cogbox.G3StatsManager — Éditeur de stats Gears of War 3 | MythMega">
+    <meta property="og:description" content="Lire, chercher et modifier les statistiques de Gears of War 3 dans PlayerStorage.dat de COGBox.">
+    <meta property="og:image" content="https://web.jmdev.fr/assets/icon.png">
+    <meta property="og:image:alt" content="Logo MythMega">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cogbox.G3StatsManager — Éditeur de stats Gears of War 3 | MythMega">
+    <meta name="twitter:description" content="Lire, chercher et modifier les statistiques de Gears of War 3 dans PlayerStorage.dat de COGBox.">
+    <meta name="twitter:image" content="https://web.jmdev.fr/assets/icon.png">
+    <!-- Données structurées -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Cogbox.G3StatsManager",
+      "url": "https://web.jmdev.fr/externalproject/cogbox/g3stats-manager.html",
+      "description": "Éditeur de statistiques pour Gears of War 3 sous COGBox : lecture, recherche et modification des entrées du fichier PlayerStorage.dat.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows",
+      "programmingLanguage": "Python",
+      "isAccessibleForFree": true,
+      "sameAs": "https://github.com/MythMega/Cogbox.G3StatsManager",
+      "author": { "@type": "Person", "name": "MythMega", "url": "https://web.jmdev.fr/" }
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="../../assets/icon.png" type="image/png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../theme.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Navigation principale" data-i18n-attr="aria-label:common.navAria">
+        <div class="container-lg px-3">
+            <a class="navbar-brand" href="../../index.html">JMDV</a>
+            <div class="ms-auto d-flex align-items-center gap-1">
+                <a class="nav-link" href="../../index.html" data-i18n="common.home">Accueil</a>
+                <a class="nav-link" href="../../porfolio.html" data-i18n="common.portfolio">Portfolio</a>
+                <a class="nav-link" href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a>
+                <select id="lang-switch" class="lang-switch" aria-label="Langue" data-i18n-attr="aria-label:common.langLabel">
+                    <option value="fr">FR</option>
+                    <option value="en">EN</option>
+                    <option value="es">ES</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <main class="page-content">
+        <div class="container">
+
+            <nav aria-label="Fil d'Ariane" data-i18n-attr="aria-label:common.breadcrumbAria" class="mb-3">
+                <p class="mb-0" style="font-size:.82rem;color:var(--text-muted)">
+                    <a href="../../index.html" data-i18n="common.home">Accueil</a> <span aria-hidden="true">/</span>
+                    <a href="../../porfolio.html" data-i18n="common.portfolio">Portfolio</a> <span aria-hidden="true">/</span>
+                    <a href="achievements-manager.html">Cogbox</a> <span aria-hidden="true">/</span>
+                    G3StatsManager
+                </p>
+            </nav>
+
+            <header class="page-hero">
+                <img src="../../assets/projects/cogbox-g3stats.svg" alt="" width="64" height="64" style="display:block;border-radius:16px;margin-bottom:1rem">
+                <p class="eyebrow" data-i18n="ac.eyebrow">Outil Windows · COGBox</p>
+                <h1>Cogbox.G3StatsManager</h1>
+                <p class="lead" data-i18n-html="g3.lead">Un éditeur de statistiques pour Gears of War 3 : il lit et écrit le fichier <code>PlayerStorage.dat</code> utilisé par COGBox, avec une interface simple pour chercher et changer une valeur.</p>
+            </header>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <section class="glass-panel">
+                        <h2 class="h4 mb-3" data-i18n="g3.how.title">Comment ça marche</h2>
+                        <ol class="mb-0">
+                            <li data-i18n="g3.step1">Ouvrez l'exécutable.</li>
+                            <li data-i18n-html="g3.step2">Chargez le fichier <code>PlayerStorage.dat</code>.</li>
+                            <li data-i18n="g3.step3">Choisissez le profil (XUID).</li>
+                            <li data-i18n="g3.step4">Cherchez une entrée et modifiez sa valeur.</li>
+                            <li data-i18n="g3.step5">Sauvegardez.</li>
+                        </ol>
+                    </section>
+
+                    <section class="glass-panel mt-4">
+                        <h2 class="h4 mb-3" data-i18n="g3.under.title">Sous le capot</h2>
+                        <ul class="mb-0">
+                            <li data-i18n="g3.u1">Lecture et écriture du format PlayerStorage (compression LZO1X, empreinte SHA-1).</li>
+                            <li data-i18n="g3.u2">Table des identifiants de statistiques avec leur nom.</li>
+                            <li data-i18n="g3.u3">Une ligne de commande est aussi fournie pour traiter un fichier sans interface.</li>
+                            <li data-i18n="g3.u4">Interface en anglais, français et espagnol ; langue et dernier fichier mémorisés.</li>
+                        </ul>
+                    </section>
+
+                    <section class="glass-panel mt-4">
+                        <h2 class="h4 mb-3" data-i18n="ac.good.title">Bon à savoir</h2>
+                        <ul class="mb-0">
+                            <li data-i18n="g3.g1">À utiliser avec la version officielle de COGBox uniquement.</li>
+                            <li data-i18n="g3.g2">Fermez Gears of War 3 avant de modifier le fichier.</li>
+                            <li data-i18n="g3.g3">Ne touchez pas aux entrées que vous ne reconnaissez pas.</li>
+                            <li data-i18n="g3.g4">Faites une sauvegarde avant utilisation.</li>
+                        </ul>
+                    </section>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="glass-panel">
+                        <h2 class="h5 mb-3" data-i18n="ac.info">Infos</h2>
+                        <p class="mb-2"><strong data-i18n="ac.info.lang">Langage :</strong> Python, tkinter</p>
+                        <p class="mb-2"><strong data-i18n="ac.info.os">Système :</strong> Windows</p>
+                        <p class="mb-3"><strong data-i18n="ac.info.file">Fichier :</strong> <code>PlayerStorage.dat</code></p>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-primary" href="https://github.com/MythMega/Cogbox.G3StatsManager" target="_blank" rel="noopener" data-i18n="ac.btn.github">Voir sur GitHub</a>
+                            <a class="btn btn-secondary" href="https://github.com/MythMega/Cogbox.G3StatsManager/releases" target="_blank" rel="noopener" data-i18n="common.download">Télécharger</a>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <p class="mt-5 mb-0">
+                <a class="btn btn-secondary" href="../../porfolio.html" data-i18n="common.backPortfolio">&larr; Retour au portfolio</a>
+            </p>
+
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MythMega &mdash; <a href="../../index.html" data-i18n="common.home">Accueil</a> &middot; <a href="../../porfolio.html" data-i18n="common.portfolio">Portfolio</a> &middot; <a href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../nav.js" data-i18n-only></script>
+</body>
+</html>

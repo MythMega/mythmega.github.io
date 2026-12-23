@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Overlay Badges">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="27" r="13"/>
+    <path d="M32 20l2.4 4.9 5.4.8-3.9 3.8.9 5.4L32 32.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#ffffff" stroke="none"/>
+    <path d="M24 38l-3 13 11-5 11 5-3-13"/>
+  </g>
+</svg>

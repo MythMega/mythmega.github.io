@@ -1,239 +1,442 @@
-﻿<!DOCTYPE html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="fr" data-i18n-title="pf.title" data-i18n-desc="pf.desc">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JMDV — Portfolio</title>
-    <meta name="description" content="Portfolio des jeux et outils de JMDev (MythMega) — MineCards, le jeu de cartes TCG Minecraft gratuit, Pokefeet, Pokegg, Pokiéce, AutoBingo, Nuzloverlay et plus.">
+    <title>Portfolio — Jeux et logiciels de MythMega (JMDV)</title>
+    <meta name="description" content="Tous les jeux et logiciels de MythMega (JMDV) : StreamDex, MineCards, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder, Sudomeow, Cogbox, MCInto64, ServerControl, overlays Pokémon et outils Minecraft.">
+    <meta name="keywords" content="portfolio MythMega, projets jmdev, jeux navigateur, MineCards, StreamDex, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder, Sudomeow, Cogbox, MCInto64, ServerControl, mc-webhook-sender, overlays Pokémon">
+    <meta name="author" content="MythMega">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#05060f">
+    <meta name="color-scheme" content="dark">
     <link rel="canonical" href="https://web.jmdev.fr/porfolio.html">
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="MythMega &mdash; jmdev">
+    <meta property="og:site_name" content="MythMega — JMDV">
+    <meta property="og:locale" content="fr_FR">
     <meta property="og:url" content="https://web.jmdev.fr/porfolio.html">
-    <meta property="og:title" content="JMDV — Portfolio">
-    <meta property="og:description" content="Portfolio des jeux et outils de JMDev (MythMega) — MineCards, le jeu de cartes TCG Minecraft gratuit, Pokefeet, Pokegg, Pokiéce, AutoBingo, Nuzloverlay et plus.">
+    <meta property="og:title" content="Portfolio — Jeux et logiciels de MythMega (JMDV)">
+    <meta property="og:description" content="Tous les jeux et logiciels de MythMega : MineCards, StreamDex, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder, Cogbox, MCInto64 et plus.">
     <meta property="og:image" content="https://web.jmdev.fr/assets/icon.png">
+    <meta property="og:image:alt" content="Logo MythMega">
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="JMDV — Portfolio">
-    <meta name="twitter:description" content="Portfolio des jeux et outils de JMDev (MythMega) — MineCards, le jeu de cartes TCG Minecraft gratuit, Pokefeet, Pokegg, Pokiéce, AutoBingo, Nuzloverlay et plus.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Portfolio — Jeux et logiciels de MythMega (JMDV)">
+    <meta name="twitter:description" content="Tous les jeux et logiciels de MythMega : MineCards, StreamDex, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder, Cogbox, MCInto64 et plus.">
+    <meta name="twitter:image" content="https://web.jmdev.fr/assets/icon.png">
+    <!-- Données structurées -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Portfolio de MythMega (JMDV)",
+      "url": "https://web.jmdev.fr/porfolio.html",
+      "description": "Catalogue des jeux et logiciels créés par MythMega : jeux navigateur, outils Minecraft, overlays de streaming et projets GitHub.",
+      "inLanguage": "fr-FR",
+      "isPartOf": { "@type": "WebSite", "name": "MythMega (JMDV)", "url": "https://web.jmdev.fr/" },
+      "author": { "@type": "Person", "name": "MythMega", "url": "https://web.jmdev.fr/" }
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="assets/icon.png" type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="theme.css">
+    <style>
+        .pf-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .pf-tab {
+            font-family: var(--font-body);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 0.5rem 1.05rem;
+            cursor: pointer;
+            transition: color var(--transition), background var(--transition), border-color var(--transition);
+        }
+        .pf-tab:hover { color: var(--text-primary); border-color: var(--border-strong); }
+        .pf-tab.is-active {
+            color: #fff;
+            background: var(--gradient);
+            border-color: transparent;
+        }
+        .project-card.is-hidden { display: none; }
+        .ext-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.15rem; }
+        .ext-links a {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 0.2rem 0.65rem;
+            transition: color var(--transition), border-color var(--transition);
+        }
+        .ext-links a:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    </style>
 </head>
 <body>
-    <h1 class="visually-hidden">Portfolio des jeux et projets web de JMDev (MythMega)</h1>
-    <div class="page-content"><div class="container">
-            <div class="row row-cols-1 row-cols-lg-2 g-3">
-            <!---- MineCards -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/minecards/assets/icons/icon-192.png" class="img-fluid" alt="MineCards, jeu de cartes TCG Minecraft" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">MineCards</h5>
-                            <p class="card-text">Jeu de cartes à collectionner inspiré de Minecraft : trois boosters gratuits par jour, 222 cartes réparties en cinq raretés, collection, échanges de codes et sauvegarde locale. Gratuit, sans inscription, jouable dans le navigateur.</p>
-                            <a href="./projets/minecards/" class="btn btn-primary">Jouer</a>
+    <main class="page-content">
+        <div class="container">
+
+            <nav aria-label="Fil d'Ariane" class="mb-3">
+                <p class="mb-0" style="font-size:.82rem;color:var(--text-muted)">
+                    <a href="index.html" data-i18n="common.home">Accueil</a> <span aria-hidden="true">/</span> Portfolio
+                </p>
+            </nav>
+
+            <header class="page-hero">
+                <p class="eyebrow" data-i18n="pf.eyebrow">Catalogue</p>
+                <h1>Portfolio</h1>
+                <p class="lead" data-i18n="pf.lead">Jeux, outils et logiciels créés par MythMega. La plupart se lancent dans le navigateur, sans installation.</p>
+            </header>
+
+            <div class="pf-tabs" role="tablist" aria-label="Filtrer les projets">
+                <button type="button" class="pf-tab is-active" role="tab" aria-selected="true" data-filter="all" data-i18n="pf.tab.all">Tous</button>
+                <button type="button" class="pf-tab" role="tab" aria-selected="false" data-filter="jeux" data-i18n="pf.tab.jeux">Jeux</button>
+                <button type="button" class="pf-tab" role="tab" aria-selected="false" data-filter="outils" data-i18n="pf.tab.outils">Outils</button>
+                <button type="button" class="pf-tab" role="tab" aria-selected="false" data-filter="overlays" data-i18n="pf.tab.overlays">Overlays</button>
+                <button type="button" class="pf-tab" role="tab" aria-selected="false" data-filter="minecraft" data-i18n="pf.tab.minecraft">Minecraft</button>
+                <button type="button" class="pf-tab" role="tab" aria-selected="false" data-filter="github" data-i18n="pf.tab.github">GitHub</button>
+            </div>
+
+            <section aria-label="Liste des projets">
+                <div class="project-grid" id="pf-grid">
+
+                    <a class="project-card reveal" data-tags="outils" href="./pokedexLive/main.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/streamdex.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Pokewheel -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/pokewheel/icon.png" class="img-fluid" alt="PokéWheel" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Poke-Wheel</h5>
-                            <p class="card-text">Obtenez un Pokémon aléatoire parmi de nombreux presets, avec un filtre pour les légendaires.</p>
-                            <a href="./projets/pokewheel/wheel.html" class="btn btn-primary">Tester</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c1.kicker">Application web · Pokémon</p>
+                            <h2 class="project-name">StreamDex</h2>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Pokefeet -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/pokefeet/icon.png" class="img-fluid" alt="Pokefeet" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Poke-Feet</h5>
-                            <p class="card-text">Devinez un Pokémon d'après ses pieds, ou une autre partie du corps lorsqu'il n'en a pas.</p>
-                            <a href="./projets/pokefeet/index.html" class="btn btn-primary">Tester</a>
+                        <p class="project-desc" data-i18n="pf.c1.desc">Pokédex complète pour serveur Pokémon : espèces, balls, zones, records, classements, raids et générateur de commandes.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/minecards/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/minecards.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Pokegg -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/pokegg/icon.png" class="img-fluid" alt="Pokegg" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Pokegg</h5>
-                            <p class="card-text">Faites éclore plus de 600 Pokémon.</p>
-                            <a href="./projets/pokegg/index.html" class="btn btn-primary">Tester</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c2.kicker">Jeu de cartes · Minecraft</p>
+                            <h2 class="project-name">MineCards</h2>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Elden Desc. Gussr -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/ERGussr/icon.png" class="img-fluid" alt="Elden Desc. Gussr" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Elden Desc. Gussr</h5>
-                            <p class="card-text">Devinez la description d'un ennemi de l'univers Elden Ring.</p>
-                            <a href="./projets/ERGussr/index.html" class="btn btn-primary">Tester</a>
+                        <p class="project-desc" data-i18n="pf.c2.desc">Jeu de cartes à collectionner inspiré de Minecraft : trois boosters gratuits par jour, 222 cartes, collection et échanges de codes.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/pokefeet/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/pokefeet.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Starter A L'Aveugle -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/starteralaveugle/icon.png" class="img-fluid" alt="Starter A L'Aveugle" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Starter A L'Aveugle</h5>
-                            <p class="card-text">Choisissez votre starter Pokémon sans voir lequel vous sélectionnez.</p>
-                            <a href="./projets/starteralaveugle/index.html" class="btn btn-primary">Tester</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c3.kicker">Jeu de devinettes · Pokémon</p>
+                            <h2 class="project-name">Pokefeet</h2>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Pokièce -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/pokiece/icon.png" class="img-fluid" alt="Pokièce" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Pokièce</h5>
-                            <p class="card-text">Un jeu de société Pokémon à jouer en communauté.</p>
-                            <a href="./projets/pokiece/index.html" class="btn btn-primary">Tester</a>
+                        <p class="project-desc" data-i18n="pf.c3.desc">Devinez un Pokémon d'après ses pieds, ou une autre partie du corps quand il n'en a pas.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils" href="./projets/bulkut/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/bulkut.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Bastocos -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/bastocos/favicon.ico" class="img-fluid" alt="Bastocos" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Bastocos</h5>
-                            <p class="card-text">Jeu de cartes de combat entre personnages.</p>
-                            <a href="./projets/bastocos/index.html" class="btn btn-primary">Tester</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c4.kicker">Outil vidéo · Navigateur</p>
+                            <h2 class="project-name">Bulkut</h2>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- MCCareSuit -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./assets/mccaresuit.png" class="img-fluid" alt="MCCareSuit" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">MCCareSuit</h5>
-                            <p class="card-text">Suite d'outils pour streamers Minecraft.</p>
-                            <a href="./soft_MCCare.html" class="btn btn-primary">Voir</a>
+                        <p class="project-desc" data-i18n="pf.c4.desc">Montez vos vidéos dans le navigateur : coupe des silences, découpe, inversion et fusion, sans envoi sur un serveur.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils minecraft" href="./projets/mclabs/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/mclabs.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- AutoVODMaker -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./assets/autovodmaker.png" class="img-fluid" alt="AutoVODMaker" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">AutoVODMaker</h5>
-                            <p class="card-text">Création automatisée de VODs pour streamers.</p>
-                            <a href="./soft_AutoVodMaker.html" class="btn btn-primary">Voir</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c5.kicker">Outils · Minecraft</p>
+                            <h2 class="project-name">MCLabs</h2>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Nuzloverlay Soul Link -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/nuzloverlay/assets/img/app/pokeball.png" class="img-fluid" alt="Nuzloverlay" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">Nuzloverlay Soullink</h5>
-                            <p class="card-text">Création d'overlays d'équipe Pokémon pour streamers, compatible multistream.</p>
-                            <a href="./projets/nuzloverlay/index.html" class="btn btn-primary">Voir</a>
+                        <p class="project-desc" data-i18n="pf.c5.desc">Convertissez .schem, .nbt et .litematic, retirez l'air et générez des datapacks Jigsaw.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils" href="./projets/autobingo/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/autobingo.svg" alt="" width="52" height="52" loading="lazy">
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <!---- Autobingo -->
-            <div class="col">
-            <div class="card bg-dark text-white h-100">
-                <div class="row g-0 h-100">
-                    <div class="col-md-4 d-flex align-items-center justify-content-center">
-                        <img src="./projets/autobingo/favicon.png" class="img-fluid" alt="AutoBingo" style="max-width: 128px; max-height: 128px;">
-                    </div>
-                    <div class="col-md-8">
-                        <div class="card-body">
-                            <h5 class="card-title">AutoBingo</h5>
-                            <p class="card-text">Création de grilles de bingo avec plus de 300 datasets, grilles personnalisées et overlay pour streamers.</p>
-                            <a href="./projets/autobingo/index.html" class="btn btn-primary">Voir</a>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c6.kicker">Générateur · Streaming</p>
+                            <h2 class="project-name">AutoBingo</h2>
                         </div>
-                    </div>
+                        <p class="project-desc" data-i18n="pf.c6.desc">Créez des grilles de bingo avec plus de 300 datasets, des grilles personnalisées et un overlay pour streamers.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux outils" href="./projets/gamefinder/app.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/gamefinder.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c7.kicker">Outil · Jeux vidéo</p>
+                            <h2 class="project-name">Gamefinder</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c7.desc">Trouvez votre prochain jeu vidéo grâce à une roulette de sélection et un grand catalogue de titres.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="overlays" href="./overlays-pokemon.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/overlays.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c8.kicker">Overlays · Streaming Pokémon</p>
+                            <h2 class="project-name">Pokémon Overlays</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c8.desc">Hub des overlays Pokémon : équipe Soul Link multistream et suivi des badges et objectifs pour OBS.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="overlays minecraft" href="./projets/nuzloverlay/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/soullink.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c9.kicker">Overlay · Soul Link</p>
+                            <h2 class="project-name">Overlay Soul Link</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c9.desc">Configurez l'équipe Soul Link ou Nuzlocke et affichez-la en direct dans OBS, compatible multistream.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="overlays" href="./projets/badge_overlay/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/badgeoverlay.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c10.kicker">Overlay · Badges Pokémon</p>
+                            <h2 class="project-name">Overlay Badges &amp; Objectifs</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c10.desc">Affichez les badges obtenus et les objectifs en cours dans OBS, pour tous les jeux Pokémon.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/sudomew/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/sudomeow.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c11.kicker">Jeu de logique · Chats</p>
+                            <h2 class="project-name">Sudomeow</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c11.desc">Un petit puzzle de logique à la sudoku, avec des chats.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/pokewheel/wheel.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/pokewheel/icon.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c12.kicker">Jeu · Pokémon</p>
+                            <h2 class="project-name">Poke-Wheel</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c12.desc">Obtenez un Pokémon aléatoire parmi de nombreux presets, avec un filtre pour les légendaires.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/pokegg/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/pokegg/icon.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c13.kicker">Jeu · Pokémon</p>
+                            <h2 class="project-name">Pokegg</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c13.desc">Faites éclore plus de 600 Pokémon.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/pokiece/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/pokiece/icon.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c14.kicker">Jeu · Pokémon</p>
+                            <h2 class="project-name">Pokièce</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c14.desc">Un jeu de société Pokémon à jouer en communauté.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/starteralaveugle/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/starteralaveugle/icon.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c15.kicker">Jeu · Pokémon</p>
+                            <h2 class="project-name">Starter à l'Aveugle</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c15.desc">Choisissez votre starter Pokémon sans voir lequel vous sélectionnez.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/pokedoku/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/pokedoku/assets/icon-192.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c16.kicker">Jeu de logique · Pokémon</p>
+                            <h2 class="project-name">Pokedoku</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c16.desc">Complétez une grille avec des Pokémon qui respectent les types et les générations demandés.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/ERGussr/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./projets/ERGussr/icon.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c17.kicker">Jeu de devinettes · Elden Ring</p>
+                            <h2 class="project-name">Elden Desc. Gussr</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c17.desc">Devinez la description d'un ennemi de l'univers Elden Ring.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="jeux" href="./projets/bastocos/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/bastocos.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c18.kicker">Jeu de cartes</p>
+                            <h2 class="project-name">Bastocos</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c18.desc">Jeu de cartes de combat entre personnages.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils minecraft" href="./soft_MCCare.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/mccaresuit.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c19.kicker">Logiciel · Minecraft</p>
+                            <h2 class="project-name">MCCareSuit</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c19.desc">Suite d'outils de modération et d'automatisation pour serveurs et streams Minecraft.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils" href="./soft_AutoVodMaker.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/autovodmaker.png" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c20.kicker">Logiciel · Streaming</p>
+                            <h2 class="project-name">AutoVODMaker</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c20.desc">Création automatisée de VODs pour streamers (ancien projet).</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="minecraft" href="https://www.youtube.com/watch?v=C1geLR_cYpo" target="_blank" rel="noopener">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/spideryde.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c21.kicker">Vidéo · Minecraft</p>
+                            <h2 class="project-name">Spyderyde</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c21.desc">Une création vidéo Minecraft à découvrir sur YouTube.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils github" href="./externalproject/cogbox/achievements-manager.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/cogbox-achievements.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c22.kicker">Outil Windows · COGBox</p>
+                            <h2 class="project-name">Cogbox Achievements &amp; Save Manager</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c22.desc">Outil Python pour lire et modifier les données COGBox : succès, dates de déblocage, temps de jeu, dernière date de lancement et sauvegardes zip.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils github" href="./externalproject/cogbox/g3stats-manager.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/cogbox-g3stats.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c23.kicker">Outil Windows · COGBox</p>
+                            <h2 class="project-name">Cogbox.G3StatsManager</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c23.desc">Éditeur de statistiques pour Gears of War 3 sous COGBox : lire, chercher et modifier les entrées du fichier PlayerStorage.dat.</p>
+                    </a>
+
+                    <article class="project-card reveal" data-tags="jeux minecraft github" data-cover="mcinto64">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/mcinto64.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c24.kicker">Outil · Minecraft × Mario 64</p>
+                            <h2 class="project-name">MCInto64</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c24.desc">Crée des niveaux Minecraft (.schem, .schematic, .litematic, .nbt) et les importe dans Mario 64 via SM64CoopDX, une zone par niveau.</p>
+                        <span class="ext-links">
+                            <a href="https://github.com/MythMega/MCIntoSM64" target="_blank" rel="noopener" data-i18n="pf.mcinto.editor">Éditeur GitHub</a>
+                            <a href="https://github.com/MythMega/MCIntoSM64-Datapack" target="_blank" rel="noopener" data-i18n="pf.mcinto.datapack">Datapack GitHub</a>
+                        </span>
+                    </article>
+
+                    <a class="project-card reveal" data-tags="outils minecraft github" href="https://github.com/MythMega/SpigotPlugin-ServerControl" target="_blank" rel="noopener">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/servercontrol.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c25.kicker">Plugin Spigot · Minecraft</p>
+                            <h2 class="project-name">ServerControl</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c25.desc">Un serveur web dans Minecraft : contrôler le serveur par requêtes HTTP, lire un chat Twitch, exécuter des commandes et des triggers depuis un client externe.</p>
+                    </a>
+
+                    <a class="project-card reveal" data-tags="outils minecraft github" href="https://github.com/MythMega/mc-webhook-sender" target="_blank" rel="noopener">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/webhook.svg" alt="" width="52" height="52" loading="lazy">
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="pf.c26.kicker">Plugin Minecraft · Webhooks</p>
+                            <h2 class="project-name">mc-webhook-sender</h2>
+                        </div>
+                        <p class="project-desc" data-i18n="pf.c26.desc">Envoie des push webhook depuis des commandes Minecraft vers des listeners webhook, comme Discord.</p>
+                    </a>
+
                 </div>
-            </div>
-            </div>
-            </div>
+            </section>
+
+            <p class="mt-5 mb-0">
+                <a class="btn btn-secondary" href="index.html" data-i18n="pf.back">&larr; Retour à l'accueil</a>
+            </p>
+
         </div>
-    </div>
+    </main>
+
     <footer>
-        <p>&copy; 2026 MythMega &mdash; <a href="index.html">Accueil</a> &middot; <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> &middot; <a href="https://github.com/MythMega/" target="_blank" rel="noopener">Github</a></p>
+        <p>&copy; 2026 MythMega &mdash; <a href="index.html" data-i18n="common.home">Accueil</a> &middot; <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> &middot; <a href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a></p>
     </footer>
+
+    <script>
+        // Filtres du portfolio
+        (function () {
+            var tabs = document.querySelectorAll('.pf-tab');
+            var cards = document.querySelectorAll('#pf-grid .project-card');
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var filter = tab.getAttribute('data-filter');
+                    tabs.forEach(function (t) {
+                        var active = t === tab;
+                        t.classList.toggle('is-active', active);
+                        t.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+                    cards.forEach(function (card) {
+                        var tags = (card.getAttribute('data-tags') || '').split(' ');
+                        var show = filter === 'all' || tags.indexOf(filter) !== -1;
+                        card.classList.toggle('is-hidden', !show);
+                        if (show) card.classList.add('visible');
+                    });
+                });
+            });
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="nav.js"></script>
 </body>

@@ -1,68 +1,77 @@
-﻿<!DOCTYPE html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="fr" data-i18n-title="index.title" data-i18n-desc="index.desc">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MythMega — Streamer · Développeur · Créateur Minecraft | jmdev</title>
+    <title>MythMega (JMDV) — Créateur de jeux et de logiciels</title>
 
-    <!-- Description générale du site -->
-    <meta name="description" content="Site officiel de MythMega (jmdev) — Streamer Twitch, développeur web et créateur de contenus Minecraft. Découvrez ses projets et créations.">
-
-    <!-- Mots-clés principaux -->
-    <meta name="keywords" content="MythMega, jmdev, JMDV, streamer, développeur web, Minecraft, projets, portfolio">
-
-    <!-- Auteur -->
+    <meta name="description" content="MythMega (JMDV) crée des jeux et des logiciels : StreamDex, MineCards, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder et des overlays pour le streaming. 12 projets à découvrir.">
+    <meta name="keywords" content="MythMega, jmdev, JMDV, créateur de jeux, développeur de logiciels, jeux navigateur, Minecraft, Pokémon, MineCards, StreamDex, Pokefeet, Bulkut, overlays OBS">
     <meta name="author" content="MythMega">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#05060f">
+    <meta name="color-scheme" content="dark">
 
-    <!-- Canonical pour éviter les duplications SEO -->
     <link rel="canonical" href="https://web.jmdev.fr/">
 
-    <!-- Open Graph (aperçu réseaux sociaux) -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MythMega — JMDV">
+    <meta property="og:locale" content="fr_FR">
     <meta property="og:url" content="https://web.jmdev.fr/">
-    <meta property="og:title" content="MythMega — Streamer · Développeur · Créateur Minecraft">
-    <meta property="og:description" content="Site officiel de MythMega (jmdev) — Streamer, développeur et créateur Minecraft.">
+    <meta property="og:title" content="MythMega (JMDV) — Créateur de jeux et de logiciels">
+    <meta property="og:description" content="Jeux, outils et logiciels créés par MythMega : StreamDex, MineCards, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder et plus.">
     <meta property="og:image" content="https://web.jmdev.fr/assets/icon.png">
+    <meta property="og:image:alt" content="Logo MythMega">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="MythMega — Streamer · Développeur · Créateur Minecraft">
-    <meta name="twitter:description" content="Site officiel de MythMega (jmdev) — Streamer, développeur et créateur Minecraft.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MythMega (JMDV) — Créateur de jeux et de logiciels">
+    <meta name="twitter:description" content="Jeux, outils et logiciels créés par MythMega : StreamDex, MineCards, Pokefeet, Bulkut, MCLabs, AutoBingo, Gamefinder et plus.">
+    <meta name="twitter:image" content="https://web.jmdev.fr/assets/icon.png">
 
-    <!-- Données structurées (schema.org) -->
+    <!-- Ressources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="icon" href="assets/icon.png" type="image/png">
+
+    <!-- Données structurées : personne -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "MythMega",
       "alternateName": ["jmdev", "JMDV"],
+      "jobTitle": "Créateur de jeux et de logiciels",
       "url": "https://web.jmdev.fr/",
       "sameAs": [
         "https://www.twitch.tv/mythmega",
-        "https://github.com/MythMega/"
+        "https://github.com/MythMega/",
+        "https://www.youtube.com/@MythMega-VOD",
+        "https://music.youtube.com/channel/UC1t79TP9wTVFP8ph3hOpuuQ"
       ],
-      "description": "Streamer Twitch, développeur web et créateur de contenus Minecraft."
+      "description": "MythMega (JMDV) crée des jeux et des logiciels : jeux navigateur, outils pour Minecraft, overlays et outils de streaming."
     }
     </script>
 
-    <!-- Liste des projets. Elle reprend, dans le même ordre, les douze cartes que la page
-         affiche : chaque jeu y est décrit comme un jeu à part entière, avec son adresse, pour
-         que les moteurs ne le lisent pas comme une page du site personnel. Si une carte est
-         ajoutée, retirée ou renommée plus bas, cette liste suit. -->
+    <!-- Données structurées : liste ordonnée des projets affichés sur la page -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "name": "Projets présentés sur la page d'accueil",
+      "name": "Jeux et logiciels de MythMega",
       "numberOfItems": 12,
+      "itemListOrder": "https://schema.org/ItemListOrderAscending",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
           "item": {
             "@type": "WebApplication",
-            "name": "Pokédex",
-            "url": "https://web.jmdev.fr/pokedexLive/main.html"
+            "name": "StreamDex",
+            "url": "https://web.jmdev.fr/pokedexLive/main.html",
+            "applicationCategory": "UtilitiesApplication"
           }
         },
         {
@@ -71,7 +80,8 @@
           "item": {
             "@type": ["VideoGame", "WebApplication"],
             "name": "MineCards",
-            "url": "https://web.jmdev.fr/projets/minecards/"
+            "url": "https://web.jmdev.fr/projets/minecards/",
+            "genre": "Jeu de cartes à collectionner"
           }
         },
         {
@@ -80,48 +90,72 @@
           "item": {
             "@type": ["VideoGame", "WebApplication"],
             "name": "Pokefeet",
-            "url": "https://web.jmdev.fr/projets/pokefeet/"
+            "url": "https://web.jmdev.fr/projets/pokefeet/",
+            "genre": "Jeu de devinettes"
           }
         },
         {
           "@type": "ListItem",
           "position": 4,
           "item": {
-            "@type": "VideoGame",
-            "name": "Elden Desc. Gussr",
-            "url": "https://web.jmdev.fr/projets/ERGussr/"
+            "@type": "WebApplication",
+            "name": "Bulkut",
+            "url": "https://web.jmdev.fr/projets/bulkut/",
+            "applicationCategory": "MultimediaApplication"
           }
         },
         {
           "@type": "ListItem",
           "position": 5,
           "item": {
-            "@type": "VideoGame",
-            "name": "Starter à l'Aveugle",
-            "url": "https://web.jmdev.fr/projets/starteralaveugle/"
+            "@type": "WebApplication",
+            "name": "MCLabs",
+            "url": "https://web.jmdev.fr/projets/mclabs/",
+            "applicationCategory": "DeveloperApplication"
           }
         },
         {
           "@type": "ListItem",
           "position": 6,
           "item": {
-            "@type": "WebPage",
-            "name": "Build It",
-            "url": "https://web.jmdev.fr/mc_buildit.html"
+            "@type": "WebApplication",
+            "name": "AutoBingo",
+            "url": "https://web.jmdev.fr/projets/autobingo/",
+            "applicationCategory": "GameApplication"
           }
         },
         {
           "@type": "ListItem",
           "position": 7,
           "item": {
-            "@type": "MusicPlaylist",
-            "name": "Musiques",
-            "url": "https://music.youtube.com/channel/UC1t79TP9wTVFP8ph3hOpuuQ"
+            "@type": "WebApplication",
+            "name": "Gamefinder",
+            "url": "https://web.jmdev.fr/projets/gamefinder/app.html",
+            "applicationCategory": "GameApplication"
           }
         },
         {
           "@type": "ListItem",
           "position": 8,
+          "item": {
+            "@type": "WebPage",
+            "name": "Overlays Pokémon",
+            "url": "https://web.jmdev.fr/overlays-pokemon.html"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "item": {
+            "@type": ["VideoGame", "WebApplication"],
+            "name": "Sudomeow",
+            "url": "https://web.jmdev.fr/projets/sudomew/index.html",
+            "genre": "Jeu de logique"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
           "item": {
             "@type": "CollectionPage",
             "name": "Portfolio",
@@ -130,138 +164,235 @@
         },
         {
           "@type": "ListItem",
-          "position": 9,
-          "item": {
-            "@type": "CreativeWork",
-            "name": "Journey",
-            "url": "https://www.planetminecraft.com/project/journey-no-destination/"
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 10,
-          "item": {
-            "@type": "VideoObject",
-            "name": "Spideryde",
-            "url": "https://www.youtube.com/watch?v=C1geLR_cYpo"
-          }
-        },
-        {
-          "@type": "ListItem",
           "position": 11,
           "item": {
-            "@type": "WebPage",
-            "name": "Lives",
-            "url": "https://www.twitch.tv/mythmega"
+            "@type": "VideoObject",
+            "name": "Spyderyde",
+            "url": "https://www.youtube.com/watch?v=C1geLR_cYpo"
           }
         },
         {
           "@type": "ListItem",
           "position": 12,
           "item": {
-            "@type": "SoftwareApplication",
-            "name": "Suite MCCareSuit",
-            "url": "https://web.jmdev.fr/soft_MCCare.html"
+            "@type": "WebPage",
+            "name": "Lives",
+            "url": "https://www.twitch.tv/mythmega"
           }
         }
       ]
     }
     </script>
 
-    <!-- Styles principaux -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
-    <div class="page-content">
+    <main class="page-content">
         <div class="container">
 
-            <!-- En-tête du site -->
-            <div class="text-center mb-4">
-                <h1 class="hero-title">MythMega</h1>
-                <p class="hero-sub">Streamer · Développeur · Créateur Minecraft</p>
-            </div>
+            <!-- Héro -->
+            <header class="home-hero">
+                <span class="hero-badge"><span class="dot"></span><span data-i18n="index.badge">Créateur de jeux &amp; de logiciels</span></span>
+                <h1 class="hero-title hero-title--compact">JMDEV-MythMega</h1>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#projets" data-i18n="index.cta.projects">Voir les projets</a>
+                    <a class="btn btn-secondary" href="porfolio.html" data-i18n="index.cta.portfolio">Portfolio complet</a>
+                    <a class="btn btn-secondary" href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </header>
 
-            <!-- Liste des projets -->
-            <!-- Note : structure volontairement simple pour rester lisible et maintenable -->
-            <div class="buttons-container">
+            <!-- Projets -->
+            <section id="projets" aria-label="Projets phares">
+                <div class="section-head">
+                    <p class="eyebrow mb-0" data-i18n="index.eyebrow">Projets phares</p>
+                </div>
 
-                <a class="button-item reveal reveal-delay-1" href="./pokedexLive/main.html">
-                    <img src="./assets/pokeball.png" alt="Pokedex">
-                    <p>Pokédex</p>
-                </a>
+                <div class="project-grid">
 
-                <a class="button-item reveal reveal-delay-2" href="./projets/minecards/">
-                    <img src="./projets/minecards/assets/icons/icon-192.png"
-                         alt="MineCards, jeu de cartes à collectionner Minecraft">
-                    <p>MineCards</p>
-                </a>
+                    <a class="project-card project-card--featured reveal reveal-delay-1" href="./pokedexLive/main.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/streamdex.svg" alt="" width="60" height="60" loading="lazy">
+                            <span class="project-num">01</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c1.kicker">Application web · Pokémon</p>
+                            <h3 class="project-name">StreamDex</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c1.desc">Pokédex complète pour serveur Pokémon : espèces, balls, zones, records, classements, raids et générateur de commandes.</p>
+                        <span class="project-link"><span data-i18n="index.c1.link">Ouvrir</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-3" href="./projets/pokefeet/index.html">
-                    <img src="./projets/pokefeet/icon.png" alt="Pokefeet">
-                    <p>Pokefeet</p>
-                </a>
+                    <a class="project-card project-card--featured reveal reveal-delay-2" href="./projets/minecards/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/minecards.svg" alt="" width="60" height="60" loading="lazy">
+                            <span class="project-num">02</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c2.kicker">Jeu de cartes · Minecraft</p>
+                            <h3 class="project-name">MineCards</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c2.desc">Jeu de cartes à collectionner Minecraft gratuit : boosters quotidiens, 222 cartes, collection et échanges de codes.</p>
+                        <span class="project-link"><span data-i18n="index.c2.link">Jouer</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-4" href="./projets/ERGussr/index.html">
-                    <img src="./projets/ERGussr/icon.png" alt="Elden Desc. Gussr">
-                    <p>Elden Desc. Gussr</p>
-                </a>
+                    <a class="project-card project-card--featured reveal reveal-delay-3" href="./projets/pokefeet/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/pokefeet.svg" alt="" width="60" height="60" loading="lazy">
+                            <span class="project-num">03</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c3.kicker">Jeu de devinettes · Pokémon</p>
+                            <h3 class="project-name">Pokefeet</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c3.desc">Devinez le Pokémon en ne voyant que ses pieds. Un défi quotidien et des parties illimitées.</p>
+                        <span class="project-link"><span data-i18n="index.c3.link">Jouer</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-1" href="./projets/starteralaveugle/index.html">
-                    <img src="./projets/starteralaveugle/icon.png" alt="Starter à l'Aveugle">
-                    <p>Starter à l'Aveugle</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-1" href="./projets/bulkut/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/bulkut.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">04</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c4.kicker">Outil vidéo · Navigateur</p>
+                            <h3 class="project-name">Bulkut</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c4.desc">Montez vos vidéos dans le navigateur : coupe des silences, découpe, inversion et fusion, sans envoi sur un serveur.</p>
+                        <span class="project-link"><span data-i18n="index.c4.link">Découvrir</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-2" href="./mc_buildit.html">
-                    <img src="./assets/buildit.png" alt="Build It">
-                    <p>Build It</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-2" href="./projets/mclabs/">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/mclabs.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">05</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c5.kicker">Outils · Minecraft</p>
+                            <h3 class="project-name">MCLabs</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c5.desc">Convertissez .schem, .nbt et .litematic, retirez les couches d'air et générez des datapacks Jigsaw.</p>
+                        <span class="project-link"><span data-i18n="index.c5.link">Découvrir</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-1" href="https://music.youtube.com/channel/UC1t79TP9wTVFP8ph3hOpuuQ" target="_blank" rel="noopener">
-                    <img src="./assets/music.png" alt="Musiques">
-                    <p>Musiques</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-3" href="./projets/autobingo/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/autobingo.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">06</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c6.kicker">Générateur · Streaming</p>
+                            <h3 class="project-name">AutoBingo</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c6.desc">Créez des grilles de bingo pour plus de 25 jeux, avec datasets, grilles personnalisées et overlay OBS.</p>
+                        <span class="project-link"><span data-i18n="index.c6.link">Découvrir</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-2" href="./porfolio.html">
-                    <img src="./assets/portfolio.png" alt="Portfolio">
-                    <p>Portfolio</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-1" href="./projets/gamefinder/app.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/gamefinder.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">07</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c7.kicker">Outil · Jeux vidéo</p>
+                            <h3 class="project-name">Gamefinder</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c7.desc">Trouvez votre prochain jeu vidéo grâce à une roulette de sélection et un grand catalogue de titres.</p>
+                        <span class="project-link"><span data-i18n="index.c7.link">Essayer</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-3" href="https://www.planetminecraft.com/project/journey-no-destination/" target="_blank" rel="noopener">
-                    <img src="./assets/journey.png" alt="Journey">
-                    <p>Journey</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-2" href="./overlays-pokemon.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/overlays.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">08</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c8.kicker">Overlays · Streaming Pokémon</p>
+                            <h3 class="project-name">Pokémon Overlays</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c8.desc">Deux overlays OBS pour vos streams Pokémon : équipes Soul Link, badges et objectifs.</p>
+                        <span class="project-link"><span data-i18n="index.c8.link">Voir le hub</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-4" href="https://www.youtube.com/watch?v=C1geLR_cYpo" target="_blank" rel="noopener">
-                    <img src="./assets/spideryde.png" alt="Spideryde">
-                    <p>Spideryde</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-3" href="./projets/sudomew/index.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/sudomeow.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">09</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c9.kicker">Jeu de logique · Chats</p>
+                            <h3 class="project-name">Sudomeow</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c9.desc">Un petit puzzle de logique à la sudoku, avec des chats.</p>
+                        <span class="project-link"><span data-i18n="index.c9.link">Jouer</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-1" href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">
-                    <img src="./assets/twitch.png" alt="Lives">
-                    <p>Lives</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-1" href="./porfolio.html">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/portfolio.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">10</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c10.kicker">Tous les projets</p>
+                            <h3 class="project-name">Le portfolio</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c10.desc">Le catalogue complet des jeux, outils et logiciels créés par MythMega.</p>
+                        <span class="project-link"><span data-i18n="index.c10.link">Explorer</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-                <a class="button-item reveal reveal-delay-2" href="./soft_MCCare.html">
-                    <img src="./assets/mccaresuit.png" alt="Suite MCCareSuit">
-                    <p>Suite MCCareSuit</p>
-                </a>
+                    <a class="project-card reveal reveal-delay-2" href="https://www.youtube.com/watch?v=C1geLR_cYpo" target="_blank" rel="noopener">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/spideryde.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">11</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c11.kicker">Vidéo · Minecraft</p>
+                            <h3 class="project-name">Spyderyde</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c11.desc">Une création vidéo Minecraft à découvrir sur YouTube.</p>
+                        <span class="project-link"><span data-i18n="index.c11.link">Regarder</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
 
-            </div>
+                    <a class="project-card reveal reveal-delay-3" href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">
+                        <div class="project-top">
+                            <img class="project-icon" src="./assets/projects/lives.svg" alt="" width="52" height="52" loading="lazy">
+                            <span class="project-num">12</span>
+                        </div>
+                        <div>
+                            <p class="project-kicker" data-i18n="index.c12.kicker">Stream · Twitch</p>
+                            <h3 class="project-name">Lives</h3>
+                        </div>
+                        <p class="project-desc" data-i18n="index.c12.desc">Retrouvez les lives et les rediffusions sur Twitch.</p>
+                        <span class="project-link"><span data-i18n="index.c12.link">Regarder</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+                    </a>
+
+                </div>
+            </section>
         </div>
-    </div>
+    </main>
 
     <!-- Pied de page -->
     <footer>
-        <p>&copy; 2026 MythMega — 
-            <a href="index.html">Accueil</a> · 
-            <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> · 
-            <a href="https://github.com/MythMega/" target="_blank" rel="noopener">Github</a>
+        <p>&copy; 2026 MythMega —
+            <a href="index.html" data-i18n="common.home">Accueil</a> ·
+            <a href="porfolio.html" data-i18n="common.portfolio">Portfolio</a> ·
+            <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> ·
+            <a href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a>
         </p>
     </footer>
 
     <!-- Scripts -->
+    <script>
+        // Halo qui suit le curseur sur les cartes de projet
+        document.querySelectorAll('.project-card').forEach(function (card) {
+            card.addEventListener('pointermove', function (e) {
+                var r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="nav.js"></script>
 </body>

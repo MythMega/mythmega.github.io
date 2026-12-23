@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AutoBingo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="15" y="15" width="34" height="34" rx="5"/>
+    <path d="M26.3 15v34M37.7 15v34M15 26.3h34M15 37.7h34"/>
+    <circle cx="26.3" cy="26.3" r="3.2" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>

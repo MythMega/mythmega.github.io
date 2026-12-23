@@ -1,108 +1,160 @@
-﻿<!DOCTYPE html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="fr" data-i18n-title="cv.title" data-i18n-desc="cv.desc">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JMDV — CV</title>
-    <meta name="description" content="Développeur C# Full Stack — Formations BTS SIO, DevOps. Découvrez le parcours et les compétences de MythMega.">
+    <title>CV — Développeur C# Full Stack | MythMega (JMDV)</title>
+    <meta name="description" content="CV de MythMega (JMDV) : développeur C# / .NET et Angular, DevOps. Formations BTS SIO SLAM, Bac STI2D SIN, expériences et projets notables comme PKServ.">
+    <meta name="keywords" content="CV MythMega, jmdev, développeur C# .NET, Angular, DevOps, BTS SIO SLAM, développeur full stack, PKServ">
+    <meta name="author" content="MythMega">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#05060f">
+    <meta name="color-scheme" content="dark">
     <link rel="canonical" href="https://web.jmdev.fr/cv.html">
     <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="MythMega — jmdev">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="MythMega — JMDV">
+    <meta property="og:locale" content="fr_FR">
     <meta property="og:url" content="https://web.jmdev.fr/cv.html">
-    <meta property="og:title" content="JMDV — CV">
-    <meta property="og:description" content="Développeur C# Full Stack — Formations BTS SIO, DevOps. Découvrez le parcours et les compétences de MythMega.">
+    <meta property="og:title" content="CV — Développeur C# Full Stack | MythMega (JMDV)">
+    <meta property="og:description" content="Parcours, compétences et expériences de MythMega, développeur C# / .NET et Angular.">
     <meta property="og:image" content="https://web.jmdev.fr/assets/icon.png">
+    <meta property="og:image:alt" content="Logo MythMega">
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="JMDV — CV">
-    <meta name="twitter:description" content="Développeur C# Full Stack — Formations BTS SIO, DevOps. Découvrez le parcours et les compétences de MythMega.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CV — Développeur C# Full Stack | MythMega (JMDV)">
+    <meta name="twitter:description" content="Parcours, compétences et expériences de MythMega, développeur C# / .NET et Angular.">
+    <meta name="twitter:image" content="https://web.jmdev.fr/assets/icon.png">
+    <!-- Données structurées -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://web.jmdev.fr/cv.html",
+      "name": "CV de MythMega (JMDV)",
+      "inLanguage": "fr-FR",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "MythMega",
+        "alternateName": ["jmdev", "JMDV"],
+        "jobTitle": "Développeur C# Full Stack",
+        "url": "https://web.jmdev.fr/",
+        "knowsAbout": ["C#", ".NET", "Angular", "PHP", "DevOps", "CI/CD"],
+        "alumniOf": ["BTS SIO SLAM", "Bac STI2D SIN"]
+      }
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="assets/icon.png" type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="theme.css">
+    <style>
+        .cv-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: start; }
+        .cv-block { padding: 1.6rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); background: var(--bg-card); }
+        .cv-block h2 { font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-cyan); margin-bottom: 1.1rem; }
+        .cv-item { padding: 0.9rem 0; border-top: 1px solid var(--border-color); }
+        .cv-item:first-of-type { border-top: 0; padding-top: 0; }
+        .cv-item:last-of-type { padding-bottom: 0; }
+        .cv-item h3 { font-size: 1rem; margin: 0 0 0.2rem; }
+        .cv-item .cv-meta { font-size: 0.8rem; color: var(--text-muted); }
+        .cv-item p { margin: 0.35rem 0 0; font-size: 0.9rem; }
+        .cv-skills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        @media (max-width: 767.98px) { .cv-grid { grid-template-columns: 1fr; } }
+    </style>
 </head>
 <body>
-    <div class="page-content">
-        <div class="container py-4">
+    <main class="page-content">
+        <div class="container">
 
-            <!-- En-tête -->
-            <div class="mb-4">
-                <h1 class="mb-1">Développeur C#</h1>
-                <p class="text-light mb-0">MythMega &mdash; Développeur full stack passionné par l'automatisation et les outils sur mesure.</p>
+            <nav aria-label="Fil d'Ariane" class="mb-3">
+                <p class="mb-0" style="font-size:.82rem;color:var(--text-muted)">
+                    <a href="index.html" data-i18n="common.home">Accueil</a> <span aria-hidden="true">/</span> CV
+                </p>
+            </nav>
+
+            <header class="page-hero">
+                <p class="eyebrow" data-i18n="cv.eyebrow">Parcours</p>
+                <h1 data-i18n="cv.h1">Développeur C# Full Stack</h1>
+                <p class="lead" data-i18n-html="cv.lead">MythMega &mdash; développeur full stack passionné par l'automatisation et les outils sur mesure.</p>
+            </header>
+
+            <div class="cv-grid">
+
+                <div class="d-flex flex-column gap-3">
+                    <section class="cv-block reveal">
+                        <h2 data-i18n="cv.exp.title">Expériences professionnelles</h2>
+                        <div class="cv-item">
+                            <h3 data-i18n-html="cv.exp1.title">Développeur C# / Angular &amp; DevOps</h3>
+                            <span class="cv-meta" data-i18n="cv.exp1.meta">3 ans</span>
+                            <p data-i18n="cv.exp1.desc">Développement applicatif en C# et Angular, mise en place et gestion des pipelines DevOps (CI/CD).</p>
+                        </div>
+                        <div class="cv-item">
+                            <h3 data-i18n-html="cv.exp2.title">Développeur Full Stack &mdash; Guerrier du Cœur (association)</h3>
+                            <span class="cv-meta" data-i18n="cv.exp2.meta">2 mois</span>
+                            <p data-i18n="cv.exp2.desc">Développement full stack en PHP pour le site de l'association.</p>
+                        </div>
+                    </section>
+
+                    <section class="cv-block reveal">
+                        <h2 data-i18n-html="cv.edu.title">Formations &amp; diplômes</h2>
+                        <div class="cv-item">
+                            <h3 data-i18n="cv.edu1">Certificat d'Aptitude DevOps</h3>
+                        </div>
+                        <div class="cv-item">
+                            <h3 data-i18n="cv.edu2">Diplôme Développeur Web et Web Mobile</h3>
+                        </div>
+                        <div class="cv-item">
+                            <h3 data-i18n-html="cv.edu3">BTS SIO &mdash; option SLAM</h3>
+                            <span class="cv-meta" data-i18n="cv.edu3.meta">Solutions Logicielles et Applications Métiers</span>
+                        </div>
+                        <div class="cv-item">
+                            <h3 data-i18n-html="cv.edu4">Bac STI2D &mdash; option SIN</h3>
+                            <span class="cv-meta" data-i18n="cv.edu4.meta">Systèmes d'Information et Numérique</span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <section class="cv-block reveal">
+                        <h2 data-i18n="cv.skills.title">Compétences</h2>
+                        <div class="cv-skills">
+                            <span class="badge bg-primary">C# / .NET</span>
+                            <span class="badge bg-primary">Angular</span>
+                            <span class="badge bg-secondary">PHP</span>
+                            <span class="badge bg-secondary">HTML / CSS / JS</span>
+                            <span class="badge bg-success">DevOps</span>
+                            <span class="badge bg-success">CI/CD</span>
+                            <span class="badge bg-info">Full Stack</span>
+                        </div>
+                    </section>
+
+                    <section class="cv-block reveal">
+                        <h2 data-i18n="cv.projects.title">Projets notables</h2>
+                        <div class="cv-item">
+                            <h3><a href="https://github.com/MythMega/PkServ" target="_blank" rel="noopener">PKServ</a></h3>
+                            <p data-i18n="cv.proj1.desc">Serveur de gestion Pokémon custom développé en C# (.NET).</p>
+                        </div>
+                        <div class="cv-item">
+                            <h3><a href="porfolio.html">Portfolio</a></h3>
+                            <p data-i18n="cv.proj2.desc">Jeux et outils web créés par MythMega.</p>
+                        </div>
+                    </section>
+                </div>
+
             </div>
 
-            <!-- Compétences clés -->
-            <section class="mb-4">
-                <h2 class="h4 border-bottom border-secondary pb-1 mb-3">Compétences</h2>
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="badge bg-primary">C# / .NET</span>
-                    <span class="badge bg-primary">Angular</span>
-                    <span class="badge bg-secondary">PHP</span>
-                    <span class="badge bg-secondary">HTML / CSS / JS</span>
-                    <span class="badge bg-success">DevOps</span>
-                    <span class="badge bg-success">CI/CD</span>
-                    <span class="badge bg-info text-white">Full Stack</span>
-                </div>
-            </section>
-
-            <!-- Formations -->
-            <section class="mb-4">
-                <h2 class="h4 border-bottom border-secondary pb-1 mb-3">Formations &amp; Diplômes</h2>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong>Bac STI2D</strong> &mdash; Option SIN (Systèmes d'Information et Numérique)
-                    </li>
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong>BTS SIO</strong> &mdash; Option SLAM (Solutions Logicielles et Applications Métiers)
-                    </li>
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong>Diplôme Développeur Web et Web Mobile</strong>
-                    </li>
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong>Certificat d'Aptitude DevOps</strong>
-                    </li>
-                </ul>
-            </section>
-
-            <!-- Expériences -->
-            <section class="mb-4">
-                <h2 class="h4 border-bottom border-secondary pb-1 mb-3">Expériences Professionnelles</h2>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h3 class="h6 mb-0">Développeur Full Stack &mdash; <em>Guerrier du Cœur</em> (Association)</h3>
-                        <span class="text-light small">2 mois</span>
-                    </div>
-                    <p class="mb-0 text-light small">Développement full stack en PHP pour le site de l'association.</p>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h3 class="h6 mb-0">Développeur C# / Angular &amp; DevOps</h3>
-                        <span class="text-light small">3 ans</span>
-                    </div>
-                    <p class="mb-0 text-light small">Développement applicatif en C# et Angular, mise en place et gestion des pipelines DevOps (CI/CD).</p>
-                </div>
-            </section>
-
-            <!-- Projets -->
-            <section class="mb-4">
-                <h2 class="h4 border-bottom border-secondary pb-1 mb-3">Projets Notables</h2>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong><a href="https://github.com/MythMega/PkServ" target="_blank" rel="noopener">PKServ</a></strong>
-                        &mdash; Serveur de gestion Pokémon custom développé en C# (.NET).
-                    </li>
-                    <li class="list-group-item bg-transparent text-white border-secondary">
-                        <strong>Autres projets</strong> &mdash; Divers projets disponibles sur le <a href="porfolio.html">portfolio</a>.
-                    </li>
-                </ul>
-            </section>
+            <p class="mt-4 mb-0">
+                <a class="btn btn-secondary" href="index.html" data-i18n="pf.back">&larr; Retour à l'accueil</a>
+            </p>
 
         </div>
-    </div>
+    </main>
+
     <footer>
-        <p>&copy; 2026 MythMega &mdash; <a href="index.html">Accueil</a> &middot; <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> &middot; <a href="https://github.com/MythMega/" target="_blank" rel="noopener">Github</a></p>
+        <p>&copy; 2026 MythMega &mdash; <a href="index.html" data-i18n="common.home">Accueil</a> &middot; <a href="https://www.twitch.tv/mythmega" target="_blank" rel="noopener">Twitch</a> &middot; <a href="https://github.com/MythMega/" target="_blank" rel="noopener">GitHub</a></p>
     </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="nav.js"></script>
 </body>

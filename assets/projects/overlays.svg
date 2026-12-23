@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pokémon Overlays">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="17" width="28" height="21" rx="4" opacity=".55"/>
+    <rect x="23" y="26" width="28" height="21" rx="4" fill="#ffffff" fill-opacity=".08"/>
+    <circle cx="37" cy="36.5" r="5" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>

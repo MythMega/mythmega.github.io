@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cogbox Achievements & Save Manager">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="28" r="13"/>
+    <path d="M32 21l2.3 4.8 5.2.7-3.8 3.6.9 5.2L32 32.8 27.4 35.3l.9-5.2-3.8-3.6 5.2-.7z" fill="#ffffff" stroke="none"/>
+    <path d="M24 39l-3 12 7-3.5 7 3.5-3-12"/>
+  </g>
+</svg>

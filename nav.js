@@ -333,6 +333,7 @@
             <li><a class="dropdown-item" href="./projets/minecards/">MineCards</a></li>
             <li><a class="dropdown-item" href="./pokedexLive/main.html">Streamdex</a></li>
             <li><a class="dropdown-item" href="./projets/sudomew/index.html">Sudomeow</a></li>
+            <li><a class="dropdown-item" href="./projets/StreamChartsGussr/index.html">GameChartsGussr</a></li>
             <li><hr class="dropdown-divider"></li>
             <li class="dropdown-submenu">
               <a class="dropdown-item dropdown-toggle" href="#" role="button"><span data-i18n="nav.games.pokemon">Pok\u00e9mon</span></a>

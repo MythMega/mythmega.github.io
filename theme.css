@@ -1027,24 +1027,117 @@ iframe { border-radius: var(--radius-md); }
    CARROUSEL
    ============================ */
 .carousel {
+  width: calc(100% - 2rem);
+  max-width: 960px;
+  margin: 0 auto 2rem;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-color);
-  margin-bottom: 2rem;
+}
+
+.carousel-inner {
+  border-radius: inherit;
+  background: #05060f;
+}
+
+.carousel-item img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .carousel-caption {
-  background: rgba(5, 6, 15, 0.65);
-  backdrop-filter: blur(10px);
-  border-radius: var(--radius-sm);
-  padding: 0.6rem 1.2rem;
-  display: inline-block !important;
-  position: static;
-  margin-top: 0.5rem;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 3rem 3rem 2.8rem;
+  text-align: center;
+  background: linear-gradient(to top, rgba(5, 6, 15, 0.94) 0%, rgba(5, 6, 15, 0.7) 55%, rgba(5, 6, 15, 0) 100%);
 }
 
-.carousel-indicators li,
-.carousel-indicators button { background-color: var(--accent-cyan) !important; }
+.carousel-caption h5 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.carousel-caption p {
+  margin: 0 0 0.15rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.carousel-indicators {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: calc(100% - 7rem);
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  list-style: none;
+}
+
+.carousel-indicators [data-bs-target] {
+  flex: 0 1 auto;
+  min-width: 2px;
+  width: 16px;
+  height: 3px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.35) !important;
+  opacity: 1;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.carousel-indicators [data-bs-target].active {
+  width: 26px;
+  background-color: var(--accent-cyan) !important;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 8%;
+  opacity: 0.6;
+  z-index: 3;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover { opacity: 1; }
+
+.carousel .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767.98px) {
+  .carousel { width: calc(100% - 1rem); }
+  .carousel-caption { padding: 2rem 1.1rem 2.2rem; }
+  .carousel-caption h5 { font-size: 0.9rem; }
+  .carousel-caption p { font-size: 0.78rem; }
+  .carousel-indicators { max-width: calc(100% - 5rem); bottom: 0.55rem; gap: 3px; }
+  .carousel-indicators [data-bs-target] { width: 9px; }
+  .carousel-indicators [data-bs-target].active { width: 14px; }
+}
 
 /* ============================
    LISTES

@@ -11,7 +11,8 @@
  *   - each reward stays inside the `Values` ranges of the entry;
  *   - a blacklisted type and a `CustomWebsiteOpen` without a URL are never drawn, while one with a
  *     URL keeps its `Label` and its `UrlButtonGo`;
- *   - the badge is green when a quest waits, orange while one is under way, and absent otherwise;
+ *   - the badge is green when a quest waits to be claimed, orange while a quest remains, and absent
+ *     once every quest is claimed;
  *   - a daily claim raises `stats.dailyQuestsCompleted` ONLY, never the classic
  *     `stats.questsCompleted` (the two trophies are separate);
  *   - a pool read without an online account loses the objectives that need the worker, and the day
@@ -181,7 +182,7 @@ test('a daily claim raises only the daily quest counter', async () => {
   assert.equal(countClaimedQuests(state), 0, 'a daily quest is not a classic one');
 });
 
-test('the badge is green when ready, orange in progress, and absent otherwise', async () => {
+test('the badge is green when ready, orange while a quest remains, and absent otherwise', async () => {
   const manager = buildManager({
     ListPossibleQuest: [
       { Quest: 'ShareBinder', Values: { ...VALUES, Requirements: { Min: 2, Max: 2 } } },
@@ -212,10 +213,38 @@ test('the badge is green when ready, orange in progress, and absent otherwise', 
     return (await manager.getDailyState()).badge;
   };
 
-  assert.equal(await seed(0), 'none');
+  /**
+   * Seeds the three quests of the day as claimed, then reads the badge.
+   *
+   * @returns {Promise<string>} The badge state.
+   */
+  const seedAllClaimed = async () => {
+    const progress = {};
+    manager.buildDailyQuests(DAY).forEach((entry) => {
+      progress[entry.id] = { count: 2, claimedAt: '2026-12-12T00:00:00.000Z' };
+    });
+    resetStorage({
+      user_state: {
+        [ILLAGER_QUESTS_STATE_KEY]: {
+          progress,
+          experience: 0,
+          lastTotalMined: 0,
+          announced: [],
+        },
+      },
+    });
+    return (await manager.getDailyState()).badge;
+  };
+
+  assert.equal(await seed(0), 'progress');
   assert.equal(await seed(1), 'progress');
   assert.equal(await seed(2), 'ready');
-  assert.equal(await seed(2, '2026-12-12T00:00:00.000Z'), 'none');
+  assert.equal(
+    await seed(2, '2026-12-12T00:00:00.000Z'),
+    'progress',
+    'the two other quests of the day still remain'
+  );
+  assert.equal(await seedAllClaimed(), 'none');
 });
 
 /** A pool mixing the online objectives and three objectives anybody can do. */

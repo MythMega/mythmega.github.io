@@ -260,7 +260,7 @@
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
   <link rel="stylesheet" href="css/views/stats.css?v=4e5e0ab22b">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
-  <link rel="stylesheet" href="css/views/mineblock.css?v=31713f3c93">
+  <link rel="stylesheet" href="css/views/mineblock.css?v=eb132c7ae7">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
   <link rel="stylesheet" href="css/views/profile.css?v=a02dfaef1d">
   <link rel="stylesheet" href="css/views/titles.css?v=567598de02">
@@ -1844,6 +1844,8 @@
         <button type="button" class="village__button village__button--wide" data-village-action="mine">
           <img class="village__image" data-village-image="mine" alt="" decoding="async">
           <span class="village__label" data-i18n="village.mine">Mine</span>
+          <!-- An orange dot while the day still has blocks left to mine, absent once they are gone. -->
+          <span class="village__badge village__badge--dot" data-mine-badge hidden aria-hidden="true"></span>
         </button>
         <button type="button" class="village__button" data-village-action="trader" aria-haspopup="dialog" aria-expanded="false">
           <img class="village__image" data-village-image="trader" alt="" decoding="async">
@@ -1852,8 +1854,8 @@
         <button type="button" class="village__button" data-village-action="daily" aria-haspopup="dialog" aria-expanded="false">
           <img class="village__image" data-village-image="daily" alt="" decoding="async">
           <span class="village__label" data-i18n="village.daily">Quêtes quotidiennes</span>
-          <!-- The dot is the whole state of the daily quests: green to claim, orange under way,
-               absent when the day is finished. -->
+          <!-- The dot is the whole state of the daily quests: green to claim, orange while quests
+               remain, absent when the day is finished. -->
           <span class="village__badge village__badge--dot" data-daily-badge hidden aria-hidden="true"></span>
         </button>
         <button type="button" class="village__button" data-village-action="illager" aria-haspopup="dialog" aria-expanded="false">
@@ -1863,8 +1865,9 @@
         <button type="button" class="village__button" data-village-action="quests" aria-haspopup="dialog" aria-expanded="false">
           <img class="village__image" data-village-image="quests" alt="" decoding="async">
           <span class="village__label" data-i18n="village.quests">Illager Quests</span>
-          <!-- Complete Illager quests waiting to be claimed: a count, never a silent button. -->
-          <span class="village__badge" data-quests-badge hidden aria-hidden="true"></span>
+          <!-- The dot is the whole state of the Illager quests: green to claim, orange while quests
+               remain to do, absent when everything is claimed. -->
+          <span class="village__badge village__badge--dot" data-quests-badge hidden aria-hidden="true"></span>
         </button>
       </div>
 

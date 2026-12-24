@@ -745,8 +745,8 @@ export class IllagerQuestManager {
    *
    * The badge has three states, in this order of priority:
    *   - `ready`    : at least one quest is complete and waits for its claim (green dot);
-   *   - `progress` : at least one quest moved but none is complete (orange dot);
-   *   - `none`     : every quest is claimed, or none started (no dot).
+   *   - `progress` : at least one quest is still unclaimed (orange dot), started or not;
+   *   - `none`     : every quest is claimed, or there is no quest today (no dot).
    *
    * @returns {Promise<{day: string|null, quests: Array<object>,
    *   badge: 'ready'|'progress'|'none'}>} The daily quests of the moment.
@@ -771,13 +771,11 @@ export class IllagerQuestManager {
       );
 
     const readyCount = quests.filter((quest) => quest.complete && !quest.claimed).length;
-    const inProgress = quests.some(
-      (quest) => !quest.complete && !quest.claimed && quest.count > 0
-    );
+    const remaining = quests.some((quest) => !quest.claimed);
     return {
       day,
       quests,
-      badge: readyCount > 0 ? 'ready' : inProgress ? 'progress' : 'none',
+      badge: readyCount > 0 ? 'ready' : remaining ? 'progress' : 'none',
     };
   }
 

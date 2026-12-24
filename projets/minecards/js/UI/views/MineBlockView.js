@@ -254,6 +254,7 @@ export class MineBlockView extends View {
     this.dailyEmpty = this.root.querySelector('[data-daily-empty]');
     this.dailyFeedback = this.root.querySelector('[data-daily-feedback]');
     this.dailyBadge = this.root.querySelector('[data-daily-badge]');
+    this.mineBadge = this.root.querySelector('[data-mine-badge]');
     this.traderWallet = this.root.querySelector('[data-trader-wallet]');
     /** @type {{element: HTMLElement, endMs: number}|null} Countdown of the next quests. */
     this.questsCountdown = null;
@@ -940,6 +941,22 @@ export class MineBlockView extends View {
     if (exhausted) {
       this.countdownValue.textContent = dateSyncManager.getFormattedTimeUntilReset();
     }
+    this.paintMineBadge(state);
+  }
+
+  /**
+   * Shows the state of the mine on its village button: an orange dot while blocks are left to mine,
+   * and no dot once the allowance of the day is spent.
+   *
+   * @param {object|null} state - State returned by `MiningManager.getState()`.
+   * @returns {void}
+   */
+  paintMineBadge(state) {
+    if (!this.mineBadge) return;
+    const remaining = Number.isFinite(state?.remaining) ? state.remaining : 0;
+    const badge = remaining > 0 ? 'progress' : 'none';
+    this.mineBadge.hidden = badge === 'none';
+    this.mineBadge.dataset.state = badge;
   }
 
   /**
@@ -2898,7 +2915,7 @@ export class MineBlockView extends View {
 
   /**
    * Shows the daily state on the daily button of the village: a green dot when a quest waits to be
-   * claimed, an orange one while a quest is under way, and no dot when the day is finished.
+   * claimed, an orange one while a quest remains to do, and no dot when the day is finished.
    *
    * @param {object|null} state - State returned by `IllagerQuestManager.getDailyState()`.
    * @returns {void}
@@ -2911,7 +2928,8 @@ export class MineBlockView extends View {
   }
 
   /**
-   * Shows how many quests are complete and still unclaimed on the quests button of the village.
+   * Shows the Illager quests on their village button: a green dot when a quest waits to be claimed,
+   * an orange one while an unclaimed quest remains to do, and no dot once everything is claimed.
    *
    * @param {object|null} state - State returned by `IllagerQuestManager.getState()`.
    * @returns {void}
@@ -2919,8 +2937,10 @@ export class MineBlockView extends View {
   paintQuestBadge(state) {
     if (!this.questsBadge) return;
     const ready = Number.isInteger(state?.readyCount) ? state.readyCount : 0;
-    this.questsBadge.hidden = ready === 0;
-    this.questsBadge.textContent = ready > 9 ? '9+' : String(ready);
+    const remaining = state?.open === true;
+    const badge = ready > 0 ? 'ready' : remaining ? 'progress' : 'none';
+    this.questsBadge.hidden = badge === 'none';
+    this.questsBadge.dataset.state = badge;
   }
 
   /**

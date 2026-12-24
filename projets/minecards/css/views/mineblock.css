@@ -1635,8 +1635,8 @@
   transform: translateY(-2px);
 }
 
-/* The badge of a village button: a count of Illager quests to claim, or the dot of the daily quests.
-   It sits inside the button, because the picture is clipped to the rounded corners. */
+/* The state dot of a village button: the mine, the daily quests and the Illager quests each carry
+   one. It sits inside the button, because the picture is clipped to the rounded corners. */
 .village__badge {
   position: absolute;
   top: var(--space-2);
@@ -1655,7 +1655,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The dot of the daily quests is the whole state: green to claim, orange under way. */
+/* The dot is the whole state: green when something waits to be claimed, orange while work remains. */
 .village__badge--dot {
   min-width: 0;
   width: 0.65rem;

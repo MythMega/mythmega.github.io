@@ -17,6 +17,7 @@ import { formatDuration, formatEta, formatTimecode } from '../../core/timecode.j
 import { setupDropzone } from '../../ui/dropzone.js';
 import { icon } from '../../ui/icons.js';
 import { createFadeControl } from '../../ui/fade-control.js';
+import { createMusicControl } from '../../ui/music-control.js';
 import { createPresetManager } from '../../ui/preset-manager.js';
 import { processConcat } from '../shared/concat-processor.js';
 import { importVideoFile } from '../shared/import-video.js';
@@ -41,6 +42,7 @@ export function createCollageFeature(ctx, panel) {
     fields: {
       suffix: $('#collage-suffix', panel),
       fade: $('#collage-fade', panel),
+      music: $('#collage-music', panel),
     },
     presets: $('#collage-presets', panel),
     run: $('#collage-run', panel),
@@ -67,6 +69,8 @@ export function createCollageFeature(ctx, panel) {
     /** @type {Map<number, ReturnType<typeof createRow>>} */
     views: new Map(),
     nextId: 1,
+    /** @type {Array<{ id: number, name: string, size: number, duration: number, source: object }>} */
+    musicTracks: [],
   };
 
   /** @type {null | { token: { cancelled: boolean }, cancelled: boolean, started: boolean }} */
@@ -96,6 +100,19 @@ export function createCollageFeature(ctx, panel) {
     onInvalid: ({ min, max }) => toasts.error(i18n.t('errors.numberRange', { min, max })),
   });
   els.fields.fade?.append(fadeControl.element);
+
+  const musicControl = createMusicControl({
+    ctx,
+    i18n,
+    toasts,
+    music: params.music,
+    id: 'collage-music',
+    bounds: settings.config.fade,
+    tracks: state.musicTracks,
+    onChange: () => saveParams(settings),
+    onInvalid: ({ min, max }) => toasts.error(i18n.t('errors.numberRange', { min, max })),
+  });
+  els.fields.music?.append(musicControl.element);
 
   const presetManager = createPresetManager({
     i18n,
@@ -147,6 +164,8 @@ export function createCollageFeature(ctx, panel) {
     els.runLabel.textContent = i18n.t('collage.run');
     els.stop.hidden = !running;
     els.stop.disabled = !running;
+    // The music is snapshotted when the render starts: lock its controls.
+    musicControl.setDisabled(Boolean(running));
   }
 
   function paintJob(status, progress, stats) {
@@ -212,6 +231,14 @@ export function createCollageFeature(ctx, panel) {
     const down = button('down', 'down', 'common.moveDown');
     const remove = button('remove', 'trash', 'common.remove', true);
 
+    // Per-clip audio switch: unchecked clips become silence in the collage.
+    const audioToggle = el('input', { type: 'checkbox', class: 'video-audio-toggle' });
+    audioToggle.checked = item.includeAudio !== false;
+    audioToggle.addEventListener('change', () => {
+      item.includeAudio = audioToggle.checked;
+    });
+    const audioLabel = el('label', { class: 'video-audio' }, audioToggle);
+
     const node = el(
       'li',
       {
@@ -233,7 +260,7 @@ export function createCollageFeature(ctx, panel) {
           progressEl,
           statusEl,
         ),
-        el('div', { class: 'video-actions' }, up, down, remove),
+        el('div', { class: 'video-actions' }, audioLabel, up, down, remove),
       ),
     );
 
@@ -268,6 +295,10 @@ export function createCollageFeature(ctx, panel) {
       up.title = i18n.t('common.moveUp');
       down.title = i18n.t('common.moveDown');
       remove.title = i18n.t('common.remove');
+      audioToggle.checked = item.includeAudio !== false;
+      audioToggle.disabled = importing || Boolean(running);
+      audioToggle.title = i18n.t('collage.clipAudioHint');
+      audioToggle.setAttribute('aria-label', i18n.t('collage.clipAudioHint'));
     }
 
     return {
@@ -293,6 +324,7 @@ export function createCollageFeature(ctx, panel) {
       status: IMPORTING,
       progress: 0,
       errorText: '',
+      includeAudio: true,
     };
     state.nextId += 1;
 
@@ -408,7 +440,22 @@ export function createCollageFeature(ctx, panel) {
     const clips = state.items.filter((item) => item.source);
     if (!clips.length) return;
 
-    const self = { token: { cancelled: false }, cancelled: false, started: false, fade: { ...params.fade } };
+    const musicSources = state.musicTracks.filter((track) => track.source);
+    const self = {
+      token: { cancelled: false },
+      cancelled: false,
+      started: false,
+      fade: { ...params.fade },
+      includeAudio: clips.map((item) => item.includeAudio !== false),
+      music: {
+        sources: musicSources.map((track) => track.source),
+        durations: musicSources.map((track) => track.duration),
+        loop: params.music.loop,
+        shuffle: params.music.shuffle,
+        volume: params.music.volume,
+        fade: { ...params.music.fade },
+      },
+    };
     running = self;
     els.job.hidden = false;
     paintJob('queued', 0);
@@ -427,9 +474,11 @@ export function createCollageFeature(ctx, panel) {
               ffmpeg,
               sources: clips.map((item) => item.source),
               durations: clips.map((item) => item.duration),
+              includeAudio: self.includeAudio,
               processing,
               fps: processing.concatFps,
               fade: self.fade,
+              music: self.music.sources.length ? self.music : null,
               token: self.token,
               hooks: {
                 onPhase: (status, progress, stats) => {
@@ -529,6 +578,7 @@ export function createCollageFeature(ctx, panel) {
     syncAll();
     refreshChrome();
     fadeControl.refresh();
+    musicControl.refresh();
     presetManager.refresh();
   }
 

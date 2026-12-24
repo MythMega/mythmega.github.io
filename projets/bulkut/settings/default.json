@@ -35,6 +35,18 @@
       "audio": "none",
       "video": "none",
       "duration": 1
+    },
+    "music": {
+      "loop": true,
+      "shuffle": false,
+      "volume": 10,
+      "fade": {
+        "audio": "none",
+        "video": "none",
+        "duration": 1
+      },
+      "applyIntro": true,
+      "applyOutro": true
     }
   },
   "introoutro": {
@@ -43,6 +55,25 @@
       "audio": "none",
       "video": "none",
       "duration": 1
+    },
+    "music": {
+      "loop": true,
+      "shuffle": false,
+      "volume": 10,
+      "fade": {
+        "audio": "none",
+        "video": "none",
+        "duration": 1
+      },
+      "applyIntro": true,
+      "applyOutro": true
+    },
+    "autocut": {
+      "enabled": false,
+      "thresholdDb": -30,
+      "preCut": 0.15,
+      "postCut": 0.2,
+      "minClipDuration": 0.25
     }
   },
   "splitter": {

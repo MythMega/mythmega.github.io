@@ -42,6 +42,77 @@ public sealed class FadeSettings
     public FadeSettings Clone() => (FadeSettings)MemberwiseClone();
 }
 
+/// <summary>Background music mixed into the audio track of Collage and Intro/Outro.</summary>
+public sealed class MusicSettings
+{
+    /// <summary>Music file paths, in playlist order.</summary>
+    public List<string> Tracks { get; set; } = [];
+    public bool Loop { get; set; } = true;
+    public bool Shuffle { get; set; }
+
+    /// <summary>Volume in percent (0 to 100). 10 by default.</summary>
+    public double Volume { get; set; } = 10;
+
+    /// <summary>Only the <c>Audio</c> mode (none, in, out, both) is used, on the music stream.</summary>
+    public FadeSettings Fade { get; set; } = new();
+
+    /// <summary>Intro/Outro: whether the music also plays over the intro and the outro.</summary>
+    public bool ApplyIntro { get; set; } = true;
+    public bool ApplyOutro { get; set; } = true;
+
+    public MusicSettings Clone() => new()
+    {
+        Tracks = [.. Tracks],
+        Loop = Loop,
+        Shuffle = Shuffle,
+        Volume = Volume,
+        Fade = Fade.Clone(),
+        ApplyIntro = ApplyIntro,
+        ApplyOutro = ApplyOutro,
+    };
+}
+
+/// <summary>Settings of a tab that joins clips and can mix background music.</summary>
+public class MusicFeatureSettings
+{
+    public string Suffix { get; set; } = "";
+    public FadeSettings Fade { get; set; } = new();
+    public MusicSettings Music { get; set; } = new();
+
+    public MusicFeatureSettings Clone() => new()
+    {
+        Suffix = Suffix,
+        Fade = Fade.Clone(),
+        Music = Music.Clone(),
+    };
+}
+
+/// <summary>Intro/Outro autocut switch and its four silence parameters.</summary>
+public sealed class IntroOutroAutocutSettings
+{
+    public bool Enabled { get; set; }
+    public double ThresholdDb { get; set; } = -30;
+    public double PreCut { get; set; } = 0.15;
+    public double PostCut { get; set; } = 0.2;
+    public double MinClipDuration { get; set; } = 0.25;
+
+    public IntroOutroAutocutSettings Clone() => (IntroOutroAutocutSettings)MemberwiseClone();
+}
+
+/// <summary>Intro/Outro settings: the shared join/music options plus the autocut toggle.</summary>
+public sealed class IntroOutroSettings : MusicFeatureSettings
+{
+    public IntroOutroAutocutSettings Autocut { get; set; } = new();
+
+    public new IntroOutroSettings Clone() => new()
+    {
+        Suffix = Suffix,
+        Fade = Fade.Clone(),
+        Music = Music.Clone(),
+        Autocut = Autocut.Clone(),
+    };
+}
+
 /// <summary>Video encoding options shared by every feature.</summary>
 public sealed class ProcessingOptions
 {
@@ -204,8 +275,8 @@ public sealed class Parameters
     public AutocutParameters Autocut { get; set; } = new();
     public SuffixSettings Fastcut { get; set; } = new() { Suffix = "-cut" };
     public SuffixSettings Reverse { get; set; } = new() { Suffix = "-reversed" };
-    public SuffixSettings Collage { get; set; } = new() { Suffix = "-collage" };
-    public SuffixSettings IntroOutro { get; set; } = new() { Suffix = "-intro-outro" };
+    public MusicFeatureSettings Collage { get; set; } = new() { Suffix = "-collage" };
+    public IntroOutroSettings IntroOutro { get; set; } = new() { Suffix = "-intro-outro" };
     public SuffixSettings Splitter { get; set; } = new() { Suffix = "-split" };
     public ConvertSettings Convert { get; set; } = new();
 
@@ -227,8 +298,8 @@ public sealed class DefaultsFile
     public AutocutParameters Autocut { get; set; } = new();
     public SuffixSettings Fastcut { get; set; } = new() { Suffix = "-cut" };
     public SuffixSettings Reverse { get; set; } = new() { Suffix = "-reversed" };
-    public SuffixSettings? Collage { get; set; }
-    public SuffixSettings? IntroOutro { get; set; }
+    public MusicFeatureSettings? Collage { get; set; }
+    public IntroOutroSettings? IntroOutro { get; set; }
     public SuffixSettings? Splitter { get; set; }
     public ConvertSettings? Convert { get; set; }
 }

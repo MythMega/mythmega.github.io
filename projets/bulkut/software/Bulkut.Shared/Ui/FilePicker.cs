@@ -23,6 +23,17 @@ public static class FilePicker
         AppleUniformTypeIdentifiers = ["public.movie"],
     };
 
+    private static readonly FilePickerFileType AudioType = new("Audio")
+    {
+        Patterns =
+        [
+            "*.mp3", "*.wav", "*.m4a", "*.aac", "*.ogg", "*.oga", "*.opus", "*.flac",
+            "*.wma", "*.aif", "*.aiff", "*.mka", "*.mp4", "*.webm", "*.mkv",
+        ],
+        MimeTypes = ["audio/*"],
+        AppleUniformTypeIdentifiers = ["public.audio"],
+    };
+
     /// <param name="onImportError">
     /// Called with the file name when a platform URI cannot be copied locally.
     /// </param>
@@ -30,11 +41,23 @@ public static class FilePicker
     /// Reports the file being copied and its percentage. Android copies every
     /// picked URI into the app cache, which can take a while for long videos.
     /// </param>
-    public static async Task<IReadOnlyList<string>> PickVideosAsync(
+    public static Task<IReadOnlyList<string>> PickVideosAsync(
         Visual visual,
         bool multiple,
         Action<string>? onImportError = null,
-        IProgress<ImportProgress>? progress = null)
+        IProgress<ImportProgress>? progress = null) =>
+        PickAsync(visual, multiple, VideoType, onImportError, progress);
+
+    /// <summary>Picks one or more music files. Android copies the picked files locally.</summary>
+    public static Task<IReadOnlyList<string>> PickAudioAsync(Visual visual, bool multiple) =>
+        PickAsync(visual, multiple, AudioType, null, null);
+
+    private static async Task<IReadOnlyList<string>> PickAsync(
+        Visual visual,
+        bool multiple,
+        FilePickerFileType type,
+        Action<string>? onImportError,
+        IProgress<ImportProgress>? progress)
     {
         var top = TopLevel.GetTopLevel(visual);
         if (top is null) return [];
@@ -43,7 +66,7 @@ public static class FilePicker
         {
             AllowMultiple = multiple,
             Title = "Bulkut",
-            FileTypeFilter = [VideoType],
+            FileTypeFilter = [type],
         });
 
         var paths = new List<string>(files.Count);

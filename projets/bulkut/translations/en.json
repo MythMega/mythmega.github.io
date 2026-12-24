@@ -221,7 +221,9 @@
     "total": "Total duration",
     "label": "collage",
     "resultDone": "{name} downloaded.",
-    "stopped": "Collage render stopped."
+    "stopped": "Collage render stopped.",
+    "clipAudio": "Clip sound",
+    "clipAudioHint": "Uncheck to mute this clip."
   },
   "introoutro": {
     "settings": {
@@ -253,6 +255,13 @@
       "waiting": "{count} waiting",
       "stopAll": "Stop all",
       "stoppedAll": "All intro/outro renders stopped."
+    },
+    "autocut": {
+      "enabled": "Autocut",
+      "configure": "Configure",
+      "apply": "Apply",
+      "title": "Autocut settings",
+      "hint": "Silences are removed from each video before the intro and outro are added."
     }
   },
   "presets": {
@@ -299,7 +308,8 @@
     "presetStorage": "Could not save the preset: cookies are unavailable or full.",
     "presetTooLarge": "Too many presets saved: delete some to free up space.",
     "noClips": "Add at least one video.",
-    "unknown": "Something went wrong."
+    "unknown": "Something went wrong.",
+    "noAudioFile": "{name} is not an audio file FFmpeg can read."
   },
   "pro": {
     "badge": "PRO · OPFS",
@@ -471,5 +481,20 @@
     "dropTitle": "Tap to choose your videos",
     "dropFileTitle": "Tap to choose a video",
     "storageNote": "Picked files are copied into the app's private storage."
+  },
+  "music": {
+    "title": "Music",
+    "hint": "Mixed into the audio track, in addition to the original sound.",
+    "add": "Add music",
+    "empty": "No music yet.",
+    "loop": "Loop the playlist",
+    "shuffle": "Shuffle the playlist",
+    "volume": "Music volume",
+    "volumeHint": "10 % by default.",
+    "fade": "Music fade",
+    "fadeDuration": "Music fade duration",
+    "fadeDurationHint": "From 0.1 to 1 second. 1 second by default.",
+    "applyIntro": "Apply on the intro",
+    "applyOutro": "Apply on the outro"
   }
 }

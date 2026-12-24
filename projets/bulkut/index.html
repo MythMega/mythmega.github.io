@@ -468,6 +468,7 @@
           </div>
 
           <div class="fade-host" id="collage-fade"></div>
+          <div class="music-host" id="collage-music"></div>
           <div class="preset-actions" id="collage-presets"></div>
 
           <button class="btn btn-primary btn-block" id="collage-run" type="button" disabled>
@@ -549,6 +550,17 @@
           </div>
 
           <div class="fade-host" id="introoutro-fade"></div>
+          <div class="music-host" id="introoutro-music"></div>
+          <div class="autocut-block">
+            <div class="autocut-row">
+              <label class="check-row" for="introoutro-autocut-enabled">
+                <input type="checkbox" id="introoutro-autocut-enabled">
+                <span data-i18n="introoutro.autocut.enabled">Autocut</span>
+              </label>
+              <button class="btn btn-secondary btn-compact" id="introoutro-autocut-config" type="button" data-i18n="introoutro.autocut.configure">Configure</button>
+            </div>
+            <p class="field-hint" id="introoutro-autocut-summary"></p>
+          </div>
           <div class="preset-actions" id="introoutro-presets"></div>
 
           <button class="btn btn-primary btn-block" id="introoutro-run-all" type="button" disabled>
@@ -894,6 +906,27 @@
         <button class="btn btn-primary" type="button" id="autocut-dialog-save" data-i18n="autocut.modal.apply">Apply</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog class="modal" id="introoutro-autocut-dialog" aria-labelledby="introoutro-autocut-title">
+    <div class="modal-inner glass">
+      <header class="modal-head">
+        <div>
+          <h2 id="introoutro-autocut-title" data-i18n="introoutro.autocut.title">Autocut settings</h2>
+          <p class="preset-hint" data-i18n="introoutro.autocut.hint">Silences are removed from each video before the intro and outro are added.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Close" data-i18n-aria-label="common.close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="field-stack" id="introoutro-autocut-fields"></div>
+      <div class="preset-actions" id="introoutro-autocut-presets"></div>
+      <footer class="modal-actions">
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" type="button" data-close-dialog data-i18n="common.cancel">Cancel</button>
+        <button class="btn btn-primary" type="button" id="introoutro-autocut-apply" data-i18n="introoutro.autocut.apply">Apply</button>
+      </footer>
+    </div>
   </dialog>
 
   <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>

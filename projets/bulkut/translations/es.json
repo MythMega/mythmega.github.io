@@ -221,7 +221,9 @@
     "total": "Duración total",
     "label": "collage",
     "resultDone": "{name} descargado.",
-    "stopped": "Renderizado del collage detenido."
+    "stopped": "Renderizado del collage detenido.",
+    "clipAudio": "Sonido del clip",
+    "clipAudioHint": "Desmarca para silenciar este clip."
   },
   "introoutro": {
     "settings": {
@@ -253,6 +255,13 @@
       "waiting": "{count} en espera",
       "stopAll": "Detener todo",
       "stoppedAll": "Todos los renderizados intro/outro se han detenido."
+    },
+    "autocut": {
+      "enabled": "Autocorte",
+      "configure": "Configurar",
+      "apply": "Aplicar",
+      "title": "Ajustes de autocorte",
+      "hint": "Los silencios se eliminan de cada vídeo antes de añadir la intro y el outro."
     }
   },
   "presets": {
@@ -299,7 +308,8 @@
     "presetStorage": "No se pudo guardar el preset: las cookies no están disponibles o están llenas.",
     "presetTooLarge": "Hay demasiados presets guardados: elimina algunos para liberar espacio.",
     "noClips": "Añade al menos un vídeo.",
-    "unknown": "Algo salió mal."
+    "unknown": "Algo salió mal.",
+    "noAudioFile": "{name} no es un archivo de audio legible por FFmpeg."
   },
   "pro": {
     "badge": "PRO · OPFS",
@@ -471,5 +481,20 @@
     "dropTitle": "Toca para elegir tus vídeos",
     "dropFileTitle": "Toca para elegir un vídeo",
     "storageNote": "Los archivos elegidos se copian en el almacenamiento privado de la aplicación."
+  },
+  "music": {
+    "title": "Música",
+    "hint": "Se mezcla en la pista de audio, además del sonido original.",
+    "add": "Añadir música",
+    "empty": "Aún no hay música.",
+    "loop": "Reproducir la lista en bucle",
+    "shuffle": "Orden aleatorio",
+    "volume": "Volumen de la música",
+    "volumeHint": "10 % por defecto.",
+    "fade": "Fundido de la música",
+    "fadeDuration": "Duración del fundido de música",
+    "fadeDurationHint": "De 0,1 a 1 segundo. 1 segundo por defecto.",
+    "applyIntro": "Aplicar en la intro",
+    "applyOutro": "Aplicar en el outro"
   }
 }

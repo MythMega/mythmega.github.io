@@ -19,11 +19,13 @@ public sealed class CollageView : FeatureView
         public required string Name { get; init; }
         public long Size { get; init; }
         public MediaInfo? Info { get; set; }
+        public bool IncludeAudio { get; set; } = true;
         public double Duration => Info?.Duration ?? 0;
     }
 
     private readonly SuffixField _suffix;
     private readonly FadeField _fade;
+    private readonly MusicField _music;
     private readonly Button _run;
     private readonly Button _stop;
     private readonly Button _add;
@@ -64,6 +66,7 @@ public sealed class CollageView : FeatureView
         });
 
         _fade = new FadeField(Loc, services.Settings.Params.Collage.Fade, services.Settings.Config.Fade, services.Toasts, services.Save);
+        _music = new MusicField(Loc, services.Settings.Params.Collage.Music, services.Settings.Config.Fade, services, services.Save);
 
         _run = new Button { Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = false };
         Loc.BindButton(_run, "collage.run");
@@ -128,6 +131,7 @@ public sealed class CollageView : FeatureView
         settingsStack.Children.Add(Loc.Text("collage.settings.hint", "muted"));
         settingsStack.Children.Add(_suffix);
         settingsStack.Children.Add(_fade);
+        settingsStack.Children.Add(_music);
         settingsStack.Children.Add(presets);
         settingsStack.Children.Add(_run);
         settingsStack.Children.Add(_stop);
@@ -186,9 +190,12 @@ public sealed class CollageView : FeatureView
     public override void RefreshLanguage()
     {
         base.RefreshLanguage();
+        _music.Refresh();
         RebuildList();
         Sync();
     }
+
+    private bool _rowsBusy;
 
     private bool IsBusy => _busy || _phase is JobPhase.Preparing or JobPhase.Analyzing or JobPhase.Rendering;
 
@@ -276,14 +283,27 @@ public sealed class CollageView : FeatureView
         actions.Children.Add(down);
         actions.Children.Add(remove);
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
+        var audio = new CheckBox
+        {
+            Content = Loc.Text("collage.clipAudio", "label"),
+            IsChecked = clip.IncludeAudio,
+            IsEnabled = !IsBusy,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0),
+        };
+        ToolTip.SetTip(audio, Loc.T("collage.clipAudioHint"));
+        audio.IsCheckedChanged += (_, _) => clip.IncludeAudio = audio.IsChecked == true;
+
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto") };
         grid.Children.Add(grip);
         Grid.SetColumn(number, 1);
         number.VerticalAlignment = VerticalAlignment.Center;
         grid.Children.Add(number);
         Grid.SetColumn(info, 2);
         grid.Children.Add(info);
-        Grid.SetColumn(actions, 3);
+        Grid.SetColumn(audio, 3);
+        grid.Children.Add(audio);
+        Grid.SetColumn(actions, 4);
         grid.Children.Add(actions);
 
         var row = new Border { Classes = { "inset" }, Padding = new Thickness(9), Child = grid };
@@ -406,6 +426,13 @@ public sealed class CollageView : FeatureView
 
     private void Sync()
     {
+        // Rows lock their buttons and the clip-audio checkbox while a render runs.
+        if (_rowsBusy != IsBusy)
+        {
+            _rowsBusy = IsBusy;
+            RebuildList();
+        }
+
         var visible = _phase is JobPhase.Preparing or JobPhase.Analyzing or JobPhase.Rendering or JobPhase.Done or JobPhase.Error;
         _job.IsVisible = visible;
         _bar.Value = Math.Clamp(_progress, 0, 1);
@@ -453,7 +480,9 @@ public sealed class CollageView : FeatureView
                     _etaSeconds = progress.EtaSeconds;
                     Sync();
                 }),
-                cts.Token);
+                cts.Token,
+                _clips.Select(clip => clip.IncludeAudio).ToList(),
+                Services.Settings.Params.Collage.Music);
 
             _phase = JobPhase.Done;
             _progress = 1;

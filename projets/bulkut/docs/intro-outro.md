@@ -59,6 +59,32 @@ Les emplacements et les vidéos restent en mémoire : un rechargement repart de
 zéro. Seuls le suffixe et les presets sont persistés (le suffixe dans
 `localStorage`, les presets dans les cookies).
 
+## Musique
+
+Comme dans [Collage](collage.md), une liste de musiques peut être ajoutée :
+lecture en boucle, ordre aléatoire, volume (10 % par défaut) et fondu de la
+musique (aucun, entrée, sortie ou les deux, avec durée). La musique est
+mélangée à la piste audio, en plus du son original.
+
+Deux cases à cocher, cochées par défaut, décident où la musique s'applique :
+
+- **Appliquer sur l'intro** : la musique joue aussi pendant l'intro.
+- **Appliquer sur l'outro** : la musique joue aussi pendant l'outro.
+
+La musique s'applique toujours sur la partie centrale (la vidéo elle-même).
+Quand l'intro ou l'outro n'est pas coché, ce segment garde uniquement son
+propre son ; le minutage de la musique continue de suivre la durée totale.
+
+## Autocut
+
+La case **Autocut** retire les silences de la vidéo centrale avant d'ajouter
+l'intro et l'outro. L'intro et l'outro ne sont jamais coupées.
+
+Le bouton **Configurer** ouvre une fenêtre pour régler le seuil de silence, la
+marge avant, la marge après et la durée minimale des clips. Ces réglages
+peuvent être sauvegardés et rechargés comme presets. Le seuil de silence
+minimal global reste celui de l'onglet Autocut.
+
 ## Limites
 
 - Une seule vidéo rendue à la fois (file séquentielle globale, un seul

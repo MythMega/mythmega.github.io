@@ -221,7 +221,9 @@
     "total": "Durée totale",
     "label": "collage",
     "resultDone": "{name} téléchargé.",
-    "stopped": "Rendu du collage arrêté."
+    "stopped": "Rendu du collage arrêté.",
+    "clipAudio": "Son du clip",
+    "clipAudioHint": "Décochez pour couper le son de ce clip."
   },
   "introoutro": {
     "settings": {
@@ -253,6 +255,13 @@
       "waiting": "{count} en attente",
       "stopAll": "Tout arrêter",
       "stoppedAll": "Tous les rendus intro/outro sont arrêtés."
+    },
+    "autocut": {
+      "enabled": "Autocut",
+      "configure": "Configurer",
+      "apply": "Appliquer",
+      "title": "Réglages Autocut",
+      "hint": "Les silences sont retirés de chaque vidéo avant d'ajouter l'intro et l'outro."
     }
   },
   "presets": {
@@ -299,7 +308,8 @@
     "presetStorage": "Impossible d'enregistrer le preset : les cookies sont indisponibles ou pleins.",
     "presetTooLarge": "Trop de presets enregistrés : supprimez-en pour libérer de la place.",
     "noClips": "Ajoutez au moins une vidéo.",
-    "unknown": "Une erreur est survenue."
+    "unknown": "Une erreur est survenue.",
+    "noAudioFile": "{name} n'est pas un fichier audio lisible par FFmpeg."
   },
   "pro": {
     "badge": "PRO · OPFS",
@@ -471,5 +481,20 @@
     "dropTitle": "Touchez pour choisir vos vidéos",
     "dropFileTitle": "Touchez pour choisir une vidéo",
     "storageNote": "Les fichiers choisis sont copiés dans le stockage privé de l'application."
+  },
+  "music": {
+    "title": "Musique",
+    "hint": "Ajoutée à la piste audio, en plus du son original.",
+    "add": "Ajouter une musique",
+    "empty": "Aucune musique pour l'instant.",
+    "loop": "Lire la liste en boucle",
+    "shuffle": "Ordre aléatoire",
+    "volume": "Volume de la musique",
+    "volumeHint": "10 % par défaut.",
+    "fade": "Fondu de la musique",
+    "fadeDuration": "Durée du fondu de musique",
+    "fadeDurationHint": "De 0,1 à 1 seconde. 1 seconde par défaut.",
+    "applyIntro": "Appliquer sur l'intro",
+    "applyOutro": "Appliquer sur l'outro"
   }
 }

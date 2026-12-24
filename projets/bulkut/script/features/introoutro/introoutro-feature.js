@@ -13,11 +13,17 @@ import { $, clear, el } from '../../core/dom.js';
 import { fadeFromPreset, fadePresetValues, fadeSummary } from '../../core/fade.js';
 import { buildOutputName, downloadBlob, formatBytes, sanitizeSuffix } from '../../core/media.js';
 import { saveParams } from '../../core/settings.js';
-import { formatDuration, formatEta } from '../../core/timecode.js';
+import { formatDuration, formatEta, formatNumber } from '../../core/timecode.js';
+import { createDialogController } from '../../ui/dialog.js';
 import { setupDropzone } from '../../ui/dropzone.js';
 import { icon } from '../../ui/icons.js';
 import { createFadeControl } from '../../ui/fade-control.js';
+import { createMusicControl } from '../../ui/music-control.js';
 import { createPresetManager } from '../../ui/preset-manager.js';
+import { createSliderField } from '../../ui/slider-field.js';
+import { formatParamSummary, getAutocutFieldSpecs } from '../autocut/autocut-fields.js';
+import { processAutocut } from '../autocut/autocut-processor.js';
+import { totalKeptDuration } from '../autocut/silence.js';
 import { processConcat } from '../shared/concat-processor.js';
 import { importVideoFile } from '../shared/import-video.js';
 
@@ -34,9 +40,10 @@ function isCancelled(error) {
  * @param {HTMLElement} panel
  */
 export function createIntroOutroFeature(ctx, panel) {
-  const { settings, i18n, ffmpeg, queue, toasts } = ctx;
+  const { settings, i18n, ffmpeg, queue, toasts, createSource } = ctx;
   const { processing } = settings;
   const params = settings.params.introoutro;
+  const fieldSpecs = getAutocutFieldSpecs(settings.config);
 
   const slotEls = Object.fromEntries(
     SLOTS.map((kind) => [
@@ -52,6 +59,7 @@ export function createIntroOutroFeature(ctx, panel) {
   const els = {
     suffix: $('#introoutro-suffix', panel),
     fade: $('#introoutro-fade', panel),
+    music: $('#introoutro-music', panel),
     presets: $('#introoutro-presets', panel),
     runAll: $('#introoutro-run-all', panel),
     runLabel: $('#introoutro-run-all [data-role="label"]', panel),
@@ -65,6 +73,13 @@ export function createIntroOutroFeature(ctx, panel) {
     list: $('#introoutro-list', panel),
     empty: $('#introoutro-empty', panel),
     count: $('#introoutro-count', panel),
+    autocutEnabled: $('#introoutro-autocut-enabled', panel),
+    autocutConfig: $('#introoutro-autocut-config', panel),
+    autocutSummary: $('#introoutro-autocut-summary', panel),
+    autocutDialog: $('#introoutro-autocut-dialog'),
+    autocutFields: $('#introoutro-autocut-fields'),
+    autocutPresets: $('#introoutro-autocut-presets'),
+    autocutApply: $('#introoutro-autocut-apply'),
   };
 
   const state = {
@@ -77,6 +92,8 @@ export function createIntroOutroFeature(ctx, panel) {
     intro: null,
     /** @type {null | object} */
     outro: null,
+    /** @type {Array<{ id: number, name: string, size: number, duration: number, source: object }>} */
+    musicTracks: [],
   };
 
   /** @type {Map<number, object>} */
@@ -106,6 +123,129 @@ export function createIntroOutroFeature(ctx, panel) {
     onInvalid: ({ min, max }) => toasts.error(i18n.t('errors.numberRange', { min, max })),
   });
   els.fade?.append(fadeControl.element);
+
+  const musicControl = createMusicControl({
+    ctx,
+    i18n,
+    toasts,
+    music: params.music,
+    id: 'introoutro-music',
+    bounds: settings.config.fade,
+    tracks: state.musicTracks,
+    showEdges: true,
+    onChange: () => saveParams(settings),
+    onInvalid: ({ min, max }) => toasts.error(i18n.t('errors.numberRange', { min, max })),
+  });
+  els.music?.append(musicControl.element);
+
+  // -------------------------------------------------------------- autocut
+
+  const autocutDialog = createDialogController(els.autocutDialog);
+  /** @type {Record<string, number> | null} */
+  let autocutDraft = null;
+  /** @type {Map<string, ReturnType<typeof createSliderField>>} */
+  const autocutFieldControls = new Map();
+
+  function updateAutocutChrome() {
+    const lockedNow = locked();
+    els.autocutEnabled.checked = Boolean(params.autocut.enabled);
+    els.autocutEnabled.disabled = lockedNow;
+    els.autocutConfig.disabled = lockedNow;
+    els.autocutSummary.textContent = formatParamSummary(params.autocut);
+  }
+
+  els.autocutEnabled.addEventListener('change', () => {
+    params.autocut.enabled = els.autocutEnabled.checked;
+    saveParams(settings);
+    refreshChrome();
+  });
+
+  function openAutocutDialog() {
+    if (locked()) return;
+    autocutDraft = {
+      thresholdDb: params.autocut.thresholdDb,
+      preCut: params.autocut.preCut,
+      postCut: params.autocut.postCut,
+      minClipDuration: params.autocut.minClipDuration,
+    };
+    clear(els.autocutFields);
+    autocutFieldControls.clear();
+    for (const spec of fieldSpecs) {
+      const field = createSliderField({
+        id: `introoutro-autocut-${spec.key}`,
+        labelKey: `autocut.fields.${spec.label}`,
+        hintKey: `autocut.fields.${spec.label}Hint`,
+        min: spec.min,
+        max: spec.max,
+        step: spec.step,
+        value: autocutDraft[spec.key],
+        unit: spec.unit,
+        decimals: spec.decimals,
+        onInput: (value) => {
+          if (autocutDraft) autocutDraft[spec.key] = value;
+        },
+        onCommit: (value) => {
+          if (autocutDraft) autocutDraft[spec.key] = value;
+        },
+        onInvalid: ({ min, max }) => toasts.error(i18n.t('errors.numberRange', { min, max })),
+      });
+      autocutFieldControls.set(spec.key, field);
+      els.autocutFields.append(field.element);
+    }
+    i18n.apply(els.autocutFields);
+    autocutDialog.open();
+  }
+
+  els.autocutConfig.addEventListener('click', openAutocutDialog);
+
+  els.autocutApply.addEventListener('click', () => {
+    if (!autocutDraft) return;
+    params.autocut.thresholdDb = autocutDraft.thresholdDb;
+    params.autocut.preCut = autocutDraft.preCut;
+    params.autocut.postCut = autocutDraft.postCut;
+    params.autocut.minClipDuration = autocutDraft.minClipDuration;
+    saveParams(settings);
+    autocutDialog.close();
+    refreshChrome();
+  });
+
+  els.autocutDialog?.addEventListener('close', () => {
+    autocutDraft = null;
+    autocutFieldControls.clear();
+  });
+
+  const autocutPresetManager = createPresetManager({
+    i18n,
+    toasts,
+    scope: 'introoutro-autocut',
+    sectionKey: 'nav.introoutro',
+    storageKey: settings.storageKeys.presets,
+    container: els.autocutPresets,
+    getValues: () => {
+      const source = autocutDraft ?? params.autocut;
+      const values = {};
+      for (const spec of fieldSpecs) values[spec.key] = source[spec.key];
+      return values;
+    },
+    applyValues: (values) => {
+      const target = autocutDraft ?? params.autocut;
+      for (const spec of fieldSpecs) {
+        const raw = Number(values?.[spec.key]);
+        if (!Number.isFinite(raw)) continue;
+        const next = Math.min(spec.max, Math.max(spec.min, raw));
+        target[spec.key] = next;
+        autocutFieldControls.get(spec.key)?.setValue(next);
+      }
+    },
+    summarize: (values) =>
+      fieldSpecs.map((spec) => {
+        const raw = Number(values?.[spec.key]);
+        return {
+          label: i18n.t(`autocut.fields.${spec.label}`),
+          value: Number.isFinite(raw) ? `${formatNumber(raw, spec.decimals)} ${spec.unit}` : '—',
+        };
+      }),
+  });
 
   const presetManager = createPresetManager({
     i18n,
@@ -254,6 +394,9 @@ export function createIntroOutroFeature(ctx, panel) {
     }
 
     refreshRows();
+    // The music and autocut settings are snapshotted when a render starts.
+    musicControl.setDisabled(locked());
+    updateAutocutChrome();
   }
 
   // -------------------------------------------------------------- slots
@@ -396,7 +539,7 @@ export function createIntroOutroFeature(ctx, panel) {
     );
 
     function sync() {
-      const busy = ['queued', 'preparing', 'rendering'].includes(item.status);
+      const busy = ['queued', 'preparing', 'analyzing', 'rendering'].includes(item.status);
       const failed = item.status === 'error';
       const modes = availableModes();
       // Keep the stored preference (`item.mode`) as-is: while only one edge is
@@ -567,6 +710,7 @@ export function createIntroOutroFeature(ctx, panel) {
   function enqueueRender(item) {
     if (!canRun(item) || jobs.has(item.id)) return;
 
+    const musicSources = state.musicTracks.filter((track) => track.source);
     const job = {
       item,
       cancelled: false,
@@ -574,6 +718,24 @@ export function createIntroOutroFeature(ctx, panel) {
       token: { cancelled: false },
       mode: modeOf(item),
       fade: { ...params.fade },
+      autocut: {
+        enabled: Boolean(params.autocut.enabled),
+        thresholdDb: params.autocut.thresholdDb,
+        preCut: params.autocut.preCut,
+        postCut: params.autocut.postCut,
+        minClipDuration: params.autocut.minClipDuration,
+        minSilence: settings.params.autocut.minSilence ?? 0.5,
+      },
+      music: {
+        sources: musicSources.map((track) => track.source),
+        durations: musicSources.map((track) => track.duration),
+        loop: params.music.loop,
+        shuffle: params.music.shuffle,
+        volume: params.music.volume,
+        fade: { ...params.music.fade },
+        applyIntro: params.music.applyIntro,
+        applyOutro: params.music.applyOutro,
+      },
     };
     jobs.set(item.id, job);
 
@@ -610,23 +772,81 @@ export function createIntroOutroFeature(ctx, panel) {
     item.progress = 0.02;
     refreshChrome();
 
-    const sources = [];
-    const durations = [];
     const usesIntro = ['both', 'intro'].includes(job.mode);
     const usesOutro = ['both', 'outro'].includes(job.mode);
 
-    if (usesIntro && state.intro?.source) {
-      sources.push(state.intro.source);
-      durations.push(state.intro.duration);
-    }
-    sources.push(item.source);
-    durations.push(item.duration);
-    if (usesOutro && state.outro?.source) {
-      sources.push(state.outro.source);
-      durations.push(state.outro.duration);
-    }
+    // The music covers the main video and, depending on the two switches, the
+    // intro and the outro segments.
+    const music = job.music.sources.length
+      ? {
+          sources: job.music.sources,
+          durations: job.music.durations,
+          loop: job.music.loop,
+          shuffle: job.music.shuffle,
+          volume: job.music.volume,
+          fade: job.music.fade,
+          apply: [
+            ...(usesIntro && state.intro?.source ? [job.music.applyIntro] : []),
+            true,
+            ...(usesOutro && state.outro?.source ? [job.music.applyOutro] : []),
+          ],
+        }
+      : null;
+
+    /** @type {import('../../core/file-source.js').FileSource | null} */
+    let autocutSource = null;
 
     try {
+      let mainSource = item.source;
+      let mainDuration = item.duration;
+      let concatBase = 0;
+
+      // Autocut runs first on the main video only: the intro and the outro stay
+      // untouched, and the shortened result then goes through the concat pass.
+      if (job.autocut.enabled) {
+        const cut = await processAutocut({
+          ffmpeg,
+          source: item.source,
+          params: job.autocut,
+          processing,
+          durationHint: item.duration,
+          fade: null,
+          token: job.token,
+          hooks: {
+            onPhase: (status, progress, stats) => {
+              if (job.cancelled) return;
+              item.status = status;
+              item.progress = 0.02 + Math.min(1, Math.max(0, progress)) * 0.4;
+              item.etaSeconds = stats?.etaSeconds ?? 0;
+              state.views.get(item.id)?.sync();
+            },
+          },
+        });
+        if (job.cancelled) return;
+
+        const baseName = item.name.replace(/\.[^.]+$/, '');
+        autocutSource = await createSource(
+          new File([cut.blob], `${baseName}-autocut.mp4`, { type: 'video/mp4' }),
+          {},
+        );
+        mainSource = autocutSource;
+        mainDuration = totalKeptDuration(cut.segments);
+        concatBase = 0.44;
+      }
+
+      const sources = [];
+      const durations = [];
+      if (usesIntro && state.intro?.source) {
+        sources.push(state.intro.source);
+        durations.push(state.intro.duration);
+      }
+      sources.push(mainSource);
+      durations.push(mainDuration);
+      if (usesOutro && state.outro?.source) {
+        sources.push(state.outro.source);
+        durations.push(state.outro.duration);
+      }
+
       const result = await processConcat({
         ffmpeg,
         sources,
@@ -634,12 +854,13 @@ export function createIntroOutroFeature(ctx, panel) {
         processing,
         fps: processing.concatFps,
         fade: job.fade,
+        music,
         token: job.token,
         hooks: {
           onPhase: (status, progress, stats) => {
             if (job.cancelled) return;
             item.status = status;
-            item.progress = progress;
+            item.progress = concatBase + Math.min(1, Math.max(0, progress)) * (1 - concatBase);
             item.etaSeconds = stats?.etaSeconds ?? 0;
             state.views.get(item.id)?.sync();
           },
@@ -662,11 +883,12 @@ export function createIntroOutroFeature(ctx, panel) {
         toasts.error(item.errorText);
       }
     } finally {
+      await autocutSource?.remove();
       if (jobs.get(item.id) === job) jobs.delete(item.id);
       if (activeJob === job) activeJob = null;
       item.jobKind = null;
       item.etaSeconds = 0;
-      if (['queued', 'preparing', 'rendering'].includes(item.status)) {
+      if (['queued', 'preparing', 'analyzing', 'rendering'].includes(item.status)) {
         item.status = 'idle';
         item.progress = 0;
       }
@@ -739,7 +961,9 @@ export function createIntroOutroFeature(ctx, panel) {
     for (const kind of SLOTS) renderSlot(kind);
     refreshChrome();
     fadeControl.refresh();
+    musicControl.refresh();
     presetManager.refresh();
+    autocutPresetManager.refresh();
   }
 
   for (const kind of SLOTS) renderSlot(kind);

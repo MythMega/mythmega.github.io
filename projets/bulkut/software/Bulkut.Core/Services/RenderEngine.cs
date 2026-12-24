@@ -196,7 +196,9 @@ public sealed class RenderEngine(SettingsStore settings, FfmpegService ffmpeg, O
         string? suffix,
         FadeSettings? fade,
         IProgress<JobProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyList<bool>? includeAudio = null,
+        MusicSettings? music = null)
     {
         if (paths.Count == 0) throw new AppException(AppErrorCodes.NoClips);
 
@@ -210,11 +212,13 @@ public sealed class RenderEngine(SettingsStore settings, FfmpegService ffmpeg, O
                 ? info.Duration
                 : knownDurations is not null && index < knownDurations.Count ? knownDurations[index] : 0;
             if (duration <= 0) throw new AppException(AppErrorCodes.Duration, Path.GetFileName(paths[index]));
-            clips.Add(new ConcatClip(info.HasAudio, duration, info.Width, info.Height));
+            var keepAudio = includeAudio is null || index >= includeAudio.Count || includeAudio[index];
+            clips.Add(new ConcatClip(info.HasAudio, duration, info.Width, info.Height, keepAudio));
             progress?.Report(new JobProgress(JobPhase.Preparing, 0.01 + 0.04 * (index + 1) / paths.Count));
         }
 
-        return await RenderConcatCoreAsync(paths, clips, Path.GetFileName(paths[0]), suffix, fade, progress, cancellationToken)
+        var concatMusic = await BuildMusicAsync(music, null, cancellationToken).ConfigureAwait(false);
+        return await RenderConcatCoreAsync(paths, clips, Path.GetFileName(paths[0]), suffix, fade, progress, cancellationToken, concatMusic)
             .ConfigureAwait(false);
     }
 
@@ -224,22 +228,89 @@ public sealed class RenderEngine(SettingsStore settings, FfmpegService ffmpeg, O
         string? suffix,
         FadeSettings? fade,
         IProgress<JobProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        MusicSettings? music = null,
+        IntroOutroAutocutSettings? autocut = null)
     {
         progress?.Report(new JobProgress(JobPhase.Preparing, 0.01));
-        var clips = new List<ConcatClip>(plan.Inputs.Count);
-        for (var index = 0; index < plan.Inputs.Count; index++)
+        var inputs = plan.Inputs.ToList();
+        var durations = plan.Durations.ToList();
+        var autocutRan = autocut is { Enabled: true };
+        string? autocutTemp = null;
+        try
         {
-            var info = await ffmpeg.ProbeAsync(plan.Inputs[index], cancellationToken).ConfigureAwait(false);
-            if (!info.HasVideo) throw new AppException(AppErrorCodes.NoVideoStream, Path.GetFileName(plan.Inputs[index]));
-            var duration = info.Duration > 0 ? info.Duration : plan.Durations[index];
-            if (duration <= 0) throw new AppException(AppErrorCodes.Duration, Path.GetFileName(plan.Inputs[index]));
-            clips.Add(new ConcatClip(info.HasAudio, duration, info.Width, info.Height));
-            progress?.Report(new JobProgress(JobPhase.Preparing, 0.01 + 0.04 * (index + 1) / plan.Inputs.Count));
-        }
+            if (autocutRan)
+            {
+                // Autocut only shortens the main video; the intro and the outro
+                // stay as they are, then the shortened clip is joined again.
+                var itemIndex = plan.UsesIntro ? 1 : 0;
+                var itemPath = inputs[itemIndex];
+                var info = await ffmpeg.ProbeAsync(itemPath, cancellationToken).ConfigureAwait(false);
+                if (!info.HasVideo) throw new AppException(AppErrorCodes.NoVideoStream, Path.GetFileName(itemPath));
+                var itemDuration = info.Duration > 0 ? info.Duration : durations[itemIndex];
+                if (itemDuration <= 0) throw new AppException(AppErrorCodes.Duration, Path.GetFileName(itemPath));
 
-        return await RenderConcatCoreAsync(plan.Inputs, clips, itemName, suffix, fade, progress, cancellationToken)
-            .ConfigureAwait(false);
+                var parameters = new AutocutParameters
+                {
+                    ThresholdDb = autocut!.ThresholdDb,
+                    PreCut = autocut.PreCut,
+                    PostCut = autocut.PostCut,
+                    MinClipDuration = autocut.MinClipDuration,
+                    MinSilence = Math.Max(0.1, settings.Params.Autocut.MinSilence),
+                };
+                var segments = await AnalyseAsync(itemPath, info, parameters, (0, itemDuration), progress, cancellationToken)
+                    .ConfigureAwait(false);
+                if (segments.Count == 0) throw new AppException(AppErrorCodes.NoSegments);
+                if (segments.Count > Processing.MaxSegments)
+                    throw new AppException(AppErrorCodes.TooManySegments, Processing.MaxSegments.ToString());
+
+                autocutTemp = TempOutput();
+                var kept = Silence.TotalKeptDuration(segments);
+                progress?.Report(new JobProgress(JobPhase.Rendering, 0.08));
+                await ffmpeg.RunAsync(
+                        Silence.BuildAutocutArgs(itemPath, autocutTemp, segments, info.HasAudio, Processing, 0, itemDuration, null),
+                        kept,
+                        Wrap(progress, JobPhase.Rendering, 0.08, 0.42),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                inputs[itemIndex] = autocutTemp;
+                durations[itemIndex] = kept;
+            }
+
+            var clips = new List<ConcatClip>(inputs.Count);
+            for (var index = 0; index < inputs.Count; index++)
+            {
+                var info = await ffmpeg.ProbeAsync(inputs[index], cancellationToken).ConfigureAwait(false);
+                if (!info.HasVideo) throw new AppException(AppErrorCodes.NoVideoStream, Path.GetFileName(inputs[index]));
+                var duration = info.Duration > 0 ? info.Duration : durations[index];
+                if (duration <= 0) throw new AppException(AppErrorCodes.Duration, Path.GetFileName(inputs[index]));
+                clips.Add(new ConcatClip(info.HasAudio, duration, info.Width, info.Height));
+                // After autocut, keep the progress where the first pass stopped.
+                if (!autocutRan)
+                    progress?.Report(new JobProgress(JobPhase.Preparing, 0.01 + 0.04 * (index + 1) / inputs.Count));
+            }
+
+            // The music covers the main video; the intro and the outro follow their
+            // own checkboxes, unless they are not part of this output at all.
+            IReadOnlyList<bool>? apply = null;
+            if (music is not null)
+            {
+                var flags = new List<bool>();
+                if (plan.UsesIntro) flags.Add(music.ApplyIntro);
+                flags.Add(true);
+                if (plan.UsesOutro) flags.Add(music.ApplyOutro);
+                apply = flags;
+            }
+
+            var concatMusic = await BuildMusicAsync(music, apply, cancellationToken).ConfigureAwait(false);
+            var concatFrom = autocutRan ? 0.44 : 0.06;
+            return await RenderConcatCoreAsync(inputs, clips, itemName, suffix, fade, progress, cancellationToken, concatMusic, concatFrom, 0.94)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            if (autocutTemp is not null) SafeDelete(autocutTemp);
+        }
     }
 
     /// <summary>
@@ -374,6 +445,37 @@ public sealed class RenderEngine(SettingsStore settings, FfmpegService ffmpeg, O
         }
     }
 
+    /// <summary>Probes the configured music files and turns them into a concat request.</summary>
+    private async Task<ConcatMusic?> BuildMusicAsync(
+        MusicSettings? music,
+        IReadOnlyList<bool>? apply,
+        CancellationToken cancellationToken)
+    {
+        if (music is null || music.Tracks.Count == 0) return null;
+
+        var tracks = new List<ConcatMusicTrack>();
+        foreach (var path in music.Tracks)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) continue;
+            double duration;
+            try
+            {
+                var info = await ffmpeg.ProbeAsync(path, cancellationToken).ConfigureAwait(false);
+                if (!info.HasAudio) continue;
+                duration = info.Duration;
+            }
+            catch (AppException)
+            {
+                // An unreadable music file is skipped instead of failing the video.
+                continue;
+            }
+            if (duration > 0) tracks.Add(new ConcatMusicTrack(path, duration));
+        }
+
+        if (tracks.Count == 0) return null;
+        return new ConcatMusic(tracks, music.Loop, music.Shuffle, music.Volume, music.Fade, apply);
+    }
+
     private async Task<RenderResult> RenderConcatCoreAsync(
         IReadOnlyList<string> inputs,
         IReadOnlyList<ConcatClip> clips,
@@ -381,21 +483,24 @@ public sealed class RenderEngine(SettingsStore settings, FfmpegService ffmpeg, O
         string? suffix,
         FadeSettings? fade,
         IProgress<JobProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ConcatMusic? music = null,
+        double progressFrom = 0.06,
+        double progressTo = 0.94)
     {
         var temp = TempOutput();
         try
         {
-            var plan = Concat.BuildArgs(inputs, clips, temp, Processing, fade: fade);
-            progress?.Report(new JobProgress(JobPhase.Rendering, 0.06));
+            var plan = Concat.BuildArgs(inputs, clips, temp, Processing, fade: fade, music: music);
+            progress?.Report(new JobProgress(JobPhase.Rendering, progressFrom));
             await ffmpeg.RunAsync(
                     plan.Args,
                     plan.Duration,
-                    Wrap(progress, JobPhase.Rendering, 0.06, 0.94),
+                    Wrap(progress, JobPhase.Rendering, progressFrom, progressTo),
                     cancellationToken)
                 .ConfigureAwait(false);
 
-            progress?.Report(new JobProgress(JobPhase.Rendering, 0.96));
+            progress?.Report(new JobProgress(JobPhase.Rendering, Math.Min(0.96, progressTo + 0.02)));
             var result = output.Save(temp, originalName, suffix, plan.Duration);
             progress?.Report(new JobProgress(JobPhase.Done, 1));
             return result;

@@ -100,16 +100,8 @@ public sealed class SettingsStore
                 Suffix = Naming.SanitizeSuffix(FirstNonEmpty(source.Reverse.Suffix, defaults.Reverse.Suffix, "-reversed")),
                 Fade = Fades.Normalize(source.Reverse.Fade, Config.Fade, defaults.Reverse.Fade),
             },
-            Collage = new SuffixSettings
-            {
-                Suffix = Naming.SanitizeSuffix(FirstNonEmpty(source.Collage.Suffix, defaults.Collage?.Suffix, "-collage")),
-                Fade = Fades.Normalize(source.Collage.Fade, Config.Fade, defaults.Collage?.Fade),
-            },
-            IntroOutro = new SuffixSettings
-            {
-                Suffix = Naming.SanitizeSuffix(FirstNonEmpty(source.IntroOutro.Suffix, defaults.IntroOutro?.Suffix, "-intro-outro")),
-                Fade = Fades.Normalize(source.IntroOutro.Fade, Config.Fade, defaults.IntroOutro?.Fade),
-            },
+            Collage = NormalizeMusicFeature(source.Collage, defaults.Collage, "-collage"),
+            IntroOutro = NormalizeIntroOutro(source.IntroOutro, defaults.IntroOutro),
             Splitter = new SuffixSettings
             {
                 Suffix = Naming.SanitizeSuffix(FirstNonEmpty(source.Splitter.Suffix, defaults.Splitter?.Suffix, "-split")),
@@ -131,6 +123,77 @@ public sealed class SettingsStore
         }
 
         return result;
+    }
+
+    private MusicFeatureSettings NormalizeMusicFeature(
+        MusicFeatureSettings? input,
+        MusicFeatureSettings? defaults,
+        string fallbackSuffix)
+    {
+        var source = input ?? new MusicFeatureSettings();
+        return new MusicFeatureSettings
+        {
+            Suffix = Naming.SanitizeSuffix(FirstNonEmpty(source.Suffix, defaults?.Suffix, fallbackSuffix)),
+            Fade = Fades.Normalize(source.Fade, Config.Fade, defaults?.Fade),
+            Music = NormalizeMusic(source.Music, defaults?.Music),
+        };
+    }
+
+    private IntroOutroSettings NormalizeIntroOutro(IntroOutroSettings? input, IntroOutroSettings? defaults)
+    {
+        var shared = NormalizeMusicFeature(input, defaults, "-intro-outro");
+        var fallback = defaults?.Autocut ?? new IntroOutroAutocutSettings();
+        var source = input?.Autocut ?? fallback;
+        var parameters = new AutocutParameters
+        {
+            ThresholdDb = double.IsFinite(source.ThresholdDb) ? source.ThresholdDb : fallback.ThresholdDb,
+            PreCut = double.IsFinite(source.PreCut) ? source.PreCut : fallback.PreCut,
+            PostCut = double.IsFinite(source.PostCut) ? source.PostCut : fallback.PostCut,
+            MinClipDuration = double.IsFinite(source.MinClipDuration) ? source.MinClipDuration : fallback.MinClipDuration,
+        };
+        foreach (var spec in AutocutFields.Specs(Config))
+        {
+            var value = AutocutFields.ValueOf(parameters, spec.Key);
+            AutocutFields.SetValue(parameters, spec.Key, Timecode.Clamp(value, spec.Min, spec.Max));
+        }
+
+        return new IntroOutroSettings
+        {
+            Suffix = shared.Suffix,
+            Fade = shared.Fade,
+            Music = shared.Music,
+            Autocut = new IntroOutroAutocutSettings
+            {
+                Enabled = source.Enabled,
+                ThresholdDb = parameters.ThresholdDb,
+                PreCut = parameters.PreCut,
+                PostCut = parameters.PostCut,
+                MinClipDuration = parameters.MinClipDuration,
+            },
+        };
+    }
+
+    private MusicSettings NormalizeMusic(MusicSettings? input, MusicSettings? defaults)
+    {
+        var fallback = defaults ?? new MusicSettings();
+        var source = input ?? fallback;
+        var volume = double.IsFinite(source.Volume) ? source.Volume : fallback.Volume;
+        var fade = Fades.Normalize(source.Fade, Config.Fade, fallback.Fade);
+        fade.Video = "none";
+        return new MusicSettings
+        {
+            Tracks = (source.Tracks ?? [])
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Select(path => path.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList(),
+            Loop = source.Loop,
+            Shuffle = source.Shuffle,
+            Volume = Timecode.Clamp(volume, 0, 100),
+            Fade = fade,
+            ApplyIntro = source.ApplyIntro,
+            ApplyOutro = source.ApplyOutro,
+        };
     }
 
     private UserState ReadState()

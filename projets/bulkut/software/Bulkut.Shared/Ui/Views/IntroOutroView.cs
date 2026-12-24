@@ -56,6 +56,10 @@ public sealed class IntroOutroView : FeatureView
     private readonly TextBlock _hint;
     private readonly SuffixField _suffix;
     private readonly FadeField _fade;
+    private readonly MusicField _music;
+    private readonly CheckBox _autocutEnabled;
+    private readonly Button _autocutConfig;
+    private readonly TextBlock _autocutSummary;
 
     private readonly List<Item> _items = [];
     private Edge? _intro;
@@ -78,6 +82,23 @@ public sealed class IntroOutroView : FeatureView
         });
 
         _fade = new FadeField(Loc, services.Settings.Params.IntroOutro.Fade, services.Settings.Config.Fade, services.Toasts, services.Save);
+        _music = new MusicField(Loc, services.Settings.Params.IntroOutro.Music, services.Settings.Config.Fade, services, services.Save, showEdges: true);
+
+        _autocutEnabled = new CheckBox
+        {
+            Content = Loc.Text("introoutro.autocut.enabled", "label"),
+            IsChecked = services.Settings.Params.IntroOutro.Autocut.Enabled,
+        };
+        _autocutEnabled.IsCheckedChanged += (_, _) =>
+        {
+            services.Settings.Params.IntroOutro.Autocut.Enabled = _autocutEnabled.IsChecked == true;
+            services.Save();
+        };
+        _autocutConfig = new Button { Classes = { "compact" }, HorizontalAlignment = HorizontalAlignment.Right };
+        Loc.BindButton(_autocutConfig, "introoutro.autocut.configure");
+        _autocutConfig.Click += async (_, _) => await OpenAutocutDialogAsync();
+        _autocutSummary = Ui.Text("", "muted", 11);
+        RefreshAutocutSummary();
 
         _runAllLabel = new TextBlock();
         _runAll = new Button { Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch, IsEnabled = false };
@@ -140,6 +161,14 @@ public sealed class IntroOutroView : FeatureView
         settingsStack.Children.Add(Loc.Text("introoutro.settings.hint", "muted"));
         settingsStack.Children.Add(_suffix);
         settingsStack.Children.Add(_fade);
+        settingsStack.Children.Add(_music);
+        var autocutRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        autocutRow.Children.Add(_autocutEnabled);
+        Grid.SetColumn(_autocutConfig, 1);
+        _autocutConfig.VerticalAlignment = VerticalAlignment.Center;
+        autocutRow.Children.Add(_autocutConfig);
+        settingsStack.Children.Add(autocutRow);
+        settingsStack.Children.Add(_autocutSummary);
         settingsStack.Children.Add(presets);
         settingsStack.Children.Add(_runAll);
         settingsStack.Children.Add(_queuePanel);
@@ -190,9 +219,115 @@ public sealed class IntroOutroView : FeatureView
     public override void RefreshLanguage()
     {
         base.RefreshLanguage();
+        _music.Refresh();
+        RefreshAutocutSummary();
         RefreshSlots();
         RebuildList();
         RefreshChrome();
+    }
+
+    private AutocutParameters ToAutocutParameters(IntroOutroAutocutSettings autocut) => new()
+    {
+        ThresholdDb = autocut.ThresholdDb,
+        PreCut = autocut.PreCut,
+        PostCut = autocut.PostCut,
+        MinClipDuration = autocut.MinClipDuration,
+        MinSilence = Math.Max(0.1, Services.Settings.Params.Autocut.MinSilence),
+    };
+
+    private void RefreshAutocutSummary() =>
+        _autocutSummary.Text = AutocutFields.Summary(ToAutocutParameters(Services.Settings.Params.IntroOutro.Autocut));
+
+    private async Task OpenAutocutDialogAsync()
+    {
+        if (_batchRunning) return;
+        var draft = ToAutocutParameters(Services.Settings.Params.IntroOutro.Autocut);
+        var result = await DialogHost.ShowAsync<AutocutParameters>(
+            this,
+            Loc.T("introoutro.autocut.title"),
+            done => BuildAutocutBody(done, draft),
+            new DialogSize(560, 0, MinHeight: 420));
+        if (result is null) return;
+
+        var target = Services.Settings.Params.IntroOutro.Autocut;
+        target.ThresholdDb = result.ThresholdDb;
+        target.PreCut = result.PreCut;
+        target.PostCut = result.PostCut;
+        target.MinClipDuration = result.MinClipDuration;
+        Services.Save();
+        RefreshAutocutSummary();
+    }
+
+    private Control BuildAutocutBody(Action<AutocutParameters?> done, AutocutParameters draft)
+    {
+        var stack = Ui.VStack(12);
+        stack.Children.Add(Ui.Text(Loc.T("introoutro.autocut.hint"), "muted"));
+
+        var specs = AutocutFields.Specs(Services.Settings.Config);
+        var fields = new List<(AutocutFieldSpec Spec, SliderField Field)>();
+        foreach (var spec in specs)
+        {
+            var field = new SliderField(Loc, spec, AutocutFields.ValueOf(draft, spec.Key), Services.Toasts);
+            field.ValueChanged += value => AutocutFields.SetValue(draft, spec.Key, value);
+            field.Committed += value => AutocutFields.SetValue(draft, spec.Key, value);
+            fields.Add((spec, field));
+            stack.Children.Add(field);
+        }
+
+        var presets = new PresetPanel(
+            Loc,
+            Services,
+            "introoutro-autocut",
+            "nav.introoutro",
+            () =>
+            {
+                var numbers = new Dictionary<string, double>();
+                foreach (var spec in specs) numbers[spec.Key] = AutocutFields.ValueOf(draft, spec.Key);
+                return numbers;
+            },
+            () => new Dictionary<string, string>(),
+            (numbers, _) =>
+            {
+                var rows = new List<(string, string)>();
+                foreach (var spec in specs)
+                {
+                    var value = numbers.TryGetValue(spec.Key, out var number) ? number : 0;
+                    rows.Add((Loc.T($"autocut.fields.{spec.Label}"), $"{Timecode.FormatNumber(value, spec.Decimals)} {spec.Unit}"));
+                }
+                return rows;
+            },
+            preset =>
+            {
+                var parts = new List<string>();
+                foreach (var spec in specs)
+                {
+                    if (!preset.Numbers.TryGetValue(spec.Key, out var value)) continue;
+                    parts.Add($"{Loc.T($"autocut.fields.{spec.Label}")} {Timecode.FormatNumber(value, spec.Decimals)} {spec.Unit}");
+                }
+                return string.Join(" · ", parts);
+            },
+            preset =>
+            {
+                foreach (var (spec, field) in fields)
+                {
+                    if (!preset.Numbers.TryGetValue(spec.Key, out var value)) continue;
+                    var next = Timecode.Clamp(value, spec.Min, spec.Max);
+                    AutocutFields.SetValue(draft, spec.Key, next);
+                    field.SetValue(next);
+                }
+            });
+        stack.Children.Add(presets);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        var cancel = new Button { Classes = { "ghost" }, Content = Loc.T("common.cancel") };
+        cancel.Click += (_, _) => done(null);
+        var apply = new Button { Classes = { "primary" }, Content = Loc.T("introoutro.autocut.apply") };
+        apply.Click += (_, _) => done(draft);
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(apply);
+        stack.Children.Add(buttons);
+
+        return new ScrollViewer { Content = stack };
     }
 
     private IReadOnlyList<EdgeMode> Modes => IntroOutroPlanner.AvailableModes(EdgeMediaOf(_intro), EdgeMediaOf(_outro));
@@ -228,6 +363,8 @@ public sealed class IntroOutroView : FeatureView
                 ? Loc.T("introoutro.queue.active", ("name", _active.Name))
                 : Loc.T("introoutro.queue.waiting", ("count", waiting));
         }
+        _autocutEnabled.IsEnabled = !_batchRunning;
+        _autocutConfig.IsEnabled = !_batchRunning;
         foreach (var item in _items) item.Row.Sync();
     }
 
@@ -445,7 +582,9 @@ public sealed class IntroOutroView : FeatureView
                     item.Eta = progress.EtaSeconds;
                     item.Row.Sync();
                 }),
-                cts.Token);
+                cts.Token,
+                Services.Settings.Params.IntroOutro.Music,
+                Services.Settings.Params.IntroOutro.Autocut);
 
             item.Status = JobPhase.Done;
             item.Progress = 1;

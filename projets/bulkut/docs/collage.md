@@ -5,13 +5,15 @@ exporter en un seul fichier.
 
 ## Mise en page
 
-- **À gauche** : le suffixe de sortie, les presets, le bouton « Créer le
-  collage », un bouton « Arrêter le rendu » et la progression du rendu.
+- **À gauche** : le suffixe de sortie, le fondu, la musique d'arrière-plan,
+  les presets, le bouton « Créer le collage », un bouton « Arrêter le rendu »
+  et la progression du rendu.
 - **À droite** : l'import (clic ou glisser-déposer, plusieurs fichiers), la
   durée totale du collage en construction, puis la liste des clips.
 
 Chaque ligne affiche son numéro d'ordre, une poignée de déplacement, son nom,
-sa durée et sa taille, et trois boutons : monter, descendre, retirer.
+sa durée et sa taille, une case à cocher « Son du clip » (cochée par défaut)
+et trois boutons : monter, descendre, retirer.
 
 ## Ordre et durée totale
 
@@ -45,6 +47,20 @@ peut être arrêté : le worker est terminé, rien n'est téléchargé.
 
 Le nom de sortie est `<nom du premier clip><suffixe>.mp4`
 (`clip-a.mp4` + `-collage` → `clip-a-collage.mp4`).
+
+## Musique
+
+Une ou plusieurs musiques peuvent être ajoutées sous forme de liste de
+lecture. La musique est **mélangée à la piste audio**, en plus du son original
+(un seul flux audio en sortie).
+
+- **Lire la liste en boucle** : la liste recommence jusqu'à la fin du collage.
+- **Ordre aléatoire** : l'ordre de la liste est mélangé une fois par rendu.
+- **Volume** : curseur de 0 à 100 %, **10 % par défaut**.
+- **Fondu de la musique** : aucun, entrée, sortie ou les deux, avec la même
+  durée que le fondu audio (0,1 à 1 s).
+- Un clip dont la case « Son du clip » est décochée reçoit un silence de sa
+  propre durée ; la musique continue par-dessus si elle est active.
 
 ## Limites
 

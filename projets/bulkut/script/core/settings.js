@@ -10,6 +10,7 @@
 import { normalizeBitrateChoice, normalizeConvertFormat } from './convert.js';
 import { normalizeFade } from './fade.js';
 import { sanitizeSuffix } from './media.js';
+import { normalizeMusic } from './music.js';
 import { normalizeOutputFormat } from './output-format.js';
 
 const CONFIG_PATH = 'settings/config.json';
@@ -75,6 +76,29 @@ function numberOr(value, fallback) {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
 }
 
+const INTROOUTRO_AUTOCUT_KEYS = ['thresholdDb', 'preCut', 'postCut', 'minClipDuration'];
+const INTROOUTRO_AUTOCUT_DEFAULTS = { thresholdDb: -30, preCut: 0.15, postCut: 0.2, minClipDuration: 0.25 };
+
+/**
+ * Intro/Outro autocut toggle and its four parameters, clamped to config bounds.
+ * @param {unknown} input
+ * @param {unknown} defaults
+ * @param {Record<string, { min?: number, max?: number }>} fields
+ */
+function normalizeIntroOutroAutocut(input, defaults, fields) {
+  const base = { enabled: false, ...INTROOUTRO_AUTOCUT_DEFAULTS, ...(isPlainObject(defaults) ? defaults : {}) };
+  const source = isPlainObject(input) ? input : {};
+  const result = { enabled: typeof source.enabled === 'boolean' ? source.enabled : Boolean(base.enabled) };
+  for (const key of INTROOUTRO_AUTOCUT_KEYS) {
+    const fallback = numberOr(base[key], INTROOUTRO_AUTOCUT_DEFAULTS[key]);
+    const value = numberOr(source[key], fallback);
+    const min = numberOr(fields?.[key]?.min, value);
+    const max = numberOr(fields?.[key]?.max, value);
+    result[key] = Math.min(max, Math.max(min, value));
+  }
+  return result;
+}
+
 /**
  * Clamp numeric params to the ranges declared in config.json.
  * @param {Record<string, any>} params
@@ -106,6 +130,9 @@ function normalizeParams(params, config, defaults) {
     };
     value.suffix = sanitizeSuffix(value.suffix ?? defaults[key]?.suffix ?? '');
     value.fade = normalizeFade(value.fade, fadeBounds, defaults[key]?.fade);
+    if (key === 'collage' || key === 'introoutro') {
+      value.music = normalizeMusic(value.music, fadeBounds, defaults[key]?.music);
+    }
     return value;
   };
 
@@ -118,12 +145,19 @@ function normalizeParams(params, config, defaults) {
   convert.videoBitrate = normalizeBitrateChoice(convert.videoBitrate ?? defaults.convert?.videoBitrate);
   convert.audioBitrate = normalizeBitrateChoice(convert.audioBitrate ?? defaults.convert?.audioBitrate);
 
+  const introoutro = simple('introoutro');
+  introoutro.autocut = normalizeIntroOutroAutocut(
+    isPlainObject(params.introoutro) ? params.introoutro.autocut : null,
+    defaults.introoutro?.autocut,
+    config.autocut?.fields ?? {},
+  );
+
   return {
     autocut,
     fastcut: simple('fastcut'),
     reverse: simple('reverse'),
     collage: simple('collage'),
-    introoutro: simple('introoutro'),
+    introoutro,
     splitter: simple('splitter'),
     convert,
   };

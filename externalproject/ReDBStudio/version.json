@@ -1,7 +1,0 @@
-{
-    "title" : "BDStudio",
-    "stage" : "Beta",
-    "version_number" : "R1.4",
-    "description" : "Structure import, isometric camera and photo capture are now available. You can still choose the Minecraft version when exporting (1.20 / 26.X).",
-    "release_notes_link" : "/bdstudio#release_notes"
-}

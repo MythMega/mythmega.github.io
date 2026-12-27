@@ -1110,7 +1110,7 @@ export class ConfigLoader {
    * @param {object} [options] - Load options.
    * @param {boolean} [options.force=false] - Re-fetch the file even when a cached copy exists.
    * @returns {Promise<Array<{id: string, releaseDate: string|null, promo: boolean,
-   *   trade: boolean}>>} The sets, in
+   *   trade: boolean, crosstrade: boolean}>>} The sets, in
    *   the order of the file.
    * @throws {Error} When the file cannot be fetched or is not valid JSON.
    */
@@ -1131,7 +1131,7 @@ export class ConfigLoader {
    * Fetches, validates and caches `settings/cardsets.json`.
    *
    * @returns {Promise<Array<{id: string, releaseDate: string|null, promo: boolean,
-   *   trade: boolean}>>} The sets.
+   *   trade: boolean, crosstrade: boolean}>>} The sets.
    * @throws {Error} When the request fails, the status is not 2xx or the payload is not valid JSON.
    */
   async fetchCardSets() {
@@ -1168,6 +1168,8 @@ export class ConfigLoader {
         promo: entry.promo === true,
         // A missing flag allows the exchange: only an explicit `false` closes an extension.
         trade: entry.trade !== false,
+        // Cross-extension exchange is opt-in: only an explicit `true` opens the extension to it.
+        crosstrade: entry.crosstrade === true,
       });
     });
 
@@ -1454,19 +1456,20 @@ export class ConfigLoader {
   /**
    * Rules of the card exchanges (`settings/config.json`, section `trades`).
    *
-   * A missing section or a malformed value falls back to `DEFAULT_TRADE_SETTINGS`: only an explicit
-   * `false` reopens the exchanges between two extensions.
+   * A missing section or a malformed value falls back to `DEFAULT_TRADE_SETTINGS`.
    *
-   * @returns {Promise<{sameExtension: boolean, prices: object}>} The trade rules. `prices` is the
-   *   raw `trades.prices` block, normalized by `TradeManager.parseTradePrices()`.
+   * @returns {Promise<{prices: object}>} The trade settings. `prices` is the raw `trades.prices`
+   *   block, normalized by `TradeManager.parseTradePrices()`.
    * @throws {Error} See `load()`.
    */
   async getTradeSettings() {
     const config = await this.getConfig();
     const trades = config.trades || {};
     return {
-      sameExtension: trades.sameExtension === true,
-      prices: trades.prices && typeof trades.prices === 'object' ? trades.prices : {},
+      prices:
+        trades.prices && typeof trades.prices === 'object'
+          ? trades.prices
+          : { ...DEFAULT_TRADE_SETTINGS.prices },
     };
   }
 

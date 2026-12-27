@@ -209,12 +209,12 @@ export const DEFAULT_PROMO_SETTINGS = Object.freeze({
 /**
  * Default rules of the card exchanges (`settings/config.json`, section `trades`).
  *
- * `sameExtension` forces both cards of a trade into the same extension; the rarity is always
- * identical on both sides, so it is not configurable. The per-extension permission is the `trade`
- * flag of `settings/cardsets.json`.
+ * The rarity is always identical on both sides, so it is not configurable. The per-extension
+ * permission is the `trade` flag of `settings/cardsets.json`; two different extensions can only
+ * be exchanged when BOTH also carry `crosstrade: true`.
  */
 export const DEFAULT_TRADE_SETTINGS = Object.freeze({
-  sameExtension: true,
+  prices: Object.freeze({}),
 });
 
 export const DEFAULT_MINE_PICK_SETTINGS = Object.freeze({

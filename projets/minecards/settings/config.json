@@ -105,8 +105,7 @@
     }
   },
   "trades": {
-    "_comment": "Card exchanges with a followed player (js/business/TradeManager.js). 'sameExtension': when true, the two cards of one trade must come from the SAME extension (an A2 card against an A2 card); when false, two cards of any extension may be exchanged. The rarity is ALWAYS identical on both sides, whatever this option says, and a promo card is NEVER tradable, whatever this option or the per-extension flags say: promos only enter a collection through a code or a gift. Whether an extension may be traded at all is the 'trade' flag of its entry in 'settings/cardsets.json' (a missing flag means allowed). These rules are read once per page by TradeManager; the trade lists only ever offer the cards the rules accept, and an offer that breaks them is refused before anything leaves the local save.",
-    "sameExtension": true,
+    "_comment": "Card exchanges with a followed player (js/business/TradeManager.js). The rarity is ALWAYS identical on both sides, and a promo card is NEVER tradable, whatever the per-extension flags say: promos only enter a collection through a code or a gift. Whether an extension may be traded at all is the 'trade' flag of its entry in 'settings/cardsets.json' (a missing flag means allowed). Two cards of DIFFERENT extensions may only be exchanged when BOTH extensions declare 'trade: true' AND 'crosstrade: true' in 'settings/cardsets.json' (a missing or false crosstrade keeps cross-extension exchanges closed). These rules are read once per page by TradeManager; the trade lists only ever offer the cards the rules accept, and an offer or a wanted card that breaks them is refused before anything leaves the local save.",
     "prices" : {
       "Eye": {
         "_comment": "depending on friendshiplevel (0-5) (friend star), we have different price for each rarity. If null => untradable",

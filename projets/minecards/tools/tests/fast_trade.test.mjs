@@ -269,6 +269,37 @@ test('a trade where both sides gain a card leads, even at a higher price', () =>
   );
 });
 
+test('a suggestion between two extensions needs both of them to allow cross-trades', async () => {
+  const { default: tradeManager } = await import('../../js/business/TradeManager.js');
+  const crossA = { ...card('a', 2), set: 'A1' };
+  const crossB = { ...card('b', 2), set: 'A2' };
+  tradeManager.rules = { tradableSets: new Set(['A1', 'A2']), crossTradableSets: new Set(['A1']) };
+  try {
+    const refused = buildFastTradeCandidates({
+      mine: side({ duplicates: [crossA], owned: ['a'] }),
+      partner: side({ duplicates: [crossB], owned: ['b'] }),
+    });
+    assert.equal(refused.length, 0, 'A2 does not allow cross-extension trades');
+    const same = buildFastTradeCandidates({
+      mine: side({ duplicates: [crossA], owned: ['a'] }),
+      partner: side({ duplicates: [{ ...card('c', 2), set: 'A1' }], owned: ['c'] }),
+    });
+    assert.equal(same.length, 1, 'the same extension stays tradable');
+    tradeManager.rules = {
+      tradableSets: new Set(['A1', 'A2']),
+      crossTradableSets: new Set(['A1', 'A2']),
+    };
+    const allowed = buildFastTradeCandidates({
+      mine: side({ duplicates: [crossA], owned: ['a'] }),
+      partner: side({ duplicates: [crossB], owned: ['b'] }),
+    });
+    assert.equal(allowed.length, 1, 'both cross-tradable extensions may meet');
+    assert.equal(allowed[0].receive.set, 'A2');
+  } finally {
+    tradeManager.rules = null;
+  }
+});
+
 test('the collection goal leads with the wished exchange at the same price', () => {
   const cheap = { cost: { sparks: 1, enderEyes: 1 }, xp: 10, rarity: 1 };
   const wished = { cost: { sparks: 1, enderEyes: 1 }, xp: 10, rarity: 1, theirWish: true };

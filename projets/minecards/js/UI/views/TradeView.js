@@ -6,9 +6,10 @@
  *
  * TRADE RULES
  *   A promo card is never offered, both cards always share one rarity, the extensions closed by
- *   `settings/cardsets.json` stay out of both lists (`trade` flag) and `trades.sameExtension` of
- *   `settings/config.json` restricts a proposal to the extension of the incoming card. The rules
- *   themselves live in `TradeManager`; this view only asks for the accepted cards.
+ *   `settings/cardsets.json` stay out of both lists (`trade` flag), and two different extensions
+ *   can only be exchanged when BOTH declare `crosstrade: true` in that catalogue. The rules
+ *   themselves live in `TradeManager` (`canExchangeSets`); this view only asks for the accepted
+ *   cards.
  *
  * THREE DIALOGS
  *   - `new`: choose a followed player and one duplicate of rarity 1-5, see the cost (1 Ender Eye
@@ -253,7 +254,10 @@ export class TradeView extends View {
 
     this.view = tradeManager.buildEmptyView();
     this.collectionEntries = [];
-    /** @type {{sameExtension: boolean}|null} Rules read from `settings/config.json`. */
+    /**
+     * @type {{tradableSets: Set<string>|null, crossTradableSets: Set<string>|null}|null} Rules
+     *   read from `settings/cardsets.json`, cached for the page.
+     */
     this.tradeRules = null;
     this.friends = [];
     /** Wishlist keys of the followed players, read in the same batch as their cards. */
@@ -2187,7 +2191,8 @@ export class TradeView extends View {
    * Paints the wanted cards matching the search, the filters, and the card chosen to give.
    *
    * A trade always exchanges one rarity, so the card already chosen to give narrows this list to
-   * its rarity (and to its extension when `trades.sameExtension` is on).
+   * its rarity and to the extensions it may meet (`canExchangeSets`: the same one, or both open
+   * to cross-extension exchanges).
    *
    * @returns {Promise<void>} Resolves once the grid is filled.
    */
@@ -2196,13 +2201,14 @@ export class TradeView extends View {
     const rarity = Number(this.wantedRaritySelect.value) || 0;
     const set = this.wantedSetSelect.value;
     const offer = this.collectionEntries.find((entry) => entry.key === this.selectedCardKey) ?? null;
-    const sameExtension = this.tradeRules?.sameExtension === true;
     const cards = this.partnerDuplicates.filter((card) => {
       if (query !== '' && !normalizeCardQuery(`${card.name} ${card.key}`).includes(query)) return false;
       if (rarity !== 0 && card.rarity !== rarity) return false;
       if (set !== '' && card.set !== set) return false;
       if (offer && card.rarity !== offer.rarity) return false;
-      if (offer && sameExtension && card.set !== offer.set) return false;
+      if (offer && !tradeManager.canExchangeSets(card.set, offer.set, this.tradeRules)) {
+        return false;
+      }
       // Asking back the very card that is being given would make an empty exchange.
       if (offer && card.key === offer.key) return false;
       return true;
@@ -2317,7 +2323,7 @@ export class TradeView extends View {
     if (!this.wantedCard || !entry) return true;
     if (entry.key === this.wantedCard.key) return false;
     if (entry.rarity !== this.wantedCard.rarity) return false;
-    return this.tradeRules?.sameExtension !== true || entry.set === this.wantedCard.set;
+    return tradeManager.canExchangeSets(entry.set, this.wantedCard.set, this.tradeRules);
   }
 
   /**
@@ -2422,6 +2428,8 @@ export class TradeView extends View {
         // Empty when the player keeps the classic request: only a named card can be confirmed at
         // once by the partner.
         wantedCardKey: this.wantedCardKey,
+        // The wanted card follows the same extension rules as the card offered.
+        wantedSet: this.wantedCard?.set ?? '',
       });
       this.closeNewTrade();
       Toast.success('trade.created');
@@ -2840,6 +2848,7 @@ export class TradeView extends View {
         responderUuid: row.partnerUuid,
         entry: row.give.entry,
         wantedCardKey: row.receive.key,
+        wantedSet: row.receive.set ?? '',
       });
       // The duplicate that just left the collection must not be offered again.
       fastTradeManager.invalidate();
@@ -3202,8 +3211,8 @@ export class TradeView extends View {
       const tradableTiles = [];
       /** @type {HTMLElement[]} Refused tiles, always at the bottom of the list. */
       const refusedTiles = [];
-      // Same rarity is mandatory; the same extension is only required when the configuration says
-      // so (`trades.sameExtension`), in which case the offered card must match the other one's set.
+      // Same rarity is mandatory; the extension of the offered card must be the other card's own
+      // extension, or an extension both sides open to cross-extension exchanges (`crosstrade`).
       this.tradeRules = await tradeManager.getRules();
       const wishedByInitiator = new Set(
         await this.getWishlistOf(trade.initiator?.uuid ?? '')
@@ -3225,11 +3234,17 @@ export class TradeView extends View {
       if (this.collectionEntries.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'trade__empty-cards';
+        const initiatorSet = trade.initiator?.card?.set ?? '';
+        // When the incoming card's extension does not open cross-extension exchanges, the list
+        // was limited to its own extension: say so instead of announcing no duplicate at all.
+        const sameExtensionOnly =
+          initiatorSet !== '' &&
+          !tradeManager.isSetCrossTradable(initiatorSet, this.tradeRules);
         empty.textContent = i18n.t(
-          this.tradeRules.sameExtension
+          sameExtensionOnly
             ? 'trade.error.noMatchingSameExtension'
             : 'trade.error.noMatchingDuplicate',
-          { rarity: trade.rarity, set: trade.initiator?.card?.set ?? '' }
+          { rarity: trade.rarity, set: initiatorSet }
         );
         this.proposalCards.appendChild(empty);
       } else {

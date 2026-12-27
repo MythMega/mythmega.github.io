@@ -280,7 +280,7 @@ test('only duplicates are tradable, promos excluded (rarity 6 included)', () => 
 
 test('a promo card and a closed extension are never offered', async () => {
   // The configuration closes A2 here: its cards must leave the list, exactly like the promos.
-  tradeManager.rules = { sameExtension: false, tradableSets: new Set(['A1']) };
+  tradeManager.rules = { tradableSets: new Set(['A1']), crossTradableSets: new Set(['A1']) };
   try {
     const entries = await tradeManager.getTradableEntries({
       entries: [
@@ -316,9 +316,36 @@ test('a promo card is refused before anything leaves the save', async () => {
   assert.equal(readCollection(KEY).quantity, 2, 'the card must stay in the collection');
 });
 
-test('the same-extension rule refuses a proposal from another extension', async () => {
+test('the trade rules read the trade and crosstrade flags of the catalogue', async () => {
+  try {
+    const rules = await tradeManager.getRules({ force: true });
+    // Shipped catalogue: A1 is cross-tradable, A2 is tradable but not cross-tradable, A3 is closed.
+    assert.equal(rules.tradableSets.has('A1'), true);
+    assert.equal(rules.tradableSets.has('A2'), true);
+    assert.equal(rules.tradableSets.has('A3'), false);
+    assert.equal(rules.crossTradableSets.has('A1'), true);
+    assert.equal(rules.crossTradableSets.has('A2'), false);
+    assert.equal(rules.crossTradableSets.has('A3'), false);
+    // Same extension: always allowed inside a tradable extension.
+    assert.equal(tradeManager.canExchangeSets('A1', 'A1', rules), true);
+    assert.equal(tradeManager.canExchangeSets('A2', 'A2', rules), true);
+    // Two different extensions need BOTH to be cross-tradable.
+    assert.equal(tradeManager.canExchangeSets('A1', 'A2', rules), false);
+    assert.equal(tradeManager.canExchangeSets('A1', 'A3', rules), false);
+    const both = {
+      tradableSets: new Set(['A1', 'A2']),
+      crossTradableSets: new Set(['A1', 'A2']),
+    };
+    assert.equal(tradeManager.canExchangeSets('A1', 'A2', both), true);
+  } finally {
+    tradeManager.rules = null;
+  }
+});
+
+test('a cross-extension trade is refused when one extension is not cross-tradable', async () => {
   seed();
-  tradeManager.rules = { sameExtension: true, tradableSets: null };
+  // A1 and A2 are tradable, only A1 opens cross-extension exchanges.
+  tradeManager.rules = { tradableSets: new Set(['A1', 'A2']), crossTradableSets: new Set(['A1']) };
   try {
     await assert.rejects(
       () =>
@@ -327,10 +354,61 @@ test('the same-extension rule refuses a proposal from another extension', async 
           entry: { ...buildEntry(3), set: 'A2' },
           otherSet: 'A1',
         }),
-      (error) => error instanceof TradeError && error.code === TRADE_ERROR_CODES.SAME_EXTENSION
+      (error) => error instanceof TradeError && error.code === TRADE_ERROR_CODES.CROSS_EXTENSION
     );
     assert.equal(calls.length, 0, 'the refusal must not reach the worker');
     assert.equal(readCollection(KEY).quantity, 2);
+
+    // Asking for a card of an extension that cannot meet the offered one is refused too.
+    await assert.rejects(
+      () =>
+        tradeManager.createTrade({
+          responderUuid: FRIEND,
+          entry: buildEntry(3),
+          wantedCardKey: 'SERIE-A2 / W001_classic',
+          wantedSet: 'A2',
+        }),
+      (error) => error instanceof TradeError && error.code === TRADE_ERROR_CODES.CROSS_EXTENSION
+    );
+    assert.equal(calls.length, 0, 'the wanted-card refusal must not reach the worker');
+    assert.equal(readCollection(KEY).quantity, 2);
+
+    // The proposal list only offers the extensions that may meet the incoming card.
+    const entries = await tradeManager.getTradableEntries(
+      {
+        entries: [
+          { ...buildEntry(3), key: 'a1', set: 'A1', owned: true },
+          { ...buildEntry(3), key: 'a2', set: 'A2', owned: true },
+          { ...buildEntry(3), key: 'a3', set: 'A3', owned: true },
+        ],
+      },
+      { rarity: 3, set: 'A2' }
+    );
+    assert.deepEqual(
+      entries.map((entry) => entry.key),
+      ['a2'],
+      'an extension that is not cross-tradable must only meet its own extension'
+    );
+    // With both extensions open to cross-trades, A1 and A2 may meet each other.
+    tradeManager.rules = {
+      tradableSets: new Set(['A1', 'A2']),
+      crossTradableSets: new Set(['A1', 'A2']),
+    };
+    const crossed = await tradeManager.getTradableEntries(
+      {
+        entries: [
+          { ...buildEntry(3), key: 'a1', set: 'A1', owned: true },
+          { ...buildEntry(3), key: 'a2', set: 'A2', owned: true },
+          { ...buildEntry(3), key: 'a3', set: 'A3', owned: true },
+        ],
+      },
+      { rarity: 3, set: 'A2' }
+    );
+    assert.deepEqual(
+      crossed.map((entry) => entry.key),
+      ['a1', 'a2'],
+      'two cross-tradable extensions must be able to meet each other'
+    );
   } finally {
     tradeManager.rules = null;
   }

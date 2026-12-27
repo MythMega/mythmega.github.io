@@ -2265,7 +2265,7 @@
   "trade.error.noMatchingSameExtension": "Vous n'avez aucun doublon de rareté {rarity} dans l'extension {set} à proposer.",
   "trade.error.promoNotTradable": "Une carte promo ne peut jamais être échangée.",
   "trade.error.setNotTradable": "Les échanges sont désactivés pour cette extension.",
-  "trade.error.sameExtension": "Cet échange doit opposer deux cartes de la même extension et de la même rareté.",
+  "trade.error.crossExtension": "Ces deux extensions n'autorisent pas les échanges entre elles.",
   "social.error.load": "Impossible de charger la page sociale.",
   "social.error.noAccount": "Aucun compte local n'est disponible.",
   "social.error.invalidUuid": "Indiquez un pseudo ou un UUID valide.",

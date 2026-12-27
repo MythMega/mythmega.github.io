@@ -2265,7 +2265,7 @@
   "trade.error.noMatchingSameExtension": "You have no duplicate of rarity {rarity} in the {set} extension to offer.",
   "trade.error.promoNotTradable": "A promo card can never be traded.",
   "trade.error.setNotTradable": "Trades are disabled for this extension.",
-  "trade.error.sameExtension": "This trade must oppose two cards of the same extension and the same rarity.",
+  "trade.error.crossExtension": "These two extensions do not allow exchanges with each other.",
   "social.error.load": "The social page could not be loaded.",
   "social.error.noAccount": "No local account is available.",
   "social.error.invalidUuid": "Enter a valid pseudo or UUID.",

@@ -48,12 +48,13 @@
  *
  * TRADE RULES (`getRules`)
  *   Two cards are always exchanged at the SAME rarity: that rule is not configurable. On top of it,
- *   `settings/config.json` -> `trades.sameExtension` forces both cards into the same extension, and
  *   the `trade` flag of each set in `settings/cardsets.json` decides whether its cards may be
- *   exchanged at all (missing flag = allowed). A PROMO card is never tradable, whatever the
- *   configuration says: it only enters a collection through a code or a gift, so exchanging one
- *   would turn it into a free reward. The rules are read once per page, only ever offer accepted
- *   cards in the lists, and are checked again before an offer leaves the local save.
+ *   exchanged at all (missing flag = allowed). Two cards of DIFFERENT extensions may only be
+ *   exchanged when BOTH extensions also declare `crosstrade: true` (a missing or false flag keeps
+ *   cross-extension exchanges closed). A PROMO card is never tradable, whatever the configuration
+ *   says: it only enters a collection through a code or a gift, so exchanging one would turn it
+ *   into a free reward. The rules are read once per page, only ever offer accepted cards in the
+ *   lists, and are checked again before an offer or a wanted card leaves the local save.
  *
  * NOTIFICATIONS
  *   `refresh()` returns the transitions it observed instead of displaying them: `app.js` and
@@ -127,7 +128,7 @@ export const TRADE_ERROR_CODES = Object.freeze({
   INVALID_RARITY: 'invalidRarity',
   PROMO_NOT_TRADABLE: 'promoNotTradable',
   SET_NOT_TRADABLE: 'setNotTradable',
-  SAME_EXTENSION: 'sameExtension',
+  CROSS_EXTENSION: 'crossExtension',
   SELF: 'self',
   // Fast trade: the responder confirms the card the initiator asked for.
   WANTED_UNAVAILABLE: 'wantedUnavailable',
@@ -582,9 +583,10 @@ export function buildTradeCard(entry) {
 export class TradeManager {
   constructor() {
     /**
-     * @type {{sameExtension: boolean, tradableSets: Set<string>|null}|null} Rules read from the
-     *   configuration, cached for the page (`getRules`). `null` until the first read, and
-     *   `tradableSets` stays `null` when the files could not be read (every extension is open).
+     * @type {{tradableSets: Set<string>|null, crossTradableSets: Set<string>|null}|null} Rules
+     *   read from the configuration, cached for the page (`getRules`). `null` until the first read;
+     *   when the files could not be read, `tradableSets` stays `null` (every extension is open) and
+     *   `crossTradableSets` stays `null` too (no cross-extension exchange is allowed).
      */
     this.rules = null;
   }
@@ -703,34 +705,42 @@ export class TradeManager {
   /**
    * Reads the trade rules from the configuration, once per page.
    *
-   * `settings/config.json` -> `trades.sameExtension` decides whether both cards must come from the
-   * same extension, and the `trade` flag of every set of `settings/cardsets.json` decides whether
-   * its cards may be exchanged at all. A file that cannot be read leaves every extension open and
-   * the same-extension rule off: a broken configuration must never block the exchanges.
+   * The `trade` flag of every set of `settings/cardsets.json` decides whether its cards may be
+   * exchanged at all, and its `crosstrade` flag whether they may be exchanged with another
+   * extension: a cross-extension exchange needs BOTH extensions to be tradable AND to declare
+   * `crosstrade: true`. A catalogue that cannot be read leaves every extension tradable but keeps
+   * cross-extension exchanges closed: an unreadable flag is never taken as an opt-in.
    *
    * @param {{force?: boolean}} [options] - `force` re-reads the files.
-   * @returns {Promise<{sameExtension: boolean, tradableSets: Set<string>|null}>} The rules.
+   * @returns {Promise<{tradableSets: Set<string>|null, crossTradableSets: Set<string>|null}>} The
+   *   rules.
    */
   async getRules({ force = false } = {}) {
     if (this.rules && !force) return this.rules;
-    let sameExtension = false;
     let tradableSets = null;
+    let crossTradableSets = null;
     try {
-      const [settings, sets] = await Promise.all([
+      const [, sets] = await Promise.all([
         configLoader.getTradeSettings(),
         configLoader.getCardSets(),
         // The dialog paints its prices right after this call: the table has to be warm by then.
         loadTradePrices(),
       ]);
-      sameExtension = settings.sameExtension === true;
       tradableSets = new Set(sets.filter((set) => set.trade !== false).map((set) => set.id));
+      // Cross-extension exchange is opt-in on BOTH sides: only a set that is tradable AND
+      // declares `crosstrade: true` joins the list.
+      crossTradableSets = new Set(
+        sets
+          .filter((set) => set.trade !== false && set.crosstrade === true)
+          .map((set) => set.id)
+      );
     } catch (error) {
       console.warn(
-        '[TradeManager] The trade rules could not be read, every extension stays tradable.',
+        '[TradeManager] The trade rules could not be read: every extension stays tradable and cross-extension exchanges stay closed.',
         error
       );
     }
-    this.rules = { sameExtension, tradableSets };
+    this.rules = { tradableSets, crossTradableSets };
     return this.rules;
   }
 
@@ -751,12 +761,52 @@ export class TradeManager {
   }
 
   /**
+   * Tells whether an extension allows its cards to be exchanged with another extension.
+   *
+   * The flag is an opt-in: an unknown extension, a missing catalogue or a `crosstrade` flag that is
+   * not explicitly `true` all answer false.
+   *
+   * @param {string} setId - Extension identifier of the card.
+   * @param {{crossTradableSets: Set<string>|null}|null} [rules] - Rules already read.
+   * @returns {boolean} True when the extension accepts a cross-extension exchange.
+   */
+  isSetCrossTradable(setId, rules = null) {
+    const cross = (rules ?? this.rules)?.crossTradableSets ?? null;
+    if (!cross) return false;
+    const id = typeof setId === 'string' ? setId.trim() : '';
+    return id !== '' && cross.has(id);
+  }
+
+  /**
+   * Tells whether two cards of these extensions may be exchanged together.
+   *
+   * Both extensions must be tradable (`trade` flag) and either be the SAME extension, or BOTH
+   * accept cross-extension exchanges (`crosstrade: true`). An empty identifier on only one side is
+   * never taken as a proof that the extension allows the exchange: it answers false.
+   *
+   * @param {string} setA - Extension of one card.
+   * @param {string} setB - Extension of the other card.
+   * @param {{tradableSets: Set<string>|null, crossTradableSets: Set<string>|null}|null} [rules] -
+   *   Rules already read.
+   * @returns {boolean} True when the two cards may form one exchange.
+   */
+  canExchangeSets(setA, setB, rules = null) {
+    const active = rules ?? this.rules;
+    const a = typeof setA === 'string' ? setA.trim() : '';
+    const b = typeof setB === 'string' ? setB.trim() : '';
+    if (!this.isSetTradable(a, active) || !this.isSetTradable(b, active)) return false;
+    if (a === b) return true;
+    if (a === '' || b === '') return false;
+    return this.isSetCrossTradable(a, active) && this.isSetCrossTradable(b, active);
+  }
+
+  /**
    * Reads the cards the player may offer, under the current rules.
    *
    * @param {object} collectionView - Result of `CollectionManager.getCollectionView()`.
    * @param {{rarity?: number|null, set?: string|null}} [options] - `rarity` keeps one rarity (an
-   *   incoming request always exchanges one rarity), `set` keeps one extension (used when
-   *   `trades.sameExtension` is on).
+   *   incoming request always exchanges one rarity), `set` keeps the extensions the card of that
+   *   exchange may meet (`canExchangeSets`: the same extension, or both open to cross-trades).
    * @returns {Promise<object[]>} The tradable entries, rarest first.
    */
   async getTradableEntries(collectionView, { rarity = null, set = null } = {}) {
@@ -767,7 +817,7 @@ export class TradeManager {
         !isPromoCard(entry) &&
         this.isSetTradable(entry.set, rules) &&
         (rarity === null || entry.rarity === rarity) &&
-        (!rules.sameExtension || target === '' || entry.set === target)
+        (target === '' || this.canExchangeSets(entry.set, target, rules))
     );
   }
 
@@ -776,7 +826,7 @@ export class TradeManager {
    *
    * This is the second line of defence: the dialogs already only list accepted cards, but an offer
    * is checked again here so no code path can exchange a promo card, a closed extension or a card
-   * of another extension while `trades.sameExtension` is on.
+   * of an extension that does not allow the cross-extension exchange.
    *
    * @param {object} entry - Collection entry offered.
    * @param {{otherSet?: string|null}} [options] - Extension of the other card, when known.
@@ -799,10 +849,10 @@ export class TradeManager {
     }
     const target = typeof otherSet === 'string' ? otherSet.trim() : '';
     const own = typeof entry?.set === 'string' ? entry.set.trim() : '';
-    if (rules.sameExtension && target !== '' && own !== '' && own !== target) {
+    if (target !== '' && own !== '' && !this.canExchangeSets(own, target, rules)) {
       throw new TradeError(
-        TRADE_ERROR_CODES.SAME_EXTENSION,
-        `A trade must oppose two cards of "${target}".`
+        TRADE_ERROR_CODES.CROSS_EXTENSION,
+        `The extensions "${own}" and "${target}" do not allow cross-extension trades.`
       );
     }
   }
@@ -1344,15 +1394,17 @@ export class TradeManager {
    *
    * `wantedCardKey` names the card this player wants back (the fast trade). The worker stores it
    * and never reads a catalogue: the receiver decides, and their own online save proves the card
-   * is a duplicate when they confirm it.
+   * is a duplicate when they confirm it. The wanted card follows the SAME rules as the offered
+   * card: its extension (`wantedSet`, resolved from the catalogue when absent) must be tradable
+   * and may only differ from the offered one when BOTH allow cross-extension exchanges.
    *
-   * @param {{responderUuid: string, entry: object, wantedCardKey?: string}} options - Target,
-   *   offered card, and the card asked for (empty for a plain request).
+   * @param {{responderUuid: string, entry: object, wantedCardKey?: string, wantedSet?: string}}
+   *   options - Target, offered card, and the card asked for (empty for a plain request).
    * @returns {Promise<object>} The worker payload.
-   * @throws {TradeError} On an invalid rarity or a local failure.
+   * @throws {TradeError} On an invalid rarity, a refused card or a local failure.
    * @throws {SocialError} When the worker refuses the request.
    */
-  async createTrade({ responderUuid, entry, wantedCardKey = '' }) {
+  async createTrade({ responderUuid, entry, wantedCardKey = '', wantedSet = '' }) {
     if (!entry || !Number.isInteger(entry.rarity)) {
       throw new TradeError(TRADE_ERROR_CODES.INVALID_RARITY, 'The card has no usable rarity.');
     }
@@ -1360,6 +1412,39 @@ export class TradeManager {
       throw new TradeError(TRADE_ERROR_CODES.INVALID_RARITY, 'This rarity cannot be traded.');
     }
     await this.assertTradable(entry);
+    const wantedKey = typeof wantedCardKey === 'string' ? wantedCardKey.trim() : '';
+    if (wantedKey !== '') {
+      let targetSet = typeof wantedSet === 'string' ? wantedSet.trim() : '';
+      if (targetSet === '') {
+        try {
+          const wantedCard = await boosterManager.getCardByKey(wantedKey);
+          targetSet = typeof wantedCard?.set === 'string' ? wantedCard.set.trim() : '';
+        } catch (error) {
+          console.warn('[TradeManager] The wanted card could not be resolved.', error);
+        }
+      }
+      if (targetSet !== '') {
+        if (isPromoCard({ set: targetSet })) {
+          throw new TradeError(
+            TRADE_ERROR_CODES.PROMO_NOT_TRADABLE,
+            'A promo card is never tradable.'
+          );
+        }
+        const rules = await this.getRules();
+        if (!this.isSetTradable(targetSet, rules)) {
+          throw new TradeError(
+            TRADE_ERROR_CODES.SET_NOT_TRADABLE,
+            `The extension "${targetSet}" does not allow trades.`
+          );
+        }
+        if (!this.canExchangeSets(entry.set, targetSet, rules)) {
+          throw new TradeError(
+            TRADE_ERROR_CODES.CROSS_EXTENSION,
+            `The extensions "${entry.set}" and "${targetSet}" do not allow cross-extension trades.`
+          );
+        }
+      }
+    }
     const credentials = await this.getCredentials();
     const stars = await friendshipManager.getStars(responderUuid);
     await loadTradePrices();
@@ -1393,9 +1478,7 @@ export class TradeManager {
           // price and refuses rarity 6 below four of them.
           friendship_stars: stars,
           card,
-          ...(typeof wantedCardKey === 'string' && wantedCardKey.trim() !== ''
-            ? { wanted_card_key: wantedCardKey.trim() }
-            : {}),
+          ...(wantedKey !== '' ? { wanted_card_key: wantedKey } : {}),
         }),
       });
 
@@ -1448,8 +1531,8 @@ export class TradeManager {
    *
    * @param {{tradeId: string, entry: object, otherSet?: string|null, partnerUuid?: string,
    *   fast?: boolean}} options - Trade, offered card, the extension of the card already offered by
-   *   the other player (what `trades.sameExtension` compares against), the UUID of that player
-   *   (which carries the friendship discount) and the fast answer flag.
+   *   the other player (checked by `canExchangeSets`), the UUID of that player (which carries the
+   *   friendship discount) and the fast answer flag.
    * @returns {Promise<object>} The worker payload.
    * @throws {TradeError} On an invalid rarity or an offer the rules forbid.
    * @throws {SocialError} When the worker refuses the proposal.
@@ -1614,12 +1697,15 @@ export class TradeManager {
     if (state.claimed[trade.id] === true) return null;
 
     const received = trade.my_role === 'initiator' ? trade.responder?.card : trade.initiator?.card;
+    const given = trade.my_role === 'initiator' ? trade.initiator?.card : trade.responder?.card;
     // The rules protect BOTH sides: a card the game forbids to trade is never added to a
     // collection, even when the other client sent it anyway. The trade is then closed and the
     // escrow refunded at once, otherwise the card, the Sparks and the Eyes would stay locked for an
-    // exchange that can never be completed.
+    // exchange that can never be completed. The received card is also checked against the
+    // extension of the card given (`canExchangeSets`), so a cross-extension trade that one of the
+    // two extensions does not allow is refused too.
     try {
-      await this.assertTradable(received);
+      await this.assertTradable(received, { otherSet: given?.set ?? null });
     } catch (error) {
       await this.refuseTrade(trade, error?.code ?? TRADE_ERROR_CODES.HTTP);
       throw error;

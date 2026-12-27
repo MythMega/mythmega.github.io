@@ -160,9 +160,11 @@ function orderPool(cards, wishes, goal, isNew) {
 /**
  * Builds the suggestions one partner allows, for one goal.
  *
- * A trade exchanges two cards of the SAME rarity. Every pair of duplicates is a candidate, and
- * each rarity keeps up to `FAST_TRADE_MAX_PER_RARITY` rows with different cards: the best exchange
- * comes first (both sides gain a card, then the wished card, then the most copies).
+ * A trade exchanges two cards of the SAME rarity, and the two extensions must be allowed to meet
+ * (`TradeManager.canExchangeSets`: the same extension, or both open to cross-extension
+ * exchanges). Every accepted pair of duplicates is a candidate, and each rarity keeps up to
+ * `FAST_TRADE_MAX_PER_RARITY` rows with different cards: the best exchange comes first (both sides
+ * gain a card, then the wished card, then the most copies).
  *
  * @param {object} input - Both sides.
  * @param {{duplicates: object[], owned: Set<string>, wishes: Set<string>}} input.mine - This
@@ -202,6 +204,9 @@ export function buildFastTradeCandidates({
     for (const give of myPool) {
       const theirNew = !theirOwned.has(give.key);
       for (const receive of theirPool) {
+        // A suggestion that breaks the cross-extension rule would only be refused by the side
+        // that sends it (`TradeManager.createTrade`): it is never listed.
+        if (!tradeManager.canExchangeSets(give.set, receive.set)) continue;
         const myNew = !myOwned.has(receive.key);
         // Nobody would get a card they do not own: the collection goal never offers it.
         if (!theirNew && !myNew && collection) continue;
@@ -409,6 +414,8 @@ export class FastTradeManager {
         key: entry.key,
         cardId: entry.cardId,
         rarity: entry.rarity,
+        // Extension kept for the cross-extension rule of `buildFastTradeCandidates`.
+        set: entry.set ?? '',
         name: cardName(entry),
         quantity: Number(entry.quantity),
         entry,
@@ -483,6 +490,8 @@ export class FastTradeManager {
         key,
         cardId: entry.cardId,
         rarity: entry.rarity,
+        // Extension kept for the cross-extension rule of `buildFastTradeCandidates`.
+        set: entry.set ?? '',
         name: cardName(entry),
         quantity,
       });

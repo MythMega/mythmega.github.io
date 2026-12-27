@@ -36,12 +36,15 @@ function scheduleRender() {
   });
 }
 
-/** Extract folder path from a PictureURL like "./Assets/Weapons/Dague.png" → "Assets/Weapons" */
+/** Extract folder path from a PictureURL like "https://…/assets/ERGussr/Weapons/Dague.png" → "Assets/Weapons" */
 function getEmplacement(url) {
   if (!url) return '';
-  const parts = url.split('/');
-  if (parts.length >= 3) {
-    return parts.slice(0, -1).join('/').replace(/^\.\//, '');
+  const marker = '/assets/ERGussr/';
+  const i = url.indexOf(marker);
+  const rel = i !== -1 ? url.slice(i + marker.length) : url.replace(/^\.\//, '');
+  const parts = rel.split('/');
+  if (parts.length >= 2) {
+    return 'Assets/' + parts.slice(0, -1).join('/');
   }
   return url;
 }

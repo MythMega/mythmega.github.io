@@ -7,8 +7,8 @@ const CORRESP_GID = "498262046";
 const CORRESP_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${CORRESP_GID}`;
 
 // chemins icones
-const ICON_TWITCH = "./assets/icon/twitch.png";
-const ICON_YOUTUBE = "./assets/icon/youtube.png";
+const ICON_TWITCH = "./assets/icon/twitch.webp";
+const ICON_YOUTUBE = "./assets/icon/youtube.webp";
 
 const jours = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
 

@@ -539,19 +539,19 @@
     ['mc-webhook-sender', 'mc-webhook-sender']
   ];
   var COVER_FILES = {
-    'streamdex': 'streamdex.png',
-    'minecards': 'minecards.jpg',
-    'pokefeet': 'pokefeet.png',
-    'bulkut': 'bulkut.png',
-    'mclabs': 'mclabs.png',
-    'gamefinder': 'gamefinder.png',
-    'overlays-pokemon': 'overlays-pokemon.jpg',
-    'portfolio': 'portfolio.png',
-    'soullink': 'soullink.jpg',
-    'badge-overlay': 'badge-overlay.jpg',
-    'pokegg': 'pokegg.png',
-    'pokedoku': 'pokedoku.jpg',
-    'spideryde': 'spideryde.jpg'
+    'streamdex': 'streamdex.webp',
+    'minecards': 'minecards.webp',
+    'pokefeet': 'pokefeet.webp',
+    'bulkut': 'bulkut.webp',
+    'mclabs': 'mclabs.webp',
+    'gamefinder': 'gamefinder.webp',
+    'overlays-pokemon': 'overlays-pokemon.webp',
+    'portfolio': 'portfolio.webp',
+    'soullink': 'soullink.webp',
+    'badge-overlay': 'badge-overlay.webp',
+    'pokegg': 'pokegg.webp',
+    'pokedoku': 'pokedoku.webp',
+    'spideryde': 'spideryde.webp'
   };
   var COVER_EXT = ['webp', 'jpg', 'jpeg', 'png', 'avif'];
 

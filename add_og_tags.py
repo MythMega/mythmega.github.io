@@ -52,7 +52,7 @@ for filename, (title_suffix, desc) in pages.items():
     <meta property="og:url" content="https://web.jmdev.fr/{url_path}">
     <meta property="og:title" content="{page_title}">
     <meta property="og:description" content="{desc}">
-    <meta property="og:image" content="https://web.jmdev.fr/assets/icon.png">
+    <meta property="og:image" content="https://web.jmdev.fr/assets/icon.webp">
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{page_title}">

@@ -25,7 +25,7 @@ Les fichiers `Dataset-*.json` contiennent des listes d'objets JSON, un objet par
 | **Desc1EN** | string |
 | **Desc2EN** | string |
 | **Desc3EN** | string |
-| **PictureURL** | string (ex: `./Assets/Goods/<sanitized_name>.png`) |
+| **PictureURL** | string (ex: `https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Goods/<sanitized_name>.png`) |
 
 #### Dataset-weapon.json
 | **Propriété** | **Type** |
@@ -37,7 +37,7 @@ Les fichiers `Dataset-*.json` contiennent des listes d'objets JSON, un objet par
 | **NameEN** | string |
 | **Desc1EN** | string |
 | **Desc2EN** | string |
-| **PictureURL** | string (ex: `./Assets/Weapons/<sanitized_name>.png`) |
+| **PictureURL** | string (ex: `https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Weapons/<sanitized_name>.png`) |
 
 #### Dataset-armor.json
 | **Propriété** | **Type** |
@@ -49,7 +49,7 @@ Les fichiers `Dataset-*.json` contiennent des listes d'objets JSON, un objet par
 | **NameEN** | string |
 | **Desc1EN** | string |
 | **Desc2EN** | string |
-| **PictureURL** | string (ex: `./Assets/Armors/<sanitized_name>.png`) |
+| **PictureURL** | string (ex: `https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Armors/<sanitized_name>.png`) |
 
 #### Dataset-magic.json
 | **Propriété** | **Type** |
@@ -61,7 +61,7 @@ Les fichiers `Dataset-*.json` contiennent des listes d'objets JSON, un objet par
 | **NameEN** | string |
 | **Desc1EN** | string |
 | **Desc2EN** | string |
-| **PictureURL** | string (ex: `./Assets/Magic/<sanitized_name>.png`) |
+| **PictureURL** | string (ex: `https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Magic/<sanitized_name>.png`) |
 
 #### Dataset-accessories.json
 | **Propriété** | **Type** |
@@ -73,7 +73,7 @@ Les fichiers `Dataset-*.json` contiennent des listes d'objets JSON, un objet par
 | **NameEN** | string |
 | **Desc1EN** | string |
 | **Desc2EN** | string |
-| **PictureURL** | string (ex: `./Assets/Accessories/<sanitized_name>.png`) |
+| **PictureURL** | string (ex: `https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/<sanitized_name>.png`) |
 
 ---
 

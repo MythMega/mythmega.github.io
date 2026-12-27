@@ -9,7 +9,7 @@
     "Desc2EN": "Online multiplayer item. Receipt of a plea for\nhelp to the maidens of the Finger Reader.\n\nSummons a Broken Finger Stalker from another\nworld to face an invading Broken Finger.\n\nMaidens of the Finger Reader speak in hushed\ntones about the loathsome, traitorous Broken\nFingers and the dangers of their base invasions.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Appel_à_l'aide.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Appel_%C3%A0_l'aide.png"
   },
   {
     "ID": "Accessories-101",
@@ -21,7 +21,7 @@
     "Desc2EN": "Online multiplayer item. Record of contract with\nthe maidens of the Finger Reader.\n\nBe summoned to the world of a player who\nhas been invaded by a Broken Finger.\n\nThe Broken Fingers have betrayed the Finger\nReader. They are a cancer that afflicts the\nties that bind the Tarnished to one another.\nThey must be excised, and eradicated.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Contrat_de_Pisteur_de_Doigt_cassé.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Contrat_de_Pisteur_de_Doigt_cass%C3%A9.png"
   },
   {
     "ID": "Accessories-1000",
@@ -33,7 +33,7 @@
     "Desc2EN": "A medallion with crimson amber inlaid.\nBoosts maximum HP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_pourpre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_pourpre.png"
   },
   {
     "ID": "Accessories-1001",
@@ -45,7 +45,7 @@
     "Desc2EN": "A medallion with crimson amber inlaid.\nGreatly boosts maximum HP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_pourpre_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_pourpre_+1.png"
   },
   {
     "ID": "Accessories-1002",
@@ -57,7 +57,7 @@
     "Desc2EN": "A medallion with crimson amber inlaid.\nVastly boosts maximum HP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_pourpre_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_pourpre_+2.png"
   },
   {
     "ID": "Accessories-1010",
@@ -69,7 +69,7 @@
     "Desc2EN": "A medallion with cerulean amber inlaid.\nBoosts maximum FP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_céruléen.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_c%C3%A9rul%C3%A9en.png"
   },
   {
     "ID": "Accessories-1011",
@@ -81,7 +81,7 @@
     "Desc2EN": "A medallion with cerulean amber inlaid.\nGreatly boosts maximum FP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_céruléen_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_c%C3%A9rul%C3%A9en_+1.png"
   },
   {
     "ID": "Accessories-1012",
@@ -93,7 +93,7 @@
     "Desc2EN": "A medallion with cerulean amber inlaid.\nVastly boosts maximum FP.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_céruléen_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_c%C3%A9rul%C3%A9en_+2.png"
   },
   {
     "ID": "Accessories-1020",
@@ -105,7 +105,7 @@
     "Desc2EN": "A medallion with viridian amber inlaid.\nBoosts maximum stamina.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_vert_émeraude.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_vert_%C3%A9meraude.png"
   },
   {
     "ID": "Accessories-1021",
@@ -117,7 +117,7 @@
     "Desc2EN": "A medallion with viridian amber inlaid.\nGreatly boosts maximum stamina.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_vert_émeraude_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_vert_%C3%A9meraude_+1.png"
   },
   {
     "ID": "Accessories-1022",
@@ -129,7 +129,7 @@
     "Desc2EN": "A medallion with viridian amber inlaid.\nVastly boosts maximum stamina.\n\nThe Erdtree's old sap becomes amber, treasured as the most precious of jewels in the age of Godfrey, the first Elden Lord.\n\nA primordial life energy resides inside.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_d'ambre_vert_émeraude_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_d'ambre_vert_%C3%A9meraude_+2.png"
   },
   {
     "ID": "Accessories-1030",
@@ -141,7 +141,7 @@
     "Desc2EN": "An iron charm that resembles a mass of weaponry.\nBoosts maximum equipment load.\n\nThis talisman was derived from an unusual greatsword once wielded by a hero hungry for vengeance.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_d'arsenal.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_d'arsenal.png"
   },
   {
     "ID": "Accessories-1031",
@@ -153,7 +153,7 @@
     "Desc2EN": "An iron charm that resembles a mass of weaponry.\nGreatly boosts maximum equipment load.\n\nThis talisman was derived from an unusual greatsword once wielded by a hero hungry for vengeance.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_d'arsenal_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_d'arsenal_+1.png"
   },
   {
     "ID": "Accessories-1032",
@@ -165,7 +165,7 @@
     "Desc2EN": "A charm that resembles a great jar overflowing with weaponry.\nVastly boosts maximum equipment load.\n\nThe great jar grants this talisman to their warriors.\nCarry as much as you can—grow big and strong.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Arsenal_de_la_Grande_jarre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Arsenal_de_la_Grande_jarre.png"
   },
   {
     "ID": "Accessories-1040",
@@ -177,7 +177,7 @@
     "Desc2EN": "A talisman depicting a special blessing of the Erdtree.\nSlightly raises maximum HP, stamina, and equip load.\n\nIt is said that when the Age of the Erdtree began, such blessings were personally bestowed upon their recipients by Queen Marika herself.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Faveur_de_l'Arbre-Monde.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Faveur_de_l'Arbre-Monde.png"
   },
   {
     "ID": "Accessories-1041",
@@ -189,7 +189,7 @@
     "Desc2EN": "Raises maximum HP, stamina, and equip load.\n\nIt is said that when the Age of the Erdtree began, such blessings were personally bestowed upon their recipients by Queen Marika herself.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Faveur_de_l'Arbre-Monde_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Faveur_de_l'Arbre-Monde_+1.png"
   },
   {
     "ID": "Accessories-1042",
@@ -201,7 +201,7 @@
     "Desc2EN": "Greatly raises maximum HP, stamina, and equip load.\n\nIt is said that when the Age of the Erdtree began, such blessings were personally bestowed upon their recipients by Queen Marika herself.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Faveur_de_l'Arbre-Monde_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Faveur_de_l'Arbre-Monde_+2.png"
   },
   {
     "ID": "Accessories-1050",
@@ -213,7 +213,7 @@
     "Desc2EN": "An eye engraved with an Elden Rune.\nSaid to be the seal of King Consort Radagon.\n\nRaises vigor, endurance, strength, and dexterity, but also increases damage taken.\n\nThese seals represent the lifelong duty of those chosen by the gods.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Sceau_scarifié_de_Radagon.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Sceau_scarifi%C3%A9_de_Radagon.png"
   },
   {
     "ID": "Accessories-1051",
@@ -225,7 +225,7 @@
     "Desc2EN": "This legendary talisman is an eye engraved with an Elden Rune, said to be the seal of King Consort Radagon.\n\nGreatly raises vigor, endurance, strength, and dexterity, but also increases damage taken by a similar measure.\n\nSolemn duty weighs upon the one beholden; not unlike a gnawing curse from which there is no deliverance.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Sceau_meurtri_de_Radagon.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Sceau_meurtri_de_Radagon.png"
   },
   {
     "ID": "Accessories-1060",
@@ -237,7 +237,7 @@
     "Desc2EN": "A talisman engraved with a scene from a heroic tale.\nRaises strength.\n\nThe mightiest hero of the demigods confronted the falling stars alone—and thus did he crush them, his conquest sealing the very fate of the stars.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Héritage_du_Fléau_des_astres.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/H%C3%A9ritage_du_Fl%C3%A9au_des_astres.png"
   },
   {
     "ID": "Accessories-1070",
@@ -249,7 +249,7 @@
     "Desc2EN": "A talisman engraved with a scene from a heroic tale.\nRaises dexterity.\n\nThough born into the accursed rot, when the young girl encountered her mentor and his flowing blade, she gained wings of unparalleled strength.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Héritage_de_l'épéiste_amputée.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/H%C3%A9ritage_de_l'%C3%A9p%C3%A9iste_amput%C3%A9e.png"
   },
   {
     "ID": "Accessories-1080",
@@ -261,7 +261,7 @@
     "Desc2EN": "A talisman engraved with the legend of a queen.\nRaises intelligence.\n\nThe young astrologer gazed at the night sky as she walked. She had always chased the stars every step of her journey. Then she met the full moon—and, in time, the astrologer became a queen.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Héritage_de_l'astrologue.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/H%C3%A9ritage_de_l'astrologue.png"
   },
   {
     "ID": "Accessories-1090",
@@ -273,7 +273,7 @@
     "Desc2EN": "A talisman engraved with the legend of the Two Fingers.\nRaises faith.\n\nFingers cannot speak, yet these were eloquent.\nPersistently did they wriggle, spelling out mysteries in the air.\nThus did we gain the words. The words of our faith.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Héritage_des_Deux_Doigts.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/H%C3%A9ritage_des_Deux_Doigts.png"
   },
   {
     "ID": "Accessories-1100",
@@ -285,7 +285,7 @@
     "Desc2EN": "A talisman facsimile of a scarab, the carrier of treasures and precious things.\n\nThis silver scarab enhances item discovery.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Scarabée_d'argent.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Scarab%C3%A9e_d'argent.png"
   },
   {
     "ID": "Accessories-1110",
@@ -297,7 +297,7 @@
     "Desc2EN": "A talisman facsimile of a scarab, the carrier of treasures and precious things.\n\nThis golden scarab increases the amount of runes obtained from defeating enemies.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Scarabée_d'or.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Scarab%C3%A9e_d'or.png"
   },
   {
     "ID": "Accessories-1140",
@@ -309,7 +309,7 @@
     "Desc2EN": "This legendary talisman is a treasure of Nokstella, the Eternal City.\n\nIncreases memory slots.\n\nThis talisman represents the lost black moon.\nThe moon of Nokstella was the guide of countless stars.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Lune_de_Nokstella.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Lune_de_Nokstella.png"
   },
   {
     "ID": "Accessories-1150",
@@ -321,7 +321,7 @@
     "Desc2EN": "A talisman in the shape of a green turtle.\nRaises stamina recovery speed.\n\nTurtles are known as a nutritious ingredient, symbolic of inexhaustible power.\n\nHowever, those who hold turtles to be wise creatures consider the practice of eating their meat to be barbarous.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_tortue_verte.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_tortue_verte.png"
   },
   {
     "ID": "Accessories-1160",
@@ -333,7 +333,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nRaises robustness.\n(Robustness governs resistance to blood loss and frost.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_de_robustesse.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_de_robustesse.png"
   },
   {
     "ID": "Accessories-1161",
@@ -345,7 +345,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nGreatly raises robustness.\n(Robustness governs resistance to blood loss and frost.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_de_robustesse_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_de_robustesse_+1.png"
   },
   {
     "ID": "Accessories-1170",
@@ -357,7 +357,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nRaises immunity.\n(Immunity governs resistance to poison and rot.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_d'immunité.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_d'immunit%C3%A9.png"
   },
   {
     "ID": "Accessories-1171",
@@ -369,7 +369,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nGreatly raises immunity.\n(Immunity governs resistance to poison and rot.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_d'immunité_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_d'immunit%C3%A9_+1.png"
   },
   {
     "ID": "Accessories-1180",
@@ -381,7 +381,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nRaises focus.\n(Focus governs resistance to sleep and madness.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_de_focalisation.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_de_focalisation.png"
   },
   {
     "ID": "Accessories-1181",
@@ -393,7 +393,7 @@
     "Desc2EN": "An accoutrement worn by the ancestral followers.\nGreatly raises focus.\n(Focus governs resistance to sleep and madness.)\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_de_focalisation_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_de_focalisation_+1.png"
   },
   {
     "ID": "Accessories-1190",
@@ -405,7 +405,7 @@
     "Desc2EN": "A fetid pustule taken from facial flesh.\nRaises vitality.\n(Vitality governs resistance to the effects of Death.)\n\nIt is said that this pustule came from the visage of the Prince of Death, he who used to be called Godwyn. As First Dead of the demigods, it's said he's buried deep under the capital, at the Erdtree's roots.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Excroissance_du_Prince_de_la_Mort.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Excroissance_du_Prince_de_la_Mort.png"
   },
   {
     "ID": "Accessories-1191",
@@ -417,7 +417,7 @@
     "Desc2EN": "A fetid, overgrown cyst taken from facial flesh.\nGreatly raises vitality.\n(Vitality governs resistance to the effects of Death.)\n\nIt is said that this cyst came from the corrupted visage of one unable to die a true Death. Indeed, it comes from the Prince of Death, scion of the golden bough and First of the Dead among the demigods.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Kyste_du_Prince_de_la_Mort.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Kyste_du_Prince_de_la_Mort.png"
   },
   {
     "ID": "Accessories-1200",
@@ -429,7 +429,7 @@
     "Desc2EN": "A vividly-colored accoutrement precious to the ancestral followers.\n\nRaises immunity, robustness, and focus.\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Pendentif_bariolé.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Pendentif_bariol%C3%A9.png"
   },
   {
     "ID": "Accessories-1201",
@@ -441,7 +441,7 @@
     "Desc2EN": "A vividly-colored accoutrement precious to the ancestral followers.\n\nGreatly raises immunity, robustness, and focus.\n\nSaid to be a budding horn. The ancestral followers believe that the horns of a long-lived beast continue to bud like antlers, over and over again, until the beast one day becomes an ancestral spirit.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Pendentif_bariolé_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Pendentif_bariol%C3%A9_+1.png"
   },
   {
     "ID": "Accessories-1210",
@@ -453,7 +453,7 @@
     "Desc2EN": "A talisman depicting the horns of a bull-goat.\nRaises poise.\n\nBull-goats are associated with the stout and mighty Tragoth, said to be unflinching in combat—now a silent comrade to those who fight.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_mouflon.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_mouflon.png"
   },
   {
     "ID": "Accessories-1220",
@@ -465,7 +465,7 @@
     "Desc2EN": "Said to be the seal of Queen Marika.\n\nRaises mind, intelligence, faith, and arcane, but also increases damage taken.\n\nThese seals represent the lifelong duty of those chosen by the gods.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Sceau_scarifié_de_Marika.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Sceau_scarifi%C3%A9_de_Marika.png"
   },
   {
     "ID": "Accessories-1221",
@@ -477,7 +477,7 @@
     "Desc2EN": "Greatly raises mind, intelligence, faith, and arcane, but also increases damage taken by a similar measure.\n\nSolemn duty weighs upon the one beholden; not unlike a gnawing curse from which there is no deliverance.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Sceau_meurtri_de_Marika.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Sceau_meurtri_de_Marika.png"
   },
   {
     "ID": "Accessories-1230",
@@ -489,7 +489,7 @@
     "Desc2EN": "Shard of a shattered warrior jar.\n\nBoosts the attack power of skills.\n\nScraps of stewed flesh cling to the shard, and tatters of ornaments can be seen mingled within the slime. Relics of ancient royal warriors, perhaps.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Fragment_de_guerrier-jarre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Fragment_de_guerrier-jarre.png"
   },
   {
     "ID": "Accessories-1231",
@@ -501,7 +501,7 @@
     "Desc2EN": "Shard of the late Alexander, a shattered warrior jar.\n\nGreatly boosts the attack power of skills.\n\nScraps of stewed flesh cling to the shard, and tatters of ornaments can be seen mingled within the slime. Relics of a red-haired champion, it would seem.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Fragment_d'Alexander.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Fragment_d'Alexander.png"
   },
   {
     "ID": "Accessories-1250",
@@ -513,7 +513,7 @@
     "Desc2EN": "Part of the golden prosthesis used by Millicent.\nThe hand is locked into a fist that once raised a sword aloft.\n\nBoosts dexterity and raises attack power with successive attacks.\n\nThe despair of sweet betrayal transformed Millicent from a mere bud into a magnificent flower. And one day, she will be reborn—as a beautiful scarlet valkyrie.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Prothèse_de_Millicent.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Proth%C3%A8se_de_Millicent.png"
   },
   {
     "ID": "Accessories-2000",
@@ -525,7 +525,7 @@
     "Desc2EN": "A talisman carried by assassins who strike unseen.\nPatterned on a scorpion freshly shed of its exoskeleton, its claws seizing a heart that shimmers with magic.\n\nRaises magic attack power, but lowers damage negation.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_scorpion_magique.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_scorpion_magique.png"
   },
   {
     "ID": "Accessories-2010",
@@ -537,7 +537,7 @@
     "Desc2EN": "A talisman carried by assassins who strike unseen.\nPatterned on a scorpion freshly shed of its exoskeleton, its claws seizing a heart that sparks with lightning.\n\nRaises lightning attack power, but lowers damage negation.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_scorpion_de_foudre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_scorpion_de_foudre.png"
   },
   {
     "ID": "Accessories-2020",
@@ -549,7 +549,7 @@
     "Desc2EN": "A talisman carried by assassins who strike unseen.\nPatterned on a scorpion freshly shed of its exoskeleton, its claws seizing a heart that burns with fire.\n\nRaises fire attack power, but lowers damage negation.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_scorpion_de_feu.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_scorpion_de_feu.png"
   },
   {
     "ID": "Accessories-2030",
@@ -561,7 +561,7 @@
     "Desc2EN": "A talisman carried by assassins who strike unseen.\nPatterned on a scorpion freshly shed of its exoskeleton, its claws seizing a heart with a blessed glow.\n\nRaises holy attack power, but lowers damage negation.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_scorpion_sacré.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_scorpion_sacr%C3%A9.png"
   },
   {
     "ID": "Accessories-2040",
@@ -573,7 +573,7 @@
     "Desc2EN": "A talisman adorned with red feathers, once used in ancient death rituals.\nRaises attack power when HP is low.\n\nThe heart sings when one draws close to death, and a glorious end awaits those who cling so tenaciously to life.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Lame_cornue_aux_plumes_rouges.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Lame_cornue_aux_plumes_rouges.png"
   },
   {
     "ID": "Accessories-2050",
@@ -585,7 +585,7 @@
     "Desc2EN": "A talisman patterned after swords used in ritual combat held to honor the Erdtree.\n\nRaises attack power when HP is at maximum.\n\nThe practice had died out by the age of King Consort Radagon, but remains of the arenas where ritual combat took place can still be found in every land.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_d'épée_rituelle.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_d'%C3%A9p%C3%A9e_rituelle.png"
   },
   {
     "ID": "Accessories-2060",
@@ -597,7 +597,7 @@
     "Desc2EN": "A talisman depicting a spear and a soldier.\nEnhances the counterattacks that are unique to thrusting weapons.\n\nSpears are standard weapons for soldiers in the Lands Between. They made it possible to respond to a ferocious foe with an equally ferocious counterattack.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_lance.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_lance.png"
   },
   {
     "ID": "Accessories-2070",
@@ -609,7 +609,7 @@
     "Desc2EN": "A talisman depicting a hammer and a knight.\nEnhances stamina-reducing attacks against a blocking opponent.\n\nHammers are highly effective against shield-bearing foes, so much so that they are known as \"knight-killers.\"",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_du_marteau.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_du_marteau.png"
   },
   {
     "ID": "Accessories-2080",
@@ -621,7 +621,7 @@
     "Desc2EN": "A talisman depicting a raised prosthetic blade.\nAn honor bestowed upon the knights who fought alongside Malenia the Severed.\n\nRaises attack power with successive attacks.\n\nThe wings symbolize Malenia and her undefeated prowess. Though she never knew relief from the accursed rot she was born into, her blade was forever beautiful—and relentless.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Insigne_d'épée_ailée.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Insigne_d'%C3%A9p%C3%A9e_ail%C3%A9e.png"
   },
   {
     "ID": "Accessories-2081",
@@ -633,7 +633,7 @@
     "Desc2EN": "A talisman depicting a raised prosthetic blade.\nAn honor bestowed upon the valkyries who serve the Goddess of Rot.\n\nGreatly raises attack power with successive attacks.\n\nThe four sisters were born in the Swamp of Aeonia, and came to the Haligtree under the aegis of Gowry. And yet, those buds were doomed to never blossom.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Insigne_d'épée_ailée_putréfiée.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Insigne_d'%C3%A9p%C3%A9e_ail%C3%A9e_putr%C3%A9fi%C3%A9e.png"
   },
   {
     "ID": "Accessories-2090",
@@ -645,7 +645,7 @@
     "Desc2EN": "A talisman depicting a dagger and a surgeon.\nEnhances critical hits.\n\nThe white-garbed field surgeons come to the aid of friend and foe alike by dealing a final deadly thrust to spare them from the prolonged agony of a mortal wound. A sense of mercy is a catalyst for bloodlust.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_dague.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_dague.png"
   },
   {
     "ID": "Accessories-2100",
@@ -657,7 +657,7 @@
     "Desc2EN": "A talisman depicting three arrows.\nCarried by hunters of beasts.\n\nIncreases the effective range of bows.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_des_flèches_filantes.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_des_fl%C3%A8ches_filantes.png"
   },
   {
     "ID": "Accessories-2110",
@@ -669,7 +669,7 @@
     "Desc2EN": "A cloth doll depicting a dancer garbed in blue.\nAn ancient heirloom of some sort.\n\nRaises attack power with lower equipment load.\n\nThe dancer in blue represents a fairy, who in legend bestowed a flowing sword upon a blind swordsman. Blade in hand, the swordsman sealed away an ancient god—a god that was Rot itself.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_danseuse_bleue.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_danseuse_bleue.png"
   },
   {
     "ID": "Accessories-2120",
@@ -681,7 +681,7 @@
     "Desc2EN": "A talisman depicting a twinblade and a confessor.\nEnhances the final hit ending a chain of attacks.\n\nThe twinblade technique is a tradition of the confessors, who closely guard the secret of how they preserve the momentum of their attacks. Thus is the final strike of their onslaught all the more deadly.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_lame_double.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_lame_double.png"
   },
   {
     "ID": "Accessories-2130",
@@ -693,7 +693,7 @@
     "Desc2EN": "A talisman depicting an axe and a warrior.\nEnhances charge attacks.\n\nThe Lord who led the Long March bore an axe, and his loyal warriors honored him by wielding axes of their own, making them very effective at dealing decisive blows.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_hache.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_hache.png"
   },
   {
     "ID": "Accessories-2140",
@@ -705,7 +705,7 @@
     "Desc2EN": "A talisman depicting a lance and a knight.\nEnhances attacks while on horseback.\n\nKnights on horseback are deadly foes. They see all below from their lofty position, meeting little meaningful resistance as they charge ahead.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_lance_de_cavalerie.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_lance_de_cavalerie.png"
   },
   {
     "ID": "Accessories-2150",
@@ -717,7 +717,7 @@
     "Desc2EN": "A talisman depicting three iron arrows.\nCarried by soldiers long ago.\n\nRaises attack power of arrows and bolts.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_des_flèches_mordantes.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_des_fl%C3%A8ches_mordantes.png"
   },
   {
     "ID": "Accessories-2160",
@@ -729,7 +729,7 @@
     "Desc2EN": "A talisman depicting the exultation of the Lord of Blood.\n\nRaises attack power when blood loss occurs in the vicinity.\n\n\"Render up your offerings of blood to your Lord. Drench my consort's chamber. Slake his cocoon's thirst. His awakening shall herald the dawn of our dynasty.\"",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Exultation_du_seigneur_du_sang.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Exultation_du_seigneur_du_sang.png"
   },
   {
     "ID": "Accessories-2170",
@@ -741,7 +741,7 @@
     "Desc2EN": "A talisman depicting the exultation of pests.\n\nRaises attack power when poisoning or rot occurs in the vicinity.\n\n\"Rot for the scarlet goddess. O scarlet blossoms, flourish in distant lands, and return to us, the unwanted children.\"",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Exultation_des_adeptes_de_la_putréfaction.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Exultation_des_adeptes_de_la_putr%C3%A9faction.png"
   },
   {
     "ID": "Accessories-2180",
@@ -753,7 +753,7 @@
     "Desc2EN": "A talisman depicting a claw and an assassin.\nEnhances jump attacks.\n\nThe assassins of Ravenmount are killers by trade. They assail their victims while dressed as birds of prey.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_griffe.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_griffe.png"
   },
   {
     "ID": "Accessories-2190",
@@ -765,7 +765,7 @@
     "Desc2EN": "A bronze medallion depicting a roaring giant.\nEnhances roars and breath attacks.\n\nIn ancient times, the giants were mortal enemies of the Erdtree. Their bellowing roars desolated nature, triggered avalanches, and whipped up storms of flame.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Médaillon_de_cri.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/M%C3%A9daillon_de_cri.png"
   },
   {
     "ID": "Accessories-2200",
@@ -777,7 +777,7 @@
     "Desc2EN": "A talisman depicting a curved sword and a swordsman.\nEnhances guard counters.\n\nIt is said that a blind swordsman was the originator of this technique—the art of allowing one's opponent to strike so as to leave them vulnerable to a well-timed reply.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_d'épée_courbée.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_d'%C3%A9p%C3%A9e_courb%C3%A9e.png"
   },
   {
     "ID": "Accessories-2210",
@@ -789,7 +789,7 @@
     "Desc2EN": "A talisman given by the jars to their friends.\nRaises potency of thrown jars.\n\nThough the jars are brought to life by human flesh and blood, they are all rather kindly folk. Perhaps they were made to be better than their innards.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Jarre_de_compagnie.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Jarre_de_compagnie.png"
   },
   {
     "ID": "Accessories-2220",
@@ -801,7 +801,7 @@
     "Desc2EN": "A talisman depicting a set of perfume bottles.\nRaises potency of perfume items.\n\nThere are gardens known only to the perfumers. Whether hidden on the fringes of the highlands, or obscured by shadows inside caves, the flowers blossom in secret, waiting to impart their scent.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_Parfumeur.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_Parfumeur.png"
   },
   {
     "ID": "Accessories-3000",
@@ -813,7 +813,7 @@
     "Desc2EN": "A talisman depicting a school of graven mages, the nightmare of the academy.\n\nRaises potency of sorceries.\n\nThe primeval current is a forbidden tradition of glintstone sorcery. To those who cleave to its teachings, the act of collecting sorcerers to fashion them into the seeds of stars is but another path of scientific inquiry.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_l'amalgame_sculpté.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_l'amalgame_sculpt%C3%A9.png"
   },
   {
     "ID": "Accessories-3001",
@@ -825,7 +825,7 @@
     "Desc2EN": "A talisman depicting the first school of graven mages—a nightmare that would continue to haunt the academy.\n\nGreatly raises potency of sorceries.\n\nThe primeval current is a forbidden tradition of glintstone sorcery. To those who cleave to its teachings, the act of collecting sorcerers to fashion them into the seeds of stars is but another path of scientific inquiry.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_l'amas_sculpté.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_l'amas_sculpt%C3%A9.png"
   },
   {
     "ID": "Accessories-3040",
@@ -837,7 +837,7 @@
     "Desc2EN": "A talisman bearing an icon that depicts a group of masked figures.\nRaises potency of incantations.\n\nThe figures represent the flock at prayer, their firm belief in the intangible inspiring even the solitary founder of their religion.\n\nWhat is faith if not an affirmation?",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_en_toile_des_fidèles.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_en_toile_des_fid%C3%A8les.png"
   },
   {
     "ID": "Accessories-3050",
@@ -849,7 +849,7 @@
     "Desc2EN": "A talisman bearing an icon that depicts a mass of masked figures.\nGreatly raises potency of incantations.\n\nThe figures represent the flock at prayer, their firm belief in the intangible inspiring even the solitary founder of their religion.\n\nWhat is faith if not an affirmation?",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_en_toile_des_ouailles.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_en_toile_des_ouailles.png"
   },
   {
     "ID": "Accessories-3060",
@@ -861,7 +861,7 @@
     "Desc2EN": "A legendary talisman depicting the ancient king whose seat lies at the heart of the storm beyond time.\n\nExtends the duration of sorceries and incantations.\n\nIt is said that the ancient royal city of Farum Azula has been slowly crumbling since time immemorial.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_d'ancien_seigneur.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_d'ancien_seigneur.png"
   },
   {
     "ID": "Accessories-3070",
@@ -873,7 +873,7 @@
     "Desc2EN": "A legendary talisman depicting the Elden Lord Radagon.\nShortens the casting time of sorceries and incantations.\n\nAs the husband of Rennala of Caria, the red-haired Radagon studied sorcery, and as the husband of Queen Marika, he studied incantations. Thus did the hero aspire to be complete.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Icône_de_Radagon.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Ic%C3%B4ne_de_Radagon.png"
   },
   {
     "ID": "Accessories-3080",
@@ -885,7 +885,7 @@
     "Desc2EN": "An old glintstone blade that has been stained with blood.\n\nReduces FP consumption of sorceries and incantations at the cost of maximum HP.\n\nThe old sorcerers would slice open their hearts with these blades to imbue a primal glintstone with their soul, and thus did they die.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Lame_de_pierre_d'éclat_primordiale.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Lame_de_pierre_d'%C3%A9clat_primordiale.png"
   },
   {
     "ID": "Accessories-3090",
@@ -897,7 +897,7 @@
     "Desc2EN": "A legendary talisman depicting the Elden Lord Godfrey.\nRaises charge attack power of sorceries, incantations, and skills.\n\nGodfrey was a ferocious warrior. When he vowed to become a lord, he took the Beast Regent Serosh upon on his back to suppress the ceaseless lust for battle that raged within.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Icône_de_Godfrey.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Ic%C3%B4ne_de_Godfrey.png"
   },
   {
     "ID": "Accessories-4000",
@@ -909,7 +909,7 @@
     "Desc2EN": "Wrought iron talisman depicting an ancient dragon.\nBoosts physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_bouclier_draconique.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_bouclier_draconique.png"
   },
   {
     "ID": "Accessories-4001",
@@ -921,7 +921,7 @@
     "Desc2EN": "Wrought iron talisman depicting a duo of ancient dragons.\nGreatly boosts physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_bouclier_draconique_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_bouclier_draconique_+1.png"
   },
   {
     "ID": "Accessories-4002",
@@ -933,7 +933,7 @@
     "Desc2EN": "Wrought iron talisman depicting a trio of ancient dragons.\nVastly boosts physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_bouclier_draconique_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_bouclier_draconique_+2.png"
   },
   {
     "ID": "Accessories-4003",
@@ -945,7 +945,7 @@
     "Desc2EN": "Legendary talisman of wrought iron depicting a massive ancient dragon.\nEnormously boosts physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_pavois_draconique.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_pavois_draconique.png"
   },
   {
     "ID": "Accessories-4010",
@@ -957,7 +957,7 @@
     "Desc2EN": "Talisman depicting a blue ancient dragon.\nBoosts magic damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_magique.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_magique.png"
   },
   {
     "ID": "Accessories-4011",
@@ -969,7 +969,7 @@
     "Desc2EN": "Talisman depicting a duo of blue ancient dragons.\nGreatly boosts magic damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_magique_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_magique_+1.png"
   },
   {
     "ID": "Accessories-4012",
@@ -981,7 +981,7 @@
     "Desc2EN": "Talisman depicting a trio of blue ancient dragons.\nVastly boosts magic damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_magique_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_magique_+2.png"
   },
   {
     "ID": "Accessories-4020",
@@ -993,7 +993,7 @@
     "Desc2EN": "Talisman depicting a red ancient dragon.\nBoosts fire damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_feu.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_feu.png"
   },
   {
     "ID": "Accessories-4021",
@@ -1005,7 +1005,7 @@
     "Desc2EN": "Talisman depicting a duo of red ancient dragons.\nGreatly boosts fire damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_feu_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_feu_+1.png"
   },
   {
     "ID": "Accessories-4022",
@@ -1017,7 +1017,7 @@
     "Desc2EN": "Talisman depicting a trio of red ancient dragons.\nVastly boosts fire damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_feu_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_feu_+2.png"
   },
   {
     "ID": "Accessories-4030",
@@ -1029,7 +1029,7 @@
     "Desc2EN": "Talisman depicting a yellow ancient dragon.\nBoosts lightning damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_foudre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_foudre.png"
   },
   {
     "ID": "Accessories-4031",
@@ -1041,7 +1041,7 @@
     "Desc2EN": "Talisman depicting a duo of yellow ancient dragons.\nGreatly boosts lightning damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_foudre_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_foudre_+1.png"
   },
   {
     "ID": "Accessories-4032",
@@ -1053,7 +1053,7 @@
     "Desc2EN": "Talisman depicting a trio of yellow ancient dragons.\nVastly boosts lightning damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_foudre_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_foudre_+2.png"
   },
   {
     "ID": "Accessories-4040",
@@ -1065,7 +1065,7 @@
     "Desc2EN": "Talisman depicting a golden ancient dragon.\nBoosts holy damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_sacré.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_sacr%C3%A9.png"
   },
   {
     "ID": "Accessories-4041",
@@ -1077,7 +1077,7 @@
     "Desc2EN": "Talisman depicting a duo of golden ancient dragons.\nGreatly boosts holy damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_sacré_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_sacr%C3%A9_+1.png"
   },
   {
     "ID": "Accessories-4042",
@@ -1089,7 +1089,7 @@
     "Desc2EN": "Talisman depicting a trio of golden ancient dragons.\nVastly boosts holy damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_sacré_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_sacr%C3%A9_+2.png"
   },
   {
     "ID": "Accessories-4050",
@@ -1101,7 +1101,7 @@
     "Desc2EN": "Talisman depicting a pearlescent ancient dragon.\nBoosts non-physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_perle.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_perle.png"
   },
   {
     "ID": "Accessories-4051",
@@ -1113,7 +1113,7 @@
     "Desc2EN": "Talisman depicting a duo of pearlescent ancient dragons.\nGreatly boosts non-physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_perle_+1.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_perle_+1.png"
   },
   {
     "ID": "Accessories-4052",
@@ -1125,7 +1125,7 @@
     "Desc2EN": "Talisman depicting a trio of pearlescent ancient dragons.\nVastly boosts non-physical damage negation.\n\nThe ancient dragons, who ruled in the prehistoric era before the Erdtree, would protect their lord as a wall of living rock.\nAnd so it is that the shape of the dragon has become symbolic of all manner of protections.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_dragon_de_perle_+2.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_dragon_de_perle_+2.png"
   },
   {
     "ID": "Accessories-4060",
@@ -1137,7 +1137,7 @@
     "Desc2EN": "A talisman fashioned from a scale that embodies the aspects of various creatures.\nSaid to have grown on the human body long ago.\n\nReduces damage taken from critical hits.\n\nA vestige of the crucible of primordial life. Born partially of devolution, it was considered a signifier of the divine in ancient times, but is now increasingly disdained as an impurity as civilization has advanced.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_à_écaille_du_Creuset.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_%C3%A0_%C3%A9caille_du_Creuset.png"
   },
   {
     "ID": "Accessories-4070",
@@ -1149,7 +1149,7 @@
     "Desc2EN": "A talisman fashioned from feathers that embody the aspects of various creatures.\nSaid to have grown on the human body long ago.\n\nImproves the effectiveness of dodge rolls, but increases damage taken at all times.\n\nA vestige of the crucible of primordial life. Born partially of devolution, it was considered a signifier of the divine in ancient times, but is now increasingly disdained as an impurity as civilization has advanced.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_à_plume_du_Creuset.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_%C3%A0_plume_du_Creuset.png"
   },
   {
     "ID": "Accessories-4080",
@@ -1161,7 +1161,7 @@
     "Desc2EN": "A talisman adorned with blue feathers, once used in ancient death rituals.\nRaises defense when HP is low.\n\nThe heart sings when one draws close to death, and thus does one cling so tenaciously to life—to render up a death worth offering.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Lame_cornue_aux_plumes_bleues.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Lame_cornue_aux_plumes_bleues.png"
   },
   {
     "ID": "Accessories-4090",
@@ -1173,7 +1173,7 @@
     "Desc2EN": "A talisman patterned after shields used in ritual combat held to honor the Erdtree.\n\nRaises defense when HP is at maximum.\n\nThe practice had died out by the age of King Consort Radagon, but remains of the arenas where ritual combat took place can still be found in every land.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_bouclier_rituel.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_bouclier_rituel.png"
   },
   {
     "ID": "Accessories-4100",
@@ -1185,7 +1185,7 @@
     "Desc2EN": "Talisman depicting a knight holding a greatshield.\nBoosts guarding ability.\n\nThe knights of Leyndell once modelled themselves after the Tree Sentinels. Their purpose is to protect that which deserves protection, and thus the shield always comes before the sword.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_pavois.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_pavois.png"
   },
   {
     "ID": "Accessories-4110",
@@ -1197,7 +1197,7 @@
     "Desc2EN": "A talisman fashioned from a bony knot that embodies the aspects of various creatures.\nSaid to have grown on the human body long ago.\n\nReduces damage and impact of headshots taken.\n\nA vestige of the crucible of primordial life. Born partially of devolution, it was considered a signifier of the divine in ancient times, but is now increasingly disdained as an impurity as civilization has advanced.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_à_nœud_du_Creuset.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_%C3%A0_n%C5%93ud_du_Creuset.png"
   },
   {
     "ID": "Accessories-5000",
@@ -1209,7 +1209,7 @@
     "Desc2EN": "A crimson-colored talisman patterned after an Erdtree seed.\nBoosts HP restoration from the Flask of Crimson Tears.\n\nThe Erdtree was once perfect and eternal, and thus was it believed that Erdtree seeds could not exist.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_graine_pourpre.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_graine_pourpre.png"
   },
   {
     "ID": "Accessories-5010",
@@ -1221,7 +1221,7 @@
     "Desc2EN": "A cerulean-colored talisman patterned after an Erdtree seed.\nBoosts FP restoration from the Flask of Cerulean Tears.\n\nThe Erdtree was once perfect and eternal, and thus was it believed that Erdtree seeds could not exist.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_graine_céruléenne.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_graine_c%C3%A9rul%C3%A9enne.png"
   },
   {
     "ID": "Accessories-5020",
@@ -1233,7 +1233,7 @@
     "Desc2EN": "Talisman depicting a drop of the Erdtree's sap, a blessed boon.\n\nGradually restores HP.\n\nIt was once thought that the blessed sap of the Erdtree would drip from its boughs forever—but that age of plenty swiftly came to a close, and with time, the Erdtree became more an object of faith.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_larme_bénie.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_larme_b%C3%A9nie.png"
   },
   {
     "ID": "Accessories-5030",
@@ -1245,7 +1245,7 @@
     "Desc2EN": "A talisman engraved with a stern likeness of Praetor Rykard, master of Volcano Manor.\n\nRestores HP upon defeating enemies.\n\nWhen Rykard turned to heresy, taking by force became the rule. The gods themselves were no different, after all.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Camée_de_pillard.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Cam%C3%A9e_de_pillard.png"
   },
   {
     "ID": "Accessories-5040",
@@ -1257,7 +1257,7 @@
     "Desc2EN": "Sacred cloth of the Godskin Apostles, made from supple skin sewn together.\n\nSuccessive attacks restore HP.\n\nThe Gloam-Eyed Queen cradles newborn apostles swaddled in this cloth. Soon they will grow to become the death of the gods.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Lange_sanctechair.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Lange_sanctechair.png"
   },
   {
     "ID": "Accessories-5050",
@@ -1269,7 +1269,7 @@
     "Desc2EN": "An assassin's dagger, misshapen and stained in crimson.\nCritical hits restore HP.\n\nThis charm is modelled after the darkly gleaming blades used in the Night of Black Knives. Those which gave the demigods their first taste of Death.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Dague_pourpre_de_l'assassin.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Dague_pourpre_de_l'assassin.png"
   },
   {
     "ID": "Accessories-5060",
@@ -1281,7 +1281,7 @@
     "Desc2EN": "An assassin's dagger, misshapen and stained in cerulean.\nCritical hits restore FP.\n\nThis charm is modelled after the darkly gleaming blades used in the Night of Black Knives. Those which gave the demigods their first taste of Death.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Dague_céruléenne_de_l'assassin.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Dague_c%C3%A9rul%C3%A9enne_de_l'assassin.png"
   },
   {
     "ID": "Accessories-6000",
@@ -1293,7 +1293,7 @@
     "Desc2EN": "Small mysterious bottle with a dark mist sealed within.\n\nEliminates all sound made by the wearer during movement.\n\nA ritual implement used by Roundtable Hold assassins. There was a time when Tarnished who had strayed from guidance feared nothing more than utter silence.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Fiole_de_Crepus.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Fiole_de_Crepus.png"
   },
   {
     "ID": "Accessories-6010",
@@ -1305,7 +1305,7 @@
     "Desc2EN": "Talisman put together from dark cloth with a lustrous sheen.\n\nCompletely conceals the wearer's presence while crouching at a distance from foes.\n\nPart of one of the concealing veils used by the assassins on the Night of Black Knives.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Voile_occultant.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Voile_occultant.png"
   },
   {
     "ID": "Accessories-6020",
@@ -1317,7 +1317,7 @@
     "Desc2EN": "A talisman adorned with the royal crest.\n\nLowers FP consumed by skills.\n\nAn honor said to have once been awarded to Carian knights who served as direct retainers to the kingdom's princesses. Now there is only one princess: Ranni, daughter of Rennala.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Emblème_de_Caria_à_filigrane.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Embl%C3%A8me_de_Caria_%C3%A0_filigrane.png"
   },
   {
     "ID": "Accessories-6040",
@@ -1329,7 +1329,7 @@
     "Desc2EN": "A brooch depicting Lacrima, the long-tailed cat.\n\nRenders the wearer immune to fall damage.\nHowever, it cannot prevent falling to one's death.\n\nLacrima features in the fables of Raya Lucaria, in which she is described as a faerie cat who was fond of playing in the great bell tower.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Talisman_de_la_chatte_à_longue_queue.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Talisman_de_la_chatte_%C3%A0_longue_queue.png"
   },
   {
     "ID": "Accessories-6050",
@@ -1341,7 +1341,7 @@
     "Desc2EN": "Disturbing likeness of a man whose eyes have been gouged out.\nThe corners of his mouth are upturned in an almost flirtatious manner.\n\nConstantly attracts enemies' aggression.\n\nIt is said that the man, named Shabriri, had his eyes gouged out as punishment for the crime of slander, and, with time, the blight of the flame of frenzy came to dwell in the empty sockets.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Malheur_de_Shabriri.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Malheur_de_Shabriri.png"
   },
   {
     "ID": "Accessories-6060",
@@ -1353,7 +1353,7 @@
     "Desc2EN": "Disturbing likeness of a woman whose skin was flayed.\nShe smiles with a serene tenderness.\n\nIncreases damage taken.\n\nIt is said that this woman, named Daedica, indulged in every form of adultery and wicked pleasure imaginable, giving birth to a myriad of grotesque children.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Malheur_de_Daedicar.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Malheur_de_Daedicar.png"
   },
   {
     "ID": "Accessories-6070",
@@ -1365,7 +1365,7 @@
     "Desc2EN": "A talisman fashioned from a dried twig, so slender that it might snap at the slightest touch.\n\nPrevents rune loss upon death, but will be lost itself in exchange.\n\nBelieved to be a twig pruned from the Erdtree long, long ago.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Branche_sacrificielle.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Branche_sacrificielle.png"
   },
   {
     "ID": "Accessories-6080",
@@ -1377,7 +1377,7 @@
     "Desc2EN": "A small, clouded mirror that reflects an image of a golden figure.\n\nMakes the bearer take on the appearance of a Host of Fingers.\n\nOne of the ritual implements created by the Tarnished to deceive invaders.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Miroir_retors_de_Doigt_crochu.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Miroir_retors_de_Doigt_crochu.png"
   },
   {
     "ID": "Accessories-6090",
@@ -1389,7 +1389,7 @@
     "Desc2EN": "A small, clouded mirror that reflects a flesh-and-blood figure.\n\nMakes the bearer take on the appearance of a summoned cooperator.\n\nOne of the ritual implements created by the Tarnished to deceive invaders.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Miroir_retors_d'hôte.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Miroir_retors_d'h%C3%B4te.png"
   },
   {
     "ID": "Accessories-6100",
@@ -1401,7 +1401,7 @@
     "Desc2EN": "Mysterious circular object that's oddly warped.\nChanges the demeanour of the wearer's actions.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Cordon_ombilical_enroulé.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Cordon_ombilical_enroul%C3%A9.png"
   },
   {
     "ID": "Accessories-6110",
@@ -1413,6 +1413,6 @@
     "Desc2EN": "Item cut from the horns of the Regal Ancestor Spirit.\n\nRestore FP upon defeating enemies.\n\nA number of new growths bud from the antler-like horns of the fallen king, each glowing with light. Thus does new life grow from death, and from death, one obtains power.",
     "Desc3FR": "",
     "Desc3EN": "",
-    "PictureURL": "./Assets/Accessories/Corne_de_l'esprit_ancestral.png"
+    "PictureURL": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/ERGussr/Accessories/Corne_de_l'esprit_ancestral.png"
   }
 ]

@@ -30921,6 +30921,46 @@
         "is_regional_form": false
     },
     {
+        "pokedex_id": 724,
+        "generation": 8,
+        "name": {
+            "fr": "Archéduc De Hisui",
+            "en": "Hisuian Decidueye",
+            "jp": "ジュナイパー"
+        },
+        "category": "Pokémon Plumeflèche",
+        "catch_rate": 45,
+        "types": [
+            "Plante",
+            "Combat"
+        ],
+        "height": "1,6 m",
+        "weight": "37 kg",
+        "has_evolution": false,
+        "is_evolved": true,
+        "stats": {
+            "hp": 88,
+            "atk": 112,
+            "def": 80,
+            "spe_atk": 95,
+            "spe_def": 95,
+            "vit": 70
+        },
+        "talents": [
+            "Engrais",
+            "Querelleur"
+        ],
+        "egg_groups": [
+            "Aérien"
+        ],
+        "sprites": {
+            "regular": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/sprite/724-H.png",
+            "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/724/shiny.png",
+            "gmax": null
+        },
+        "is_regional_form": false
+    },
+    {
         "pokedex_id": 725,
         "generation": 7,
         "name": {
@@ -31194,7 +31234,7 @@
             "Aérien"
         ],
         "sprites": {
-            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/731/regular.png",
+            "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/731/regular_hisui.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/731/shiny.png",
             "gmax": null
         },

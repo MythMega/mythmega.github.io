@@ -7,11 +7,11 @@
             "Series": [ "A1" ]
         },
         "PriceMin": {
-            "Glowstone Dust": 10,
+            "Glowstone Dust": 3,
             "Sparks": 10
         },
         "PriceMax": {
-            "Glowstone Dust": 15,
+            "Glowstone Dust": 8,
             "Sparks": 10
         }
     }

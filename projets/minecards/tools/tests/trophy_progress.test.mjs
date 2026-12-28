@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { installFakeStorage, readState, resetStorage } from './helpers/fake_storage.mjs';
@@ -21,6 +22,7 @@ import dateSyncManager from '../../js/business/DateSyncManager.js';
 import { TrophyManager } from '../../js/business/TrophyManager.js';
 import { percentLabel, truncatePercent } from '../../js/utils/Percent.js';
 import { TrophyDetail } from '../../js/UI/components/TrophyDetail.js';
+import { FeatureManager } from '../../js/business/FeatureManager.js';
 import { configLoader } from '../../js/utils/ConfigLoader.js';
 
 installFakeStorage();
@@ -284,4 +286,83 @@ test('normalizeStats drops nothing from a record it does not know', () => {
   const stats = boosterManager.normalizeStats({ futureCounter: 12, itemsCrafted: 0 });
   assert.equal(stats.futureCounter, 12);
   assert.equal(stats.itemsCrafted, 0);
+});
+
+test('customisations counter ignores unknown purchases and out-of-ladder slots', () => {
+  const catalogs = {
+    features: {
+      cardLayoutFullArt: { priceSparks: 1000 },
+      profileIconLarge: { priceSparks: 75 },
+    },
+    colors: [{ id: 'gold' }, { id: 'silver' }],
+    profileIcons: [
+      { file: 'assets/img/icons/paid.png', price: 150 },
+      { file: 'assets/img/icons/free.png', price: 0 },
+    ],
+    profileSettings: {
+      defaultFavorites: 3,
+      maxFavorites: 5,
+      defaultFeaturedTrophies: 1,
+      maxFeaturedTrophies: 3,
+    },
+  };
+  const valid = {
+    // 2 features, 3 colours, 1 paid avatar, 2 extra favourite slots (4 then 5) and 1 featured
+    // slot (2).
+    cardLayoutFullArt: {},
+    profileIconLarge: {},
+    'cardTitleColor.gold': {},
+    'usernameColor.gold': {},
+    'cardBorderColor.silver': {},
+    'profileIcon.assets/img/icons/paid.png': {},
+    'profileFavoriteSlot.4': {},
+    'profileFavoriteSlot.5': {},
+    'profileFeaturedSlot.2': {},
+  };
+  const ignored = {
+    unknownFeature: {},
+    'cardTitleColor.unknown': {},
+    'profileIcon.assets/img/icons/free.png': {},
+    'profileIcon.assets/img/icons/unknown.png': {},
+    _comment: {},
+    '': {},
+  };
+
+  assert.equal(FeatureManager.countOwnedCustomizations({ ...valid, ...ignored }, catalogs), 9);
+  // Slot 5 without slot 4 is not reachable: the ladder stops at the 3 free slots.
+  const gap = { ...valid, ...ignored, 'profileFavoriteSlot.5': {} };
+  delete gap['profileFavoriteSlot.4'];
+  assert.equal(FeatureManager.countOwnedCustomizations(gap, catalogs), 7);
+  // Without slot 5 the ladder stops after slot 4: only one extra favourite slot is counted.
+  const noFifth = { ...valid, ...ignored };
+  delete noFifth['profileFavoriteSlot.5'];
+  assert.equal(FeatureManager.countOwnedCustomizations(noFifth, catalogs), 8);
+  assert.equal(FeatureManager.countOwnedCustomizations(null, catalogs), 0);
+  assert.equal(FeatureManager.countOwnedCustomizations([], catalogs), 0);
+});
+
+test('customisations trophy unlocks at its configured tiers', () => {
+  const config = JSON.parse(
+    readFileSync(new URL('../../settings/global_trophy.json', import.meta.url), 'utf8')
+  );
+  const manager = new TrophyManager();
+  const unlockedAt = (count) =>
+    manager
+      .buildGlobalTrophies(config, { customizationsBought: count })
+      .filter((trophy) => trophy.group === 'customizations')
+      .filter((trophy) => trophy.unlocked)
+      .map((trophy) => trophy.rarity);
+
+  assert.deepEqual(unlockedAt(0), []);
+  assert.deepEqual(unlockedAt(4), []);
+  assert.deepEqual(unlockedAt(5), ['bronze']);
+  assert.deepEqual(unlockedAt(25), ['bronze', 'silver']);
+  assert.deepEqual(unlockedAt(50), ['bronze', 'silver', 'gold']);
+  assert.deepEqual(unlockedAt(75), ['bronze', 'silver', 'gold', 'diamond']);
+  assert.deepEqual(unlockedAt(100), ['bronze', 'silver', 'gold', 'diamond', 'emerald']);
+  const icon = manager
+    .buildGlobalTrophies(config, { customizationsBought: 0 })
+    .find((trophy) => trophy.group === 'customizations' && trophy.rarity === 'bronze')
+    .icon;
+  assert.equal(icon, 'assets/img/trophy/Global/customizations/bronze.webp');
 });

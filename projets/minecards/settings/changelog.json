@@ -2116,6 +2116,37 @@
                         "IsImportant": false
                     }
                 ]
+            },
+            {
+                "Index": 3,
+                "Date": "28-12-2026",
+                "ListChanges": [
+                    {
+                        "Fr": "Nouveau trophée global : les personnalisations achetées (bronze 5, argent 25, or 50, diamant 75, émeraude 100).",
+                        "En": "New global trophy: bought customizations (bronze 5, silver 25, gold 50, diamond 75, emerald 100).",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Cinq nouvelles icônes de profil achetables : Jack o'Lantern, Copper Jack o'Lantern, Soul Jack o'Lantern, Lithium Jack o'Lantern et Burning Ghast.",
+                        "En": "Five new buyable profile icons: Jack o'Lantern, Copper Jack o'Lantern, Soul Jack o'Lantern, Lithium Jack o'Lantern and Burning Ghast.",
+                        "IsImportant": true
+                    },
+                    {
+                        "Fr": "Les échanges impossibles ne sont plus proposés dans le choix de la carte voulue.",
+                        "En": "Impossible trades are no longer offered when choosing the wanted card.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Le Block Recap est désormais partagé systématiquement.",
+                        "En": "The Block Recap is now always shared.",
+                        "IsImportant": false
+                    },
+                    {
+                        "Fr": "Les quêtes liées à l'utilisation des perles de l'End demandent beaucoup moins de perles.",
+                        "En": "Quests about using Ender Pearls now require far fewer pearls.",
+                        "IsImportant": false
+                    }
+                ]
             }
         ]
     }

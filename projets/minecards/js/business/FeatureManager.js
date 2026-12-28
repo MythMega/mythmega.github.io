@@ -778,6 +778,139 @@ export class FeatureManager {
   }
 
   /**
+   * Counts the profile customisations the account actually bought.
+   *
+   * Unlike a raw key count, an id is counted only when it resolves in the current catalogues,
+   * exactly like `AccountValueManager.profileCustomizationValue`: a hand-edited save carrying
+   * `unknownFeature`, `cardTitleColor.unknown` or a slot out of the purchase ladder is ignored.
+   *   - a plain feature id must exist in `features`;
+   *   - `cardTitleColor.<id>`, `usernameColor.<id>` and `cardBorderColor.<id>` need a colour of
+   *     that id in the palette;
+   *   - `profileIcon.<file>` needs a PAID default icon (a free or unknown file is not a purchase);
+   *   - `profileFavoriteSlot.<n>` and `profileFeaturedSlot.<n>` are read as the consecutive ladder
+   *     of `countOwnedSlots`, so owning slot 5 without slot 4 adds nothing.
+   *
+   * @param {unknown} purchases - Stored `user_state["purchases"]` (`FeatureManager.getPurchases()`).
+   * @param {object} [catalogs] - Current catalogues used to validate every id.
+   * @param {Record<string, {priceSparks: number}>} [catalogs.features={}] - Feature catalogue.
+   * @param {object[]} [catalogs.colors=[]] - `ColorManager.listColors()`.
+   * @param {object[]} [catalogs.profileIcons=[]] - Default avatar entries of `ProfileIconManager`.
+   * @param {object} [catalogs.profileSettings={}] - Value returned by
+   *   `ConfigLoader.getProfileSettings()` (the slot ladder).
+   * @returns {number} The number of bought customisations.
+   */
+  static countOwnedCustomizations(purchases, {
+    features = {},
+    colors = [],
+    profileIcons = [],
+    profileSettings = {},
+  } = {}) {
+    const owned = FeatureManager.normalizePurchases(purchases);
+    const ids = Object.keys(owned);
+    if (ids.length === 0) return 0;
+
+    const featureIds = features && typeof features === 'object' && !Array.isArray(features)
+      ? new Set(Object.keys(features).filter((id) => !id.startsWith('_')))
+      : new Set();
+    const colorIds = new Set(
+      (Array.isArray(colors) ? colors : [])
+        .filter((entry) => typeof entry?.id === 'string' && entry.id !== '')
+        .map((entry) => entry.id)
+    );
+    const paidIcons = new Set(
+      (Array.isArray(profileIcons) ? profileIcons : [])
+        .filter((entry) => typeof entry?.file === 'string'
+          && Number.isInteger(entry.price)
+          && entry.price > 0)
+        .map((entry) => entry.file)
+    );
+
+    let count = 0;
+    ids.forEach((id) => {
+      if (featureIds.has(id)) {
+        count += 1;
+        return;
+      }
+      if (id.startsWith(TITLE_COLOR_FEATURE_PREFIX)) {
+        if (colorIds.has(id.slice(TITLE_COLOR_FEATURE_PREFIX.length))) count += 1;
+        return;
+      }
+      if (id.startsWith(USERNAME_COLOR_FEATURE_PREFIX)) {
+        if (colorIds.has(id.slice(USERNAME_COLOR_FEATURE_PREFIX.length))) count += 1;
+        return;
+      }
+      if (id.startsWith(BORDER_COLOR_FEATURE_PREFIX)) {
+        if (colorIds.has(id.slice(BORDER_COLOR_FEATURE_PREFIX.length))) count += 1;
+        return;
+      }
+      if (id.startsWith(PROFILE_ICON_FEATURE_PREFIX)) {
+        if (paidIcons.has(id.slice(PROFILE_ICON_FEATURE_PREFIX.length))) count += 1;
+      }
+    });
+
+    const extraSlots = (kind) => {
+      const baseKey = kind === PROFILE_SLOT_KINDS.FAVORITES
+        ? 'defaultFavorites'
+        : 'defaultFeaturedTrophies';
+      const maxKey = kind === PROFILE_SLOT_KINDS.FAVORITES
+        ? 'maxFavorites'
+        : 'maxFeaturedTrophies';
+      const base = profileSettings?.[baseKey];
+      const max = profileSettings?.[maxKey];
+      if (!Number.isInteger(base) || !Number.isInteger(max)) return 0;
+      const free = Math.max(0, Math.min(base, max));
+      return Math.max(0, FeatureManager.countOwnedSlots(kind, profileSettings, owned) - free);
+    };
+    return count + extraSlots(PROFILE_SLOT_KINDS.FAVORITES) + extraSlots(PROFILE_SLOT_KINDS.FEATURED);
+  }
+
+  /**
+   * Counts the bought profile customisations of the account against the current catalogues.
+   *
+   * Only the catalogues the purchase map actually needs are read: a save that only owns slots
+   * never fetches the icon catalogue. A caller that cannot read a catalogue keeps the counter at
+   * zero rather than failing the whole trophy evaluation.
+   *
+   * @param {unknown} [purchases=null] - Raw or normalized purchases; read from the account when
+   *   omitted.
+   * @returns {Promise<number>} The number of valid bought customisations.
+   * @throws {Error} When the purchases or one needed catalogue cannot be read.
+   */
+  async countCustomizations(purchases = null) {
+    const owned = FeatureManager.normalizePurchases(
+      purchases === null || purchases === undefined ? await this.getPurchases() : purchases
+    );
+    const ids = Object.keys(owned);
+    if (ids.length === 0) return 0;
+
+    const has = (prefix) => ids.some((id) => id.startsWith(prefix));
+    const hasColor = has(TITLE_COLOR_FEATURE_PREFIX)
+      || has(USERNAME_COLOR_FEATURE_PREFIX)
+      || has(BORDER_COLOR_FEATURE_PREFIX);
+    const hasIcon = has(PROFILE_ICON_FEATURE_PREFIX);
+    const hasSlots = has(FAVORITE_SLOT_FEATURE_PREFIX) || has(FEATURED_SLOT_FEATURE_PREFIX);
+    const hasPlainFeature = ids.some((id) => !id.startsWith(TITLE_COLOR_FEATURE_PREFIX)
+      && !id.startsWith(USERNAME_COLOR_FEATURE_PREFIX)
+      && !id.startsWith(BORDER_COLOR_FEATURE_PREFIX)
+      && !id.startsWith(PROFILE_ICON_FEATURE_PREFIX)
+      && !id.startsWith(FAVORITE_SLOT_FEATURE_PREFIX)
+      && !id.startsWith(FEATURED_SLOT_FEATURE_PREFIX));
+
+    const [featureSettings, profileSettings, colors, iconCatalog] = await Promise.all([
+      hasPlainFeature ? configLoader.getFeatureSettings() : null,
+      hasSlots ? configLoader.getProfileSettings() : null,
+      hasColor ? colorManager.listColors() : null,
+      hasIcon ? profileIconManager.loadCatalog() : null,
+    ]);
+    return FeatureManager.countOwnedCustomizations(owned, {
+      features: featureSettings?.items,
+      colors,
+      profileIcons: iconCatalog?.default,
+      profileSettings,
+    });
+  }
+
+  /**
    * Publishes the balance and the unlock of a successful purchase.
    *
    * The transaction owns the write, so the events are emitted here, once it has committed, like

@@ -143,5 +143,13 @@
         "gold": 75,
         "diamond": 150,
         "emerald": 500
+    },
+    "customizations": {
+        "_comment": "number of profile customisations bought with Sparks (layout, colours, avatar, size, anchor, extra slots); medals in 'assets/img/trophy/Global/customizations/'",
+        "bronze": 5,
+        "silver": 25,
+        "gold": 50,
+        "diamond": 75,
+        "emerald": 100
     }
 }

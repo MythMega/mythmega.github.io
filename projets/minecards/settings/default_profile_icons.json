@@ -129,5 +129,30 @@
         "file": "./assets/img/profile/buyable/FriendlyWither.webp",
         "name": "Friendly Wither",
         "price": 250
+    },
+    {
+        "file": "./assets/img/profile/buyable/jack_o_lantern.webp",
+        "name": "Jack o'Lantern",
+        "price": 200
+    },
+    {
+        "file": "./assets/img/profile/buyable/copper_jack_o_lantern.webp",
+        "name": "Copper Jack o'Lantern",
+        "price": 250
+    },
+    {
+        "file": "./assets/img/profile/buyable/soul_jack_o_lantern.webp",
+        "name": "Soul Jack o'Lantern",
+        "price": 250
+    },
+    {
+        "file": "./assets/img/profile/buyable/lithium_jack_o_lantern.webp",
+        "name": "Lithium Jack o'Lantern",
+        "price": 300
+    },
+    {
+        "file": "./assets/img/profile/buyable/burning_ghast.webp",
+        "name": "Burning Ghast",
+        "price": 300
     }
 ]

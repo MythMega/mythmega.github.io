@@ -41,6 +41,15 @@ worker le range dans `yearlyrecap_user`, une ligne par `(year, uuid)`, et un nou
 même année remplace la ligne au lieu d'en accumuler une autre. Le bouton n'existe que dans la
 fenêtre réelle : l'aperçu `aheadPreviewDays`, qui ne montre aucune donnée, ne peut rien envoyer.
 
+En plus du bouton, le lancement du jeu republie en arrière-plan le récapitulatif de l'année
+ouverte dès que l'application est chargée (`YearlyRecapManager.autoSharePersonalRecap`, appelé à
+la fin de `App.startMainApp`). Seul un compte en ligne est concerné : sans code secret
+(`SocialManager.getAuthCode()`), rien n'est envoyé et le compte local ne devient jamais en ligne.
+Hors de la fenêtre réelle (aperçu compris), aucun appel n'est fait. Le document envoyé est
+construit par le même `YearlyRecapManager.buildSharedStatsDocument` que le bouton « Partager »,
+et le worker remplace la ligne de la même année : la publication reste unique et à jour. Un échec
+est seulement journalisé et ne bloque pas le jeu.
+
 La lecture est publique : `GET /yearlyrecap/user?uuid=…` liste les années partagées (pour le
 sélecteur) et `GET /yearlyrecap/user?uuid=…&year=…` renvoie le document d'une année. Un visiteur
 sans compte voit donc l'onglet Perso du joueur partagé, peut changer d'année, et garde l'accès à

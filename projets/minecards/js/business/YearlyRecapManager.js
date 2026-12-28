@@ -51,8 +51,13 @@
 
 import configLoader from '../utils/ConfigLoader.js';
 import storageRepository from '../models/StorageRepository.js';
+import i18n from '../utils/I18n.js';
 import accountManager, { USER_STATE_KEYS } from './AccountManager.js';
 import socialManager, { SOCIAL_API_BASE_URL } from './SocialManager.js';
+import profileManager from './ProfileManager.js';
+import titleManager, { TitleManager } from './TitleManager.js';
+import trophyManager from './TrophyManager.js';
+import friendshipManager from './FriendshipManager.js';
 import { withApiEnvironment } from '../utils/ApiEnvironment.js';
 
 /** How long a cached friend name and avatar are reused before one refresh (30 days). */
@@ -1028,6 +1033,186 @@ export class YearlyRecapManager {
       };
     } catch (error) {
       console.warn('[YearlyRecapManager] The shared recap could not be read.', error);
+      return { status: 'error' };
+    }
+  }
+
+  /**
+   * Builds the complete stats document sent by a personal recap share.
+   *
+   * Both the Share button of `blockyrecap.html` and the background share at boot use this builder,
+   * so the two paths publish the exact same document. It carries what the page displays: the
+   * current pseudo, the year, the title, the avatars, the level, every counter and the ranked
+   * friends. The worker adds its own year and timestamp.
+   *
+   * @param {object} data - Prepared values of the recap.
+   * @param {number} data.year - Recap year.
+   * @param {{from: string, to: string}|null} [data.period=null] - Period covered by the counters.
+   * @param {object} [data.counters={}] - Normalized recap counters.
+   * @param {object} [data.profile={}] - Stored profile.
+   * @param {string} [data.profileTitle=''] - Worn title resolved in the active language.
+   * @param {{level: number, progress: number}|null} [data.level=null] - Player level summary.
+   * @param {Array<{uuid: string, name: string, avatar: string, xp: number}>} [data.friends=[]] -
+   *   Ranked friends, already named.
+   * @param {number} [data.stars=0] - Friendship stars.
+   * @returns {object} The document.
+   */
+  static buildSharedStatsDocument({
+    year,
+    period = null,
+    counters = {},
+    profile = {},
+    profileTitle = '',
+    level = null,
+    friends = [],
+    stars = 0,
+  } = {}) {
+    const source = profile && typeof profile === 'object' ? profile : {};
+    return {
+      version: 1,
+      year,
+      period: period ?? null,
+      profile: {
+        name: (typeof source.name === 'string' ? source.name.trim() : '') ||
+          i18n.t('recap.profile.anonymous'),
+        title: typeof source.title === 'string' ? source.title : '',
+        titleText: typeof profileTitle === 'string' ? profileTitle : '',
+        icon: typeof source.icon === 'string' ? source.icon : '',
+        photo: typeof source.photo === 'string' ? source.photo : '',
+        level: Number.isInteger(level?.level) ? level.level : null,
+        progress: Math.max(0, Math.min(Number(level?.progress) || 0, 1)),
+      },
+      counters: counters && typeof counters === 'object' ? counters : {},
+      friends: (Array.isArray(friends) ? friends : []).slice(0, 5).map((entry) => ({
+        uuid: entry?.uuid,
+        name: entry?.name || i18n.t('recap.friends.unknown'),
+        avatar: entry?.avatar || '',
+        xp: entry?.xp,
+      })),
+      stars: Math.max(0, Math.trunc(Number(stars) || 0)),
+    };
+  }
+
+  /**
+   * Builds the stats document of one year's personal recap from the local save.
+   *
+   * Same reads as the personal tab of `blockyrecap.html`: the profile, the worn title in the game
+   * language, the level, the five best friends with their public names and avatars, and the
+   * friendship stars. A failed read falls back to its empty value instead of blocking the share.
+   *
+   * @param {number} year - Recap year.
+   * @param {{period?: object, counters?: object}} recap - Personal recap returned by
+   *   `getPersonalRecap`.
+   * @param {number} [nowMs] - Trusted instant.
+   * @returns {Promise<object>} The stats document.
+   */
+  async buildPersonalStats(year, recap, nowMs = Date.now()) {
+    const [rawProfile, trophies] = await Promise.all([
+      profileManager.getProfile().catch((error) => {
+        console.warn('[YearlyRecapManager] The profile could not be read.', error);
+        return { name: '', icon: '', photo: '', title: '' };
+      }),
+      trophyManager.getSummary().catch((error) => {
+        console.warn('[YearlyRecapManager] The player level could not be read.', error);
+        return null;
+      }),
+    ]);
+    const profile =
+      rawProfile && typeof rawProfile === 'object'
+        ? rawProfile
+        : { name: '', icon: '', photo: '', title: '' };
+
+    let profileTitle =
+      typeof profile.titleText === 'string' ? profile.titleText.trim() : '';
+    const titleId = typeof profile.title === 'string' ? profile.title.trim() : '';
+    if (titleId !== '') {
+      try {
+        const title = await titleManager.getTitle(titleId);
+        if (title) profileTitle = TitleManager.titleText(title, i18n.getLang());
+      } catch (error) {
+        console.warn(`[YearlyRecapManager] The title "${titleId}" could not be read.`, error);
+      }
+    }
+
+    const counters = YearlyRecapManager.normalizeCounters(recap?.counters);
+    const entries = Object.entries(counters.friendXp ?? {})
+      .map(([uuid, xp]) => ({ uuid, xp: Math.max(0, Math.trunc(Number(xp) || 0)) }))
+      .filter((entry) => entry.xp > 0)
+      .sort((left, right) => right.xp - left.xp || left.uuid.localeCompare(right.uuid))
+      .slice(0, 5);
+    let profiles = {};
+    if (entries.length > 0) {
+      profiles = await this.getFriendProfiles(
+        entries.map((entry) => entry.uuid),
+        nowMs
+      ).catch((error) => {
+        console.warn('[YearlyRecapManager] The friend profiles could not be read.', error);
+        return {};
+      });
+    }
+    let stars = 0;
+    try {
+      const tiers = await friendshipManager.getTiers();
+      stars = friendshipManager.describeXp(counters.bestfriendXp, tiers).stars;
+    } catch (error) {
+      console.warn('[YearlyRecapManager] The friendship stars could not be read.', error);
+    }
+
+    return YearlyRecapManager.buildSharedStatsDocument({
+      year,
+      period: recap?.period ?? null,
+      counters,
+      profile,
+      profileTitle,
+      level: trophies?.level ?? null,
+      friends: entries.map((entry) => ({
+        uuid: entry.uuid,
+        name: profiles[entry.uuid]?.username || i18n.t('recap.friends.unknown'),
+        avatar: profiles[entry.uuid]?.avatar || '',
+        xp: entry.xp,
+      })),
+      stars,
+    });
+  }
+
+  /**
+   * Publishes the personal recap of the open year in the background, at boot.
+   *
+   * Only an online account (one that already has its secret code) is sent: a local-only account is
+   * never turned into an online one. Nothing leaves outside the real recap window (the preview
+   * days show no data). The worker replaces the row of the same year, so the boot share keeps the
+   * published document current without creating duplicates. Failures only log.
+   *
+   * @param {number} [nowMs] - Trusted instant.
+   * @returns {Promise<{status: 'ok', year: number, generatedAt?: string}|
+   *   {status: 'skipped', reason: 'local'|'closed'|'empty'}|{status: 'closed'}|
+   *   {status: 'error', code?: number}>} The outcome of the share.
+   */
+  async autoSharePersonalRecap(nowMs = Date.now()) {
+    try {
+      const authCode = await socialManager.getAuthCode().catch(() => '');
+      if (!authCode) return { status: 'skipped', reason: 'local' };
+      const uuid = await accountManager.getUuid().catch(() => '');
+      if (!uuid) return { status: 'skipped', reason: 'local' };
+      const schedule = await this.getSchedule();
+      const open = YearlyRecapManager.getOpenWindow(schedule, nowMs);
+      if (!open) return { status: 'skipped', reason: 'closed' };
+      const recap = await this.getPersonalRecap(open.year, {
+        firstYear: schedule.firstYear,
+        openYear: open.year,
+        nowMs,
+      });
+      if (recap.source === 'missing' || recap.source === 'before-account') {
+        return { status: 'skipped', reason: 'empty' };
+      }
+      const stats = await this.buildPersonalStats(open.year, recap, nowMs);
+      const answer = await this.sharePersonalRecap(uuid, authCode, open.year, stats, nowMs);
+      if (answer.status === 'ok') {
+        console.info(`[YearlyRecapManager] Recap of ${open.year} shared at boot.`);
+      }
+      return answer;
+    } catch (error) {
+      console.warn('[YearlyRecapManager] The recap could not be shared at boot.', error);
       return { status: 'error' };
     }
   }

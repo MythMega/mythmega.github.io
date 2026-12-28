@@ -17,7 +17,7 @@
  *      (all of them, or one block at a time), the cards kept in the Mine Pick (all of them, or one
  *      card rarity at a
  *      time), completed quests, connection days, cards sold, completed trades, the record of
- *      friends and the player level.
+ *      friends, the profile customisations bought and the player level.
  *   3. `collection` — declared in `data/trophies/<setId>.json`: a list of card indexes to own
  *      (`RequirementType: "CardList"`), optionally restricted to one layout (`classic` / `fullart`).
  *      `MusthaveAllRequirementsCompleted` tells whether every listed index is required or one is
@@ -52,6 +52,7 @@ import { announceUnreleasedSets, splitSetsByRelease } from './SetSchedule.js';
 import miningManager from './MiningManager.js';
 import minePickManager from './MinePickManager.js';
 import profileManager from './ProfileManager.js';
+import featureManager from './FeatureManager.js';
 import { AccountManager, USER_STATE_KEYS } from './AccountManager.js';
 import {
   ILLAGER_QUESTS_STATE_KEY,
@@ -86,9 +87,9 @@ export const TROPHY_REQUIREMENT_TYPES = Object.freeze({ CARD_LIST: 'cardlist' })
  *   - recurring per-extension tiers: `assets/img/trophy/<setId>/<family>/<rarity>.webp`;
  *   - account-wide tiers: `assets/img/trophy/Global/<counter>/<rarity>.webp`, the `<counter>` being
  *     the key of `settings/global_trophy.json` (`totalCards`, `boosters`, `differentCards`,
- *     `miningAllBlock`, `minepickTotalPicks`), the two families split one folder deeper
- *     (`Global/miningEachBlock/<block>/…`, `Global/minepickSpecificPicks/<cardRarity>/…`) adding
- *     that extra level;
+ *     `miningAllBlock`, `minepickTotalPicks`, `customizations`…), the two families split one folder
+ *     deeper (`Global/miningEachBlock/<block>/…`, `Global/minepickSpecificPicks/<cardRarity>/…`)
+ *     adding that extra level;
  *   - collection trophies: the `Icon` field of the entry in `data/trophies/<setId>.json`, whatever
  *     its extension (the animated `QuinteFlushRoyale.gif` ships that way).
  *
@@ -211,6 +212,11 @@ export const GLOBAL_TROPHY_STATS = Object.freeze({
   LIKES_SENT: 'likessent',
   /** Best friendship XP earned with one player (`stats.bestfriend`, see `FriendshipManager`). */
   BESTFRIEND: 'bestfriend',
+  /**
+   * Profile customisations bought with Sparks (layouts, colours, paid avatars, avatar sizes and
+   * anchors, extra favourite and featured slots), counted from `user_state["purchases"]`.
+   */
+  CUSTOMIZATIONS: 'customizations',
   /** Player level, which is derived from the experience (see `buildLevelTrophies`). */
   PLAYER_LEVEL: 'xp',
 });
@@ -481,6 +487,7 @@ export class TrophyManager {
       tradeState,
       socialState,
       friendshipState,
+      customizationsBought,
     ] = await Promise.all([
       boosterManager.listBoosterSets(),
       storageRepository.getAll(STORES.COLLECTION),
@@ -494,6 +501,14 @@ export class TrophyManager {
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.TRADES),
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.SOCIAL),
       storageRepository.getItem(STORES.USER_STATE, USER_STATE_KEYS.FRIENDSHIP),
+      // Bought profile customisations, validated against the catalogues by their owner
+      // (`FeatureManager.countCustomizations`): unknown ids and out-of-ladder slots are ignored.
+      // A catalogue that cannot be read leaves the counter at zero instead of failing the
+      // whole trophy evaluation.
+      featureManager.countCustomizations().catch((error) => {
+        console.warn('[TrophyManager] The bought profile customisations could not be counted.', error);
+        return 0;
+      }),
     ]);
     // The mine keeps its counters apart from `stats` (a mined block is not an opened booster): the
     // two mining families read them here, once, instead of each trophy re-reading the save. A mine
@@ -651,6 +666,7 @@ export class TrophyManager {
       likesSent,
       bestfriend,
       crafted,
+      customizationsBought,
       // Mining counters, shared by the two mining families.
       totalMined: mining.totalMined,
       blocksMined: mining.blocksMined,
@@ -1369,6 +1385,8 @@ export class TrophyManager {
         return context.bestfriend ?? 0;
       case GLOBAL_TROPHY_STATS.CRAFTED:
         return context.crafted ?? 0;
+      case GLOBAL_TROPHY_STATS.CUSTOMIZATIONS:
+        return context.customizationsBought ?? 0;
       default:
         return null;
     }

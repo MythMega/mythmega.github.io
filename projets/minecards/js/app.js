@@ -807,6 +807,12 @@ export class App {
     // workflow is settled, an online account automatically publishes its trainer card and uploads
     // its save in the background (a local-only account is not touched).
     void this.checkNewerOnlineSave();
+    // An online account keeps its published Block Recap current: the boot republishes the recap of
+    // the open year in the background (outside the window nothing is sent, and a local-only
+    // account is never turned into an online one). The worker replaces the row of the same year.
+    void yearlyRecapManager
+      .autoSharePersonalRecap(dateSyncManager.getEstimatedUtcMs() || Date.now())
+      .catch((error) => console.warn('[App] The yearly recap could not be shared at boot.', error));
   }
 
   /**

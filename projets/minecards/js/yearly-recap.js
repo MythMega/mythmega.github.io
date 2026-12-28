@@ -1288,30 +1288,23 @@ function updateShareButton() {
 function buildSharedStats() {
   const recap = state.personalData?.recap;
   if (!recap || !state.account) return null;
-  const profile = state.profile ?? {};
-  return {
-    version: 1,
+  // Same builder as the background share at boot (`YearlyRecapManager`), so the Share button and
+  // the automatic publication send the same document.
+  return YearlyRecapManager.buildSharedStatsDocument({
     year: state.year,
     period: recap.period ?? null,
-    profile: {
-      name: (typeof profile.name === 'string' ? profile.name.trim() : '') ||
-        i18n.t('recap.profile.anonymous'),
-      title: typeof profile.title === 'string' ? profile.title : '',
-      titleText: state.profileTitle,
-      icon: typeof profile.icon === 'string' ? profile.icon : '',
-      photo: typeof profile.photo === 'string' ? profile.photo : '',
-      level: Number.isInteger(state.level?.level) ? state.level.level : null,
-      progress: Math.max(0, Math.min(Number(state.level?.progress) || 0, 1)),
-    },
     counters: recap.counters ?? {},
+    profile: state.profile ?? {},
+    profileTitle: state.profileTitle,
+    level: state.level ?? null,
     friends: state.friendEntries.slice(0, 5).map((entry) => ({
       uuid: entry.uuid,
       name: state.friendProfiles[entry.uuid]?.username || i18n.t('recap.friends.unknown'),
       avatar: state.friendProfiles[entry.uuid]?.avatar || '',
       xp: entry.xp,
     })),
-    stars: Math.max(0, Math.trunc(Number(state.personalData?.stars) || 0)),
-  };
+    stars: state.personalData?.stars,
+  });
 }
 
 /**

@@ -60,6 +60,7 @@ export default {
   'error.type': 'WRONG TYPE',
   'error.criterion': 'WRONG CRITERION',
   'error.used': 'ALREADY USED',
+  'error.mega': 'MEGAS: GIMMICK ROWS ONLY',
   'error.invalid': 'INVALID',
   'error.load': 'LOAD FAILED',
 

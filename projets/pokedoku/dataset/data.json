@@ -42,7 +42,6 @@
         "weight": "6,9 kg",
         "has_evolution": true,
         "is_evolved": false,
-        "is_mega": false,
         "stats": {
             "hp": 45,
             "atk": 49,
@@ -62,8 +61,7 @@
         "sprites": {
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1/regular.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/1/shiny.png",
-            "gmax": null,
-            "mega": null
+            "gmax": null
         },
         "is_regional_form": false
     },
@@ -150,7 +148,30 @@
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/3/gmax-shiny.png"
             }
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Florizarre",
+                    "en": "Mega Venusaur",
+                    "jp": "メガフシギバナ"
+                },
+                "types": [
+                    "Grass",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 82,
+                    "def": 83,
+                    "spe_atk": 100,
+                    "spe_def": 100,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/3.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 4,
@@ -274,7 +295,51 @@
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/6/gmax-shiny.png"
             }
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "X",
+                "name": {
+                    "fr": "Méga-Dracaufeu X",
+                    "en": "Mega Charizard X",
+                    "jp": "メガリザードンX"
+                },
+                "types": [
+                    "Fire",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 78,
+                    "atk": 84,
+                    "def": 78,
+                    "spe_atk": 109,
+                    "spe_def": 85,
+                    "vit": 100
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/6x.webp"
+            },
+            {
+                "form": "Y",
+                "name": {
+                    "fr": "Méga-Dracaufeu Y",
+                    "en": "Mega Charizard Y",
+                    "jp": "メガリザードンY"
+                },
+                "types": [
+                    "Fire",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 78,
+                    "atk": 84,
+                    "def": 78,
+                    "spe_atk": 109,
+                    "spe_def": 85,
+                    "vit": 100
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/6y.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 7,
@@ -397,7 +462,29 @@
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/9/gmax-shiny.png"
             }
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Tortank",
+                    "en": "Mega Blastoise",
+                    "jp": "メガカメックス"
+                },
+                "types": [
+                    "Water"
+                ],
+                "stats": {
+                    "hp": 79,
+                    "atk": 83,
+                    "def": 100,
+                    "spe_atk": 85,
+                    "spe_def": 105,
+                    "vit": 78
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/9.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 10,
@@ -636,7 +723,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/15/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Dardargnan",
+                    "en": "Mega Beedrill",
+                    "jp": "メガスピアー"
+                },
+                "types": [
+                    "Bug",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 90,
+                    "def": 40,
+                    "spe_atk": 45,
+                    "spe_def": 80,
+                    "vit": 75
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/15.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 16,
@@ -759,7 +869,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/18/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Roucarnage",
+                    "en": "Mega Pidgeot",
+                    "jp": "メガピジョット"
+                },
+                "types": [
+                    "Normal",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 83,
+                    "atk": 80,
+                    "def": 75,
+                    "spe_atk": 70,
+                    "spe_def": 70,
+                    "vit": 101
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/18.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 19,
@@ -1084,7 +1217,49 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "X",
+                "name": {
+                    "fr": "Méga-Raichu X",
+                    "en": "Mega Raichu X",
+                    "jp": "メガライチュウX"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 90,
+                    "def": 55,
+                    "spe_atk": 90,
+                    "spe_def": 80,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/26x.webp"
+            },
+            {
+                "form": "Y",
+                "name": {
+                    "fr": "Méga-Raichu Y",
+                    "en": "Mega Raichu Y",
+                    "jp": "メガライチュウY"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 90,
+                    "def": 55,
+                    "spe_atk": 90,
+                    "spe_def": 80,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/26y.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 27,
@@ -1484,7 +1659,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/36/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Mélodelfe",
+                    "en": "Mega Clefable",
+                    "jp": "メガピクシー"
+                },
+                "types": [
+                    "Fairy",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 95,
+                    "atk": 70,
+                    "def": 73,
+                    "spe_atk": 95,
+                    "spe_def": 90,
+                    "vit": 60
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/36.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 37,
@@ -2656,7 +2854,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/65/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Alakazam",
+                    "en": "Mega Alakazam",
+                    "jp": "メガフーディン"
+                },
+                "types": [
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 55,
+                    "atk": 50,
+                    "def": 45,
+                    "spe_atk": 135,
+                    "spe_def": 95,
+                    "vit": 120
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/65.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 66,
@@ -2899,7 +3119,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/71/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Empiflor",
+                    "en": "Mega Victreebel",
+                    "jp": "メガウツボット"
+                },
+                "types": [
+                    "Grass",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 105,
+                    "def": 65,
+                    "spe_atk": 100,
+                    "spe_def": 70,
+                    "vit": 70
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/71.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 72,
@@ -3268,7 +3511,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Flagadoss",
+                    "en": "Mega Slowbro",
+                    "jp": "メガヤドラン"
+                },
+                "types": [
+                    "Water",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 95,
+                    "atk": 75,
+                    "def": 110,
+                    "spe_atk": 100,
+                    "spe_def": 80,
+                    "vit": 30
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/80.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 81,
@@ -3839,7 +4105,30 @@
                 "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/94/gmax-shiny.png"
             }
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Ectoplasma",
+                    "en": "Mega Gengar",
+                    "jp": "メガゲンガー"
+                },
+                "types": [
+                    "Ghost",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 65,
+                    "def": 60,
+                    "spe_atk": 130,
+                    "spe_def": 75,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/94.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 95,
@@ -4687,7 +4976,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/115/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Kangourex",
+                    "en": "Mega Kangaskhan",
+                    "jp": "メガガルーラ"
+                },
+                "types": [
+                    "Normal"
+                ],
+                "stats": {
+                    "hp": 105,
+                    "atk": 95,
+                    "def": 80,
+                    "spe_atk": 40,
+                    "spe_def": 80,
+                    "vit": 90
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/115.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 116,
@@ -4930,7 +5241,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/121/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Staross",
+                    "en": "Mega Starmie",
+                    "jp": "メガスターミー"
+                },
+                "types": [
+                    "Water",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 75,
+                    "def": 85,
+                    "spe_atk": 100,
+                    "spe_def": 85,
+                    "vit": 115
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/121.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 122,
@@ -5171,7 +5505,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/127/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Scarabrute",
+                    "en": "Mega Pinsir",
+                    "jp": "メガカイロス"
+                },
+                "types": [
+                    "Bug",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 125,
+                    "def": 100,
+                    "spe_atk": 55,
+                    "spe_def": 70,
+                    "vit": 85
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/127.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 128,
@@ -5292,7 +5649,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/130/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Léviator",
+                    "en": "Mega Gyarados",
+                    "jp": "メガギャラドス"
+                },
+                "types": [
+                    "Water",
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 95,
+                    "atk": 125,
+                    "def": 79,
+                    "spe_atk": 60,
+                    "spe_def": 100,
+                    "vit": 81
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/130.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 131,
@@ -5785,7 +6165,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/142/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Ptéra",
+                    "en": "Mega Aerodactyl",
+                    "jp": "メガプテラ"
+                },
+                "types": [
+                    "Rock",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 105,
+                    "def": 65,
+                    "spe_atk": 60,
+                    "spe_def": 75,
+                    "vit": 130
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/142.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 143,
@@ -6063,7 +6466,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/149/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Dracolosse",
+                    "en": "Mega Dragonite",
+                    "jp": "メガカイリュー"
+                },
+                "types": [
+                    "Dragon",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 91,
+                    "atk": 134,
+                    "def": 95,
+                    "spe_atk": 100,
+                    "spe_def": 100,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/149.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 150,
@@ -6100,7 +6526,50 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/150/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "X",
+                "name": {
+                    "fr": "Méga-Mewtwo X",
+                    "en": "Mega Mewtwo X",
+                    "jp": "メガミュウツーX"
+                },
+                "types": [
+                    "Psychic",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 106,
+                    "atk": 110,
+                    "def": 90,
+                    "spe_atk": 154,
+                    "spe_def": 90,
+                    "vit": 130
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/150x.webp"
+            },
+            {
+                "form": "Y",
+                "name": {
+                    "fr": "Méga-Mewtwo Y",
+                    "en": "Mega Mewtwo Y",
+                    "jp": "メガミュウツーY"
+                },
+                "types": [
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 106,
+                    "atk": 110,
+                    "def": 90,
+                    "spe_atk": 154,
+                    "spe_def": 90,
+                    "vit": 130
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/150y.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 151,
@@ -6256,7 +6725,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/154/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Méganium",
+                    "en": "Mega Meganium",
+                    "jp": "メガニウム"
+                },
+                "types": [
+                    "Grass",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 82,
+                    "def": 100,
+                    "spe_atk": 83,
+                    "spe_def": 100,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/154.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 155,
@@ -6493,7 +6985,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/160/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Aligatueur",
+                    "en": "Mega Feraligatr",
+                    "jp": "メガオーダイル"
+                },
+                "types": [
+                    "Water",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 85,
+                    "atk": 105,
+                    "def": 100,
+                    "spe_atk": 79,
+                    "spe_def": 83,
+                    "vit": 78
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/160.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 161,
@@ -7337,7 +7852,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/181/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Pharamp",
+                    "en": "Mega Ampharos",
+                    "jp": "メガデンリュウ"
+                },
+                "types": [
+                    "Electric",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 90,
+                    "atk": 75,
+                    "def": 85,
+                    "spe_atk": 115,
+                    "spe_def": 90,
+                    "vit": 55
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/181.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 182,
@@ -8427,7 +8965,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/208/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Steelix",
+                    "en": "Mega Steelix",
+                    "jp": "メガハガネール"
+                },
+                "types": [
+                    "Steel",
+                    "Ground"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 85,
+                    "def": 200,
+                    "spe_atk": 55,
+                    "spe_def": 65,
+                    "vit": 30
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/208.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 209,
@@ -8591,7 +9152,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/212/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Cizayox",
+                    "en": "Mega Scizor",
+                    "jp": "メガハッサム"
+                },
+                "types": [
+                    "Bug",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 130,
+                    "def": 100,
+                    "spe_atk": 55,
+                    "spe_def": 80,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/212.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 213,
@@ -8673,7 +9257,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/214/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Scarhino",
+                    "en": "Mega Heracross",
+                    "jp": "メガヘラクロス"
+                },
+                "types": [
+                    "Bug",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 125,
+                    "def": 75,
+                    "spe_atk": 40,
+                    "spe_def": 95,
+                    "vit": 85
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/214.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 215,
@@ -9205,7 +9812,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/227/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Airmure",
+                    "en": "Mega Skarmory",
+                    "jp": "メガエアームド"
+                },
+                "types": [
+                    "Steel",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 80,
+                    "def": 140,
+                    "spe_atk": 40,
+                    "spe_def": 70,
+                    "vit": 70
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/227.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 228,
@@ -9287,7 +9917,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/229/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Démolosse",
+                    "en": "Mega Houndoom",
+                    "jp": "メガヘルガー"
+                },
+                "types": [
+                    "Dark",
+                    "Fire"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 90,
+                    "def": 50,
+                    "spe_atk": 110,
+                    "spe_def": 80,
+                    "vit": 95
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/229.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 230,
@@ -10028,7 +10681,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/248/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Tyranocif",
+                    "en": "Mega Tyranitar",
+                    "jp": "メガバンギラス"
+                },
+                "types": [
+                    "Rock",
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 100,
+                    "atk": 134,
+                    "def": 110,
+                    "spe_atk": 95,
+                    "spe_def": 100,
+                    "vit": 61
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/248.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 249,
@@ -10261,7 +10937,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/254/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Jungko",
+                    "en": "Mega Sceptile",
+                    "jp": "メガジュカイン"
+                },
+                "types": [
+                    "Grass",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 85,
+                    "def": 65,
+                    "spe_atk": 105,
+                    "spe_def": 85,
+                    "vit": 120
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/254.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 255,
@@ -10380,7 +11079,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/257/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Braségali",
+                    "en": "Mega Blaziken",
+                    "jp": "メガバシャーモ"
+                },
+                "types": [
+                    "Fire",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 120,
+                    "def": 70,
+                    "spe_atk": 110,
+                    "spe_def": 70,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/257.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 258,
@@ -10502,7 +11224,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/260/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Laggron",
+                    "en": "Mega Swampert",
+                    "jp": "メガラグラージ"
+                },
+                "types": [
+                    "Water",
+                    "Ground"
+                ],
+                "stats": {
+                    "hp": 100,
+                    "atk": 110,
+                    "def": 90,
+                    "spe_atk": 85,
+                    "spe_def": 90,
+                    "vit": 60
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/260.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 261,
@@ -11398,7 +12143,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/282/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Gardevoir",
+                    "en": "Mega Gardevoir",
+                    "jp": "メガサーナイト"
+                },
+                "types": [
+                    "Psychic",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 68,
+                    "atk": 65,
+                    "def": 65,
+                    "spe_atk": 125,
+                    "spe_def": 115,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/282.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 283,
@@ -12198,7 +12966,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/302/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Ténéfix",
+                    "en": "Mega Sableye",
+                    "jp": "メガヤミラミ"
+                },
+                "types": [
+                    "Dark",
+                    "Ghost"
+                ],
+                "stats": {
+                    "hp": 50,
+                    "atk": 75,
+                    "def": 75,
+                    "spe_atk": 65,
+                    "spe_def": 65,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/302.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 303,
@@ -12240,7 +13031,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/303/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Mysdibule",
+                    "en": "Mega Mawile",
+                    "jp": "メガクチート"
+                },
+                "types": [
+                    "Steel",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 50,
+                    "atk": 85,
+                    "def": 85,
+                    "spe_atk": 55,
+                    "spe_def": 55,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/303.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 304,
@@ -12363,7 +13177,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/306/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Galeking",
+                    "en": "Mega Aggron",
+                    "jp": "メガボスゴドラ"
+                },
+                "types": [
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 110,
+                    "def": 180,
+                    "spe_atk": 60,
+                    "spe_def": 60,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/306.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 307,
@@ -12443,7 +13279,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/308/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Charmina",
+                    "en": "Mega Medicham",
+                    "jp": "メガチャーレム"
+                },
+                "types": [
+                    "Fighting",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 60,
+                    "def": 75,
+                    "spe_atk": 60,
+                    "spe_def": 75,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/308.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 309,
@@ -12523,7 +13382,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/310/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Élecsprint",
+                    "en": "Mega Manectric",
+                    "jp": "メガライボルト"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 75,
+                    "def": 60,
+                    "spe_atk": 105,
+                    "spe_def": 60,
+                    "vit": 105
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/310.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 311,
@@ -12885,7 +13766,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/319/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Sharpedo",
+                    "en": "Mega Sharpedo",
+                    "jp": "メガサメハダー"
+                },
+                "types": [
+                    "Water",
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 120,
+                    "def": 40,
+                    "spe_atk": 95,
+                    "spe_def": 40,
+                    "vit": 95
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/319.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 320,
@@ -13049,7 +13953,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/323/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Camérupt",
+                    "en": "Mega Camerupt",
+                    "jp": "メガバクーダ"
+                },
+                "types": [
+                    "Fire",
+                    "Ground"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 100,
+                    "def": 70,
+                    "spe_atk": 105,
+                    "spe_def": 75,
+                    "vit": 40
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/323.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 324,
@@ -13494,7 +14421,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/334/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Altaria",
+                    "en": "Mega Altaria",
+                    "jp": "メガチルタリス"
+                },
+                "types": [
+                    "Dragon",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 70,
+                    "def": 90,
+                    "spe_atk": 70,
+                    "spe_def": 105,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/334.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 335,
@@ -14294,7 +15244,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/354/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Branette",
+                    "en": "Mega Banette",
+                    "jp": "メガジュペッタ"
+                },
+                "types": [
+                    "Ghost"
+                ],
+                "stats": {
+                    "hp": 64,
+                    "atk": 115,
+                    "def": 65,
+                    "spe_atk": 83,
+                    "spe_def": 63,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/354.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 355,
@@ -14452,7 +15424,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/358/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Éoko",
+                    "en": "Mega Chimecho",
+                    "jp": "メガチリーン"
+                },
+                "types": [
+                    "Psychic",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 50,
+                    "def": 80,
+                    "spe_atk": 95,
+                    "spe_def": 90,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/358.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 359,
@@ -14492,7 +15487,50 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/359/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Absol",
+                    "en": "Mega Absol",
+                    "jp": "メガアブソル"
+                },
+                "types": [
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 130,
+                    "def": 60,
+                    "spe_atk": 75,
+                    "spe_def": 60,
+                    "vit": 75
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/359.webp"
+            },
+            {
+                "form": "Z",
+                "name": {
+                    "fr": "Méga-Absol Z",
+                    "en": "Mega Absol Z",
+                    "jp": "メガアブソルZ"
+                },
+                "types": [
+                    "Dark",
+                    "Ghost"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 130,
+                    "def": 60,
+                    "spe_atk": 75,
+                    "spe_def": 60,
+                    "vit": 75
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/359z.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 360,
@@ -14611,7 +15649,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/362/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Oniglali",
+                    "en": "Mega Glalie",
+                    "jp": "メガオニゴーリ"
+                },
+                "types": [
+                    "Ice"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 80,
+                    "def": 80,
+                    "spe_atk": 80,
+                    "spe_def": 80,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/362.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 363,
@@ -15053,7 +16113,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/373/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Drattak",
+                    "en": "Mega Salamence",
+                    "jp": "メガボーマンダ"
+                },
+                "types": [
+                    "Dragon",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 95,
+                    "atk": 135,
+                    "def": 80,
+                    "spe_atk": 110,
+                    "spe_def": 80,
+                    "vit": 100
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/373.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 374,
@@ -15173,7 +16256,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/376/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Métalosse",
+                    "en": "Mega Metagross",
+                    "jp": "メガメタグロス"
+                },
+                "types": [
+                    "Steel",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 135,
+                    "def": 130,
+                    "spe_atk": 95,
+                    "spe_def": 90,
+                    "vit": 70
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/376.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 377,
@@ -15321,7 +16427,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/380/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Latias",
+                    "en": "Mega Latias",
+                    "jp": "メガラティアス"
+                },
+                "types": [
+                    "Dragon",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 80,
+                    "def": 90,
+                    "spe_atk": 110,
+                    "spe_def": 130,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/380.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 381,
@@ -15358,7 +16487,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/381/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Latios",
+                    "en": "Mega Latios",
+                    "jp": "メガラティオス"
+                },
+                "types": [
+                    "Dragon",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 90,
+                    "def": 80,
+                    "spe_atk": 130,
+                    "spe_def": 110,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/381.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 382,
@@ -15467,7 +16619,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/384/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Rayquaza",
+                    "en": "Mega Rayquaza",
+                    "jp": "メガレックウザ"
+                },
+                "types": [
+                    "Dragon",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 105,
+                    "atk": 150,
+                    "def": 90,
+                    "spe_atk": 150,
+                    "spe_def": 90,
+                    "vit": 95
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/384.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 385,
@@ -16024,7 +17199,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/398/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Étouraptor",
+                    "en": "Mega Staraptor",
+                    "jp": "メガムクホーク"
+                },
+                "types": [
+                    "Fighting",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 85,
+                    "atk": 120,
+                    "def": 70,
+                    "spe_atk": 50,
+                    "spe_def": 60,
+                    "vit": 100
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/398.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 399,
@@ -17229,7 +18427,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/428/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Lockpin",
+                    "en": "Mega Lopunny",
+                    "jp": "メガミミロップ"
+                },
+                "types": [
+                    "Normal",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 76,
+                    "def": 84,
+                    "spe_atk": 54,
+                    "spe_def": 96,
+                    "vit": 105
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/428.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 429,
@@ -17907,7 +19128,50 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/445/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Carchacrok",
+                    "en": "Mega Garchomp",
+                    "jp": "メガガブリアス"
+                },
+                "types": [
+                    "Dragon",
+                    "Ground"
+                ],
+                "stats": {
+                    "hp": 108,
+                    "atk": 130,
+                    "def": 95,
+                    "spe_atk": 80,
+                    "spe_def": 85,
+                    "vit": 102
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/445.webp"
+            },
+            {
+                "form": "Z",
+                "name": {
+                    "fr": "Méga-Carchacrok Z",
+                    "en": "Mega Garchomp Z",
+                    "jp": "メガガブリアスZ"
+                },
+                "types": [
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 108,
+                    "atk": 130,
+                    "def": 95,
+                    "spe_atk": 80,
+                    "spe_def": 85,
+                    "vit": 102
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/445z.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 446,
@@ -18025,7 +19289,51 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/448/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Lucario",
+                    "en": "Mega Lucario",
+                    "jp": "メガルカリオ"
+                },
+                "types": [
+                    "Fighting",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 110,
+                    "def": 70,
+                    "spe_atk": 115,
+                    "spe_def": 70,
+                    "vit": 90
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/448.webp"
+            },
+            {
+                "form": "Z",
+                "name": {
+                    "fr": "Méga-Lucario Z",
+                    "en": "Mega Lucario Z",
+                    "jp": "メガルカリオZ"
+                },
+                "types": [
+                    "Fighting",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 110,
+                    "def": 70,
+                    "spe_atk": 115,
+                    "spe_def": 70,
+                    "vit": 90
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/448z.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 449,
@@ -18508,7 +19816,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/460/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Blizzaroi",
+                    "en": "Mega Abomasnow",
+                    "jp": "メガユキノオー"
+                },
+                "types": [
+                    "Grass",
+                    "Ice"
+                ],
+                "stats": {
+                    "hp": 90,
+                    "atk": 92,
+                    "def": 75,
+                    "spe_atk": 92,
+                    "spe_def": 85,
+                    "vit": 60
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/460.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 461,
@@ -19114,7 +20445,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/475/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Gallame",
+                    "en": "Mega Gallade",
+                    "jp": "メガエルレイド"
+                },
+                "types": [
+                    "Psychic",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 68,
+                    "atk": 125,
+                    "def": 65,
+                    "spe_atk": 65,
+                    "spe_def": 115,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/475.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 476,
@@ -19235,7 +20589,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/478/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Momartik",
+                    "en": "Mega Froslass",
+                    "jp": "メガユキメノコ"
+                },
+                "types": [
+                    "Ice",
+                    "Ghost"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 80,
+                    "def": 70,
+                    "spe_atk": 80,
+                    "spe_def": 70,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/478.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 479,
@@ -19496,7 +20873,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/485/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Heatran",
+                    "en": "Mega Heatran",
+                    "jp": "メガヒードラン"
+                },
+                "types": [
+                    "Fire",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 91,
+                    "atk": 90,
+                    "def": 106,
+                    "spe_atk": 130,
+                    "spe_def": 106,
+                    "vit": 77
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/485.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 486,
@@ -19720,7 +21120,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/491/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Darkrai",
+                    "en": "Mega Darkrai",
+                    "jp": "メガダークライ"
+                },
+                "types": [
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 70,
+                    "atk": 90,
+                    "def": 90,
+                    "spe_atk": 135,
+                    "spe_def": 90,
+                    "vit": 125
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/491.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 492,
@@ -20068,7 +21490,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/500/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Roitiflam",
+                    "en": "Mega Emboar",
+                    "jp": "メガエンブオー"
+                },
+                "types": [
+                    "Fire",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 110,
+                    "atk": 123,
+                    "def": 65,
+                    "spe_atk": 100,
+                    "spe_def": 65,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/500.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 501,
@@ -21267,7 +22712,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/530/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Minotaupe",
+                    "en": "Mega Excadrill",
+                    "jp": "メガドリュウズ"
+                },
+                "types": [
+                    "Ground",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 110,
+                    "atk": 135,
+                    "def": 60,
+                    "spe_atk": 50,
+                    "spe_def": 65,
+                    "vit": 88
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/530.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 531,
@@ -21307,7 +22775,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/531/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Nanméouïe",
+                    "en": "Mega Audino",
+                    "jp": "メガタブンネ"
+                },
+                "types": [
+                    "Normal",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 103,
+                    "atk": 60,
+                    "def": 86,
+                    "spe_atk": 60,
+                    "spe_def": 86,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/531.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 532,
@@ -21876,7 +23367,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/545/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Brutapode",
+                    "en": "Mega Scolipede",
+                    "jp": "メガペンドラー"
+                },
+                "types": [
+                    "Bug",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 100,
+                    "def": 89,
+                    "spe_atk": 55,
+                    "spe_def": 69,
+                    "vit": 112
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/545.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 546,
@@ -22489,7 +24003,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/560/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Baggaïd",
+                    "en": "Mega Scrafty",
+                    "jp": "メガズルズキン"
+                },
+                "types": [
+                    "Dark",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 90,
+                    "def": 115,
+                    "spe_atk": 45,
+                    "spe_def": 115,
+                    "vit": 58
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/560.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 561,
@@ -24258,7 +25795,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/604/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Ohmassacre",
+                    "en": "Mega Eelektross",
+                    "jp": "メガシビルドン"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 85,
+                    "atk": 115,
+                    "def": 80,
+                    "spe_atk": 105,
+                    "spe_def": 80,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/604.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 605,
@@ -24462,7 +26021,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/609/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Lugulabre",
+                    "en": "Mega Chandelure",
+                    "jp": "メガシャンデラ"
+                },
+                "types": [
+                    "Ghost",
+                    "Fire"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 55,
+                    "def": 90,
+                    "spe_atk": 145,
+                    "spe_def": 90,
+                    "vit": 80
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/609.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 610,
@@ -25030,7 +26612,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/623/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Golemastoc",
+                    "en": "Mega Golurk",
+                    "jp": "メガゴルーグ"
+                },
+                "types": [
+                    "Ground",
+                    "Ghost"
+                ],
+                "stats": {
+                    "hp": 89,
+                    "atk": 124,
+                    "def": 80,
+                    "spe_atk": 55,
+                    "spe_def": 80,
+                    "vit": 55
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/623.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 624,
@@ -26158,7 +27763,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/652/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Blindépique",
+                    "en": "Mega Chesnaught",
+                    "jp": "メガブリガロン"
+                },
+                "types": [
+                    "Grass",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 88,
+                    "atk": 107,
+                    "def": 122,
+                    "spe_atk": 74,
+                    "spe_def": 75,
+                    "vit": 64
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/652.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 653,
@@ -26276,7 +27904,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/655/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Goupelin",
+                    "en": "Mega Delphox",
+                    "jp": "メガマフォクシー"
+                },
+                "types": [
+                    "Fire",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 69,
+                    "def": 72,
+                    "spe_atk": 114,
+                    "spe_def": 100,
+                    "vit": 104
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/655.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 656,
@@ -26395,7 +28046,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/658/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Amphinobi",
+                    "en": "Mega Greninja",
+                    "jp": "メガゲッコウガ"
+                },
+                "types": [
+                    "Water",
+                    "Dark"
+                ],
+                "stats": {
+                    "hp": 72,
+                    "atk": 145,
+                    "def": 67,
+                    "spe_atk": 153,
+                    "spe_def": 71,
+                    "vit": 132
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/658.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 659,
@@ -26798,7 +28472,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/668/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Némélios",
+                    "en": "Mega Pyroar",
+                    "jp": "メガカエンジシ"
+                },
+                "types": [
+                    "Fire",
+                    "Normal"
+                ],
+                "stats": {
+                    "hp": 86,
+                    "atk": 68,
+                    "def": 72,
+                    "spe_atk": 109,
+                    "spe_def": 66,
+                    "vit": 106
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/668.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 669,
@@ -26876,7 +28573,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/670/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "Eternal Flower",
+                "name": {
+                    "fr": "Méga-Floette",
+                    "en": "Mega Floette",
+                    "jp": "メガフラエッテ"
+                },
+                "types": [
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 54,
+                    "atk": 45,
+                    "def": 47,
+                    "spe_atk": 75,
+                    "spe_def": 98,
+                    "vit": 52
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/670.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 671,
@@ -27194,7 +28913,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/678/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Mistigrix",
+                    "en": "Mega Meowstic",
+                    "jp": "メガニャオニクス"
+                },
+                "types": [
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 74,
+                    "atk": 48,
+                    "def": 76,
+                    "spe_atk": 83,
+                    "spe_def": 81,
+                    "vit": 104
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/678.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 679,
@@ -27551,7 +29292,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/687/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Sepiatroce",
+                    "en": "Mega Malamar",
+                    "jp": "メガカラマネロ"
+                },
+                "types": [
+                    "Dark",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 86,
+                    "atk": 92,
+                    "def": 88,
+                    "spe_atk": 68,
+                    "spe_def": 75,
+                    "vit": 73
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/687.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 688,
@@ -27633,7 +29397,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/689/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Golgopathe",
+                    "en": "Mega Barbaracle",
+                    "jp": "メガガメノデス"
+                },
+                "types": [
+                    "Rock",
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 72,
+                    "atk": 105,
+                    "def": 115,
+                    "spe_atk": 55,
+                    "spe_def": 86,
+                    "vit": 68
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/689.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 690,
@@ -27717,7 +29504,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/691/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Kravarech",
+                    "en": "Mega Dragalge",
+                    "jp": "メガドラミドロ"
+                },
+                "types": [
+                    "Poison",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 75,
+                    "def": 90,
+                    "spe_atk": 97,
+                    "spe_def": 123,
+                    "vit": 44
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/691.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 692,
@@ -28122,7 +29932,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/701/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Brutalibré",
+                    "en": "Mega Hawlucha",
+                    "jp": "メガルチャブル"
+                },
+                "types": [
+                    "Fighting",
+                    "Flying"
+                ],
+                "stats": {
+                    "hp": 78,
+                    "atk": 92,
+                    "def": 75,
+                    "spe_atk": 74,
+                    "spe_def": 63,
+                    "vit": 118
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/701.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 702,
@@ -28808,7 +30641,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/718/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "Complete Forme",
+                "name": {
+                    "fr": "Méga-Zygarde",
+                    "en": "Mega Zygarde",
+                    "jp": "メガジガルデ"
+                },
+                "types": [
+                    "Dragon",
+                    "Ground"
+                ],
+                "stats": {
+                    "hp": 108,
+                    "atk": 100,
+                    "def": 121,
+                    "spe_atk": 81,
+                    "spe_def": 95,
+                    "vit": 95
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/718.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 719,
@@ -28845,7 +30701,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/719/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Diancie",
+                    "en": "Mega Diancie",
+                    "jp": "メガディアンシー"
+                },
+                "types": [
+                    "Rock",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 50,
+                    "atk": 100,
+                    "def": 150,
+                    "spe_atk": 100,
+                    "spe_def": 150,
+                    "vit": 50
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/719.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 720,
@@ -29678,7 +31557,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/740/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Crabominable",
+                    "en": "Mega Crabominable",
+                    "jp": "メガケケンカニ"
+                },
+                "types": [
+                    "Fighting",
+                    "Ice"
+                ],
+                "stats": {
+                    "hp": 97,
+                    "atk": 132,
+                    "def": 77,
+                    "spe_atk": 62,
+                    "spe_def": 67,
+                    "vit": 43
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/740.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 741,
@@ -30808,7 +32710,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/768/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Sarmuraï",
+                    "en": "Mega Golisopod",
+                    "jp": "メガグソクムシャ"
+                },
+                "types": [
+                    "Bug",
+                    "Steel"
+                ],
+                "stats": {
+                    "hp": 75,
+                    "atk": 125,
+                    "def": 140,
+                    "spe_atk": 60,
+                    "spe_def": 90,
+                    "vit": 40
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/768.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 769,
@@ -31280,7 +33205,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/780/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Draïeul",
+                    "en": "Mega Drampa",
+                    "jp": "メガジジーロン"
+                },
+                "types": [
+                    "Normal",
+                    "Dragon"
+                ],
+                "stats": {
+                    "hp": 78,
+                    "atk": 60,
+                    "def": 85,
+                    "spe_atk": 135,
+                    "spe_def": 91,
+                    "vit": 36
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/780.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 781,
@@ -32070,7 +34018,51 @@
             "shiny": null,
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Magearna",
+                    "en": "Mega Magearna",
+                    "jp": "メガマギアナ"
+                },
+                "types": [
+                    "Steel",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 95,
+                    "def": 115,
+                    "spe_atk": 130,
+                    "spe_def": 115,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/801.webp"
+            },
+            {
+                "form": "Original Color",
+                "name": {
+                    "fr": "Méga-Magearna",
+                    "en": "Mega Magearna",
+                    "jp": "メガマギアナ"
+                },
+                "types": [
+                    "Steel",
+                    "Fairy"
+                ],
+                "stats": {
+                    "hp": 80,
+                    "atk": 95,
+                    "def": 115,
+                    "spe_atk": 130,
+                    "spe_def": 115,
+                    "vit": 65
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/801.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 802,
@@ -32290,7 +34282,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/807/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Zeraora",
+                    "en": "Mega Zeraora",
+                    "jp": "メガゼラオラ"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 88,
+                    "atk": 112,
+                    "def": 75,
+                    "spe_atk": 102,
+                    "spe_def": 80,
+                    "vit": 143
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/807.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 808,
@@ -34869,7 +36883,29 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/870/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Hexadron",
+                    "en": "Mega Falinks",
+                    "jp": "メガタイレーツ"
+                },
+                "types": [
+                    "Fighting"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 100,
+                    "def": 100,
+                    "spe_atk": 70,
+                    "spe_def": 60,
+                    "vit": 75
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/870.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 871,
@@ -38130,7 +40166,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/952/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Scovilain",
+                    "en": "Mega Scovillain",
+                    "jp": "メガスコヴィラン"
+                },
+                "types": [
+                    "Grass",
+                    "Fire"
+                ],
+                "stats": {
+                    "hp": 65,
+                    "atk": 108,
+                    "def": 65,
+                    "spe_atk": 108,
+                    "spe_def": 65,
+                    "vit": 75
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/952.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 953,
@@ -38850,7 +40909,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/970/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Floréclat",
+                    "en": "Mega Glimmora",
+                    "jp": "メガキラフロル"
+                },
+                "types": [
+                    "Rock",
+                    "Poison"
+                ],
+                "stats": {
+                    "hp": 83,
+                    "atk": 55,
+                    "def": 90,
+                    "spe_atk": 130,
+                    "spe_def": 81,
+                    "vit": 86
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/970.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 971,
@@ -39169,7 +41251,72 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/978/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": "Curly Form",
+                "name": {
+                    "fr": "Méga-Nigirigon",
+                    "en": "Mega Tatsugiri",
+                    "jp": "メガシャリタツ"
+                },
+                "types": [
+                    "Dragon",
+                    "Water"
+                ],
+                "stats": {
+                    "hp": 68,
+                    "atk": 50,
+                    "def": 60,
+                    "spe_atk": 120,
+                    "spe_def": 95,
+                    "vit": 82
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/978.webp"
+            },
+            {
+                "form": "Droopy Form",
+                "name": {
+                    "fr": "Méga-Nigirigon",
+                    "en": "Mega Tatsugiri",
+                    "jp": "メガシャリタツ"
+                },
+                "types": [
+                    "Dragon",
+                    "Water"
+                ],
+                "stats": {
+                    "hp": 68,
+                    "atk": 50,
+                    "def": 60,
+                    "spe_atk": 120,
+                    "spe_def": 95,
+                    "vit": 82
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/978.webp"
+            },
+            {
+                "form": "Stretchy Form",
+                "name": {
+                    "fr": "Méga-Nigirigon",
+                    "en": "Mega Tatsugiri",
+                    "jp": "メガシャリタツ"
+                },
+                "types": [
+                    "Dragon",
+                    "Water"
+                ],
+                "stats": {
+                    "hp": 68,
+                    "atk": 50,
+                    "def": 60,
+                    "spe_atk": 120,
+                    "spe_def": 95,
+                    "vit": 82
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/978.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 979,
@@ -39941,7 +42088,30 @@
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/998/shiny.png",
             "gmax": null
         },
-        "is_regional_form": false
+        "is_regional_form": false,
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Glaivodo",
+                    "en": "Mega Baxcalibur",
+                    "jp": "メガSeglaive"
+                },
+                "types": [
+                    "Dragon",
+                    "Ice"
+                ],
+                "stats": {
+                    "hp": 115,
+                    "atk": 145,
+                    "def": 92,
+                    "spe_atk": 75,
+                    "spe_def": 86,
+                    "vit": 87
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/998.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 999,
@@ -41257,7 +43427,30 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/regular_galar.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/80/shiny_galar.png",
             "gmax": null
-        }
+        },
+        "mega": [
+            {
+                "form": null,
+                "name": {
+                    "fr": "Méga-Flagadoss de Galar",
+                    "en": "Mega Galarian Slowbro",
+                    "jp": "メガガラルのヤドラン"
+                },
+                "types": [
+                    "Water",
+                    "Psychic"
+                ],
+                "stats": {
+                    "hp": 95,
+                    "atk": 100,
+                    "def": 95,
+                    "spe_atk": 100,
+                    "spe_def": 70,
+                    "vit": 30
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/80.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 83,
@@ -42368,7 +44561,49 @@
             "regular": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/regular_alola.png",
             "shiny": "https://raw.githubusercontent.com/Yarkis01/TyraDex/images/sprites/26/shiny_alola.png",
             "gmax": null
-        }
+        },
+        "mega": [
+            {
+                "form": "X",
+                "name": {
+                    "fr": "Méga-Raichu d'Alola X",
+                    "en": "Mega Alolan Raichu X",
+                    "jp": "メガアローラのライチュウX"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 85,
+                    "def": 50,
+                    "spe_atk": 95,
+                    "spe_def": 85,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/26x.webp"
+            },
+            {
+                "form": "Y",
+                "name": {
+                    "fr": "Méga-Raichu d'Alola Y",
+                    "en": "Mega Alolan Raichu Y",
+                    "jp": "メガアローラのライチュウY"
+                },
+                "types": [
+                    "Electric"
+                ],
+                "stats": {
+                    "hp": 60,
+                    "atk": 85,
+                    "def": 50,
+                    "spe_atk": 95,
+                    "spe_def": 85,
+                    "vit": 110
+                },
+                "sprite": "https://raw.githubusercontent.com/MythMega/mythmega.github.io.assets/refs/heads/master/assets/category/pokemon/mega/26y.webp"
+            }
+        ]
     },
     {
         "pokedex_id": 27,

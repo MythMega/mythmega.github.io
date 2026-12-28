@@ -95,8 +95,12 @@ export function createPicker({ dataset, i18n, onChoose, onRemove }) {
       return;
     }
 
+    // Mega forms are only offered where they fit: a Gimmick or Mega row.
+    const criterion = current?.criterion;
+    const megaAllowed = criterion?.kind === 'gimmick' && (criterion.value === 'any' || criterion.value === 'mega');
+
     results = dataset.pokemons
-      .filter((pokemon) => pokemon.search.includes(query))
+      .filter((pokemon) => (megaAllowed || !pokemon.isMega) && pokemon.search.includes(query))
       .map((pokemon) => ({ pokemon, rank: rankMatch(pokemon, query) }))
       .sort((left, right) => left.rank - right.rank || left.pokemon.id - right.pokemon.id)
       .slice(0, MAX_RESULTS)
@@ -110,7 +114,7 @@ export function createPicker({ dataset, i18n, onChoose, onRemove }) {
     }
 
     results.forEach((pokemon, index) => {
-      const isUsed = used.has(pokemon.id);
+      const isUsed = used.has(pokemon.lockId ?? pokemon.id);
       const item = el('button', {
         class: `picker-item${isUsed ? ' is-used' : ''}`,
         type: 'button',

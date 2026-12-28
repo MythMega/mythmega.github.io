@@ -60,6 +60,7 @@ export default {
   'error.type': 'MAUVAIS TYPE',
   'error.criterion': 'MAUVAIS CRITÈRE',
   'error.used': 'DÉJÀ UTILISÉ',
+  'error.mega': 'MÉGA : LIGNE GIMMICK SEULEMENT',
   'error.invalid': 'INVALIDE',
   'error.load': 'ÉCHEC DU CHARGEMENT',
 

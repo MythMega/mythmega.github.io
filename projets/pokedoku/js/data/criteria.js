@@ -26,11 +26,7 @@ const VARIANTS = {
   gimmick: GIMMICKS
 };
 
-// No Mega in the dataset yet.
-export const DEFAULT_VARIANTS = {
-  ...VARIANTS,
-  gimmick: VARIANTS.gimmick.filter((variant) => variant !== 'mega')
-};
+export const DEFAULT_VARIANTS = VARIANTS;
 
 // Thresholds are multiples of 5 so the labels stay round.
 const STAT_RANGES = {
@@ -156,6 +152,9 @@ function compare(value, op, threshold) {
 }
 
 export function matchesCriterion(pokemon, criterion) {
+  // A Mega form only fits a Gimmick row.
+  if (pokemon.isMega && criterion.kind !== 'gimmick') return false;
+
   switch (criterion.kind) {
     case 'stat':
       return compare(pokemon.stats[criterion.stat], criterion.op, criterion.value);

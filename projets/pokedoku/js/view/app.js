@@ -282,7 +282,7 @@ export function createApp({ dataset, i18n, theme, levels, criteria }) {
       type: game.grid.types[column],
       criterion: game.grid.criteria[row],
       currentId: game.placements.get(index) ?? null,
-      usedIds: new Set(game.placements.values()),
+      usedIds: new Set([...game.placements.values()].map((id) => dataset.byId.get(id)?.lockId ?? id)),
       canRemove: !game.nuzlock
     });
   }

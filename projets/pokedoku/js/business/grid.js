@@ -20,18 +20,20 @@ export function shuffled(list, rng = Math.random) {
 }
 
 // One id per cell, or null when nothing fits.
-export function findMatching(graph, forbidden = new Set(), rng = Math.random) {
+// lockKey gives the use a Pokémon takes: a Mega form shares the use of its base Pokémon.
+export function findMatching(graph, forbidden = new Set(), rng = Math.random, lockKey = (id) => id) {
   const owner = new Map();
   const assignment = new Array(graph.length).fill(null);
-  const candidates = graph.map((list) => shuffled(list.filter((id) => !forbidden.has(id)), rng));
+  const candidates = graph.map((list) => shuffled(list.filter((id) => !forbidden.has(lockKey(id))), rng));
 
   function assign(cell, seen) {
     for (const id of candidates[cell]) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const other = owner.get(id);
+      const key = lockKey(id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const other = owner.get(key);
       if (other === undefined || assign(other, seen)) {
-        owner.set(id, cell);
+        owner.set(key, cell);
         assignment[cell] = id;
         return true;
       }
@@ -172,7 +174,8 @@ export function generateGrid(dataset, size, rng = Math.random, variants = DEFAUL
 
     if (!usable) continue;
 
-    const solution = findMatching(cells, new Set(), rng);
+    const lockKey = (id) => dataset.byId.get(id)?.lockId ?? id;
+    const solution = findMatching(cells, new Set(), rng, lockKey);
     if (!solution) continue;
 
     const grid = { size, tier: config.tier, types, criteria, cells, solution, trap: null };

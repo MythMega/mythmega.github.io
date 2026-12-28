@@ -16,6 +16,17 @@ function parseMeasure(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function toStats(raw) {
+  return {
+    hp: Number(raw?.hp) || 0,
+    atk: Number(raw?.atk) || 0,
+    def: Number(raw?.def) || 0,
+    spa: Number(raw?.spe_atk) || 0,
+    spd: Number(raw?.spe_def) || 0,
+    spe: Number(raw?.vit) || 0
+  };
+}
+
 function toTypeId(name) {
   if (TYPE_IDS[name]) return TYPE_IDS[name];
   const lower = String(name ?? '').toLowerCase();
@@ -35,14 +46,7 @@ export function buildDataset(entries) {
     const types = [...new Set(entry.types.map(toTypeId).filter(Boolean))];
     if (types.length === 0) continue;
 
-    const stats = {
-      hp: Number(entry.stats.hp) || 0,
-      atk: Number(entry.stats.atk) || 0,
-      def: Number(entry.stats.def) || 0,
-      spa: Number(entry.stats.spe_atk) || 0,
-      spd: Number(entry.stats.spe_def) || 0,
-      spe: Number(entry.stats.vit) || 0
-    };
+    const stats = toStats(entry.stats);
 
     const nameFr = entry.name?.fr || entry.name?.en || `#${entry.pokedex_id}`;
     const nameEn = entry.name?.en || entry.name?.fr || `#${entry.pokedex_id}`;
@@ -71,13 +75,53 @@ export function buildDataset(entries) {
       gmaxShiny: entry.sprites?.gmax?.shiny || '',
       hasGmax: Boolean(entry.sprites?.gmax?.regular),
       isMega: Boolean(entry.is_mega),
+      form: null,
       isRegional: Boolean(entry.is_regional_form),
       region: entry.region || null,
+      // A Pokémon and its Mega forms share one use in the grid.
+      lockId: id,
       search: normalizeSearch(`${entry.pokedex_id} ${nameFr} ${nameEn}`)
     };
 
     pokemons.push(pokemon);
     for (const type of types) byType.get(type).push(pokemon);
+
+    for (const mega of Array.isArray(entry.mega) ? entry.mega : []) {
+      const megaTypes = [...new Set((mega?.types ?? []).map(toTypeId).filter(Boolean))];
+      if (megaTypes.length === 0 || !mega.sprite) continue;
+
+      const megaFr = mega.name?.fr || nameFr;
+      const megaEn = mega.name?.en || megaFr;
+      const megaStats = toStats(mega.stats ?? entry.stats);
+      const megaPokemon = {
+        id: nextId++,
+        dex,
+        fr: megaFr,
+        en: megaEn,
+        gen: pokemon.gen,
+        types: megaTypes,
+        stats: megaStats,
+        total: megaStats.hp + megaStats.atk + megaStats.def + megaStats.spa + megaStats.spd + megaStats.spe,
+        weight: null,
+        height: null,
+        hasEvolution: false,
+        isEvolved: pokemon.isEvolved,
+        sprite: mega.sprite,
+        shiny: mega.sprite,
+        gmax: '',
+        gmaxShiny: '',
+        hasGmax: false,
+        isMega: true,
+        form: mega.form ?? null,
+        isRegional: false,
+        region: null,
+        lockId: id,
+        search: normalizeSearch(`${dex} ${megaFr} ${megaEn} mega`)
+      };
+
+      pokemons.push(megaPokemon);
+      for (const type of megaTypes) byType.get(type).push(megaPokemon);
+    }
   }
 
   pokemons.sort((a, b) => a.dex - b.dex || a.id - b.id);

@@ -40,6 +40,6 @@
   "gimmick": {
     "any": true,
     "gmax": true,
-    "mega": false
+    "mega": true
   }
 }

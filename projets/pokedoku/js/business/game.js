@@ -12,8 +12,11 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
   let status = 'playing';
   let solution = grid.solution ? [...grid.solution] : null;
 
+  // A Mega form and its base Pokémon share one use, so both lock the same key.
+  const lockOf = (id) => dataset.byId.get(id)?.lockId ?? id;
+
   function usedIds() {
-    return new Set(placements.values());
+    return new Set([...placements.values()].map(lockOf));
   }
 
   function isStillSolvable() {
@@ -24,7 +27,7 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
     if (emptyCells.length === 0) return true;
 
     const graph = emptyCells.map((index) => grid.cells[index]);
-    return findMatching(graph, usedIds(), rng) !== null;
+    return findMatching(graph, usedIds(), rng, lockOf) !== null;
   }
 
   function place(index, pokemonId) {
@@ -36,13 +39,16 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
 
     const pokemon = dataset.byId.get(pokemonId);
     if (!pokemon) return { ok: false, reason: 'invalid' };
-    if (usedIds().has(pokemonId)) return { ok: false, reason: 'used' };
+    if (usedIds().has(lockOf(pokemonId))) return { ok: false, reason: 'used' };
 
     const column = index % grid.size;
     const row = Math.floor(index / grid.size);
 
     if (!pokemon.types.includes(grid.types[column].id)) {
       return { ok: false, reason: 'type' };
+    }
+    if (pokemon.isMega && grid.criteria[row].kind !== 'gimmick') {
+      return { ok: false, reason: 'mega' };
     }
     if (!matchesCriterion(pokemon, grid.criteria[row])) {
       return { ok: false, reason: 'criterion' };
@@ -94,7 +100,7 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
     }
     if (empty.length === 0) return false;
 
-    const match = findMatching(empty.map((index) => grid.cells[index]), usedIds(), rng);
+    const match = findMatching(empty.map((index) => grid.cells[index]), usedIds(), rng, lockOf);
     if (!match) return false;
 
     empty.forEach((index, slot) => {
@@ -110,7 +116,7 @@ export function createGame({ dataset, size, rng = Math.random, mode = 'free', le
     const previous = new Set(solution);
 
     for (let attempt = 0; attempt < 80; attempt += 1) {
-      const match = findMatching(grid.cells, new Set(), rng);
+      const match = findMatching(grid.cells, new Set(), rng, lockOf);
       if (!match) continue;
       const unchanged = match.every((pokemonId) => previous.has(pokemonId));
       if (!unchanged) {

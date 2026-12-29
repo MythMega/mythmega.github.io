@@ -22,7 +22,6 @@ import {
   FriendPickManager,
   FRIEND_PICK_ATTEMPTS,
   FRIEND_PICK_CARDS_MAX,
-  FRIEND_PICK_COUNT,
   FRIEND_PICK_SEEN_DAYS,
   buildDefaultFriendPickState,
   normalizeRemotePick,
@@ -150,39 +149,26 @@ test('a received pack is remembered for five days only', () => {
   );
 });
 
-test('ten friends are drawn, one random per pack, repetitions included', () => {
-  const following = [FRIEND, OTHER_FRIEND];
-  // A generator that always picks the first friend: repetitions must be allowed.
-  const drawn = FriendPickManager.selectFriends(following, FRIEND_PICK_COUNT, () => 0);
-  assert.equal(drawn.length, FRIEND_PICK_COUNT);
-  assert.ok(drawn.every((uuid) => uuid === FRIEND));
+test('the whole follow list is sent to the worker, UUIDs only', async () => {
+  resetStorage();
+  const THIRD_FRIEND = '411d06bb-6cb7-492a-9d55-10a3d58d2885';
+  const stub = stubFriendEnvironment({ answer: async () => picksAnswer('pack-a') });
+  // The worker selects the packs among the whole follow list: the client no longer draws ten names.
+  socialManager.getFollowing = async () => [OTHER_FRIEND, THIRD_FRIEND];
+  const manager = new FriendPickManager();
 
-  // More friends than rows: every row still draws its own friend over the WHOLE list, so the same
-  // player comes up several times instead of the pool being shuffled into ten distinct players.
-  const crowd = Array.from({ length: 20 }, (_value, index) => `friend-${index}`);
-  const values = [0, 0, 0, 0.05, 0.99, 0, 0.5, 0.5, 0, 0];
-  let calls = 0;
-  const scattered = FriendPickManager.selectFriends(
-    crowd,
-    FRIEND_PICK_COUNT,
-    () => values[calls++] ?? 0
-  );
-
-  assert.equal(calls, FRIEND_PICK_COUNT, 'one draw per pack');
-  assert.deepEqual(scattered, [
-    'friend-0',
-    'friend-0',
-    'friend-0',
-    'friend-1',
-    'friend-19',
-    'friend-0',
-    'friend-10',
-    'friend-10',
-    'friend-0',
-    'friend-0',
-  ]);
-
-  assert.deepEqual(FriendPickManager.selectFriends([], FRIEND_PICK_COUNT), []);
+  try {
+    await manager.refresh();
+    const friendBodies = stub.bodies.filter(
+      (_body, index) => stub.calls[index] === '/picks/friends'
+    );
+    assert.ok(friendBodies.length > 0);
+    for (const body of friendBodies) {
+      assert.deepEqual(body.friends, [OTHER_FRIEND, THIRD_FRIEND]);
+    }
+  } finally {
+    stub.restore();
+  }
 });
 
 test('the packs of the day are stored once and announced', async () => {
@@ -1087,7 +1073,7 @@ test('the preferred extension is sent, and the draw is rerolled until it comes b
     assert.equal(state.picks[0].code, 'pack-a');
     const bodies = stub.bodies.filter((_body, index) => stub.calls[index] === '/picks/friends');
     assert.equal(bodies[0].preferred_set, 'A2');
-    assert.equal(bodies[0].friends.length, FRIEND_PICK_COUNT);
+    assert.deepEqual(bodies[0].friends, [OTHER_FRIEND]);
   } finally {
     accountManager.getSettings = originalGetSettings;
     boosterManager.getReleasedSetIds = originalReleased;

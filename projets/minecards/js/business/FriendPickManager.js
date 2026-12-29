@@ -5,26 +5,26 @@
  * `MinePickManager` (the board that shows them).
  *
  * WHAT IT DOES
- *   Once per UTC day (the first load of the day, or the midnight rollover), it draws
- *   `FRIEND_PICK_COUNT` friends among the ones the account follows — the same friend may be drawn
- *   more than once, as long as the packs are different — and asks the worker for one of their recent
- *   openings each. The worker answers a pack of each friend (a different one every time), younger
- *   than 72 h, excluding the packs this account already received in the last five days. The answer
- *   is written in the save, and `FRIEND_PICKS_UPDATED` lets the board and the automatic upload
- *   follow it.
+ *   Once per UTC day (the first load of the day, or the midnight rollover), it sends the WHOLE
+ *   follow list (its UUIDs only) to the worker, so the worker itself selects up to
+ *   `FRIEND_PICK_COUNT` packs among the recent openings of those friends. The worker returns the
+ *   available god packs first, then a random draw of the other packs, younger than 72 h, excluding
+ *   the packs this account already received in the last five days and those it already took a card
+ *   from. The answer is written in the save, and `FRIEND_PICKS_UPDATED` lets the board and the
+ *   automatic upload follow it.
  *
  * THE PREFERRED EXTENSION
  *   The request carries the extension the player wants to see (`settings.preferredBooster`, where
  *   `auto` means the newest released one, see `BoosterManager.resolvePreferredSetId()`). The
- *   friends are drawn again and the request is sent up to `FRIEND_PICK_ATTEMPTS` times until an
- *   answer holds a pack of that extension; the best answer received is always kept. A worker that
+ *   request is sent up to `FRIEND_PICK_ATTEMPTS` times until an answer holds a pack of that
+ *   extension; the best answer received is always kept. A worker that
  *   does not know the field (an older build answering 400 or 422) is asked again without it: a
  *   preference is never worth the packs of the day.
  *
  * WHO OWNS WHAT
- *   The worker draws the packs: only it knows the openings of the others. This manager only chooses
- *   WHICH friends to ask for, and remembers what came back. A day with no answer (offline, no
- *   account, no friend) simply leaves the board with its auto-generated packs.
+ *   The worker selects the packs: only it knows the openings of the others. This manager sends the
+ *   follow list and remembers what came back. A day with no answer (offline, no account, no
+ *   friend) simply leaves the board with its auto-generated packs.
  *
  * THE OPENINGS TRAVEL TOO
  *   A friend pick is only possible if the worker knows what everybody opened, so each opening is
@@ -80,10 +80,10 @@ export const FRIEND_PICK_COUNT = 10;
 /**
  * How many times the day's request is rerolled.
  *
- * The packs are drawn at random on the worker side: the friends are re-drawn and the request is
- * sent again until one answer carries a pack of the preferred extension (see
- * `resolvePreferredSetId()`), so a player who wants A2 gets several chances to see one on the
- * board. The best answer received is kept, so a reroll can never leave the board emptier.
+ * The packs are selected at random on the worker side: the request is sent again until one answer
+ * carries a pack of the preferred extension (see `resolvePreferredSetId()`), so a player who wants
+ * A2 gets several chances to see one on the board. The best answer received is kept, so a reroll
+ * can never leave the board emptier.
  */
 export const FRIEND_PICK_ATTEMPTS = 3;
 
@@ -652,29 +652,6 @@ export class FriendPickManager {
   }
 
   /**
-   * Draws the friends to ask for, the same one as many times as it comes up.
-   *
-   * Each entry is its OWN draw over the whole Follow List, random source called once per entry: ten
-   * packs of a player who follows twenty friends are ten independent draws (where the same player
-   * comes up several times), never a shuffled list of ten distinct players. Pure and injectable so
-   * the draw can be tested without a list of a hundred follows; two entries may be the same player,
-   * and the worker answers two different packs of theirs (or nothing).
-   *
-   * @param {string[]} following - Followed UUIDs.
-   * @param {number} count - Number of friends to draw.
-   * @param {() => number} [random=Math.random] - Random source returning a float in [0, 1).
-   * @returns {string[]} The drawn UUIDs.
-   */
-  static selectFriends(following, count, random = Math.random) {
-    const pool = (Array.isArray(following) ? following : []).filter(
-      (uuid) => typeof uuid === 'string' && uuid !== ''
-    );
-    if (pool.length === 0) return [];
-    const total = Math.max(0, Math.trunc(Number(count) || 0));
-    return Array.from({ length: total }, () => pool[Math.floor(random() * pool.length)]);
-  }
-
-  /**
    * Reads (and caches for the day) the friend packs of the current UTC day.
    *
    * The day is written even when the worker answered nothing: a player whose friends opened no
@@ -843,8 +820,8 @@ export class FriendPickManager {
   /**
    * Asks the worker for the packs of the day.
    *
-   * The request is repeated up to `FRIEND_PICK_ATTEMPTS` times with a fresh draw of friends, until
-   * an answer holds a pack of the preferred extension; the best answer received is returned.
+   * The request carries the whole follow list and is repeated up to `FRIEND_PICK_ATTEMPTS` times,
+   * until an answer holds a pack of the preferred extension; the best answer received is returned.
    *
    * @param {{seen: Array<{key: string, at: string}>}} state - Current state.
    * @param {string} day - Trusted UTC day.
@@ -873,8 +850,9 @@ export class FriendPickManager {
           payload = await this.requestPicks({
             uuid,
             authCode,
-            // A fresh draw on every attempt: rerolling is the whole point of the loop.
-            friends: FriendPickManager.selectFriends(following, FRIEND_PICK_COUNT),
+            // The worker selects the packs among the whole follow list (UUIDs only): rerolling the
+            // request draws another set of packs from it.
+            friends: following,
             seen: seen.map((entry) => entry.key),
             preferredSetId,
             attempt,

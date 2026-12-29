@@ -11,6 +11,9 @@
  *   - each reward stays inside the `Values` ranges of the entry;
  *   - a blacklisted type and a `CustomWebsiteOpen` without a URL are never drawn, while one with a
  *     URL keeps its `Label` and its `UrlButtonGo`;
+ *   - several `CustomWebsiteOpen` entries with different titles are all kept and can be drawn on
+ *     the same day, a duplicate title or a missing `Label` is dropped, and the click of one page
+ *     only advances its own quest;
  *   - the badge is green when a quest waits to be claimed, orange while a quest remains, and absent
  *     once every quest is claimed;
  *   - a daily claim raises `stats.dailyQuestsCompleted` ONLY, never the classic
@@ -29,6 +32,7 @@ import { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
 import dateSyncManager from '../../js/business/DateSyncManager.js';
 import {
   DAILY_QUEST_COUNT,
+  ILLAGER_QUEST_TYPES,
   IllagerQuestManager,
   ONLINE_DAILY_QUESTS,
 } from '../../js/business/IllagerQuestManager.js';
@@ -149,6 +153,61 @@ test('a CustomWebsiteOpen entry keeps its label and its URL', () => {
     ListPossibleQuest: [{ Quest: 'CustomWebsiteOpen', Values: VALUES }],
   });
   assert.equal(dropped.length, 0, 'a CustomWebsiteOpen without a URL has nothing to open');
+});
+
+test('several CustomWebsiteOpen entries keep their own title and are drawn separately', async () => {
+  const pool = {
+    ListPossibleQuest: [
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Soutenir', En: 'Support' },
+        UrlButtonGo: 'https://example.org/help',
+      },
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Rejoindre', En: 'Join' },
+        UrlButtonGo: 'https://example.org/join',
+      },
+    ],
+  };
+  const manager = buildManager(pool);
+  assert.equal(manager.dailyPool.length, 2, 'two entries with different titles are both kept');
+
+  const quests = manager.buildDailyQuests(DAY);
+  assert.equal(quests.length, 2, 'the day can offer both pages');
+  assert.deepEqual(
+    quests.map((quest) => quest.labels.fr).sort(),
+    ['Rejoindre', 'Soutenir']
+  );
+  assert.equal(new Set(quests.map((quest) => quest.id)).size, 2);
+
+  const dropped = IllagerQuestManager.normalizeDailyPool({
+    ListPossibleQuest: [
+      ...pool.ListPossibleQuest,
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { en: ' SUPPORT ', fr: ' soutenir ' },
+        UrlButtonGo: 'https://example.org/duplicate',
+      },
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        UrlButtonGo: 'https://example.org/unlabelled',
+      },
+    ],
+  });
+  assert.equal(dropped.length, 2, 'a duplicate title and an unlabelled entry are ignored');
+
+  // Recording the click of one page only advances its own quest.
+  resetStorage();
+  const [first, second] = quests;
+  await manager.record(ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN, 1, first.id);
+  const state = readState(ILLAGER_QUESTS_STATE_KEY);
+  assert.equal(state?.progress?.[first.id]?.count ?? 0, 1);
+  assert.equal(state?.progress?.[second.id]?.count ?? 0, 0, 'the other page is untouched');
 });
 
 test('a daily claim raises only the daily quest counter', async () => {

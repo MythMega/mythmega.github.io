@@ -74,6 +74,43 @@ const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Arra
 /** True for a string that still holds something once trimmed. */
 const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
 
+/**
+ * Reads the `Label` of a daily quest entry, like the game reads it: one non-empty name per
+ * lower-case language code.
+ *
+ * @param {unknown} raw - `Label` of the entry.
+ * @returns {Record<string, string>} The names, empty when the field is absent or malformed.
+ */
+function dailyQuestLabels(raw) {
+  const labels = {};
+  if (!isRecord(raw)) return labels;
+  Object.entries(raw).forEach(([language, value]) => {
+    const code = typeof language === 'string' ? language.trim().toLowerCase() : '';
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (code !== '' && text !== '') labels[code] = text;
+  });
+  return labels;
+}
+
+/**
+ * Identity of one daily quest entry.
+ *
+ * A type is unique in the pool, except `CustomWebsiteOpen`: the same objective may be listed
+ * several times, each entry opening its own page with its own title. Those entries are told apart
+ * by their `Label`, so two entries with the same title stay duplicates.
+ *
+ * @param {string} type - Quest type.
+ * @param {Record<string, string>} labels - Normalized `Label` of the entry.
+ * @returns {string} The entry key, empty when a `CustomWebsiteOpen` has no title.
+ */
+function dailyQuestKey(type, labels) {
+  if (type !== QUEST_TYPE_BY_KEY.CUSTOM_WEBSITE_OPEN) return type;
+  const entries = Object.keys(labels)
+    .sort()
+    .map((code) => `${code}=${labels[code].toLowerCase()}`);
+  return entries.length === 0 ? '' : `${type}|${entries.join('&')}`;
+}
+
 const isIntegerBetween = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
 /**
@@ -2396,9 +2433,10 @@ export default [
       if (!Array.isArray(list)) {
         fail(lineAt(text, '"ListPossibleQuest"'), 'ListPossibleQuest must be an array');
       } else {
-        // The line of a `Quest` value: the second occurrence of a duplicated type is searched after
-        // the first one, so the finding points at the duplicate and not at its model.
+        // The line of a `Quest` value: entries are read in declaration order, so each occurrence
+        // is searched after the previous one and the finding points at the entry it talks about.
         const seen = new Map();
+        let cursor = 0;
         let usableCount = 0;
         list.forEach((entry, position) => {
           if (!isRecord(entry)) {
@@ -2409,10 +2447,14 @@ export default [
           const rawType = entry.Quest;
           const type = isFilled(rawType) ? rawType.trim() : '';
           const needle = isFilled(rawType) ? `"Quest": ${JSON.stringify(rawType)}` : '';
-          const previous = type === '' ? null : seen.get(type);
-          const found = needle === '' ? -1 : text.indexOf(needle, previous ? previous.from : 0);
+          const found = needle === '' ? -1 : text.indexOf(needle, cursor);
+          if (found >= 0) cursor = found + needle.length;
           const entryLine =
             found >= 0 ? text.slice(0, found).split('\n').length : lineAt(text, '"ListPossibleQuest"');
+          const isWebsite = type === QUEST_TYPE_BY_KEY.CUSTOM_WEBSITE_OPEN;
+          const labels = dailyQuestLabels(entry.Label);
+          const key = type === '' ? '' : dailyQuestKey(type, labels);
+          const previous = key === '' ? null : seen.get(key);
 
           // A finding means the manager drops the entry, so the entry stops counting as usable.
           let usable = true;
@@ -2428,10 +2470,19 @@ export default [
           if (!ILLAGER_QUEST_TYPES.has(type)) {
             problem(`quest "${type}" is not a known quest type`);
           } else if (previous) {
-            problem(`quest "${type}" is listed twice (same type as line ${previous.line})`);
+            problem(
+              isWebsite
+                ? `quest "${type}" is listed twice with the same Label (same title as line ${previous.line})`
+                : `quest "${type}" is listed twice (same type as line ${previous.line})`
+            );
+          }
+          // Several CustomWebsiteOpen entries are allowed, but each one must name itself: an
+          // entry without a Label would always show the generic type sentence.
+          if (isWebsite && key === '') {
+            problem(`quest "${type}" has no Label; its title would not change`);
           }
           if (blockedTypes.has(type)) usable = false;
-          if (!previous) seen.set(type, { line: entryLine, from: found + needle.length });
+          if (key !== '' && !previous) seen.set(key, { line: entryLine });
 
           const values = isRecord(entry.Values) ? entry.Values : null;
           if (values === null) {

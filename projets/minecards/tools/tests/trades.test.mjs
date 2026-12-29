@@ -29,6 +29,8 @@ import {
 import { USER_STATE_KEYS } from '../../js/business/AccountManager.js';
 import { SocialError, SOCIAL_ERROR_CODES } from '../../js/business/SocialManager.js';
 import { storageRepository } from '../../js/models/StorageRepository.js';
+import boosterManager from '../../js/business/BoosterManager.js';
+import eventBus, { EVENTS } from '../../js/utils/EventBus.js';
 import tradeManager, {
   TradeError,
   TradeManager,
@@ -630,6 +632,68 @@ test('claiming adds the received card once and clears the escrow', async () => {
   // Claiming twice is a no-op: the card is not added again.
   assert.equal(await tradeManager.claimTrade(trade), null);
   assert.equal(readCollection(RECEIVED_KEY).quantity, 1);
+});
+
+test('claiming a trade signals the TradeComplete quest before the worker completes it', async () => {
+  seed({ quantity: 1, sparks: 41, lastRefreshAt: Date.now() });
+
+  const trade = {
+    id: 't11',
+    status: TRADE_STATUSES.ACCEPTED,
+    rarity: 3,
+    sparks_cost: 9,
+    ender_eyes_cost: 3,
+    my_role: 'initiator',
+    initiator: {
+      uuid: UUID,
+      username: 'Myth',
+      card: { key: KEY, name: 'Creeper', rarity: 3 },
+      claimed: false,
+    },
+    responder: {
+      uuid: FRIEND,
+      username: 'Bonhomme',
+      card: { key: RECEIVED_KEY, card_id: 'SERIE-A1 / W002', style: 'classic', set: 'A1', rarity: 3, name: 'Zombie' },
+      claimed: false,
+    },
+    created_at: '2026-11-20 10:00:00',
+  };
+
+  // The claim answer, then a refresh where the worker still lists the trade as accepted: the
+  // other side has not claimed its card yet.
+  queue.push({ body: { trade_id: 't11', status: 'accepted', claimed: true } });
+  queue.push({
+    body: { ender_eyes: 2, incoming: [], outgoing: [trade], history: [], stats: null },
+  });
+
+  // The catalogue lookup that announces the received card would read shipped files through the
+  // same fetch stub as the worker: it is stubbed out so the queue only holds worker answers.
+  const originalGetCardByKey = boosterManager.getCardByKey;
+  boosterManager.getCardByKey = async () => null;
+  const emitted = [];
+  const unsubscribe = eventBus.on(EVENTS.TRADE_COMPLETED, (payload) => emitted.push(payload));
+  try {
+    await tradeManager.claimTrade(trade);
+    assert.deepEqual(emitted, [{ tradeId: 't11' }], 'the claim itself must signal the quest');
+
+    // The other player claims later: the worker completes the trade, and the quest must not be
+    // signalled a second time for the same exchange.
+    queue.push({
+      body: {
+        ender_eyes: 2,
+        incoming: [],
+        outgoing: [],
+        history: [{ ...trade, status: TRADE_STATUSES.COMPLETED }],
+        stats: null,
+      },
+    });
+    const view = await tradeManager.refresh();
+    assert.equal(view.stats.totals.completed, 1);
+    assert.equal(emitted.length, 1, 'a completed trade is signalled once');
+  } finally {
+    boosterManager.getCardByKey = originalGetCardByKey;
+    unsubscribe();
+  }
 });
 
 test('a refused received card cancels the trade and refunds the escrow', async () => {

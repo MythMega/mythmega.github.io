@@ -1,8 +1,14 @@
 # Block Recap
 
 La page `blockyrecap.html` est la rétrospective annuelle du jeu. Elle est accessible depuis le menu
-entre le 15 et le 31 décembre (avec un aperçu `aheadPreviewDays` jours avant), et un lien partagé
-reste consultable comme archive publique.
+pendant sa fenêtre (avec un aperçu `aheadPreviewDays` jours avant) ; à partir du 1er janvier,
+l'entrée du menu disparaît et un bouton en bas de la page Statistiques garde l'accès à la page.
+La page affiche alors la dernière année terminée (son archive locale, figée au prochain lancement
+du jeu), et un lien partagé reste consultable comme archive publique.
+
+Pendant la fenêtre réelle, une pastille orange sur l'entrée du menu signale que le trophée
+Blocky Recap de l'année ouverte est encore récupérable (déclaré dans `data/trophies/yearly.json`
+et absent de `user_state["yearlyRecap"].openedYears`).
 
 ## Fenêtre et années
 
@@ -12,7 +18,7 @@ La fenêtre est déclarée dans `settings/config.json` :
 "yearlyRecap": {
   "firstYear": 2026,
   "startMonth": 12,
-  "startDay": 15,
+  "startDay": 19,
   "endMonth": 12,
   "endDay": 31,
   "aheadPreviewDays": 7
@@ -36,10 +42,19 @@ l'année affichée et copie une URL de la forme
 `blockyrecap.html?user=<uuid>&yeah=<annee>` (`year` est aussi accepté). Une année absente de la
 base, hors des bornes publiées, ou mal formée retombe sur l'année de la fenêtre ouverte (l'année
 calendaire hors fenêtre) ; sans paramètre, la page garde l'année publiée la plus récente. Le document envoyé contient tout ce que la page montre :
-pseudo, année, titre, avatar, niveau, compteurs et amis classés. Le
+pseudo (toujours courant), année, titre, avatar et niveau (ceux figés de l'archive pour une année
+terminée, sinon les valeurs courantes), compteurs et amis classés. Le
 worker le range dans `yearlyrecap_user`, une ligne par `(year, uuid)`, et un nouveau partage de la
 même année remplace la ligne au lieu d'en accumuler une autre. Le bouton n'existe que dans la
-fenêtre réelle : l'aperçu `aheadPreviewDays`, qui ne montre aucune donnée, ne peut rien envoyer.
+fenêtre réelle : l'aperçu `aheadPreviewDays`, qui ne montre aucune donnée, ne peut rien envoyer,
+et après le 31 décembre il reste grisé (le partage est fermé pour l'année archivée).
+
+Le client refuse avant tout appel un document dont l'année ou la période ne correspond pas à
+l'année publiée, et le worker (`validateSharedStats`) refuse de la même façon un `stats` qui se
+déclare une autre année, dont la période sort de l'année (bornes hors année, jour impossible,
+fin avant début) ou dont les champs connus ont une forme invalide. Le worker garde aussi sa propre
+fenêtre : `RECAP_SCHEDULE` de `yearlyRecapService.ts` doit rester aligné sur `yearlyRecap` de
+`settings/config.json` (19 au 31 décembre).
 
 En plus du bouton, le lancement du jeu republie en arrière-plan le récapitulatif de l'année
 ouverte dès que l'application est chargée (`YearlyRecapManager.autoSharePersonalRecap`, appelé à
@@ -65,6 +80,16 @@ niveau autour de l'avatar, pseudo et titre porté. Le niveau vient de
 `TrophyManager.getSummary()` (la même lecture que le jeu), le titre de `TitleManager`, et le pseudo
 comme l'avatar de `ProfileManager`. L'en-tête n'apparaît que lorsque la page est ouverte et qu'un
 compte existe ; un échec de lecture le laisse masqué plutôt que d'afficher un profil vide.
+
+Pour une année archivée, l'avatar, le titre et le niveau sont figés dans l'archive
+(`yearlyRecap.archives[annee].identity`) au moment où elle est écrite, avec les compteurs. Le
+pseudo n'est jamais figé : il suit toujours le profil courant. La baseline de janvier n'évalue
+pas les trophées pendant le démarrage : elle fige l'avatar et le titre, et le niveau de l'archive
+est complété après `App.startTrophies()` (`freezeArchivedLevel`). Si l'archive ne porte pas ces
+données (archive écrite avant cette fonctionnalité, ou année terminée lue sur sa baseline avant
+l'archivage), l'affichage, l'image exportée et le document partagé reprennent les valeurs
+courantes champ par champ — sauf le titre : l'identifiant et son texte figés vont toujours
+ensemble.
 
 En bas à droite, trois contrôles restent visibles quel que soit l'onglet :
 
@@ -116,6 +141,8 @@ valeur propre à une année, `YearlyRecapManager` garde dans `user_state["yearly
 
 - `baseline` : les compteurs au premier lancement de l'année courante ;
 - `archives` : le récapitulatif des années déjà closes, figé au moment où la baseline est remplacée.
+  La période d'une archive se termine toujours le 31 décembre de son année (même si le premier
+  lancement de l'année suivante a lieu en janvier).
 
 Le récapitulatif d'une année est donc `compteurs actuels - baseline`, ou l'archive si elle existe.
 La baseline est prise au démarrage du jeu (`App.startMainApp`), jamais à l'ouverture de la page :
@@ -135,8 +162,10 @@ partagé.
 
 Un compte créé après une année n'a aucune donnée pour cette année : la page l'indique avec la date
 de création, au lieu de montrer les totaux des années suivantes sous le mauvais millésime. Une
-baseline n'est utilisée que pour l'année dont la fenêtre est ouverte ; une année plus ancienne doit
-avoir son archive, sinon elle est déclarée non conservée.
+année calendaire terminée est figée : même si la fenêtre court en janvier, elle n'utilise jamais
+les compteurs courants. Elle lit son archive, ou à défaut la baseline de cette année-là avec une
+période arrêtée au 31 décembre (le temps que le premier lancement de l'année suivante écrive
+l'archive). Une année plus ancienne sans archive ni baseline à son nom est déclarée non conservée.
 
 ## Meilleurs amis
 
@@ -210,6 +239,8 @@ La règle est la même pour les deux onglets : une année ne lit que ses propres
   la différence avec cette baseline, et les amis sont comparés à leur XP au début de 2027. Les
   données de 2026 restent dans l'archive 2026, jamais dans le calcul de 2027. Une année plus
   ancienne sans archive est déclarée non conservée, au lieu d'emprunter les totaux courants.
+  L'archive fige aussi l'avatar, le titre et le niveau de l'année ; leur absence retombe sur les
+  valeurs courantes, et le pseudo reste toujours le pseudo courant.
 - Global : les compteurs datés (utilisateurs, échanges, likes, boosters, picks d'amis) sont
   bornés par les dates de l'année demandée. Les compteurs lifetime des sauvegardes (picks, blocs,
   trophées) et les points des cartes utilisent la différence avec l'instantané `lifetime` de la

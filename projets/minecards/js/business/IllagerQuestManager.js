@@ -534,16 +534,36 @@ export class IllagerQuestManager {
   }
 
   /**
+   * Builds the identity of one daily pool entry.
+   *
+   * A quest type is unique in the pool, except `CustomWebsiteOpen`: the same objective may be listed
+   * as several entries, each one opening its own page, as long as the title changes. Those entries
+   * are told apart by their normalized `Label`, so two entries with the same title stay duplicates.
+   *
+   * @param {string} type - Quest type.
+   * @param {Record<string, string>} labels - Normalized `Label` of the entry.
+   * @returns {string} The entry key, empty when a `CustomWebsiteOpen` has no title.
+   */
+  static dailyEntryKey(type, labels) {
+    if (type !== ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN) return type;
+    const entries = Object.keys(labels ?? {})
+      .sort()
+      .map((code) => `${code}=${labels[code].toLowerCase()}`);
+    return entries.length === 0 ? '' : `${type}|${entries.join('&')}`;
+  }
+
+  /**
    * Normalizes the pool of `settings/dailyquest.json`.
    *
    * An entry the game cannot run is dropped with a warning: an unknown type, a type listed twice,
    * a blacklisted type, a requirement range that never reaches 1, or a reward range that pays
-   * nothing. `CustomWebsiteOpen` is kept only with a valid http(s) `UrlButtonGo`; its `Label` and its
-   * URL are carried into the generated quest.
+   * nothing. `CustomWebsiteOpen` is kept only with a valid http(s) `UrlButtonGo` and a non-empty
+   * `Label`; each entry keeps its own title and URL, and several of them are accepted when their
+   * title differs.
    *
    * @param {unknown} raw - Parsed content of the file.
-   * @returns {Array<{type: string, labels: object, url: string, requirement: {min: number,
-   *   max: number}, rewards: {sparks: {min: number, max: number}, xp: {min: number,
+   * @returns {Array<{key: string, type: string, labels: object, url: string, requirement:
+   *   {min: number, max: number}, rewards: {sparks: {min: number, max: number}, xp: {min: number,
    *   max: number}}}>} The usable entries, in declaration order.
    */
   static normalizeDailyPool(raw) {
@@ -584,14 +604,26 @@ export class IllagerQuestManager {
       // both the label it shows and the URL its button visits.
       const labels = IllagerQuestManager.normalizeLabels(entry.Label);
       const url = IllagerQuestManager.normalizeQuestUrl(entry.UrlButtonGo);
-      if (type === ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN && url === '') {
+      const isWebsite = type === ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN;
+      if (isWebsite && url === '') {
         console.warn(
           '[IllagerQuestManager] Daily quest "CustomWebsiteOpen" has no valid UrlButtonGo; it is ignored.'
         );
         return;
       }
-      if (seen.has(type)) {
-        console.warn(`[IllagerQuestManager] Daily quest type "${type}" is listed twice; the second one is ignored.`);
+      const key = IllagerQuestManager.dailyEntryKey(type, labels);
+      if (key === '') {
+        console.warn(
+          '[IllagerQuestManager] Daily quest "CustomWebsiteOpen" has no Label; its title would not change; it is ignored.'
+        );
+        return;
+      }
+      if (seen.has(key)) {
+        console.warn(
+          isWebsite
+            ? '[IllagerQuestManager] Daily quest "CustomWebsiteOpen" is listed twice with the same Label; the second one is ignored.'
+            : `[IllagerQuestManager] Daily quest type "${type}" is listed twice; the second one is ignored.`
+        );
         return;
       }
       const values = isRecord(entry.Values) ? entry.Values : {};
@@ -608,8 +640,9 @@ export class IllagerQuestManager {
         console.warn(`[IllagerQuestManager] Daily quest "${type}" grants nothing; it is ignored.`);
         return;
       }
-      seen.add(type);
+      seen.add(key);
       pool.push({
+        key,
         type,
         labels,
         url,
@@ -628,8 +661,9 @@ export class IllagerQuestManager {
    *
    * The seed of each quest is `"<day>-<questNumber>"`, with the 1-based quest number (1, 2, 3):
    * no player and no random device takes part in it, so two players see the same three quests. The
-   * types are drawn WITHOUT replacement, which is what makes the three quests different. The
-   * requirement and the rewards are then drawn from the ranges of their entry.
+   * entries are drawn WITHOUT replacement by their key, which is what makes the three quests
+   * different; two `CustomWebsiteOpen` entries with different titles count as two different quests.
+   * The requirement and the rewards are then drawn from the ranges of their entry.
    *
    * @param {string|null} day - UTC day (`YYYY-MM-DD`).
    * @returns {object[]} The quests of the day, in index order.
@@ -640,11 +674,13 @@ export class IllagerQuestManager {
 
     const count = Math.min(DAILY_QUEST_COUNT, pool.length);
     const quests = [];
+    const usedKeys = new Set();
     for (let index = 0; index < count; index += 1) {
       const random = createSeededRandom(`${day}-${index + 1}`);
-      const choices = pool.filter((entry) => !quests.some((quest) => quest.type === entry.type));
+      const choices = pool.filter((entry) => !usedKeys.has(entry.key));
       if (choices.length === 0) break;
       const entry = choices[Math.floor(random() * choices.length)];
+      usedKeys.add(entry.key);
       quests.push({
         id: `${DAILY_QUEST_ID_PREFIX}${day}:${index + 1}`,
         type: entry.type,
@@ -780,21 +816,26 @@ export class IllagerQuestManager {
   }
 
   /**
-   * Adds progress to every available quest of one type, inside one transaction.
+   * Adds progress to the available quests of one type, inside one transaction.
    *
    * @param {string} type - One of `ILLAGER_QUEST_TYPES`.
    * @param {number} [amount=1] - Positive integer.
+   * @param {string|null} [questId=null] - Restricts the move to one quest. Several
+   *   `CustomWebsiteOpen` quests can share the day with their own page, so a click on one page
+   *   must only advance its own quest.
    * @returns {Promise<boolean>} True when at least one counter moved.
    * @throws {Error} When the write fails.
    */
-  async record(type, amount = 1) {
+  async record(type, amount = 1, questId = null) {
     if (!Number.isInteger(amount) || amount <= 0) return false;
     await this.init();
     await this.clockReady;
     const day = dateSyncManager.getCurrentUtcDay();
     if (!day) return false;
 
-    const relevant = this.availableQuests(day, type);
+    const relevant = this.availableQuests(day, type).filter(
+      (quest) => questId === null || quest.id === questId
+    );
     if (relevant.length === 0) return false;
 
     const outcome = await storageRepository.transaction(

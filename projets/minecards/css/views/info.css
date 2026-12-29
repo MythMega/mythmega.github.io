@@ -20,6 +20,135 @@
   scroll-margin-top: var(--space-5);
 }
 
+/* --- Search and collapsible categories ------------------------------------ */
+
+/* The search filters the sections on their tags and their visible content, then unfolds the
+   categories that hold a match. */
+.info__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.info__search-field {
+  flex: 1 1 16rem;
+  max-width: 32rem;
+}
+
+.info__search-clear {
+  flex: 0 0 auto;
+}
+
+.info__search-count {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.info__empty {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* One collapsible category: a <details> whose summary carries the title and the chevron. */
+.info__category {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.info__category[hidden] {
+  display: none;
+}
+
+.info__category-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text);
+  user-select: none;
+}
+
+.info__category-summary::-webkit-details-marker {
+  display: none;
+}
+
+.info__category-summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.info__category[open] > .info__category-summary::after {
+  transform: rotate(45deg);
+}
+
+.info__category-summary:hover,
+.info__category-summary:focus-visible {
+  color: var(--color-accent);
+}
+
+.info__category-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+/* A section lives inside its category: the outer card already frames it, so only a thin rule
+   separates two sections of the same category. */
+.info__category-body .info__panel {
+  padding: var(--space-3) 0 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Tags of a section: visible chips AND searchable keys (`data-info-tags`). */
+.info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.info__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info__category-summary::after {
+    transition: none;
+  }
+}
+
 /* --- Table of contents ----------------------------------------------------- */
 
 .info__toc {
@@ -314,6 +443,26 @@
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--color-accent);
+}
+
+/* --- Legal policies (inside the Info page) --------------------------------- */
+
+/* The two policies were whole views before; they are now sections of the last category. Their
+   inner blocks keep the `legal__*` classes and only their headings step down to <h4>. */
+.info__panel .legal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.info__panel .legal__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.info__panel .legal__panel h4 {
+  margin: var(--space-1) 0 0 0;
 }
 
 /* --- About & FAQ ----------------------------------------------------------- */

@@ -5,7 +5,8 @@
  * player receives fewer than three daily quests. These tests run the REAL rule on a fixture and pin
  * every refusal: unknown or duplicated type, invalid `BlacklistedQuest`, reversed or non-integer
  * range, requirement below 1, reward that pays nothing, a `CustomWebsiteOpen` without an http(s)
- * URL, and a pool with fewer than three usable entries. A valid pool must stay silent.
+ * URL or without a `Label`, two `CustomWebsiteOpen` entries with the same title, and a pool with
+ * fewer than three usable entries. A valid pool must stay silent.
  *
  * The fixture is serialized the way the shipped file is written, so the line numbers the rule
  * reports can be checked too.
@@ -170,7 +171,16 @@ test('a pool with fewer than three usable quests is reported', () => {
 });
 
 test('a CustomWebsiteOpen without an http(s) URL is reported', () => {
-  only(pool([entry('CustomWebsiteOpen')]), /UrlButtonGo/);
+  only(
+    pool([
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Soutenir' },
+      },
+    ]),
+    /UrlButtonGo/
+  );
   only(
     pool([
       {
@@ -182,4 +192,73 @@ test('a CustomWebsiteOpen without an http(s) URL is reported', () => {
     ]),
     /UrlButtonGo/
   );
+});
+
+test('several CustomWebsiteOpen entries with different labels are accepted', () => {
+  const { reports } = check(
+    pool([
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Soutenir', En: 'Support' },
+        UrlButtonGo: 'https://example.org/help',
+      },
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Rejoindre', En: 'Join' },
+        UrlButtonGo: 'https://example.org/join',
+      },
+    ])
+  );
+  assert.deepEqual(reports, []);
+});
+
+test('a CustomWebsiteOpen without a Label is reported', () => {
+  only(
+    pool([
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        UrlButtonGo: 'https://example.org/help',
+      },
+    ]),
+    /no Label/
+  );
+  only(
+    pool([
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: '   ' },
+        UrlButtonGo: 'https://example.org/help',
+      },
+    ]),
+    /no Label/
+  );
+});
+
+test('two CustomWebsiteOpen entries with the same Label are duplicates', () => {
+  const { reports, text } = check(
+    pool([
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { Fr: 'Soutenir', En: 'Support' },
+        UrlButtonGo: 'https://example.org/one',
+      },
+      {
+        Quest: 'CustomWebsiteOpen',
+        Values: VALUES,
+        Label: { En: ' support ', Fr: 'soutenir' },
+        UrlButtonGo: 'https://example.org/two',
+      },
+    ])
+  );
+  assert.equal(reports.length, 1);
+  assert.match(reports[0].message, /same Label/);
+  const expectedLine = text
+    .slice(0, text.lastIndexOf('"Quest": "CustomWebsiteOpen"'))
+    .split('\n').length;
+  assert.equal(reports[0].line, expectedLine);
 });

@@ -3037,7 +3037,7 @@ export class MineBlockView extends View {
       open.textContent = i18n.t('mineblock.quests.customWebsite.open');
       open.addEventListener('click', () => {
         illagerQuestManager
-          .record(ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN, 1)
+          .record(ILLAGER_QUEST_TYPES.CUSTOM_WEBSITE_OPEN, 1, quest.id)
           .catch((error) => {
             console.warn('[MineBlockView] The quest counter could not be written.', error);
           });

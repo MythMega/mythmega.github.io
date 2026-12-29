@@ -27,13 +27,15 @@ function offsetOf(snippet, from = 0) {
   return index;
 }
 
-test('the menu starts with settings and keeps inventory and daily reward under the AI policy', () => {
+test('the menu starts with settings and keeps inventory and daily reward under the craft entry', () => {
   const menu = PAGE.slice(offsetOf('<div class="app-menu"'), offsetOf('<div class="app-fatal"'));
   const needles = [
     'data-nav-target="settings"',
     'data-nav-target="info"',
-    'data-nav-target="data-policy"',
-    'data-nav-target="ai-policy"',
+    // The yearly recap is a seasonal row (hidden outside its window): it sits between Info and
+    // the craft entry. The policies moved to the bottom of the Info page, so they left the menu.
+    'data-yearly-recap',
+    'data-nav-target="craft"',
     'data-menu-inventory',
     'data-menu-daily-rewards',
     'data-nav-target="profile"',

@@ -258,7 +258,7 @@
   <link rel="stylesheet" href="css/views/shop.css?v=e8f742295b">
   <link rel="stylesheet" href="css/views/collection.css?v=540b609e1d">
   <link rel="stylesheet" href="css/views/binders.css?v=7bfae5196f">
-  <link rel="stylesheet" href="css/views/stats.css?v=4e5e0ab22b">
+  <link rel="stylesheet" href="css/views/stats.css?v=caf993f1ea">
   <link rel="stylesheet" href="css/views/minepick.css?v=d62d927a52">
   <link rel="stylesheet" href="css/views/mineblock.css?v=eb132c7ae7">
   <link rel="stylesheet" href="css/views/craft.css?v=42798536c5">
@@ -268,7 +268,7 @@
   <link rel="stylesheet" href="css/views/settings.css?v=ead0da339c">
   <link rel="stylesheet" href="css/views/redeem.css?v=d0fa404527">
   <link rel="stylesheet" href="css/views/gifts.css?v=c99027bf38">
-  <link rel="stylesheet" href="css/views/info.css?v=2c738a9ac8">
+  <link rel="stylesheet" href="css/views/info.css?v=fcff9447e1">
   <link rel="stylesheet" href="css/views/legal.css?v=9a3a75e8b6">
   <link rel="stylesheet" href="css/views/social.css?v=aaf1754bd7">
   <link rel="stylesheet" href="css/views/wishlist.css?v=293e40f07a">
@@ -1692,6 +1692,17 @@
           <p class="stats__line" data-stats-saved-count></p>
           <p class="stats__line stats__line--muted" data-stats-saved-empty hidden data-i18n="stats.saved.empty">Aucune ouverture sauvegardée : ouvrez un booster, puis « Sauvegarder cette ouverture » sur son résumé.</p>
           <ol class="stats__history" data-stats-saved></ol>
+        </div>
+
+        <!-- Blocky Recap: the seasonal entry of the menu leaves on 1 January; this button at the
+             very bottom of the statistics keeps the retrospective reachable all year. The page
+             picks the year by itself (the open one, or the last completed year). -->
+        <div class="panel stats__panel stats__panel--recap">
+          <h3 class="stats__title" data-i18n="stats.recap.title">Blocky Recap</h3>
+          <p class="stats__line" data-i18n="stats.recap.help">Retrouvez la rétrospective de votre année : vos statistiques personnelles, les totaux de la communauté et la rétrospective Minecards.</p>
+          <a class="btn btn--primary stats__recap-link" href="blockyrecap.html" data-stats-recap-link>
+            <span data-i18n="stats.recap.open">Ouvrir le Blocky Recap</span>
+          </a>
         </div>
       </div>
     </section>
@@ -3584,6 +3595,17 @@
       <p class="feedback" data-info-feedback role="status" hidden></p>
 
       <div class="info">
+        <!-- Search: filters the sections below on their tags and their content. Handled by
+             `InfoView`; the categories that hold a match unfold by themselves. -->
+        <div class="panel info__search">
+          <label class="field info__search-field" for="info-search">
+            <span class="field__label" data-i18n="info.search.label">Rechercher dans l'info</span>
+            <input class="field__input" id="info-search" type="search" data-info-search autocomplete="off" spellcheck="false" placeholder="Un mot, un thème, un tag…" data-i18n-placeholder="info.search.placeholder">
+          </label>
+          <button type="button" class="btn btn--ghost btn--small info__search-clear" data-info-search-clear hidden data-i18n="info.search.clear">Effacer</button>
+          <p class="info__search-count" data-info-search-count role="status" aria-live="polite" hidden></p>
+          <p class="info__empty" data-info-search-empty role="status" hidden data-i18n="info.search.empty">Aucune section ne correspond à cette recherche.</p>
+        </div>
         <!-- Clickable table of contents: the page is long (rules, panel help, rates), and a phone
              reader must be able to reach one section without scrolling through the others. The
              links are plain anchors, handled by `InfoView` so the scroll stays inside the view. -->
@@ -3605,12 +3627,22 @@
             <li><a class="info__toc-link" href="#info-faq" data-info-toc-link="info-faq" data-i18n="info.faq.title">Questions fréquentes</a></li>
             <li><a class="info__toc-link" href="#info-rates" data-info-toc-link="info-rates" data-i18n="info.rates.title">Taux de drop</a></li>
             <li><a class="info__toc-link" href="#info-credits" data-info-toc-link="info-credits" data-i18n="info.credits.title">Crédits</a></li>
+            <li><a class="info__toc-link" href="#info-data-policy" data-info-toc-link="info-data-policy" data-i18n="view.dataPolicy.title">Politique de données</a></li>
+            <li><a class="info__toc-link" href="#info-ai-policy" data-info-toc-link="info-ai-policy" data-i18n="view.aiPolicy.title">Politique d'IA</a></li>
           </ul>
         </nav>
 
+        <!-- Categories: each one folds away; the search box above unfolds the ones that match. -->
+        <details class="info__category" data-info-category>
+          <summary class="info__category-summary">
+            <span class="info__category-title" data-i18n="info.category.basics">Découvrir et aide</span>
+          </summary>
+          <div class="info__category-body">
+
         <!-- How it works: plain translated paragraphs (no data to load). -->
-        <section class="panel info__panel" id="info-how">
+        <section class="panel info__panel" id="info-how" data-info-section data-info-tags="info.tag.gameplay info.tag.boosters info.tag.collection">
           <h3 class="stats__title" data-i18n="info.how.title">Comment ça marche ?</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.gameplay">Règles</span> <span class="info__tag" data-i18n="info.tag.boosters">Boosters</span> <span class="info__tag" data-i18n="info.tag.collection">Collection</span></p>
           <p class="info__text" data-i18n="info.how.intro">MineCards est un jeu de collection : votre compte, votre collection et vos statistiques sont stockés uniquement dans ce navigateur, rien n'est envoyé à un serveur.</p>
           <ol class="info__steps">
             <li data-i18n="info.how.step1">Chaque jour, vous recevez 3 boosters gratuits. Des boosters bonus peuvent aussi être crédités par les codes promo et les distributions.</li>
@@ -3624,8 +3656,9 @@
         <!-- Releases: the date of every extension, and a replay of the announcement popup. The
              automatic popup only fires once, at the first load after the release; a player who
              dismissed it - or who arrived later - reads it again from here. -->
-        <section class="panel info__panel" id="info-sets">
+        <section class="panel info__panel" id="info-sets" data-info-section data-info-tags="info.tag.releases info.tag.boosters info.tag.collection">
           <h3 class="stats__title" data-i18n="info.sets.title">Extensions et sorties</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.releases">Sorties</span> <span class="info__tag" data-i18n="info.tag.boosters">Boosters</span> <span class="info__tag" data-i18n="info.tag.collection">Collection</span></p>
           <p class="info__text" data-i18n="info.sets.intro">Chaque extension sort un jour précis. Une popup l'annonce une seule fois, au premier lancement qui suit sa sortie : vous pouvez relire cette annonce ici, à tout moment.</p>
           <ul class="info__sets" data-info-sets></ul>
           <p class="info__note" data-i18n="info.sets.help">Les dates sont celles du jeu, en jour UTC. Une extension pas encore sortie apparaît déjà dans le sélecteur de boosters avec son modèle 3D, mais elle ne peut pas être ouverte et ses cartes ne rejoignent pas la collection.</p>
@@ -3634,8 +3667,9 @@
         <!-- Panel help: the sentences that used to sit under each control of the settings, the
              profile and the daily Sparks offer. They are the SAME `data-i18n` keys as the "i" icons
              mounted by `InfoHint`, so the two can never say different things. -->
-        <section class="panel info__panel" id="info-details">
+        <section class="panel info__panel" id="info-details" data-info-section data-info-tags="info.tag.settings info.tag.profile info.tag.help">
           <h3 class="stats__title" data-i18n="info.details.title">Aide des panneaux</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.settings">Paramètres</span> <span class="info__tag" data-i18n="info.tag.profile">Profil</span> <span class="info__tag" data-i18n="info.tag.help">Aide</span></p>
           <p class="info__text" data-i18n="info.details.intro">Les explications détaillées des réglages, du profil et du marchand. Chaque panneau les ouvre aussi depuis sa petite icône d'information, sans quitter l'écran.</p>
 
           <h4 class="info__details-title" data-i18n="view.profile.title">Profil</h4>
@@ -3725,13 +3759,23 @@
           </div>
         </section>
 
+          </div>
+        </details>
+
+        <details class="info__category" data-info-category>
+          <summary class="info__category-summary">
+            <span class="info__category-title" data-i18n="info.category.mine">Mine et artisanat</span>
+          </summary>
+          <div class="info__category-body">
+
         <!-- Mine Pick: the daily board of ten simulated boosters. Its explanations used to be printed
              on the screen itself, where they pushed the board down: they live here now. A simulated
              pack is drawn with the REAL booster parameters — same rarity table, same
              `boosters.cardsPerBooster` and the same `boosters.godpackChancePercent`, so a godpack is
              as rare on this board as in a real opening. -->
-        <section class="panel info__panel" id="info-minepick">
+        <section class="panel info__panel" id="info-minepick" data-info-section data-info-tags="info.tag.pick info.tag.mine info.tag.boosters">
           <h3 class="stats__title" data-i18n="info.minepick.title">Mine Pick</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.pick">Mine Pick</span> <span class="info__tag" data-i18n="info.tag.mine">Mine</span> <span class="info__tag" data-i18n="info.tag.boosters">Boosters</span></p>
           <p class="info__text" data-i18n="info.minepick.intro">Le Mine Pick est un mini-jeu quotidien : dix boosters sont simulés chaque jour avec vos vrais paramètres de tirage, et leur contenu est visible avant de choisir. Ouvrez le pack que vous voulez, retournez ses cartes, puis gardez celle qui vous plaît.</p>
           <ol class="info__steps">
             <li data-i18n="info.minepick.step1">Chaque booster du plateau est tiré exactement comme un vrai booster : même table de raretés, même nombre de cartes et même taux de godpack (cinq Full Art).</li>
@@ -3744,8 +3788,9 @@
 
         <!-- Keyboard: every shortcut the game listens to. The Mine is the only screen with controls
              of its own; the dialogs of the whole application close with Escape. -->
-        <section class="panel info__panel" id="info-keyboard">
+        <section class="panel info__panel" id="info-keyboard" data-info-section data-info-tags="info.tag.keyboard info.tag.mine info.tag.help">
           <h3 class="stats__title" data-i18n="info.keyboard.title">Contrôles clavier</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.keyboard">Clavier</span> <span class="info__tag" data-i18n="info.tag.mine">Mine</span> <span class="info__tag" data-i18n="info.tag.help">Aide</span></p>
           <p class="info__text" data-i18n="info.keyboard.intro">La souris et le tactile suffisent partout. Ces raccourcis accélèrent la Mine et la fermeture des fenêtres.</p>
           <ul class="info__shortcuts">
             <li><kbd>Espace</kbd><span data-i18n="info.keyboard.mine">Miner une fois le bloc affiché.</span></li>
@@ -3758,8 +3803,9 @@
         </section>
 
         <!-- Mine: the ten blocks of the day and the resources they give. -->
-        <section class="panel info__panel" id="info-mining">
+        <section class="panel info__panel" id="info-mining" data-info-section data-info-tags="info.tag.mine info.tag.craft info.tag.trader">
           <h3 class="stats__title" data-i18n="info.mining.title">Mine</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.mine">Mine</span> <span class="info__tag" data-i18n="info.tag.craft">Craft</span> <span class="info__tag" data-i18n="info.tag.trader">Marchand</span></p>
           <p class="info__text" data-i18n="info.mining.intro">La Mine donne un quota de blocs chaque jour, remis à zéro à minuit UTC. Chaque bloc demande plusieurs coups avant de se casser, puis laisse tomber ses ressources.</p>
           <ol class="info__steps">
             <li data-i18n="info.mining.step1">Touchez le bloc, ou appuyez sur Espace, pour porter un coup : la fissure montre les dégâts déjà infligés.</li>
@@ -3772,8 +3818,9 @@
 
         <!-- Crafting table: the grid, the book and the two items it can produce. The explanations
              left the page itself (a Minecraft window needs no paragraph above it) and live here. -->
-        <section class="panel info__panel" id="info-craft">
+        <section class="panel info__panel" id="info-craft" data-info-section data-info-tags="info.tag.craft info.tag.mine">
           <h3 class="stats__title" data-i18n="info.craft.title">Table de craft</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.craft">Craft</span> <span class="info__tag" data-i18n="info.tag.mine">Mine</span></p>
           <p class="info__text" data-i18n="info.craft.intro">La table assemble les ressources de la Mine en objets, dans une grille de 3 × 3. Elle s'ouvre depuis le menu, et son livre liste toutes les recettes.</p>
           <ol class="info__steps">
             <li data-i18n="info.craft.step1">Cliquez un item de l'inventaire, puis un emplacement de la grille : chaque clic pose une unité, un clic sur un emplacement rempli la reprend. Rien n'est dépensé tant que vous ne fabriquez pas.</li>
@@ -3785,8 +3832,9 @@
         </section>
 
         <!-- Wandering Trader: three ways to spend what the mine harvests, and one to spend Sparks. -->
-        <section class="panel info__panel" id="info-trader">
+        <section class="panel info__panel" id="info-trader" data-info-section data-info-tags="info.tag.trader info.tag.mine info.tag.craft">
           <h3 class="stats__title" data-i18n="info.trader.title">Marchand itinérant</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.trader">Marchand</span> <span class="info__tag" data-i18n="info.tag.mine">Mine</span> <span class="info__tag" data-i18n="info.tag.craft">Craft</span></p>
           <p class="info__text" data-i18n="info.trader.intro">Le Marchand itinérant s'ouvre depuis la Mine, avec le bouton du même nom ou la touche S. Il vend des cartes contre les ressources récoltées.</p>
           <ol class="info__steps">
             <li data-i18n="info.trader.step1">La carte épinglée est écrite à la main : elle ouvre la boutique, avec sa propre fenêtre de vente et son stock.</li>
@@ -3797,10 +3845,20 @@
           <p class="info__note" data-i18n="info.trader.help">Tout ce que le marchand vend revient à minuit UTC pour les offres du jour, et le lundi pour les cartes de la semaine.</p>
         </section>
 
+          </div>
+        </details>
+
+        <details class="info__category" data-info-category>
+          <summary class="info__category-summary">
+            <span class="info__category-title" data-i18n="info.category.progress">Progression et échanges</span>
+          </summary>
+          <div class="info__category-body">
+
         <!-- Trades: the economy of the Ender Eyes, the currency that makes an exchange possible.
              The numbers are the ones the worker enforces; the page only explains them. -->
-        <section class="panel info__panel" id="info-trades">
+        <section class="panel info__panel" id="info-trades" data-info-section data-info-tags="info.tag.trades info.tag.social info.tag.collection">
           <h3 class="stats__title" data-i18n="info.trades.title">Échanges</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.trades">Échanges</span> <span class="info__tag" data-i18n="info.tag.social">Social</span> <span class="info__tag" data-i18n="info.tag.collection">Collection</span></p>
           <p class="info__text" data-i18n="info.trades.intro">L'onglet Échanges de la page Social permet de troquer une carte avec un ami qui a publié sa carte de dresseur. Chaque joueur propose une carte, et les deux cartes changent de main en même temps.</p>
           <ol class="info__steps">
             <li data-i18n="info.trades.step1">Chaque joueur paie le même prix : des Œils de l'End selon la rareté et son amitié avec le partenaire, et rareté² Sparks réduits du pourcentage d'amitié. Le tableau ci-dessous donne le prix exact.</li>
@@ -3830,8 +3888,9 @@
         <!-- Experience: EVERY XP source and its exact value, read live from `settings/config.json`
              (`levelling` and `ExperiencePerTrophy`) so the page can never drift from the rules the
              code really applies. -->
-        <section class="panel info__panel" id="info-experience">
+        <section class="panel info__panel" id="info-experience" data-info-section data-info-tags="info.tag.experience info.tag.trophies">
           <h3 class="stats__title" data-i18n="info.experience.title">Expérience et niveaux</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.experience">Expérience</span> <span class="info__tag" data-i18n="info.tag.trophies">Trophées</span></p>
           <p class="info__text" data-i18n="info.experience.intro">Votre profil gagne de l'expérience à chaque étape du jeu : le total ne se dépense jamais, il ne fait que monter et faire progresser votre niveau.</p>
 
           <h4 class="info__subtitle" data-i18n="info.experience.sources">Sources d'expérience</h4>
@@ -3847,8 +3906,9 @@
 
         <!-- Account value: the formula used by the last line of the profile card. It is documented
              here, never on the profile page itself. -->
-        <section class="panel info__panel" id="info-account-value">
+        <section class="panel info__panel" id="info-account-value" data-info-section data-info-tags="info.tag.points info.tag.collection">
           <h3 class="stats__title" data-i18n="info.accountValue.title">Valeur de compte</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.points">Points</span> <span class="info__tag" data-i18n="info.tag.collection">Collection</span></p>
           <p class="info__text" data-i18n="info.accountValue.intro">La valeur de compte est un indicateur de progression, exprimé en Sparks théoriques. Elle ne peut être ni dépensée ni retirée.</p>
           <ul class="info__steps">
             <li data-i18n="info.accountValue.sparks">Le solde de Sparks actuel.</li>
@@ -3865,14 +3925,24 @@
           <p class="info__note" data-i18n="info.accountValue.help">Les prix et les valeurs sont lus dans la configuration du jeu. La valeur de compte est recalculée depuis le compte et n'est jamais stockée comme un solde.</p>
         </section>
 
+          </div>
+        </details>
+
+        <details class="info__category" data-info-category>
+          <summary class="info__category-summary">
+            <span class="info__category-title" data-i18n="info.category.about">À propos et taux de drop</span>
+          </summary>
+          <div class="info__category-body">
+
         <!-- About + FAQ: the long-form prose of the site, and the visible counterpart of the
              `FAQPage` structured data declared in `<head>`. It is written here as static French so
              that a crawler reads real sentences instead of empty elements, and it is overwritten at
              boot by `settings/i18n/fr.json`, which carries the exact same strings (English lives in
              `settings/i18n/en.json`). A question therefore lives in three places: this markup, the
              two dictionaries and the JSON-LD graph. -->
-        <section class="panel info__panel" id="info-about">
+        <section class="panel info__panel" id="info-about" data-info-section data-info-tags="info.tag.gameplay info.tag.faq">
           <h3 class="stats__title" data-i18n="info.about.title">À propos de MineCards</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.gameplay">Règles</span> <span class="info__tag" data-i18n="info.tag.faq">FAQ</span></p>
           <p class="info__text" data-i18n="info.about.intro">MineCards est un jeu de cartes à collectionner (TCG) inspiré de l'univers Minecraft, jouable gratuitement dans le navigateur. Trois boosters gratuits sont offerts chaque jour et par extension : chacun contient 5 cartes, tirées selon des taux de drop publiés ci-dessous.</p>
           <p class="info__text" data-i18n="info.about.collection">L'extension Genèse (A1) réunit 222 cartes en cinq raretés : Commune, Rare, Super rare, Légendaire et Mythique, en impression classique ou Full Art. Chaque carte obtenue rejoint votre collection. Les doublons se revendent en Sparks, de quoi acheter directement une carte qui vous manque.</p>
           <p class="info__text" data-i18n="info.about.local">Aucune inscription n'est nécessaire et rien n'est envoyé à un serveur : la collection, les Sparks et les statistiques restent stockés dans le navigateur, et une sauvegarde peut être exportée puis réimportée.</p>
@@ -3895,8 +3965,9 @@
         </section>
 
         <!-- Drop rates: the combobox picks an extension, the tables are read from its JSON. -->
-        <section class="panel info__panel" id="info-rates">
+        <section class="panel info__panel" id="info-rates" data-info-section data-info-tags="info.tag.rates info.tag.boosters info.tag.collection">
           <h3 class="stats__title" data-i18n="info.rates.title">Taux de drop</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.rates">Taux de drop</span> <span class="info__tag" data-i18n="info.tag.boosters">Boosters</span> <span class="info__tag" data-i18n="info.tag.collection">Collection</span></p>
           <p class="info__text" data-i18n="info.rates.help">Les taux ci-dessous sont lus directement dans les fichiers de données du jeu : ils correspondent exactement au tirage réel.</p>
 
           <!-- Godpack rate: it is not part of the rarity tables below (a godpack bypasses them and
@@ -3917,9 +3988,19 @@
           <div class="info__cards" data-info-cards></div>
         </section>
 
+          </div>
+        </details>
+
+        <details class="info__category" data-info-category>
+          <summary class="info__category-summary">
+            <span class="info__category-title" data-i18n="info.category.legal">Crédits et légal</span>
+          </summary>
+          <div class="info__category-body">
+
         <!-- Credits -->
-        <section class="panel info__panel" id="info-credits">
+        <section class="panel info__panel" id="info-credits" data-info-section data-info-tags="info.tag.credits info.tag.legal">
           <h3 class="stats__title" data-i18n="info.credits.title">Crédits</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.credits">Crédits</span> <span class="info__tag" data-i18n="info.tag.legal">Légal</span></p>
           <ul class="info__credits">
             <li data-i18n="info.credits.images">Les images de cartes viennent de MythMega.</li>
             <li data-i18n="info.credits.cardSound">Le son d'ouverture de cartes vient de Pixabay : « Card Return Sound Effect » par <a href="pixabay.com/users/oxidvideos-37598254">Alex</a>.</li>
@@ -3975,71 +4056,70 @@
                JavaScript builds. -->
           <p class="info__note" data-i18n="info.credits.legal">© 2026 JMDEV. Ce site n'est pas affilié à Mojang, Minecraft ou Microsoft.</p>
         </section>
-      </div>
-    </section>
 
-    <!-- 8. Politique de données: what the game stores, and where. Static text only, no script:
-         a `<section data-view>` is all the router needs, and the menu entry targets it. -->
-    <section class="view" id="view-data-policy" data-view="data-policy" aria-hidden="true">
-      <div class="view__header">
-        <h2 class="view__title" data-i18n="view.dataPolicy.title">Politique de données</h2>
-      </div>
+        <!-- Data policy: moved from its own view to the very bottom of the Info page, with the AI
+             policy, inside the same collapsible category. Its `data-nav-target="settings"` link
+             still opens the support form of the settings screen. -->
+        <section class="panel info__panel" id="info-data-policy" data-info-section data-info-tags="info.tag.legal info.tag.data">
+          <h3 class="stats__title" data-i18n="view.dataPolicy.title">Politique de données</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.legal">Légal</span> <span class="info__tag" data-i18n="info.tag.data">Données personnelles</span></p>
+          <div class="legal">
+            <section class="legal__panel">
+              <h4 class="info__details-title" data-i18n="dataPolicy.browser.title">Ce qui reste dans votre navigateur</h4>
+              <p class="legal__text" data-i18n="dataPolicy.browser.text">MineCards fonctionne d'abord en local : votre partie est enregistrée dans ce navigateur, sur cet appareil. Rien ne part sur Internet tant que vous n'utilisez pas les fonctions en ligne.</p>
+              <ul class="legal__list">
+                <li data-i18n="dataPolicy.browser.item1">Votre collection, les doublons et l'historique de vos ouvertures.</li>
+                <li data-i18n="dataPolicy.browser.item2">Votre sauvegarde de partie : progression, Sparks, Ender Eyes et statistiques.</li>
+                <li data-i18n="dataPolicy.browser.item3">Votre profil : pseudo, icône, titre, favoris et binder épinglé.</li>
+                <li data-i18n="dataPolicy.browser.item4">Vos réglages : son, animations, affichage des cartes, langue.</li>
+                <li data-i18n="dataPolicy.browser.item5">Votre identifiant de joueur (UUID) et votre code secret, générés dans le navigateur.</li>
+              </ul>
+            </section>
 
-      <div class="legal">
-        <section class="panel legal__panel">
-          <h3 class="stats__title" data-i18n="dataPolicy.browser.title">Ce qui reste dans votre navigateur</h3>
-          <p class="legal__text" data-i18n="dataPolicy.browser.text">MineCards fonctionne d'abord en local : votre partie est enregistrée dans ce navigateur, sur cet appareil. Rien ne part sur Internet tant que vous n'utilisez pas les fonctions en ligne.</p>
-          <ul class="legal__list">
-            <li data-i18n="dataPolicy.browser.item1">Votre collection, les doublons et l'historique de vos ouvertures.</li>
-            <li data-i18n="dataPolicy.browser.item2">Votre sauvegarde de partie : progression, Sparks, Ender Eyes et statistiques.</li>
-            <li data-i18n="dataPolicy.browser.item3">Votre profil : pseudo, icône, titre, favoris et binder épinglé.</li>
-            <li data-i18n="dataPolicy.browser.item4">Vos réglages : son, animations, affichage des cartes, langue.</li>
-            <li data-i18n="dataPolicy.browser.item5">Votre identifiant de joueur (UUID) et votre code secret, générés dans le navigateur.</li>
-          </ul>
+            <section class="legal__panel">
+              <h4 class="info__details-title" data-i18n="dataPolicy.server.title">Ce qui est envoyé sur le serveur</h4>
+              <p class="legal__text" data-i18n="dataPolicy.server.text">Ces informations ne quittent l'appareil que si vous utilisez une fonction en ligne, et se limitent à ce que cette fonction demande :</p>
+              <ul class="legal__list">
+                <li data-i18n="dataPolicy.server.item1">Publier votre carte de dresseur : identifiant, code secret, pseudo, apparence de la carte, niveau, quelques compteurs de collection, favoris et binder.</li>
+                <li data-i18n="dataPolicy.server.item2">Sauvegarde en ligne : le fichier .save complet, dont les 5 dernières versions sont conservées.</li>
+                <li data-i18n="dataPolicy.server.item3">Likes : les amis que vous avez likés et le nombre de likes reçus.</li>
+                <li data-i18n="dataPolicy.server.item4">Échanges : les cartes proposées, leur statut et les dates.</li>
+                <li data-i18n="dataPolicy.server.item5">Aucun mot de passe, aucune adresse e-mail, aucune donnée bancaire.</li>
+              </ul>
+            </section>
+
+            <section class="legal__panel">
+              <h4 class="info__details-title" data-i18n="dataPolicy.host.title">Qui héberge ces données</h4>
+              <p class="legal__text" data-i18n="dataPolicy.host.text">Les pages du jeu sont servies par GitHub Pages. Les fonctions en ligne tournent sur Cloudflare Workers, avec une base de données D1 hébergée par Cloudflare. L'heure UTC des remises à zéro quotidiennes est demandée à un service de temps public. Aucune publicité, aucun traceur, aucune revente de données.</p>
+            </section>
+
+            <section class="legal__panel">
+              <h4 class="info__details-title" data-i18n="dataPolicy.rights.title">Effacer vos données</h4>
+              <p class="legal__text" data-i18n="dataPolicy.rights.text">Aucune donnée personnelle n'est envoyée : le jeu ne connaît ni votre nom, ni votre adresse e-mail, ni votre adresse IP. Aucune suppression n'est donc nécessaire.</p>
+              <p class="legal__text legal__contact">
+                <span data-i18n="dataPolicy.rights.contactBefore">Si vous voulez tout de même supprimer votre compte, écrivez-nous</span>
+                <button type="button" class="legal__link" data-nav-target="settings" data-settings-section="errors" data-settings-anchor="settings-support" data-i18n="dataPolicy.rights.contactLink">ici</button>
+                <span data-i18n="dataPolicy.rights.contactAfter">: la carte publiée et tout ce qui y est rattaché seront supprimés.</span>
+              </p>
+              <p class="legal__note" data-i18n="dataPolicy.updated">Dernière mise à jour : 22 novembre 2026.</p>
+            </section>
+          </div>
         </section>
 
-        <section class="panel legal__panel">
-          <h3 class="stats__title" data-i18n="dataPolicy.server.title">Ce qui est envoyé sur le serveur</h3>
-          <p class="legal__text" data-i18n="dataPolicy.server.text">Ces informations ne quittent l'appareil que si vous utilisez une fonction en ligne, et se limitent à ce que cette fonction demande :</p>
-          <ul class="legal__list">
-            <li data-i18n="dataPolicy.server.item1">Publier votre carte de dresseur : identifiant, code secret, pseudo, apparence de la carte, niveau, quelques compteurs de collection, favoris et binder.</li>
-            <li data-i18n="dataPolicy.server.item2">Sauvegarde en ligne : le fichier .save complet, dont les 5 dernières versions sont conservées.</li>
-            <li data-i18n="dataPolicy.server.item3">Likes : les amis que vous avez likés et le nombre de likes reçus.</li>
-            <li data-i18n="dataPolicy.server.item4">Échanges : les cartes proposées, leur statut et les dates.</li>
-            <li data-i18n="dataPolicy.server.item5">Aucun mot de passe, aucune adresse e-mail, aucune donnée bancaire.</li>
-          </ul>
+        <!-- AI policy: the second half of the legal block, after the data policy. -->
+        <section class="panel info__panel" id="info-ai-policy" data-info-section data-info-tags="info.tag.legal info.tag.ai">
+          <h3 class="stats__title" data-i18n="view.aiPolicy.title">Politique d'IA</h3>
+          <p class="info__tags"><span class="info__tag" data-i18n="info.tag.legal">Légal</span> <span class="info__tag" data-i18n="info.tag.ai">IA</span></p>
+          <div class="legal">
+            <section class="legal__panel">
+              <p class="legal__placeholder" data-i18n="aiPolicy.paragraph1">L'intelligence artificielle a été utilisée pour réaliser des tests qualité, renforcer certains aspects de sécurité et améliorer la qualité du code, notamment côté interface. Le modèle utilisé pour les tests et l'assistance est Deepseek, à travers Freebuff (les deux sont gratuits, libres et Open-Sources)</p>
+              <p class="legal__placeholder" data-i18n="aiPolicy.paragraph2">L'IA n'a eu aucun pouvoir de décision sur les fonctionnalités ou les workflows de l'application, ni sur la rédaction ou les détails de l'interface utilisateur.</p>
+              <p class="legal__placeholder" data-i18n="aiPolicy.paragraph3">Absolument aucun asset n'a été généré par IA : aucune carte ne contient le moindre élément graphique généré par IA et aucune icône n'est réalisée avec l'IA. Les fichiers sources des icônes, assets et cartes dont je suis l'auteur sont disponibles sur le dépôt github.com/mythmega/mythmega.github.io.assets, et les autres proviennent de sources non générées par IA. Ces informations sont détaillées dans les crédits, en bas de la page « Infos ».</p>
+            </section>
+          </div>
         </section>
-
-        <section class="panel legal__panel">
-          <h3 class="stats__title" data-i18n="dataPolicy.host.title">Qui héberge ces données</h3>
-          <p class="legal__text" data-i18n="dataPolicy.host.text">Les pages du jeu sont servies par GitHub Pages. Les fonctions en ligne tournent sur Cloudflare Workers, avec une base de données D1 hébergée par Cloudflare. L'heure UTC des remises à zéro quotidiennes est demandée à un service de temps public. Aucune publicité, aucun traceur, aucune revente de données.</p>
-        </section>
-
-        <section class="panel legal__panel">
-          <h3 class="stats__title" data-i18n="dataPolicy.rights.title">Effacer vos données</h3>
-          <p class="legal__text" data-i18n="dataPolicy.rights.text">Aucune donnée personnelle n'est envoyée : le jeu ne connaît ni votre nom, ni votre adresse e-mail, ni votre adresse IP. Aucune suppression n'est donc nécessaire.</p>
-          <p class="legal__text legal__contact">
-            <span data-i18n="dataPolicy.rights.contactBefore">Si vous voulez tout de même supprimer votre compte, écrivez-nous</span>
-            <button type="button" class="legal__link" data-nav-target="settings" data-settings-section="errors" data-settings-anchor="settings-support" data-i18n="dataPolicy.rights.contactLink">ici</button>
-            <span data-i18n="dataPolicy.rights.contactAfter">: la carte publiée et tout ce qui y est rattaché seront supprimés.</span>
-          </p>
-          <p class="legal__note" data-i18n="dataPolicy.updated">Dernière mise à jour : 22 novembre 2026.</p>
-        </section>
-      </div>
-    </section>
-
-    <!-- 9. Politique d'IA: reserved page, the text is a placeholder until it is written. -->
-    <section class="view" id="view-ai-policy" data-view="ai-policy" aria-hidden="true">
-      <div class="view__header">
-        <h2 class="view__title" data-i18n="view.aiPolicy.title">Politique d'IA</h2>
-      </div>
-
-      <div class="legal">
-        <section class="panel legal__panel">
-          <p class="legal__placeholder" data-i18n="aiPolicy.paragraph1">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.</p>
-          <p class="legal__placeholder" data-i18n="aiPolicy.paragraph2">Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Cras mattis consectetur purus sit amet fermentum.</p>
-          <p class="legal__placeholder" data-i18n="aiPolicy.paragraph3">Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur.</p>
-        </section>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -4136,30 +4216,21 @@
           <span data-i18n="nav.info">Info</span>
         </button>
       </li>
-      <!-- The yearly retrospective: a page of its own, visible only inside the window declared by
-           `yearlyRecap` in `settings/config.json` (December 6 to 31 by default). The label carries
-           the current year and is written by `AppMenu`; the entry stays `hidden` until then, so a
-           player never lands on a closed page. -->
+      <!-- The yearly retrospective: a page of its own, shown in the menu only inside the window
+           declared by `yearlyRecap` in `settings/config.json` (with its preview). The entry hides
+           from 1 January; the bottom of the Statistics page keeps a button to the page, and the
+           dot signals that the trophy of the open year is still obtainable. The label is written
+           by `AppMenu`. -->
       <li data-yearly-recap hidden>
         <a class="app-menu__item" href="blockyrecap.html" data-yearly-recap-link>
           <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h3M8 17h6"/></svg>
           <span data-yearly-recap-label>Block Recap</span>
+          <span class="app-menu__badge" data-yearly-recap-dot hidden aria-hidden="true"></span>
         </a>
       </li>
-      <li>
-        <button type="button" class="app-menu__item" data-nav-target="data-policy">
-          <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span data-i18n="nav.dataPolicy">Politique de données</span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="app-menu__item" data-nav-target="ai-policy">
-          <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5l1.6 3.8L16.4 10.4l-3.8 1.6L11 15.8 9.4 12 5.6 10.4 9.4 8.8z"/><path d="M18 15l.8 1.9 1.9.8-1.9.8L18 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>
-          <span data-i18n="nav.aiPolicy">Politique d'IA</span>
-        </button>
-      </li>
       <!-- The crafting table: a game page of its own, reached from here (the bottom bar keeps its
-           four destinations). It sits between the inventory it draws from and the AI policy. -->
+           four destinations). The two policies are no longer here: they live at the bottom of the
+           Info page. -->
       <li>
         <button type="button" class="app-menu__item" data-nav-target="craft">
           <svg class="app-menu__icon app-menu__icon--drawn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>
@@ -4167,7 +4238,7 @@
         </button>
       </li>
       <!-- The two actions the bar drops when it is too narrow for them: they keep their own row
-           under the AI policy, so the inventory and the daily reward are never unreachable on a
+           under the craft entry, so the inventory and the daily reward are never unreachable on a
            small screen. -->
       <li>
         <button type="button" class="app-menu__item" data-menu-inventory aria-haspopup="dialog"
@@ -4211,7 +4282,7 @@
 
   <div class="app-fatal" id="app-fatal" role="alert" hidden></div>
 
-  <script type="module" src="js/app.js?v=3c9a892b38"></script>
+  <script type="module" src="js/app.js?v=d39d8b8974"></script>
 
 </body>
 </html>

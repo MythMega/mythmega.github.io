@@ -147,6 +147,20 @@ function latestDay(...days) {
 }
 
 /**
+ * Tells whether a value is a real `YYYY-MM-DD` day inside one recap year.
+ *
+ * @param {unknown} value - Day to test.
+ * @param {number} year - Recap year.
+ * @returns {boolean} True when the day exists and belongs to the year.
+ */
+function isDayInYear(value, year) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (value < `${year}-01-01` || value > `${year}-12-31`) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/**
  * Tells whether a counter block is the zero baseline of the launch year.
  *
  * Such a baseline is not a point in time: its counters are zero because the whole history belongs
@@ -161,6 +175,33 @@ function isEmptyCounters(counters) {
   const noPeak = PEAK_FIELDS.every((field) => counter(counters[field]) === 0);
   const noMap = MAP_FIELDS.every((field) => Object.keys(counters[field] ?? {}).length === 0);
   return noTotal && noPeak && noMap && counter(counters.distinctCards) === 0;
+}
+
+/**
+ * Normalizes the frozen identity of one archived year.
+ *
+ * The pseudo is never part of it: it always follows the current profile. Only the avatar, the
+ * worn title and the level are frozen, so an archived year keeps the look it had when it ended.
+ * Missing fields stay empty so the page and the share can fall back to the current values.
+ *
+ * @param {unknown} raw - Stored `identity` object.
+ * @returns {{icon: string, photo: string, title: string, titleText: string,
+ *   level: number|null, progress: number}|null} The identity, or null when it carries nothing.
+ */
+function normalizeIdentity(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const icon = typeof raw.icon === 'string' ? raw.icon.trim() : '';
+  const photo = typeof raw.photo === 'string' ? raw.photo.trim() : '';
+  const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+  const titleText = typeof raw.titleText === 'string' ? raw.titleText.trim() : '';
+  const level = Number.isInteger(raw.level) && raw.level > 0 ? raw.level : null;
+  const progress = level === null
+    ? 0
+    : Math.max(0, Math.min(Number(raw.progress) || 0, 1));
+  if (icon === '' && photo === '' && title === '' && titleText === '' && level === null) {
+    return null;
+  }
+  return { icon, photo, title, titleText, level, progress };
 }
 
 /**
@@ -242,8 +283,9 @@ function normalizeOpenedYears(raw) {
  * @param {unknown} raw - `user_state["yearlyRecap"]`.
  * @returns {{version: number, baseline: {year: number, capturedAt: string, counters: object}|null,
  *   archives: Record<string, {year: number, archivedAt: string, from: string, to: string,
- *   counters: object}>, profiles: Record<string, {username: string, avatar: string,
- *   fetchedAt: string}>, openedYears: number[]}} The state.
+ *   identity: {icon: string, photo: string, title: string, titleText: string,
+ *   level: number|null, progress: number}|null, counters: object}>, profiles: Record<string,
+ *   {username: string, avatar: string, fetchedAt: string}>, openedYears: number[]}} The state.
  */
 function normalizeState(raw) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -267,6 +309,7 @@ function normalizeState(raw) {
         archivedAt: typeof entry.archivedAt === 'string' ? entry.archivedAt : '',
         from: dayOf(entry.from),
         to: dayOf(entry.to),
+        identity: normalizeIdentity(entry.identity),
         counters: YearlyRecapManager.normalizeCounters(entry.counters),
       };
     });
@@ -451,6 +494,33 @@ export class YearlyRecapManager {
     return Number.isInteger(requestedYear) && storedYears.includes(requestedYear)
       ? requestedYear
       : fallbackYear;
+  }
+
+  /**
+   * Years whose recap the page may still show once their window is over.
+   *
+   * The page leaves the menu on 1 January, but the button at the bottom of the Statistics page
+   * keeps opening it. A year becomes readable as soon as its own window has ended (its recap is
+   * frozen into `archives` by the next game boot), so the recap of the year that just ended
+   * stays available all year long. Years before `firstYear` and the year whose window is still
+   * open are never listed here: the open one is already carried by `getAvailableYears`.
+   *
+   * @param {{firstYear: number, startMonth: number, startDay: number, endMonth: number,
+   *   endDay: number}} schedule - Validated schedule.
+   * @param {number} nowMs - Instant to test.
+   * @returns {number[]} The completed years, oldest first.
+   */
+  static getReadableYears(schedule, nowMs) {
+    if (!Number.isFinite(nowMs) || nowMs <= 0) return [];
+    const firstYear = schedule?.firstYear;
+    if (!Number.isInteger(firstYear) || firstYear <= 0) return [];
+    const currentYear = new Date(nowMs).getUTCFullYear();
+    const years = [];
+    for (let year = firstYear; year <= currentYear; year += 1) {
+      const window = YearlyRecapManager.getWindowForYear(schedule, year);
+      if (nowMs > window.end) years.push(year);
+    }
+    return years;
   }
 
   /**
@@ -648,13 +718,21 @@ export class YearlyRecapManager {
     const zeroBaseline = year === firstYear;
 
     if (previous && previous.year > 0 && previous.year < year && !archives[String(previous.year)]) {
+      // The avatar and the title of the ended year are frozen beside its counters. The pseudo is
+      // left out on purpose: it always follows the current profile. The level is left out too:
+      // reading it here would evaluate the whole trophy catalogue during the boot, before
+      // `App.startTrophies()`; `freezeArchivedLevel` fills it once that evaluation is done.
+      const identity = await this.collectIdentity({ includeLevel: false });
       archives[String(previous.year)] = {
         year: previous.year,
         archivedAt: new Date(nowMs).toISOString(),
         from: isEmptyCounters(previous.counters)
           ? `${previous.year}-01-01`
           : dayOf(previous.capturedAt) || `${previous.year}-01-01`,
-        to: new Date(nowMs).toISOString().slice(0, 10),
+        // The year ends on 31 December, even when the first boot happens in January: the period
+        // of an archive must never announce a day of the next year.
+        to: `${previous.year}-12-31`,
+        identity,
         counters: YearlyRecapManager.subtract(current, previous.counters),
       };
     }
@@ -686,6 +764,95 @@ export class YearlyRecapManager {
   }
 
   /**
+   * Reads the avatar, the worn title and the level that an archive freezes.
+   *
+   * The pseudo is never stored here: it always follows the current profile. A failed read falls
+   * back to its empty value, so a missing field is filled by the current data at display time.
+   *
+   * @param {object} [options] - Collection options.
+   * @param {boolean} [options.includeLevel=true] - False skips the trophy evaluation (the boot
+   *   baseline uses it); the level is then null.
+   * @returns {Promise<{icon: string, photo: string, title: string, titleText: string,
+   *   level: number|null, progress: number}|null>} The frozen identity, or null when unreadable.
+   */
+  async collectIdentity({ includeLevel = true } = {}) {
+    let profile = {};
+    try {
+      const raw = await profileManager.getProfile();
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) profile = raw;
+    } catch (error) {
+      console.warn('[YearlyRecapManager] The profile could not be read.', error);
+    }
+    const titleId = typeof profile.title === 'string' ? profile.title.trim() : '';
+    let profileTitle = typeof profile.titleText === 'string' ? profile.titleText.trim() : '';
+    if (titleId !== '') {
+      try {
+        const title = await titleManager.getTitle(titleId);
+        if (title) profileTitle = TitleManager.titleText(title, i18n.getLang());
+      } catch (error) {
+        console.warn(`[YearlyRecapManager] The title "${titleId}" could not be read.`, error);
+      }
+    }
+    let level = null;
+    if (includeLevel) {
+      try {
+        const summary = await trophyManager.getSummary();
+        level = summary?.level ?? null;
+      } catch (error) {
+        console.warn('[YearlyRecapManager] The player level could not be read.', error);
+      }
+    }
+    return normalizeIdentity({
+      icon: typeof profile.icon === 'string' ? profile.icon : '',
+      photo: typeof profile.photo === 'string' ? profile.photo : '',
+      title: titleId,
+      titleText: profileTitle,
+      level: Number.isInteger(level?.level) ? level.level : null,
+      progress: Number(level?.progress) || 0,
+    });
+  }
+
+  /**
+   * Fills the level of the archive written during the current boot.
+   *
+   * `ensureBaseline` archives the ended year before the trophies are evaluated, so its identity
+   * carries no level yet. Called once the boot evaluation gives the level, this completes that
+   * fresh archive only: an older archive (another boot day) is never rewritten with today's level.
+   *
+   * @param {{level?: number, progress?: number}|null} level - Level returned by the boot evaluation.
+   * @param {number} [nowMs] - Trusted instant of the boot.
+   * @returns {Promise<boolean>} True when an archive was completed.
+   */
+  async freezeArchivedLevel(level, nowMs = Date.now()) {
+    const value = Number(level?.level);
+    if (!Number.isInteger(value) || value <= 0) return false;
+    const progress = Math.max(0, Math.min(Number(level?.progress) || 0, 1));
+    const state = await this.readState();
+    const bootDay = new Date(nowMs).toISOString().slice(0, 10);
+    const target = Object.values(state.archives).find(
+      (archive) =>
+        archive.identity !== null &&
+        archive.identity.level === null &&
+        dayOf(archive.archivedAt) === bootDay
+    );
+    if (!target) return false;
+    target.identity = { ...target.identity, level: value, progress };
+    try {
+      await storageRepository.setUserState(USER_STATE_KEYS.YEARLY_RECAP, {
+        version: 1,
+        baseline: state.baseline,
+        archives: state.archives,
+        profiles: state.profiles,
+        openedYears: state.openedYears,
+      });
+      return true;
+    } catch (error) {
+      console.warn('[YearlyRecapManager] The archived recap level could not be stored.', error);
+      return false;
+    }
+  }
+
+  /**
    * Reads the personal recap of one year.
    *
    * The `source` tells which counters were used, and `period` is the window those counters really
@@ -695,12 +862,15 @@ export class YearlyRecapManager {
    * @param {number} year - Recap year.
    * @param {object} [options] - Reads to use.
    * @param {number|null} [options.firstYear=null] - First recap year (`yearlyRecap.firstYear`).
-   * @param {number|null} [options.openYear=null] - Year whose seasonal window is open. A baseline is
-   *   only the live bookkeeping of that year: using it for an older year would count today.
+   * @param {number|null} [options.openYear=null] - Year whose seasonal window is open. Live
+   *   counters only belong to that year (or to the current calendar year when no window is open);
+   *   a finished calendar year is frozen at 31 December even inside a cross-year window.
    * @param {number} [options.nowMs] - Trusted instant, for the end of a live period.
    * @returns {Promise<{year: number, source: 'archive'|'baseline'|'first-year'|'before-account'|
    *   'missing', counters?: object, period?: {from: string, to: string},
-   *   accountCreatedAt?: string}>} The recap, or why it cannot be shown.
+   *   identity?: {icon: string, photo: string, title: string, titleText: string,
+   *   level: number|null, progress: number}|null, accountCreatedAt?: string}>} The recap, or why it
+   *   cannot be shown. `identity` is the frozen avatar/title/level of an archived year, or null.
    */
   async getPersonalRecap(year, { firstYear = null, openYear = null, nowMs = Date.now() } = {}) {
     const [state, account] = await Promise.all([
@@ -711,8 +881,14 @@ export class YearlyRecapManager {
     const createdDay = dayOf(createdAt);
     const createdYear = YearlyRecapManager.getAccountYear(createdAt);
     const yearStart = `${year}-01-01`;
+    const yearEnd = `${year}-12-31`;
     const today = new Date(nowMs).toISOString().slice(0, 10);
-    const live = openYear === null || openYear === year;
+    const currentYear = new Date(nowMs).getUTCFullYear();
+    // A finished calendar year is frozen: even a window that runs into January must not count
+    // January activity under the year that ended. Live counters only belong to the year whose
+    // seasonal window is open, or to the current calendar year when no window is open.
+    const finished = year < currentYear;
+    const live = !finished && (openYear === null ? year === currentYear : openYear === year);
 
     // An account created after the year cannot have any statistic of it. Without this guard the
     // first-year fallback would show the 2027 totals of a 2027 account under 2026.
@@ -722,18 +898,27 @@ export class YearlyRecapManager {
 
     const archived = state.archives[String(year)];
     if (archived) {
+      // Archives written at a January boot used to carry the boot day as their end; clamp it so
+      // the displayed period never leaves the recap year.
+      const archiveTo = dayOf(archived.to) || yearEnd;
+      const to = archiveTo > yearEnd ? yearEnd : archiveTo;
+      const from = latestDay(dayOf(archived.from), createdDay, yearStart);
       return {
         year,
         source: 'archive',
         counters: YearlyRecapManager.normalizeCounters(archived.counters),
         period: {
-          from: latestDay(archived.from, createdDay, yearStart),
-          to: archived.to || `${year}-12-31`,
+          from: from > to ? to : from,
+          to,
         },
+        identity: normalizeIdentity(archived.identity),
       };
     }
 
-    if (state.baseline?.year === year && live) {
+    if (state.baseline?.year === year) {
+      // A baseline gives live counters while its year is still running. Once the calendar year
+      // is over, the same difference is frozen at 31 December: the archive is normally written
+      // at the next boot, and until then this keeps the page and the share on the ended year.
       const current = await this.collectCounters();
       const zeroBaseline = isEmptyCounters(state.baseline.counters);
       return {
@@ -744,7 +929,7 @@ export class YearlyRecapManager {
           from: zeroBaseline
             ? latestDay(createdDay, yearStart)
             : latestDay(dayOf(state.baseline.capturedAt), createdDay, yearStart),
-          to: today,
+          to: live ? today : yearEnd,
         },
       };
     }
@@ -1042,16 +1227,21 @@ export class YearlyRecapManager {
    *
    * Both the Share button of `blockyrecap.html` and the background share at boot use this builder,
    * so the two paths publish the exact same document. It carries what the page displays: the
-   * current pseudo, the year, the title, the avatars, the level, every counter and the ranked
-   * friends. The worker adds its own year and timestamp.
+   * current pseudo, the year, the avatar, title and level of the year (the frozen ones of an archive,
+   * else the current ones), every counter and the ranked friends. The worker adds its own year and
+   * timestamp.
    *
    * @param {object} data - Prepared values of the recap.
    * @param {number} data.year - Recap year.
    * @param {{from: string, to: string}|null} [data.period=null] - Period covered by the counters.
    * @param {object} [data.counters={}] - Normalized recap counters.
-   * @param {object} [data.profile={}] - Stored profile.
+   * @param {object} [data.profile={}] - Stored profile (current pseudo and current avatar/title).
    * @param {string} [data.profileTitle=''] - Worn title resolved in the active language.
-   * @param {{level: number, progress: number}|null} [data.level=null] - Player level summary.
+   * @param {{level: number, progress: number}|null} [data.level=null] - Current player level.
+   * @param {{icon?: string, photo?: string, title?: string, titleText?: string,
+   *   level?: number|null, progress?: number}|null} [data.identity=null] - Frozen identity of an
+   *   archived year. The avatar and the level fall back to the current values field by field; the
+   *   title id and its text are frozen as a pair.
    * @param {Array<{uuid: string, name: string, avatar: string, xp: number}>} [data.friends=[]] -
    *   Ranked friends, already named.
    * @param {number} [data.stars=0] - Friendship stars.
@@ -1064,10 +1254,32 @@ export class YearlyRecapManager {
     profile = {},
     profileTitle = '',
     level = null,
+    identity = null,
     friends = [],
     stars = 0,
   } = {}) {
     const source = profile && typeof profile === 'object' ? profile : {};
+    const frozen = normalizeIdentity(identity);
+    // The pseudo is never frozen: it always follows the current profile. The avatar, the title and
+    // the level come from the archive first, and fall back to the current values when absent.
+    const icon = frozen && frozen.icon !== ''
+      ? frozen.icon
+      : (typeof source.icon === 'string' ? source.icon : '');
+    const photo = frozen && frozen.photo !== ''
+      ? frozen.photo
+      : (typeof source.photo === 'string' ? source.photo : '');
+    // The title id and its text are frozen together: a frozen id is never paired with the text of
+    // the current title, nor the reverse. Only a missing frozen title (id and text both empty)
+    // falls back to the current pair.
+    const frozenTitle = Boolean(frozen && (frozen.title !== '' || frozen.titleText !== ''));
+    const title = frozenTitle
+      ? frozen.title
+      : (typeof source.title === 'string' ? source.title : '');
+    const currentTitleText = typeof profileTitle === 'string' ? profileTitle : '';
+    const titleText = frozenTitle ? frozen.titleText : currentTitleText;
+    const effectiveLevel = frozen && frozen.level !== null
+      ? { level: frozen.level, progress: frozen.progress }
+      : level;
     return {
       version: 1,
       year,
@@ -1075,12 +1287,12 @@ export class YearlyRecapManager {
       profile: {
         name: (typeof source.name === 'string' ? source.name.trim() : '') ||
           i18n.t('recap.profile.anonymous'),
-        title: typeof source.title === 'string' ? source.title : '',
-        titleText: typeof profileTitle === 'string' ? profileTitle : '',
-        icon: typeof source.icon === 'string' ? source.icon : '',
-        photo: typeof source.photo === 'string' ? source.photo : '',
-        level: Number.isInteger(level?.level) ? level.level : null,
-        progress: Math.max(0, Math.min(Number(level?.progress) || 0, 1)),
+        title,
+        titleText,
+        icon,
+        photo,
+        level: Number.isInteger(effectiveLevel?.level) ? effectiveLevel.level : null,
+        progress: Math.max(0, Math.min(Number(effectiveLevel?.progress) || 0, 1)),
       },
       counters: counters && typeof counters === 'object' ? counters : {},
       friends: (Array.isArray(friends) ? friends : []).slice(0, 5).map((entry) => ({
@@ -1094,6 +1306,29 @@ export class YearlyRecapManager {
   }
 
   /**
+   * Tells whether a stats document can be published under one recap year.
+   *
+   * The worker owns the year and the timestamp of the stored document, and refuses a body that
+   * contradicts them. The client runs the same checks before any network call: the labelled year
+   * must be the year it publishes, and the covered period must be a real range of that year (a
+   * recap of 2026 can never announce a day of 2027, even in a window that runs into January).
+   *
+   * @param {object} stats - Document built for the share.
+   * @param {number} year - Recap year it is published under.
+   * @returns {boolean} True when the document is consistent with the year.
+   */
+  static isShareableStats(stats, year) {
+    if (!stats || typeof stats !== 'object' || Array.isArray(stats)) return false;
+    if (!Number.isInteger(year) || year <= 0) return false;
+    if (stats.year !== undefined && stats.year !== year) return false;
+    if (stats.period !== undefined && stats.period !== null) {
+      const { from, to } = stats.period;
+      if (!isDayInYear(from, year) || !isDayInYear(to, year) || from > to) return false;
+    }
+    return true;
+  }
+
+  /**
    * Builds the stats document of one year's personal recap from the local save.
    *
    * Same reads as the personal tab of `blockyrecap.html`: the profile, the worn title in the game
@@ -1101,8 +1336,8 @@ export class YearlyRecapManager {
    * friendship stars. A failed read falls back to its empty value instead of blocking the share.
    *
    * @param {number} year - Recap year.
-   * @param {{period?: object, counters?: object}} recap - Personal recap returned by
-   *   `getPersonalRecap`.
+   * @param {{period?: object, counters?: object, identity?: object|null}} recap - Personal recap
+   *   returned by `getPersonalRecap`.
    * @param {number} [nowMs] - Trusted instant.
    * @returns {Promise<object>} The stats document.
    */
@@ -1165,6 +1400,7 @@ export class YearlyRecapManager {
       profile,
       profileTitle,
       level: trophies?.level ?? null,
+      identity: recap?.identity ?? null,
       friends: entries.map((entry) => ({
         uuid: entry.uuid,
         name: profiles[entry.uuid]?.username || i18n.t('recap.friends.unknown'),
@@ -1232,7 +1468,8 @@ export class YearlyRecapManager {
   async sharePersonalRecap(uuid, authCode, year, stats, nowMs = Date.now()) {
     const cleanUuid = typeof uuid === 'string' ? uuid.trim().toLowerCase() : '';
     const cleanCode = typeof authCode === 'string' ? authCode.trim().toUpperCase() : '';
-    if (cleanUuid === '' || cleanCode === '' || !Number.isInteger(year) || !stats) {
+    if (cleanUuid === '' || cleanCode === '' || !Number.isInteger(year) ||
+      !YearlyRecapManager.isShareableStats(stats, year)) {
       return { status: 'error' };
     }
     try {

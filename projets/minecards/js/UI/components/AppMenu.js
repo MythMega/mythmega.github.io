@@ -10,6 +10,7 @@ import eventBus, { EVENTS } from '../../utils/EventBus.js';
 import i18n from '../../utils/I18n.js';
 import { API_ENV_TEST, getApiEnvironment } from '../../utils/ApiEnvironment.js';
 import yearlyRecapManager from '../../business/YearlyRecapManager.js';
+import trophyManager from '../../business/TrophyManager.js';
 
 export class AppMenu {
   /**
@@ -24,6 +25,7 @@ export class AppMenu {
       : [];
     this.recapEntry = this.menu?.querySelector('[data-yearly-recap]') ?? null;
     this.recapLabel = this.menu?.querySelector('[data-yearly-recap-label]') ?? null;
+    this.recapDot = this.menu?.querySelector('[data-yearly-recap-dot]') ?? null;
     this.clock = this.menu?.querySelector('[data-app-menu-clock]') ?? null;
     this.clockTime = this.menu?.querySelector('[data-app-menu-clock-time]') ?? null;
     this.clockSeconds = this.menu?.querySelector('[data-app-menu-clock-seconds]') ?? null;
@@ -100,6 +102,7 @@ export class AppMenu {
     const { open, preview } = await yearlyRecapManager.getSeasonNow(Date.now());
     const active = open ?? preview;
     this.recapEntry.hidden = !active;
+    await updateYearlyRecapBadge(this.recapDot, open);
     if (!active || !this.recapLabel) return;
     this.recapLabel.textContent = open
       ? i18n.t('nav.recap', { year: open.year })
@@ -174,6 +177,39 @@ export class AppMenu {
       this.clock.removeAttribute('datetime');
     }
   }
+}
+
+/**
+ * Lights the dot of the yearly recap entry when the open year's trophy is still obtainable.
+ *
+ * The Blocky Recap trophy of `data/trophies/yearly.json` for the open year is obtainable only
+ * while its window is open: the entry leaves the menu right after (from 1 January), so there is no
+ * row left for a dot. The function reads the two sources `TrophyManager.buildYearlyTrophies`
+ * reads too (the opened years of the save and the yearly catalogue), so the dot can never promise
+ * a trophy that does not exist or that the player already earned.
+ *
+ * @param {HTMLElement|null} dot - The dot element (`[data-yearly-recap-dot]`).
+ * @param {{year: number}|null} open - Open window, or null outside the season.
+ * @returns {Promise<void>} Resolves once the dot is in its state (a failed read keeps it hidden).
+ */
+async function updateYearlyRecapBadge(dot, open) {
+  if (!dot) return;
+  let claimable = false;
+  const year = Number.isInteger(open?.year) ? open.year : null;
+  if (year !== null) {
+    try {
+      const [state, catalog] = await Promise.all([
+        yearlyRecapManager.readState(),
+        trophyManager.loadCatalog(),
+      ]);
+      const declared = (Array.isArray(catalog?.yearly) ? catalog.yearly : [])
+        .some((entry) => Number(entry?.Year) === year);
+      claimable = declared && !state.openedYears.includes(year);
+    } catch (error) {
+      console.warn('[AppMenu] The yearly recap badge could not be checked.', error);
+    }
+  }
+  dot.hidden = !claimable;
 }
 
 export default AppMenu;

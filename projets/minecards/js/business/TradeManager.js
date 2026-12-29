@@ -1162,9 +1162,12 @@ export class TradeManager {
             state.paid[trade.id] ?? null
           );
           if (award) awards.push(award);
-          // One event per trade: the transition is observed once, and the `TradeComplete` quest
-          // then counts a finished exchange instead of every later refresh.
-          eventBus.emit(EVENTS.TRADE_COMPLETED, { tradeId: trade.id });
+          // One event per trade: `claimTrade` already announced a claim recorded on this device
+          // (`state.claimed`), so only a completion observed without it - a claim made on another
+          // device, or a claim older than this event - is announced here.
+          if (claimed[trade.id] !== true) {
+            eventBus.emit(EVENTS.TRADE_COMPLETED, { tradeId: trade.id });
+          }
         } else if (TRADE_REFUND_STATUSES.includes(trade.status)) {
           this.recordOutcome(stats, trade, trade.status);
         }
@@ -1723,6 +1726,11 @@ export class TradeManager {
     });
 
     if (received) await this.addReceivedCard(received, trade.id);
+    // The received card is in the collection: the exchange is finished for this player, so the
+    // `TradeComplete` quest counts it now. The worker can keep the trade `accepted` while the
+    // other side has not claimed its card; waiting for `completed` would make the quest depend
+    // on the other player's timing.
+    eventBus.emit(EVENTS.TRADE_COMPLETED, { tradeId: trade.id });
     await this.syncAfterAction();
     eventBus.emit(EVENTS.TRADE_ACTION, { action: 'claimed', tradeId: trade.id });
     return received ?? null;

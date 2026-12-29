@@ -2145,6 +2145,11 @@
                         "Fr": "Les quêtes liées à l'utilisation des perles de l'End demandent beaucoup moins de perles.",
                         "En": "Quests about using Ender Pearls now require far fewer pearls.",
                         "IsImportant": false
+                    },
+                    {
+                        "Fr": "Rework de la page Info.",
+                        "En": "Info page rework.",
+                        "IsImportant": true
                     }
                 ]
             }

@@ -953,6 +953,11 @@ export class App {
       const state = await trophyManager.init({ notify: false });
       this.currentLevel = Number.isInteger(state?.level?.level) ? state.level.level : null;
       this.headerView.setLevel(state?.level ?? null);
+      // The January baseline froze the ended year without evaluating the trophies: the level of
+      // the archive is filled here, from this very evaluation.
+      await yearlyRecapManager.freezeArchivedLevel(state?.level).catch((error) =>
+        console.warn('[App] The archived recap level could not be frozen.', error)
+      );
       console.info(
         `[App] Trophies ready: ${state.counters.unlocked}/${state.counters.total} unlocked (level ${state.level.level}).`
       );

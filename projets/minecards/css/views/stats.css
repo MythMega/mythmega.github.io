@@ -119,6 +119,19 @@
   column-span: all;
 }
 
+/* Blocky Recap: the retrospective leaves the menu on 1 January and stays reachable here, at the
+   very bottom of the statistics, on the full width of the multi-column layout. */
+.stats__panel--recap {
+  grid-column: 1 / -1;
+  column-span: all;
+}
+
+.stats__recap-link {
+  display: inline-flex;
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
 .stats__history {
   display: flex;
   flex-direction: column;

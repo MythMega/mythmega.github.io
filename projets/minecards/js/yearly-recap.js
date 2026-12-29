@@ -93,6 +93,10 @@ const state = {
   profileTitle: '',
   /** @type {object|null} Level object returned by `TrophyManager`. */
   level: null,
+  /** @type {{icon: string, photo: string, title: string, titleText: string,
+   *   level: number|null, progress: number}|null} Frozen avatar/title/level of the displayed
+   *   archived year, or null to show the current ones. */
+  frozenIdentity: null,
   /** @type {object|null} Personal recap currently displayed. */
   personalData: null,
   /** @type {object|null} Global recap currently displayed. */
@@ -167,6 +171,7 @@ function isCurrentYear(year, generation = state.renderGeneration) {
  */
 function clearYearData() {
   state.personalData = null;
+  state.frozenIdentity = null;
   state.globalData = null;
   state.minecardsData = null;
   state.yearlyCodes = [];
@@ -925,6 +930,82 @@ async function refreshProfileTitle() {
 }
 
 /**
+ * Normalizes a frozen identity read from an archived year.
+ *
+ * Missing fields stay empty so the display and the share fall back to the current values. The
+ * pseudo is never part of the identity.
+ *
+ * @param {unknown} raw - Identity carried by an archived recap.
+ * @returns {{icon: string, photo: string, title: string, titleText: string,
+ *   level: number|null, progress: number}|null} The identity, or null when it carries nothing.
+ */
+function normalizeFrozenIdentity(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const icon = typeof raw.icon === 'string' ? raw.icon.trim() : '';
+  const photo = typeof raw.photo === 'string' ? raw.photo.trim() : '';
+  const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+  const titleText = typeof raw.titleText === 'string' ? raw.titleText.trim() : '';
+  const level = Number.isInteger(raw.level) && raw.level > 0 ? raw.level : null;
+  const progress = level === null
+    ? 0
+    : Math.max(0, Math.min(Number(raw.progress) || 0, 1));
+  if (icon === '' && photo === '' && title === '' && titleText === '' && level === null) {
+    return null;
+  }
+  return { icon, photo, title, titleText, level, progress };
+}
+
+/**
+ * Resolves the frozen title in the active language.
+ *
+ * @returns {Promise<void>} Resolves once `state.frozenIdentity.titleText` is up to date.
+ */
+async function refreshFrozenTitle() {
+  const frozen = state.frozenIdentity;
+  if (!frozen || frozen.title === '') return;
+  try {
+    const title = await titleManager.getTitle(frozen.title);
+    if (title) frozen.titleText = TitleManager.titleText(title, i18n.getLang());
+  } catch (error) {
+    console.warn(`[YearlyRecap] The title "${frozen.title}" could not be read.`, error);
+  }
+}
+
+/**
+ * Sets the frozen identity of the displayed year, then redraws the header.
+ *
+ * @param {unknown} raw - Identity of the displayed archived recap, or null.
+ * @returns {Promise<void>} Resolves once the header is redrawn.
+ */
+async function setFrozenIdentity(raw) {
+  state.frozenIdentity = normalizeFrozenIdentity(raw);
+  await refreshFrozenTitle();
+  renderProfileHeader();
+}
+
+/**
+ * Returns the identity the header and the exported picture must show.
+ *
+ * The pseudo is always the current one. The avatar, the title and the level come from the frozen
+ * identity of an archived year when present, and fall back to the current values otherwise.
+ *
+ * @returns {{avatar: string, titleText: string, level: object|null}} The displayed identity.
+ */
+function effectiveProfileIdentity() {
+  const frozen = state.frozenIdentity;
+  const frozenAvatar = frozen ? (frozen.icon || frozen.photo) : '';
+  const avatar = frozenAvatar !== '' ? frozenAvatar : profileAvatarPath(state.profile);
+  const frozenTitle = frozen && (frozen.title !== '' || frozen.titleText !== '')
+    ? frozen.titleText
+    : '';
+  const titleText = frozenTitle !== '' ? frozenTitle : state.profileTitle;
+  const level = frozen && frozen.level !== null
+    ? { level: frozen.level, progress: frozen.progress }
+    : state.level;
+  return { avatar, titleText, level };
+}
+
+/**
  * Draws the profile header: avatar, level ring, pseudo and title.
  *
  * @returns {void}
@@ -938,9 +1019,10 @@ function renderProfileHeader() {
   }
 
   const profile = state.profile;
+  const display = effectiveProfileIdentity();
   const name = (typeof profile.name === 'string' ? profile.name.trim() : '') ||
     i18n.t('recap.profile.anonymous');
-  const photo = profileAvatarPath(profile);
+  const photo = display.avatar;
   const nameElement = find('[data-recap-profile-name]');
   const titleElement = find('[data-recap-profile-title]');
   const image = find('[data-recap-profile-photo]');
@@ -950,8 +1032,8 @@ function renderProfileHeader() {
 
   if (nameElement) nameElement.textContent = name;
   if (titleElement) {
-    titleElement.textContent = state.profileTitle;
-    titleElement.hidden = state.profileTitle === '';
+    titleElement.textContent = display.titleText;
+    titleElement.hidden = display.titleText === '';
   }
 
   if (image && initial) {
@@ -972,7 +1054,7 @@ function renderProfileHeader() {
     initial.textContent = name.slice(0, 1).toUpperCase();
   }
 
-  const level = state.level;
+  const level = display.level;
   if (ring && levelElement) {
     if (level && Number.isInteger(level.level)) {
       const progress = Math.max(0, Math.min(Math.round((Number(level.progress) || 0) * 100), 100));
@@ -1059,6 +1141,7 @@ async function changeLanguage(code) {
   try {
     await i18n.setLang(code, { mirror: false });
     await refreshProfileTitle();
+    await refreshFrozenTitle();
     renderProfileHeader();
     await renderYear();
     if (select) select.value = i18n.getLang() ?? code;
@@ -1265,12 +1348,17 @@ function updateShareButton() {
   const button = find('[data-recap-share]');
   if (!button) return;
   const sharedVisitor = state.sharedUser !== null;
-  const ready = !sharedVisitor && !state.waiting && state.tab === 'personal' &&
+  // After 31 December the year is frozen: the archived page stays readable and downloadable, but
+  // the Share button can no longer publish anything.
+  const windowOpen = Boolean(
+    state.schedule && YearlyRecapManager.canShareYear(state.schedule, state.year, Date.now())
+  );
+  const ready = !sharedVisitor && !state.waiting && windowOpen && state.tab === 'personal' &&
     Boolean(state.personalData) && Boolean(state.account);
   button.hidden = sharedVisitor || state.waiting;
   button.disabled = state.shareBusy || !ready;
   button.setAttribute('aria-busy', String(state.shareBusy));
-  button.title = ready ? '' : i18n.t('recap.share.empty');
+  button.title = ready ? '' : i18n.t(windowOpen ? 'recap.share.empty' : 'recap.share.closed');
   const label = button.querySelector('[data-recap-share-label]');
   if (label) {
     label.textContent = i18n.t(state.shareBusy ? 'recap.share.loading' : 'recap.share.label');
@@ -1280,14 +1368,15 @@ function updateShareButton() {
 /**
  * Builds the complete stats document of the personal Share button.
  *
- * It carries what the page displays: the current pseudo, the year, the title, the avatars, the
- * level, every counter and the ranked friends. The worker adds its own year and timestamp.
+ * It carries what the page displays: the current pseudo, the year, the avatar, title and level of
+ * the year (frozen ones for an archived year, else current), every counter and the ranked friends.
+ * The worker adds its own year and timestamp.
  *
  * @returns {object|null} The document, or null when there is nothing to share.
  */
 function buildSharedStats() {
   const recap = state.personalData?.recap;
-  if (!recap || !state.account) return null;
+  if (!recap || !state.account || state.personalData?.year !== state.year) return null;
   // Same builder as the background share at boot (`YearlyRecapManager`), so the Share button and
   // the automatic publication send the same document.
   return YearlyRecapManager.buildSharedStatsDocument({
@@ -1297,6 +1386,7 @@ function buildSharedStats() {
     profile: state.profile ?? {},
     profileTitle: state.profileTitle,
     level: state.level ?? null,
+    identity: state.frozenIdentity,
     friends: state.friendEntries.slice(0, 5).map((entry) => ({
       uuid: entry.uuid,
       name: state.friendProfiles[entry.uuid]?.username || i18n.t('recap.friends.unknown'),
@@ -1355,6 +1445,12 @@ async function copyText(text) {
  */
 async function shareActiveRecap() {
   if (state.shareBusy) return;
+  if (!state.schedule ||
+    !YearlyRecapManager.canShareYear(state.schedule, state.year, Date.now())) {
+    showStatus(i18n.t('recap.share.closed'));
+    updateShareButton();
+    return;
+  }
   const stats = buildSharedStats();
   const uuid = typeof state.account?.uuid === 'string' ? state.account.uuid : '';
   if (!stats || uuid === '') {
@@ -1418,6 +1514,7 @@ function personalShareData() {
   const recap = state.personalData?.recap;
   if (!recap) return null;
   const profile = state.profile ?? {};
+  const display = effectiveProfileIdentity();
   return {
     tab: 'personal',
     giftCodes: giftCodesForPage(state.yearlyCodes, state.year, 'perso'),
@@ -1426,10 +1523,10 @@ function personalShareData() {
     profile: {
       name: (typeof profile.name === 'string' ? profile.name.trim() : '') ||
         i18n.t('recap.profile.anonymous'),
-      title: state.profileTitle || i18n.t('recap.profile.noTitle'),
-      avatar: profileAvatarPath(profile),
+      title: display.titleText || i18n.t('recap.profile.noTitle'),
+      avatar: display.avatar,
     },
-    level: state.level,
+    level: display.level,
     counters: recap.counters ?? {},
     // The five friends of the page: the podium takes the first three, the honourable mentions the
     // two others. The public avatar travels with each one so the picture shows the same photos as
@@ -2161,6 +2258,7 @@ async function renderSharedPersonal(year, generation = state.renderGeneration) {
   const empty = find('[data-recap-personal-empty]');
   const answer = await yearlyRecapManager.getSharedRecap(state.sharedUser, year);
   if (!isCurrentYear(year, generation)) return;
+  state.frozenIdentity = null;
   if (answer.status !== 'ok') {
     state.profile = null;
     state.level = null;
@@ -2307,6 +2405,11 @@ async function renderPersonal(year, provided = null, generation = state.renderGe
   if (!isCurrentYear(year, generation)) return;
   state.personalPeriod = recap.period ?? null;
 
+  // The avatar, the title and the level of an archived year are frozen beside its counters; the
+  // pseudo stays the current one. Without frozen data the header keeps the current values.
+  await setFrozenIdentity(provided === null ? recap.identity ?? null : null);
+  if (!isCurrentYear(year, generation)) return;
+
   if (recap.source === 'before-account') {
     if (highlight) highlight.hidden = true;
     if (kpis) kpis.textContent = '';
@@ -2412,7 +2515,7 @@ async function renderPersonal(year, provided = null, generation = state.renderGe
   if (!isCurrentYear(year, generation)) return;
   state.friendEntries = ranking.entries;
   state.friendProfiles = ranking.profiles;
-  state.personalData = { recap, stars };
+  state.personalData = { recap, stars, year };
   updateDownloadButton();
   updateReplayButton();
 
@@ -2708,12 +2811,12 @@ async function boot() {
       return;
     }
 
-    if (!open && !preview) {
-      showGate('closed');
-      return;
-    }
-
-    state.years = YearlyRecapManager.getVisibleYears(state.schedule, now);
+    // Outside an open window and its preview, the page still shows the completed years: the menu
+    // entry leaves on 1 January, but the button at the bottom of the Statistics page keeps opening
+    // the recap of the year that just ended (its archive is frozen by the next game boot).
+    state.years = open || preview
+      ? YearlyRecapManager.getVisibleYears(state.schedule, now)
+      : YearlyRecapManager.getReadableYears(state.schedule, now);
     if (state.years.length === 0) {
       showGate('closed');
       return;

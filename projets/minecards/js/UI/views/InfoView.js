@@ -58,6 +58,12 @@ export class InfoView extends View {
     this.root = rootElement;
     this.feedbackElement = this.root.querySelector('[data-info-feedback]');
     this.tocElement = this.root.querySelector('[data-info-toc]');
+    this.searchInput = this.root.querySelector('[data-info-search]');
+    this.searchClear = this.root.querySelector('[data-info-search-clear]');
+    this.searchCount = this.root.querySelector('[data-info-search-count]');
+    this.searchEmpty = this.root.querySelector('[data-info-search-empty]');
+    this.categories = [...this.root.querySelectorAll('[data-info-category]')];
+    this.sections = [...this.root.querySelectorAll('[data-info-section]')];
     this.setSelect = this.root.querySelector('[data-info-set]');
     this.godpackElement = this.root.querySelector('[data-info-godpack]');
     this.slotsElement = this.root.querySelector('[data-info-slots]');
@@ -87,6 +93,10 @@ export class InfoView extends View {
     this.isRefreshingSets = false;
     /** @type {boolean} True while the data is being loaded. */
     this.isLoading = false;
+    /** @type {Set<HTMLElement>} Sections hidden by the active search, restored when it clears. */
+    this.searchHidden = new Set();
+    /** @type {Map<HTMLDetailsElement, boolean>} Open state of each category outside a search. */
+    this.categoryState = new Map();
   }
 
   /**
@@ -98,6 +108,7 @@ export class InfoView extends View {
   assertMarkup() {
     this.requireMarkup([
       ['[data-info-toc]', this.tocElement],
+      ['[data-info-search]', this.searchInput],
       ['[data-info-set]', this.setSelect],
       ['[data-info-godpack]', this.godpackElement],
       ['[data-info-slots]', this.slotsElement],
@@ -125,6 +136,9 @@ export class InfoView extends View {
     this.log('Initializing…');
     this.listen(this.setSelect, 'change', () => this.handleSetChange());
     this.listen(this.tocElement, 'click', (event) => this.handleTocClick(event));
+    this.listen(this.searchInput, 'input', () => this.applySearch());
+    this.listen(this.searchClear, 'click', () => this.clearSearch());
+    this.watchCategories();
     this.listen(this.setsElement, 'click', (event) => this.handleSetsClick(event));
     this.subscribeToEvents();
     await this.loadSets();
@@ -175,6 +189,7 @@ export class InfoView extends View {
       void this.renderSelected();
       void this.renderSetsPanel();
       void this.renderTradeCosts();
+      this.applySearch();
     });
     this.subscribe(EVENTS.LANG_CHANGED, () => {
       if (!this.isInitialized) return;
@@ -183,6 +198,7 @@ export class InfoView extends View {
       void this.renderExperience();
       void this.renderTradeCosts();
       void this.renderFriendship();
+      this.applySearch();
     });
     // The card language only changes the card names of the drop rates, not the labels: the same
     // re-render covers both, which is simpler than a second partial one.
@@ -589,11 +605,156 @@ export class InfoView extends View {
     if (!target) return;
 
     event.preventDefault();
+    // A table-of-contents link is an explicit choice: an active search is dropped so the target is
+    // really visible, and the category that holds it unfolds.
+    if (this.searchInput && this.searchInput.value.trim() !== '') {
+      this.searchInput.value = '';
+      this.applySearch();
+    }
+    const category = target.closest('[data-info-category]');
+    if (category) {
+      category.open = true;
+      if (!this.searchInput || this.searchInput.value.trim() === '') {
+        this.categoryState.set(category, true);
+      }
+    }
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
     target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
     this.log(`Scrolled to "${id}".`);
+  }
+
+  /**
+   * Remembers the open state of each category and follows the player's own toggles.
+   *
+   * A category opened by the search is not a choice: its `toggle` events are ignored while the
+   * search box holds a query, so clearing the search restores what the player had opened.
+   *
+   * @returns {void}
+   */
+  watchCategories() {
+    this.categories.forEach((category) => {
+      this.categoryState.set(category, category.open);
+      category.addEventListener('toggle', () => {
+        if (this.searchInput && this.searchInput.value.trim() !== '') return;
+        this.categoryState.set(category, category.open);
+      });
+    });
+  }
+
+  /**
+   * Normalizes a text for the search: lowercase, without diacritics.
+   *
+   * `café` and `cafe` must find the same section, in French as well as in English.
+   *
+   * @param {unknown} value - Text to normalize.
+   * @returns {string} The normalized text.
+   */
+  static normalizeSearchText(value) {
+    return String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  /**
+   * Splits a query into the terms every matching section must contain.
+   *
+   * @param {unknown} query - Raw text of the search box.
+   * @returns {string[]} The normalized, unique and non-empty terms.
+   */
+  static searchTerms(query) {
+    const terms = InfoView.normalizeSearchText(query)
+      .split(/\s+/)
+      .filter((term) => term !== '');
+    return [...new Set(terms)];
+  }
+
+  /**
+   * Tells whether one section matches every term of a search.
+   *
+   * The haystack is the visible text of the section (title, paragraphs, dynamic tables once
+   * rendered) PLUS the translations of its `data-info-tags` keys: the tags are searchable even
+   * when the section is collapsed, and in the language currently displayed.
+   *
+   * @param {HTMLElement} section - Section to test (`[data-info-section]`).
+   * @param {string[]} terms - Normalized search terms.
+   * @returns {boolean} True when every term appears in the text or in one tag.
+   */
+  static sectionMatches(section, terms) {
+    const tags = String(section.dataset.infoTags ?? '')
+      .split(/\s+/)
+      .filter((key) => key !== '')
+      .map((key) => i18n.t(key));
+    const haystack = InfoView.normalizeSearchText(`${section.textContent ?? ''} ${tags.join(' ')}`);
+    return terms.every((term) => haystack.includes(term));
+  }
+
+  /**
+   * Filters the page from the search box: matching sections stay, the others are hidden and the
+   * categories without a match fold away.
+   *
+   * While a search is active the categories with a match are opened so the results are readable.
+   * Clearing the box restores the categories to the state the player left them in.
+   *
+   * @returns {void}
+   */
+  applySearch() {
+    const raw = this.searchInput ? this.searchInput.value ?? '' : '';
+    const terms = InfoView.searchTerms(raw);
+    const filtering = terms.length > 0;
+    if (this.searchClear) this.searchClear.hidden = raw.trim() === '';
+    let found = 0;
+
+    this.sections.forEach((section) => {
+      if (filtering) {
+        const visible = InfoView.sectionMatches(section, terms);
+        section.hidden = !visible;
+        if (visible) {
+          found += 1;
+          this.searchHidden.delete(section);
+        } else {
+          this.searchHidden.add(section);
+        }
+      } else if (this.searchHidden.has(section)) {
+        section.hidden = false;
+        this.searchHidden.delete(section);
+      }
+    });
+
+    this.categories.forEach((category) => {
+      if (filtering) {
+        const anyVisible = [...category.querySelectorAll('[data-info-section]')]
+          .some((section) => !section.hidden);
+        category.hidden = !anyVisible;
+        category.open = anyVisible;
+      } else {
+        category.hidden = false;
+        category.open = this.categoryState.get(category) ?? category.open;
+      }
+    });
+
+    if (this.searchEmpty) this.searchEmpty.hidden = !filtering || found > 0;
+    if (this.searchCount) {
+      this.searchCount.hidden = !filtering;
+      this.searchCount.textContent = filtering
+        ? i18n.t('info.search.count', { count: found })
+        : '';
+    }
+  }
+
+  /**
+   * Empties the search box and shows the whole page again.
+   *
+   * @returns {void}
+   */
+  clearSearch() {
+    if (this.searchInput) {
+      this.searchInput.value = '';
+      this.searchInput.focus();
+    }
+    this.applySearch();
   }
 
   /**
